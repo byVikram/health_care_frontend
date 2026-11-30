@@ -5,7 +5,6 @@ import { Link as RouterLink, useNavigate } from 'react-router-dom'
 import { Box, ButtonBase, Container, Dialog, IconButton, MenuItem, TextField, Typography } from '@mui/material'
 import CheckIcon from '@mui/icons-material/Check'
 import CloseIcon from '@mui/icons-material/Close'
-import HelpOutlineIcon from '@mui/icons-material/HelpOutline'
 import LocationOnOutlinedIcon from '@mui/icons-material/LocationOnOutlined'
 import MailOutlineIcon from '@mui/icons-material/MailOutline'
 import PhoneOutlinedIcon from '@mui/icons-material/PhoneOutlined'
@@ -15,11 +14,19 @@ import { ROUTES } from '../../constants/routes'
 import { DESK } from '../../styles/deskTokens'
 
 const ROLES = ['Patient', 'Doctor', 'Nurse or physio', 'Lab or clinic partner', 'Other']
-const TOPICS = ['Booking help', 'Cancellation or refund', 'Payment issue', 'Reports and records', 'Join as a provider', 'Feedback', 'Other']
 const MAX_MESSAGE = 1000
+const TOPICS = [
+	'General enquiries',
+	'Share your ideas',
+	'Join our team',
+	'Business partnerships',
+	'Healthcare professionals',
+	'Product feedback',
+	'Media & press',
+	'Other enquiries',
+]
 
 const INFO: { icon: ElementType; title: string; line: string; note: string; to?: string }[] = [
-	{ icon: HelpOutlineIcon, title: 'Help centre', line: 'Answers to common questions', note: 'Bookings, refunds, reports and more' },
 	{ icon: MailOutlineIcon, title: 'Email', line: '[support email]', note: 'Replies within one working day' },
 	{ icon: PhoneOutlinedIcon, title: 'Call us', line: '[support phone]', note: '8 AM – 10 PM, every day' },
 	{
@@ -78,7 +85,7 @@ export default function ContactPage() {
 	const [message, setMessage] = useState('')
 	const [errors, setErrors] = useState<Errors>({})
 	const [sending, setSending] = useState(false)
-	const [sent, setSent] = useState<{ name: string; email: string; reference?: string } | null>(null)
+	const [sent, setSent] = useState<{ name: string; email: string } | null>(null)
 
 	const reset = () => {
 		setRole(ROLES[0])
@@ -94,8 +101,8 @@ export default function ContactPage() {
 		const e: Errors = {}
 		if (!name.trim()) e.name = 'Enter your name'
 		if (!/^\S+@\S+\.\S+$/.test(email.trim())) e.email = 'Enter a valid email'
-		if (mobile && !/^\d{10}$/.test(mobile)) e.mobile = 'Enter a 10-digit number'
 		if (!topic) e.topic = 'Choose a topic'
+		if (mobile && !/^\d{10}$/.test(mobile)) e.mobile = 'Enter a 10-digit number'
 		if (!message.trim()) e.message = 'Tell us how we can help'
 		return e
 	}
@@ -106,7 +113,7 @@ export default function ContactPage() {
 		if (Object.keys(e).length > 0) return
 		setSending(true)
 		try {
-			const res = await ApiService.post<{ data?: { reference?: string } }>(API_ENDPOINTS.CONTACT_INQUIRIES.CREATE, {
+			await ApiService.post(API_ENDPOINTS.CONTACT_INQUIRIES.CREATE, {
 				role,
 				name: name.trim(),
 				mobile: mobile || undefined,
@@ -114,7 +121,7 @@ export default function ContactPage() {
 				topic,
 				message: message.trim(),
 			})
-			setSent({ name: name.trim(), email: email.trim(), reference: res.data?.data?.reference })
+			setSent({ name: name.trim(), email: email.trim() })
 		} catch {
 			// ApiService already shows the error toast.
 		} finally {
@@ -146,7 +153,7 @@ export default function ContactPage() {
 						Contact us
 					</Typography>
 					<Typography sx={{ color: DESK.muted, mt: 1 }}>
-						Questions about a booking, a refund or working with us? Send a message and our team replies within one working day.
+						Have a question, an idea or want to work with us? Send us a message and our team will get back to you.
 					</Typography>
 				</Container>
 			</Box>
@@ -255,12 +262,14 @@ export default function ContactPage() {
 									onChange={(e) => setTopic(e.target.value)}
 									error={!!errors.topic}
 									helperText={errors.topic}
-									slotProps={{ select: { displayEmpty: true } }}
 									sx={fieldSx}
+									slotProps={{
+										select: {
+											displayEmpty: true,
+											renderValue: (v) => (v ? String(v) : <span style={{ color: DESK.muted }}>Choose a topic</span>),
+										},
+									}}
 								>
-									<MenuItem value="" disabled>
-										Choose a topic
-									</MenuItem>
 									{TOPICS.map((t) => (
 										<MenuItem key={t} value={t}>
 											{t}
@@ -280,7 +289,7 @@ export default function ContactPage() {
 							fullWidth
 							multiline
 							minRows={7}
-							placeholder="Tell us what happened and how we can help."
+							placeholder="Write your message here."
 							value={message}
 							onChange={(e) => setMessage(e.target.value.slice(0, MAX_MESSAGE))}
 							error={!!errors.message}
@@ -368,13 +377,7 @@ export default function ContactPage() {
 				</Box>
 				<Typography sx={{ fontWeight: 800, fontSize: 28, color: DESK.ink, mb: 1.5 }}>Message sent</Typography>
 				<Typography sx={{ color: DESK.muted, lineHeight: 1.6, mb: 3 }}>
-					Thanks, {firstName}.{' '}
-					{sent?.reference && (
-						<>
-							Your reference is <b style={{ color: DESK.ink }}>{sent.reference}</b>.{' '}
-						</>
-					)}
-					We’ll reply to {sent?.email} within one working day.
+						Thanks, {firstName}. We’ve emailed a copy of your message to {sent?.email}.
 				</Typography>
 				<Box sx={{ display: 'flex', gap: 1.5 }}>
 					<ButtonBase
