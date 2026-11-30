@@ -1,13 +1,12 @@
 // src/features/patient/components/PersonalTab.tsx
-import { useState, useEffect } from 'react'
-import { customCardStyle } from '../../../styles/commonStyles'
-import { Box, Typography, Grid, InputAdornment } from '@mui/material'
-import CheckCircleIcon from '@mui/icons-material/CheckCircle'
+import { useState } from 'react'
+import { Box } from '@mui/material'
 import AppInput from '../../../components/common/Input/AppInput'
+import AppDatePicker from '../../../components/common/DatePicker/AppDatePicker'
 import AppSelect from '../../../components/common/Select/AppSelect'
-// import ProfileFormActions from '../../../components/common/ProfileFormActions/ProfileFormActions'
-import { PatientPersonal } from '../../../types/patient'
-import AppButton from '../../../components/common/Button/AppButton'
+import ProfileCard, { ProfileGrid, FieldGrid, FieldCell, SaveBar } from '../../../components/common/ProfileShell/ProfileCard'
+import { DESK } from '../../../styles/deskTokens'
+import type { PatientPersonal } from '../../../types/patient'
 
 interface PersonalTabProps {
 	data: PatientPersonal
@@ -29,82 +28,39 @@ const MARITAL_STATUS_OPTIONS = [
 	{ value: 'widowed', label: 'Widowed' },
 ]
 
-const verifiedAdornment = (
-	<InputAdornment position="end">
-		<CheckCircleIcon sx={{ fontSize: 18, color: 'success.main' }} />
-	</InputAdornment>
-)
-
 export default function PersonalTab({ data, onChange, handleSave }: PersonalTabProps) {
-	const [isDirty, setIsDirty] = useState(false)
-	// const [showSuccess, setShowSuccess] = useState(false)
+	const [saving, setSaving] = useState(false)
 	const [saved, setSaved] = useState(data)
 
-	useEffect(() => {
-		setIsDirty(JSON.stringify(data) !== JSON.stringify(saved))
-	}, [data, saved])
+	const isDirty = JSON.stringify(data) !== JSON.stringify(saved)
 
 	const onSave = async () => {
+		setSaving(true)
 		try {
 			await handleSave()
 			setSaved(data)
-			setIsDirty(false)
 		} catch {
 			// Keep the form dirty if save fails.
+		} finally {
+			setSaving(false)
 		}
 	}
 
-	return (
-		<Box sx={{ ...customCardStyle }}>
-			<Typography variant="h4" sx={{ fontWeight: 700, mb: 3, color: 'text.primary' }}>
-				Personal Details
-			</Typography>
+	const saveBar = <SaveBar dirty={isDirty} saving={saving} onSave={onSave} />
 
-			<Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
-				<Grid container spacing={2}>
-					<Grid size={{ xs: 12, sm: 6 }}>
+	return (
+		<ProfileGrid>
+			<ProfileCard title="Basic details" sub="Your name and the details on your health record.">
+				<FieldGrid>
+					<FieldCell full>
 						<AppInput
-							label="Full Name*"
+							label="Full name*"
 							value={data.name}
 							placeholder="Enter your full name"
 							onChange={(e) => onChange({ name: e.target.value })}
 						/>
-					</Grid>
-					<Grid size={{ xs: 12, sm: 6 }}>
-						<AppInput
-							label="Location*"
-							value={data.location}
-							placeholder="Enter your location"
-							onChange={(e) => onChange({ location: e.target.value })}
-						/>
-					</Grid>
-				</Grid>
-
-				<Grid container spacing={2}>
-					<Grid size={{ xs: 12, sm: 6 }}>
-						<AppInput
-							label="Mobile Number*"
-							value={data.contact_number}
-							placeholder="+91 XXXXXXXXXX"
-							type="tel"
-							disabled
-							InputProps={{ endAdornment: data.contact_verified ? verifiedAdornment : undefined }}
-						/>
-					</Grid>
-					<Grid size={{ xs: 12, sm: 6 }}>
-						<AppInput
-							label="Email ID*"
-							value={data.email}
-							placeholder="Enter your email"
-							type="email"
-							onChange={(e) => onChange({ email: e.target.value })}
-							InputProps={{ endAdornment: data.email_verified ? verifiedAdornment : undefined }}
-						/>
-					</Grid>
-				</Grid>
-
-				<Grid container spacing={2}>
-					<Grid size={{ xs: 12, sm: 6 }}>
+					</FieldCell>
+					<FieldCell>
 						<AppSelect
 							label="Gender*"
 							value={data.gender || ''}
@@ -112,71 +68,113 @@ export default function PersonalTab({ data, onChange, handleSave }: PersonalTabP
 							placeholder="Select gender"
 							onChange={(e) => onChange({ gender: e.target.value as string })}
 						/>
-					</Grid>
-					<Grid size={{ xs: 12, sm: 6 }}>
-						<AppInput
-							label="Date of Birth"
+					</FieldCell>
+					<FieldCell>
+						<AppDatePicker
+							label="Date of birth"
+							labelPosition="top"
+							format="YYYY-MM-DD"
 							value={data.date_of_birth}
-							type="date"
-							onChange={(e) => onChange({ date_of_birth: e.target.value })}
+							disableFuture
+							onChange={(val) => onChange({ date_of_birth: val ?? '' })}
 						/>
-					</Grid>
-				</Grid>
-
-				<Grid container spacing={2}>
-					<Grid size={{ xs: 12, sm: 6 }}>
+					</FieldCell>
+					<FieldCell>
 						<AppSelect
-							label="Blood Group"
-							value={data.blood_group || ''}
-							options={BLOOD_GROUP_OPTIONS}
-							placeholder="Select blood group"
-							onChange={(e) => onChange({ blood_group: e.target.value as string })}
-						/>
-					</Grid>
-					<Grid size={{ xs: 12, sm: 6 }}>
-						<AppSelect
-							label="Marital Status"
+							label="Marital status"
 							value={data.marital_status || ''}
 							options={MARITAL_STATUS_OPTIONS}
 							placeholder="Select marital status"
 							onChange={(e) => onChange({ marital_status: e.target.value as string })}
 						/>
-					</Grid>
-				</Grid>
+					</FieldCell>
+					<FieldCell>
+						<AppInput
+							label="Location*"
+							value={data.location}
+							placeholder="Enter your location"
+							onChange={(e) => onChange({ location: e.target.value })}
+						/>
+					</FieldCell>
+				</FieldGrid>
+				{saveBar}
+			</ProfileCard>
 
-				<Grid container spacing={2}>
-					<Grid size={{ xs: 12, sm: 6 }}>
+			<ProfileCard
+				title="Contact"
+				sub="Where we send OTPs, reminders and receipts."
+				badge={data.contact_verified ? 'Verified' : undefined}
+			>
+				<FieldGrid>
+					<FieldCell>
+						<AppInput
+							label="Mobile number*"
+							value={data.contact_number}
+							placeholder="+91 XXXXXXXXXX"
+							type="tel"
+							disabled
+						/>
+					</FieldCell>
+					<FieldCell>
+						<AppInput
+							label="Email*"
+							value={data.email}
+							placeholder="Enter your email"
+							type="email"
+							onChange={(e) => onChange({ email: e.target.value })}
+						/>
+					</FieldCell>
+				</FieldGrid>
+				<Box sx={{ fontSize: 13, color: DESK.muted }}>Changing your mobile number needs a new OTP.</Box>
+				{saveBar}
+			</ProfileCard>
+
+			<ProfileCard title="Body & blood" sub="Used by your doctors to prepare for your visits.">
+				<FieldGrid>
+					<FieldCell>
+						<AppSelect
+							label="Blood group"
+							value={data.blood_group || ''}
+							options={BLOOD_GROUP_OPTIONS}
+							placeholder="Select blood group"
+							onChange={(e) => onChange({ blood_group: e.target.value as string })}
+						/>
+					</FieldCell>
+					<FieldCell>
 						<AppInput
 							label="Height (cm)"
 							value={data.height}
 							placeholder="e.g. 170"
 							onChange={(e) => onChange({ height: e.target.value })}
 						/>
-					</Grid>
-					<Grid size={{ xs: 12, sm: 6 }}>
+					</FieldCell>
+					<FieldCell>
 						<AppInput
 							label="Weight (kg)"
 							value={data.weight}
 							placeholder="e.g. 65"
 							onChange={(e) => onChange({ weight: e.target.value })}
 						/>
-					</Grid>
-				</Grid>
+					</FieldCell>
+				</FieldGrid>
+				{saveBar}
+			</ProfileCard>
 
-				<Grid container spacing={2}>
-					<Grid size={{ xs: 12, sm: 6 }}>
+			<ProfileCard title="Emergency contact" sub="Who we call if we cannot reach you.">
+				<FieldGrid>
+					<FieldCell>
 						<AppInput
-							label="Emergency Contact Name"
+							label="Contact name"
 							value={data.emergency_contact.name}
 							placeholder="Enter contact name"
 							onChange={(e) =>
 								onChange({ emergency_contact: { ...data.emergency_contact, name: e.target.value } })
 							}
 						/>
-					</Grid>
-					<Grid size={{ xs: 12, sm: 6 }}>
+					</FieldCell>
+					<FieldCell>
 						<AppInput
-							label="Emergency Contact Number"
+							label="Contact number"
 							value={data.emergency_contact.number}
 							placeholder="+91 XXXXXXXXXX"
 							type="tel"
@@ -184,13 +182,10 @@ export default function PersonalTab({ data, onChange, handleSave }: PersonalTabP
 								onChange({ emergency_contact: { ...data.emergency_contact, number: e.target.value } })
 							}
 						/>
-					</Grid>
-				</Grid>
-			</Box>
-
-			<Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 3 }}>
-				<AppButton variant="contained" label="Save" disabled={!isDirty} onClick={onSave} />
-			</Box>
-		</Box>
+					</FieldCell>
+				</FieldGrid>
+				{saveBar}
+			</ProfileCard>
+		</ProfileGrid>
 	)
 }

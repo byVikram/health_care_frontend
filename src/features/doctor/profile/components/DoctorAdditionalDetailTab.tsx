@@ -2,14 +2,13 @@
 import { useState, useEffect } from 'react'
 import {
 	Box,
-	Typography,
 	Autocomplete,
 	TextField,
 	CircularProgress,
 } from '@mui/material'
 import { DoctorAdditionalDetail, OptionItem } from '../../../../types/doctor-profile'
-import { customCardStyle } from '../../../../styles/commonStyles'
-import AppButton from '../../../../components/common/Button/AppButton'
+import ProfileCard, { ProfileGrid } from '../../../../components/common/ProfileShell/ProfileCard'
+import { SaveBar } from '../../../../components/common/ProfileShell/ProfileCard'
 import { getAreaOfExpertise, getTreatmentOfferings } from '../../doctorService'
 
 interface AdditionalDetailTabProps {
@@ -76,11 +75,8 @@ export default function AdditionalDetailTab({ data, onChange, handleSave }: Addi
 	}
 
 	return (
-		<Box sx={{ ...customCardStyle, p: 2.5 }}>
-			<Typography variant="h6" fontWeight={600} sx={{ mb: 2.5, color: 'text.primary' }}>
-				Additional Details
-			</Typography>
-
+		<ProfileGrid>
+			<ProfileCard title="Additional details" sub="Treatments you offer and your areas of expertise.">
 			<Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
 				<Autocomplete
 					multiple
@@ -139,16 +135,8 @@ export default function AdditionalDetailTab({ data, onChange, handleSave }: Addi
 				/>
 			</Box>
 
-			{/* Save button */}
-			<Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 4 }}>
-				<AppButton
-					variant="contained"
-					label="Save Changes"
-					disabled={!isDirty}
-					loading={saving}
-					onClick={onSave}
-				/>
-			</Box>
-		</Box>
+				<SaveBar dirty={isDirty} saving={saving} onSave={onSave} />
+			</ProfileCard>
+		</ProfileGrid>
 	)
 }

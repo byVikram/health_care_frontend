@@ -20,7 +20,9 @@ import BookmarkBorderIcon from '@mui/icons-material/BookmarkBorder'
 import WorkOutlineIcon from '@mui/icons-material/WorkOutline'
 import LocationOnOutlinedIcon from '@mui/icons-material/LocationOnOutlined'
 import CloseIcon from '@mui/icons-material/Close'
-import { customCardStyle, customScrollbar } from '../../../../styles/commonStyles'
+import { customScrollbar } from '../../../../styles/commonStyles'
+import { ProfileGrid } from '../../../../components/common/ProfileShell/ProfileCard'
+import { DESK } from '../../../../styles/deskTokens'
 import { getDoctors, getFavouriteDoctors, toggleFavouriteDoctor } from '../../doctorService'
 import { FavouriteDoctor } from '../../doctorService'
 import { DoctorSearchItem } from '../../../../types/doctor-search'
@@ -600,13 +602,25 @@ export default function DoctorFavouritesTab({
 	)
 
 	return (
-		<Box sx={{ ...customCardStyle, p: 0, overflow: 'hidden' }}>
-			<Box sx={{ px: 3, pt: 3, pb: 2 }}>
-				<Typography variant="h6" sx={{ fontWeight: 500, color: 'text.primary', mb: 0.5 }}>
+		<ProfileGrid>
+		<Box
+			component="section"
+			sx={{
+				gridColumn: '1 / -1',
+				minWidth: 0,
+				bgcolor: DESK.raised,
+				border: `1px solid ${DESK.line}`,
+				borderRadius: '16px',
+				p: 0,
+				overflow: 'hidden',
+			}}
+		>
+			<Box sx={{ px: '24px', pt: '24px', pb: '16px' }}>
+				<Box component="h2" sx={{ m: 0, fontSize: 16, lineHeight: '22px', fontWeight: 800, color: DESK.ink }}>
 					{title}
-				</Typography>
+				</Box>
 			</Box>
-			<Divider />
+			<Divider sx={{ borderColor: DESK.lineSoft }} />
 			<FavouriteDoctorsList
 				mode={mode}
 				favouriteIds={favouriteIds}
@@ -617,5 +631,6 @@ export default function DoctorFavouritesTab({
 				onShare={onShare}
 			/>
 		</Box>
+		</ProfileGrid>
 	)
 }

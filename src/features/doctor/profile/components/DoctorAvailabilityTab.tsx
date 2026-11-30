@@ -1,14 +1,15 @@
 ﻿import { useState, useEffect, useCallback } from 'react'
-import { Box, Typography } from '@mui/material'
+import { Box } from '@mui/material'
 import { toast } from 'react-toastify'
-import AppButton from '../../../../components/common/Button/AppButton'
-import AppSelect from '../../../../components/common/Select/AppSelect'
+import DeskButton from '../../../../components/common/Button/DeskButton'
+import DeskIcon from '../../../../components/common/Icon/DeskIcon'
+import ProfileCard, { ProfileGrid } from '../../../../components/common/ProfileShell/ProfileCard'
+import { DESK, DESK_ICONS, DESK_TILES } from '../../../../styles/deskTokens'
 import AppSkeleton from '../../../../components/common/Skeleton/AppSkeleton'
 import AppSegmentedToggle, { type SegmentedToggleOption } from '../../../../components/common/Switch/AppSegmentedToggle'
 import DateSlotPicker, { SlotGroup, TimeSlot } from '../../../../components/common/DateSlotPicker/DateSlotPicker'
 import { DoctorHospital, DoctorAvailability, DoctorHospitalHours } from '../../../../types/doctor-profile'
 import { BOOKING_WINDOW_DAYS } from '../../../../constants/constants'
-import { customCardStyle } from '../../../../styles/commonStyles'
 import {
 	getDoctorAvailability,
 	getDoctorHospitalHours,
@@ -358,31 +359,87 @@ export default function DoctorAvailabilityTab({
 		}
 	}
 
-	return (
-		<Box sx={{ ...customCardStyle }}>
-			<Typography variant="h4" sx={{ fontWeight: 700, mb: 3, color: 'text.primary' }}>
-				Availability
-			</Typography>
+	/** "4 days a week · 10 blocks" for a clinic card, from its saved hours (both visit types). */
+	const hoursSummary = (hours?: DoctorHospitalHours) => {
+		if (!hours) return ''
+		let blocks = 0
+		const days = new Set<string>()
+		for (const [day, modes] of Object.entries(hours.availability)) {
+			for (const mode of Object.values(modes)) {
+				for (const list of Object.values(mode.sections)) {
+					if (list.length > 0) days.add(day)
+					blocks += list.length
+				}
+			}
+		}
+		if (blocks === 0) return 'No hours set'
+		return `${days.size} ${days.size === 1 ? 'day' : 'days'} a week · ${blocks} ${blocks === 1 ? 'block' : 'blocks'}`
+	}
 
-			{/* Hospital dropdown */}
+	return (
+		<ProfileGrid>
+			{/* Hospital switcher */}
 			{hospitals.length === 0 ? (
-				<Typography variant="caption" sx={{ color: 'text.disabled' }}>
-					No hospitals added. Please add a hospital first.
-				</Typography>
+				<ProfileCard title="Availability">
+					<Box sx={{ fontSize: 13, color: DESK.muted }}>No hospitals added. Please add a hospital first.</Box>
+				</ProfileCard>
 			) : (
-				<Box sx={{ mb: 3 }}>
-					<Typography variant="body2" sx={{ fontWeight: 600, color: 'text.secondary', mb: 1 }}>
-						Choose Hospital
-					</Typography>
-					<AppSelect
-						value={selectedHospitalId}
-						onChange={(e) => setSelectedHospitalId(e.target.value as string)}
-						options={hospitals.map((h) => ({ value: h.id, label: h.name }))}
-						size="small"
-						sx={{
-							'& .MuiOutlinedInput-root': { borderRadius: '10px' },
-						}}
-					/>
+				<Box
+					sx={{
+						gridColumn: 'span 2',
+						display: 'grid',
+						gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'repeat(auto-fill, minmax(260px, 1fr))' },
+						gap: '12px',
+					}}
+				>
+					{hospitals.map((h, index) => {
+						const selected = h.id === selectedHospitalId
+						const tile = index % 2 === 0 ? DESK_TILES.clinic : DESK_TILES.clinicAlt
+						return (
+							<Box
+								key={h.id}
+								component="button"
+								type="button"
+								aria-pressed={selected}
+								onClick={() => setSelectedHospitalId(h.id)}
+								sx={{
+									display: 'flex',
+									alignItems: 'center',
+									gap: '12px',
+									p: '14px 16px',
+									textAlign: 'left',
+									fontFamily: 'inherit',
+									bgcolor: DESK.raised,
+									border: `${selected ? 2 : 1}px solid ${selected ? DESK.primary : DESK.line}`,
+									borderRadius: '16px',
+									cursor: 'pointer',
+									minWidth: 0,
+								}}
+							>
+								<Box
+									sx={{
+										width: 40,
+										height: 40,
+										flexShrink: 0,
+										borderRadius: '12px',
+										bgcolor: tile.bg,
+										color: tile.ink,
+										display: 'flex',
+										alignItems: 'center',
+										justifyContent: 'center',
+									}}
+								>
+									<DeskIcon d={DESK_ICONS.clinic} size={20} />
+								</Box>
+								<Box sx={{ minWidth: 0 }}>
+									<Box sx={{ fontSize: 14, fontWeight: 800, color: DESK.ink, overflowWrap: 'anywhere' }}>{h.name}</Box>
+									<Box sx={{ fontSize: 12, color: DESK.muted }}>
+										{hoursSummary(hospitalHours?.find((x) => x.hospitalId === h.id))}
+									</Box>
+								</Box>
+							</Box>
+						)
+					})}
 				</Box>
 			)}
 
@@ -390,7 +447,7 @@ export default function DoctorAvailabilityTab({
 			    only hidden, so unsaved edits in one survive a switch to the other. */}
 			{selectedHospital && (
 				<>
-					<Box sx={{ mb: 3, display: 'flex' }}>
+					<Box sx={{ gridColumn: 'span 2', display: 'flex' }}>
 						<AppSegmentedToggle
 							value={activeView}
 							onChange={setActiveView}
@@ -400,10 +457,12 @@ export default function DoctorAvailabilityTab({
 						/>
 					</Box>
 
-					{/* Weekly working hours of the chosen hospital */}
-					<Box sx={{ display: activeView === 'hours' ? 'block' : 'none' }}>
+					{/* Weekly working hours of the chosen hospital (the scheduler renders its own cards into the grid) */}
+					<Box sx={{ display: activeView === 'hours' ? 'contents' : 'none' }}>
 						{hoursLoading ? (
-							<AppSkeleton height={360} />
+							<Box sx={{ gridColumn: 'span 2' }}>
+								<AppSkeleton height={360} />
+							</Box>
 						) : selectedHours ? (
 							<WorkingHoursScheduler
 								key={selectedHours.hospitalId}
@@ -412,91 +471,68 @@ export default function DoctorAvailabilityTab({
 								onSaved={handleWorkingHoursSaved}
 							/>
 						) : (
-							<Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flexWrap: 'wrap' }}>
-								<Typography variant="body2" sx={{ color: 'text.secondary' }}>
-									{hoursFailed ? 'The working hours could not be loaded.' : 'No working hours were found for this hospital.'}
-								</Typography>
-								<AppButton variant="outlined" size="small" label="Try again" onClick={() => void loadHours()} />
-							</Box>
+							<ProfileCard title="Weekly hours">
+								<Box sx={{ display: 'flex', alignItems: 'center', gap: '16px', flexWrap: 'wrap' }}>
+									<Box sx={{ fontSize: 13, color: DESK.muted }}>
+										{hoursFailed ? 'The working hours could not be loaded.' : 'No working hours were found for this hospital.'}
+									</Box>
+									<DeskButton label="Try again" kind="secondary" size="sm" onClick={() => void loadHours()} />
+								</Box>
+							</ProfileCard>
 						)}
 					</Box>
 
 					{/* Follow-up date and per-date slots */}
-					<Box sx={{ display: activeView === 'dates' ? 'block' : 'none' }}>
-						<Box sx={{ display: 'flex', justifyContent: 'flex-end', mb: -4 }}>
-							<AppButton
-								label="Today"
-								variant="outlined"
-								size="small"
-								onClick={() => setSelectedDate(new Date())}
-								sx={{
-									borderRadius: '10px',
-									border: '1px solid #0c7c7c',
-									color: '#0c7c7c',
-									textTransform: 'none',
-									fontWeight: 500,
-									px: 1.5,
-									py: 0.4,
-									minWidth: 'auto',
-									mt: 0.5,
-									'&:hover': {
-										borderColor: '#0c7c7c',
-										backgroundColor: '#e0f2f1',
-									},
+					<Box sx={{ display: activeView === 'dates' ? 'contents' : 'none' }}>
+						<ProfileCard
+							title="Follow-up date and slots"
+							sub="Block or open single slots on a date."
+							action={<DeskButton label="Today" kind="secondary" size="sm" onClick={() => setSelectedDate(new Date())} />}
+						>
+							<DateSlotPicker
+								multiSelect
+								selectedDate={selectedDate}
+								onDateChange={setSelectedDate}
+								selectedTime={selectedSlots}
+								onTimeChange={handleTimeChange}
+								dateLabel="Select follow up date"
+								rollingDays={BOOKING_WINDOW_DAYS}
+								timeSlotColumns={5}
+								disableBookedSlots={false}
+								availableSlots={slotGroupsForPicker.length > 0 ? slotGroupsForPicker : undefined}
+								slotsLoading={slotsLoading || toggleRefreshing}
+								slotVariant="card"
+								onSelectAll={() => {
+									stageSlotSelection(allSelectableSlots)
+									setPendingSaveToast('Selected All Successfully')
+								}}
+								onUnselectAll={() => {
+									stageSlotSelection([])
+									setPendingSaveToast('Unselected All Successfully')
+								}}
+								selectedAppointmentType={selectedAppointmentType}
+								onAppointmentTypeChange={(type) => {
+									setToggleRefreshing(true)
+									setSelectedAppointmentType(type)
+									setTimeout(() => setToggleRefreshing(false), 300)
 								}}
 							/>
-						</Box>
-
-						<DateSlotPicker
-							multiSelect
-							selectedDate={selectedDate}
-							onDateChange={setSelectedDate}
-							selectedTime={selectedSlots}
-							onTimeChange={handleTimeChange}
-							dateLabel="Select follow up date"
-							rollingDays={BOOKING_WINDOW_DAYS}
-							timeSlotColumns={5}
-							disableBookedSlots={false}
-							availableSlots={slotGroupsForPicker.length > 0 ? slotGroupsForPicker : undefined}
-							slotsLoading={slotsLoading || toggleRefreshing}
-							slotVariant="card"
-							onSelectAll={() => {
-								stageSlotSelection(allSelectableSlots)
-								setPendingSaveToast('Selected All Successfully')
-							}}
-							onUnselectAll={() => {
-								stageSlotSelection([])
-								setPendingSaveToast('Unselected All Successfully')
-							}}
-							selectedAppointmentType={selectedAppointmentType}
-							onAppointmentTypeChange={(type) => {
-								setToggleRefreshing(true)
-								setSelectedAppointmentType(type)
-								setTimeout(() => setToggleRefreshing(false), 300)
-							}}
-						/>
-						<Box sx={{ display: 'flex', gap: 2, mt: 4 }}>
-							<AppButton
-								variant="outlined"
-								fullWidth
-								label="Cancel"
-								onClick={() => {
-									onChange({ ...availability, [dayKey]: [] })
-									setPendingOverrides([])
-									setPendingSaveToast(null)
-								}}
-							/>
-							<AppButton
-								variant="contained"
-								fullWidth
-								label="Save Availability"
-								loading={saveLoading}
-								onClick={handleSaveAvailability}
-							/>
-						</Box>
+							<Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', pt: '16px', borderTop: `1px solid ${DESK.lineSoft}` }}>
+								<DeskButton
+									label="Cancel"
+									kind="secondary"
+									onClick={() => {
+										onChange({ ...availability, [dayKey]: [] })
+										setPendingOverrides([])
+										setPendingSaveToast(null)
+									}}
+								/>
+								<DeskButton label="Save Availability" kind="primary" loading={saveLoading} onClick={handleSaveAvailability} />
+							</Box>
+						</ProfileCard>
 					</Box>
 				</>
 			)}
-		</Box>
+		</ProfileGrid>
 	)
 }

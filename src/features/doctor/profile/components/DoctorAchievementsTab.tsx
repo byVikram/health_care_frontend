@@ -1,7 +1,6 @@
 // src/features/doctor/profile/components/DoctorAchievementsTab.tsx
 import { useCallback, useEffect, useMemo, useRef, useState, ReactNode, DragEvent, ChangeEvent } from 'react'
 import { Box, Typography, ButtonBase, IconButton, Grid, Divider } from '@mui/material'
-import AddIcon from '@mui/icons-material/Add'
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined'
 import EmojiEventsOutlinedIcon from '@mui/icons-material/EmojiEventsOutlined'
 import ScienceOutlinedIcon from '@mui/icons-material/ScienceOutlined'
@@ -18,18 +17,20 @@ import CloseIcon from '@mui/icons-material/Close'
 import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined'
 import VisibilityOffOutlinedIcon from '@mui/icons-material/VisibilityOffOutlined'
 import ArrowBackIosNewIcon from '@mui/icons-material/ArrowBackIosNew'
-import TextFieldsOutlinedIcon from '@mui/icons-material/TextFieldsOutlined'
-import DescriptionOutlinedIcon from '@mui/icons-material/DescriptionOutlined'
-import LockOpenOutlinedIcon from '@mui/icons-material/LockOpenOutlined'
 import dayjs from 'dayjs'
 import { toast } from 'react-toastify'
 
-import AppButton from '../../../../components/common/Button/AppButton'
+import ProfileCard from '../../../../components/common/ProfileShell/ProfileCard'
+import DeskButton from '../../../../components/common/Button/DeskButton'
+import { ProfileGrid } from '../../../../components/common/ProfileShell/ProfileCard'
+import { DESK, DESK_ICONS } from '../../../../styles/deskTokens'
 import AppInput from '../../../../components/common/Input/AppInput'
 import AppDatePicker from '../../../../components/common/DatePicker/AppDatePicker'
 import AppSwitch from '../../../../components/common/Switch/AppSwitch'
 import AppSkeleton from '../../../../components/common/Skeleton/AppSkeleton'
-import { customCardStyle } from '../../../../styles/commonStyles'
+
+// The white card shell of the profile screens
+const deskCard = { bgcolor: DESK.raised, border: `1px solid ${DESK.line}`, borderRadius: '16px' }
 import { DoctorAchievementItem, DoctorAchievementType } from '../../../../types/doctor-profile'
 import { getAchievements, createAchievement, updateAchievement, AchievementPayload } from '../../doctorService'
 
@@ -121,36 +122,17 @@ const INFO_CARDS = [
 	},
 ]
 
-// ── Section card heading helper ─────────────────────────────────────────────────
-
-function SectionCard({ icon, title, children }: { icon: ReactNode; title: string; children: ReactNode }) {
+export default function DoctorAchievementsTab() {
 	return (
-		<Box sx={{ ...customCardStyle, borderRadius: '12px', border: '1px solid #E2E8F0', p: 2.5 }}>
-			<Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
-				<Box
-					sx={{
-						display: 'flex',
-						alignItems: 'center',
-						justifyContent: 'center',
-						width: 28,
-						height: 28,
-						borderRadius: '6px',
-						bgcolor: 'rgba(43, 111, 113, 0.08)',
-						color: '#2B6F71',
-					}}
-				>
-					{icon}
-				</Box>
-				<Typography variant="subtitle2" sx={{ fontWeight: 700, color: '#1A4345' }}>
-					{title}
-				</Typography>
+		<ProfileGrid>
+			<Box sx={{ gridColumn: '1 / -1', minWidth: 0 }}>
+				<AchievementsContent />
 			</Box>
-			{children}
-		</Box>
+		</ProfileGrid>
 	)
 }
 
-export default function DoctorAchievementsTab() {
+function AchievementsContent() {
 	const [achievements, setAchievements] = useState<DoctorAchievementItem[]>([])
 	const [loading, setLoading] = useState(true)
 	const [error, setError] = useState<string | null>(null)
@@ -303,7 +285,7 @@ export default function DoctorAchievementsTab() {
 
 	if (loading) {
 		return (
-			<Box sx={{ ...customCardStyle, p: 3 }}>
+			<Box sx={{ ...deskCard, p: 3 }}>
 				<AppSkeleton height={28} width={240} sx={{ mb: 2 }} />
 				{[1, 2, 3].map((i) => (
 					<AppSkeleton key={i} height={80} sx={{ mb: 1.5 }} />
@@ -314,9 +296,9 @@ export default function DoctorAchievementsTab() {
 
 	if (error) {
 		return (
-			<Box sx={{ ...customCardStyle, p: 4, textAlign: 'center' }}>
+			<Box sx={{ ...deskCard, p: 4, textAlign: 'center' }}>
 				<Typography sx={{ color: 'error.main', mb: 2 }}>{error}</Typography>
-				<AppButton label="Retry" variant="outlined" onClick={fetchAchievements} />
+				<DeskButton label="Retry" kind="secondary" onClick={fetchAchievements} />
 			</Box>
 		)
 	}
@@ -364,7 +346,7 @@ export default function DoctorAchievementsTab() {
 				</Box>
 
 				{/* Section 1 — Title, Category & Date */}
-				<SectionCard icon={<TextFieldsOutlinedIcon sx={{ fontSize: 16 }} />} title="Achievement Info">
+				<ProfileCard title="Achievement Info">
 					<Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
 						{/* Title */}
 						<AppInput
@@ -435,13 +417,10 @@ export default function DoctorAchievementsTab() {
 							</Grid>
 						</Grid>
 					</Box>
-				</SectionCard>
+				</ProfileCard>
 
 				{/* Section 2 — Organization & Description */}
-				<SectionCard
-					icon={<DescriptionOutlinedIcon sx={{ fontSize: 16 }} />}
-					title="Organization & Description"
-				>
+				<ProfileCard title="Organization & Description">
 					<Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
 						<AppInput
 							label="Issuing Organization / Hospital"
@@ -460,13 +439,10 @@ export default function DoctorAchievementsTab() {
 							size="small"
 						/>
 					</Box>
-				</SectionCard>
+				</ProfileCard>
 
 				{/* Section 3 — Document Upload */}
-				<SectionCard
-					icon={<CloudUploadOutlinedIcon sx={{ fontSize: 16 }} />}
-					title="Verification Document / Photo"
-				>
+				<ProfileCard title="Verification Document / Photo">
 					<input
 						ref={fileInputRef}
 						type="file"
@@ -538,10 +514,10 @@ export default function DoctorAchievementsTab() {
 					<Typography sx={{ fontSize: '0.7rem', color: 'text.disabled', mt: 0.75 }}>
 						Document upload is coming soon — the rest of this achievement will be saved now.
 					</Typography>
-				</SectionCard>
+				</ProfileCard>
 
 				{/* Section 4 — Visibility */}
-				<SectionCard icon={<LockOpenOutlinedIcon sx={{ fontSize: 16 }} />} title="Profile Visibility">
+				<ProfileCard title="Profile Visibility">
 					<Box
 						sx={{
 							display: 'flex',
@@ -581,20 +557,20 @@ export default function DoctorAchievementsTab() {
 							</Typography>
 						</Box>
 					</Box>
-				</SectionCard>
+				</ProfileCard>
 
 				{/* Inline Save / Cancel — mirrors Hospitals pattern */}
 				<Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 1.5 }}>
-					<AppButton
-						variant="outlined"
+					<DeskButton
+						kind="secondary"
 						onClick={() => {
 							setShowForm(false)
 							resetForm()
 						}}
 						label="Cancel"
 					/>
-					<AppButton
-						variant="contained"
+					<DeskButton
+						kind="primary"
 						onClick={handleSave}
 						loading={saving}
 						label={editingId ? 'Save Changes' : 'Save Achievement'}
@@ -621,7 +597,7 @@ export default function DoctorAchievementsTab() {
 
 function EmptyState({ onAdd }: { onAdd: () => void }) {
 	return (
-		<Box sx={{ ...customCardStyle, p: { xs: 3, md: 5 }, textAlign: 'center' }}>
+		<Box sx={{ ...deskCard, p: { xs: 3, md: 5 }, textAlign: 'center' }}>
 			<Box
 				sx={{
 					width: 96,
@@ -645,12 +621,7 @@ function EmptyState({ onAdd }: { onAdd: () => void }) {
 				Highlight your awards, certifications, research, and publications to build trust with patients and peers.
 			</Typography>
 
-			<AppButton
-				label="Add Your First Achievement"
-				startIcon={<AddIcon />}
-				onClick={onAdd}
-				sx={{ borderRadius: '24px', px: 3 }}
-			/>
+			<DeskButton label="Add Your First Achievement" kind="primary" size="lg" icon={DESK_ICONS.plus} onClick={onAdd} />
 
 			<Divider sx={{ my: 4 }} />
 
@@ -710,7 +681,7 @@ function AchievementsList({
 }) {
 	return (
 		<Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
-			<Box sx={{ ...customCardStyle, p: 0, overflow: 'hidden' }}>
+			<Box sx={{ ...deskCard, p: 0, overflow: 'hidden' }}>
 				<Box
 					sx={{
 						display: 'flex',
@@ -724,17 +695,11 @@ function AchievementsList({
 				>
 					<Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
 						<InfoOutlinedIcon sx={{ fontSize: 18, color: 'text.secondary' }} />
-						<Typography sx={{ fontWeight: 700, fontSize: '0.95rem', color: 'text.primary' }}>
+						<Typography sx={{ fontWeight: 700, fontSize: '0.95rem', color: DESK.ink }}>
 							Achievements & Recognition
 						</Typography>
 					</Box>
-					<AppButton
-						label="Add Achievement"
-						startIcon={<AddIcon />}
-						size="small"
-						onClick={onAdd}
-						sx={{ borderRadius: '20px' }}
-					/>
+					<DeskButton label="Add Achievement" kind="primary" size="sm" icon={DESK_ICONS.plus} onClick={onAdd} />
 				</Box>
 
 				{achievements.map((item, idx) => {

@@ -1,17 +1,13 @@
 // src/features/doctor/profile/DoctorProfilePage.tsx
 import { useState, useMemo, useEffect, useCallback } from 'react'
 import { useLocation } from 'react-router-dom'
-import { Box, Container, Grid, CircularProgress, Typography } from '@mui/material'
-import AppProfileSidebar from '../../../components/common/ProfileSidebar/AppProfileSidebar'
-import PersonOutlineIcon from '@mui/icons-material/PersonOutline'
-import WorkOutlineIcon from '@mui/icons-material/WorkOutline'
-import LocalHospitalOutlinedIcon from '@mui/icons-material/LocalHospitalOutlined'
-import EventAvailableOutlinedIcon from '@mui/icons-material/EventAvailableOutlined'
-import FavoriteBorderIcon from '@mui/icons-material/FavoriteBorder'
-import MedicalServicesOutlinedIcon from '@mui/icons-material/MedicalServicesOutlined'
-import EmojiEventsOutlinedIcon from '@mui/icons-material/EmojiEventsOutlined'
-import DesktopWindowsOutlinedIcon from '@mui/icons-material/DesktopWindowsOutlined'
-import SettingsOutlinedIcon from '@mui/icons-material/SettingsOutlined'
+import { Box, CircularProgress, Typography } from '@mui/material'
+import { useNavigate } from 'react-router-dom'
+import ProfileShell, { type ProfileNavGroup } from '../../../components/common/ProfileShell/ProfileShell'
+import ProfileCard, { PhotoCard } from '../../../components/common/ProfileShell/ProfileCard'
+import { PROFILE_ICONS, RAIL_TONES } from '../../../components/common/ProfileShell/profileIcons'
+import { useHomePath } from '../../../hooks/useGoBack'
+import { logout } from '../../auth/authService'
 import DoctorPersonalTab from './components/DoctorPersonalTab'
 import DoctorProfessionalTab from './components/DoctorProfessionalTab'
 import DoctorHospitalsTab from './components/DoctorHospitalsTab'
@@ -27,22 +23,21 @@ import {
 	DoctorProfileProfessional,
 	DoctorAdditionalDetail,
 } from '../../../types/doctor-profile'
-import { customCardStyle } from '../../../styles/commonStyles'
 import { getDoctorProfile, mapDoctorProfileApi, updateAdditionalDetails } from '../doctorService'
 import { useAuth, setAuth } from '../../../hooks/useAuth'
 import { useAvatarChange } from '../../../hooks/useAvatarChange'
 
-const DOCTOR_NAV_ITEMS = [
-	{ id: 'personal', label: 'Personal details', icon: <PersonOutlineIcon fontSize="small" /> },
-	{ id: 'professional', label: 'Professional details', icon: <WorkOutlineIcon fontSize="small" /> },
-	{ id: 'hospitals', label: 'My hospitals', icon: <LocalHospitalOutlinedIcon fontSize="small" /> },
-	{ id: 'availability', label: 'Availability', icon: <EventAvailableOutlinedIcon fontSize="small" /> },
-	{ id: 'additional', label: 'Additional Details', icon: <MedicalServicesOutlinedIcon fontSize="small" /> },
-	{ id: 'achievements', label: 'Achievements', icon: <EmojiEventsOutlinedIcon fontSize="small" /> },
-	{ id: 'favourites', label: 'Favourite doctors', icon: <FavoriteBorderIcon fontSize="small" /> },
-	{ id: 'sessions', label: 'Active Sessions', icon: <DesktopWindowsOutlinedIcon fontSize="small" /> },
-	{ id: 'settings', label: 'Settings', icon: <SettingsOutlinedIcon fontSize="small" /> },
-]
+const TITLES: Record<string, { title: string; sub: string }> = {
+	personal: { title: 'Personal details', sub: 'Shown on your public profile.' },
+	professional: { title: 'Professional details', sub: 'Qualifications, certificates and ID.' },
+	hospitals: { title: 'My hospitals & clinics', sub: 'Where patients can visit you.' },
+	availability: { title: 'Availability', sub: 'Hours are set per clinic.' },
+	additional: { title: 'Additional details', sub: 'Areas of expertise and treatments.' },
+	achievements: { title: 'Achievements', sub: 'Awards, publications and memberships.' },
+	favourites: { title: 'Favourite doctors', sub: 'Doctors you have saved.' },
+	sessions: { title: 'Login & security', sub: 'Devices you are logged in on.' },
+	settings: { title: 'Settings', sub: 'Notifications and account.' },
+}
 
 function calcCompletion(doctor: DoctorProfile): number {
 	const personalFields = Object.entries(doctor.personal)
@@ -60,6 +55,8 @@ function calcCompletion(doctor: DoctorProfile): number {
 
 export default function DoctorProfilePage() {
 	const location = useLocation()
+	const navigate = useNavigate()
+	const homePath = useHomePath()
 	const queryParams = new URLSearchParams(location.search)
 	const tabFromUrl = queryParams.get('tab')
 	const [activeTab, setActiveTab] = useState<string>(tabFromUrl || 'personal')
@@ -213,35 +210,67 @@ export default function DoctorProfilePage() {
 				return <DoctorSettingTab />
 			default:
 				return (
-					<Box sx={{ ...customCardStyle, p: 4, color: 'text.secondary', textAlign: 'center' }}>
-						Coming soon...
-					</Box>
+					<ProfileCard>
+						<Box sx={{ color: 'text.secondary', textAlign: 'center' }}>Coming soon...</Box>
+					</ProfileCard>
 				)
 		}
 	}
 
+	const handleLogout = async () => {
+		await logout()
+		navigate('/login')
+	}
+
+	const tone = (t: readonly [string, string]) => ({ tileBg: t[0], tileInk: t[1] })
+	const groups: ProfileNavGroup[] = [
+		{
+			title: 'YOUR PRACTICE',
+			items: [
+				{ id: 'personal', label: 'Personal details', sub: 'Name, registration & certificate, contact', icon: PROFILE_ICONS.user, ...tone(RAIL_TONES.teal) },
+				{ id: 'professional', label: 'Professional & documents', sub: 'Qualifications, certificates, ID', icon: PROFILE_ICONS.steth, ...tone(RAIL_TONES.lilac) },
+				{ id: 'hospitals', label: 'My hospitals & clinics', sub: `${doctor.hospitals?.length ?? 0} places · fees and consultation rules`, icon: PROFILE_ICONS.hosp, ...tone(RAIL_TONES.blue) },
+				{ id: 'availability', label: 'Availability', sub: 'Hours and date overrides for each clinic', icon: PROFILE_ICONS.cal, ...tone(RAIL_TONES.sand) },
+				{ id: 'additional', label: 'Additional details', sub: 'Expertise and treatments', icon: PROFILE_ICONS.pill, ...tone(RAIL_TONES.peach) },
+				{ id: 'achievements', label: 'Achievements', sub: 'Awards and memberships', icon: PROFILE_ICONS.grad, ...tone(RAIL_TONES.green) },
+				{ id: 'favourites', label: 'Favourite doctors', sub: 'Doctors you have saved', icon: PROFILE_ICONS.heart, ...tone(RAIL_TONES.lilac) },
+			],
+		},
+		{
+			title: 'APP',
+			items: [
+				{ id: 'settings', label: 'Settings', sub: 'Notifications, account', icon: PROFILE_ICONS.gear, ...tone(RAIL_TONES.blue) },
+				{ id: 'sessions', label: 'Login & security', sub: 'Logged-in devices', icon: PROFILE_ICONS.lock, ...tone(RAIL_TONES.green) },
+			],
+		},
+	]
+	const section = TITLES[activeTab] ?? TITLES.personal
+
 	return (
-		<Box sx={{ bgcolor: 'background.default', minHeight: '100vh', py: 4 }}>
-			<Container maxWidth="lg">
-				<Grid container spacing={3}>
-					<Grid size={{ xs: 12, md: 3 }}>
-						<AppProfileSidebar
-							avatar={doctor.personal.avatar}
-							name={doctor.personal.name}
-							subTitle={doctor.specialization}
-							completionPercent={completionPercent}
-							backLabel="Doctor Profile"
-							navItems={DOCTOR_NAV_ITEMS}
-							activeTab={activeTab}
-							onTabChange={setActiveTab}
-							onAvatarChange={handleAvatarChange}
-							avatarBusy={avatarBusy}
-							avatarRequired
-						/>
-					</Grid>
-					<Grid size={{ xs: 12, md: 9 }}>{renderTab()}</Grid>
-				</Grid>
-			</Container>
-		</Box>
+		<ProfileShell
+			identity={{ name: doctor.personal.name, avatar: doctor.personal.avatar, line: doctor.specialization, completion: completionPercent }}
+			groups={groups}
+			activeId={activeTab}
+			onSelect={setActiveTab}
+			onLogout={() => void handleLogout()}
+			onHome={() => navigate(homePath)}
+			crumbs={['My profile', section.title]}
+			title={section.title}
+			subtitle={section.sub}
+		>
+			<Box sx={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
+				{activeTab === 'personal' && (
+					<PhotoCard
+						name={doctor.personal.name}
+						sub={doctor.specialization}
+						avatar={doctor.personal.avatar}
+						busy={avatarBusy}
+						onPick={handleAvatarChange}
+						required
+					/>
+				)}
+				{renderTab()}
+			</Box>
+		</ProfileShell>
 	)
 }
