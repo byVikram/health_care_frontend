@@ -4,17 +4,10 @@
 // OTHER hospitals are passed in too, so a block that overlaps one of them (one clinic at a time) is flagged while it is edited,
 // before the save would refuse it.
 import { useEffect, useRef, useState } from 'react'
-import type { ReactNode } from 'react'
 import { Box, Tooltip } from '@mui/material'
-import {
-	WbSunnyOutlined as MorningIcon,
-	LightModeOutlined as AfternoonIcon,
-	NightsStayOutlined as EveningIcon,
-} from '@mui/icons-material'
 import { toast } from 'react-toastify'
 import DeskButton from '../../../../components/common/Button/DeskButton'
 import DeskIcon from '../../../../components/common/Icon/DeskIcon'
-import StatusPill from '../../../../components/common/StatusPill/StatusPill'
 import ProfileCard, { IconAction } from '../../../../components/common/ProfileShell/ProfileCard'
 import { PROFILE_ICONS } from '../../../../components/common/ProfileShell/profileIcons'
 import { DESK, DESK_ICONS } from '../../../../styles/deskTokens'
@@ -114,13 +107,6 @@ const getWeekDates = (start: Date) => {
 		d.setDate(start.getDate() + i)
 		return d
 	})
-}
-
-// How a session looks: only the icon is decoration.
-const SESSION_ICONS: Record<string, ReactNode> = {
-	morning: <MorningIcon sx={{ fontSize: 16, color: '#FFB020' }} />,
-	afternoon: <AfternoonIcon sx={{ fontSize: 16, color: '#10B981' }} />,
-	evening: <EveningIcon sx={{ fontSize: 16, color: '#6366F1' }} />,
 }
 
 const cloneMode = (mode: WorkingHoursState): WorkingHoursState => ({
@@ -242,6 +228,14 @@ export default function WorkingHoursScheduler({ hospital, others, onSaved }: Wor
 		toast.success(`Applied availability to ${mode === 'weekdays' ? 'all weekdays' : 'all days'}`)
 	}
 
+	/** Clears the selected day's blocks for the selected visit type (saved with Save working hours). */
+	const markNotAvailable = () => {
+		updateMode((current) => ({
+			...current,
+			sections: Object.fromEntries(Object.keys(current.sections).map((key) => [key, []])) as SectionSlots,
+		}))
+	}
+
 	/** Where the next block of a session would start (after the last one), or null when the session is full. */
 	const nextBlockStart = (sessionKey: string, blocks: TimeSlot[]): number | null => {
 		const session = SESSIONS.find((s) => s.key === sessionKey)
@@ -350,13 +344,11 @@ export default function WorkingHoursScheduler({ hospital, others, onSaved }: Wor
 	const selectedBlocks = dayBlocks(selectedDay)
 	const selectedSlotCount = slotsOf(selectedBlocks, selectedWorkingHours.slotDuration)
 
-	const selectStyle = { minWidth: 0, flex: 1 }
-
 	return (
 		<>
 			<ProfileCard
 				title="Weekly hours"
-				sub="Pick a day, set its time blocks, then save. Hours are kept per clinic and per visit type."
+				sub="Pick a day, then add the blocks of time patients can book. Each block is split into slots by the slot length."
 				action={
 					<Box sx={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
 						<AppSegmentedToggle
@@ -387,69 +379,113 @@ export default function WorkingHoursScheduler({ hospital, others, onSaved }: Wor
 					</Box>
 				)}
 
-				{/* Weekday picker */}
-				<Box sx={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-					{weekDates.map((date) => {
-						const isSelected = isSameDay(date, selectedDate)
-						const dayVal = date.getDay()
-						const hasClash = dayClashCount(dayVal) > 0
-						return (
-							<Box
-								key={date.toISOString()}
-								component="button"
-								type="button"
-								onClick={() => setSelectedDate(date)}
-								title={hasClash ? 'This day has hours that clash with another hospital' : undefined}
-								sx={{
-									position: 'relative',
-									height: 38,
-									minWidth: 64,
-									px: '14px',
-									borderRadius: '999px',
-									border: `1px solid ${isSelected ? DESK.primary : DESK.lineStrong}`,
-									bgcolor: isSelected ? DESK.primary : DESK.raised,
-									color: isSelected ? '#fff' : DESK.ink,
-									fontSize: 14,
-									fontWeight: 700,
-									fontFamily: 'inherit',
-									cursor: 'pointer',
-									'&:hover': { borderColor: DESK.primary, bgcolor: isSelected ? DESK.primary : DESK.primaryTint },
-								}}
-							>
-								{DAYS[dayVal]}
-								{hasClash && (
+				{/* Weekday picker, with the copy shortcuts */}
+				<Box sx={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+					<Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', flexWrap: 'wrap' }}>
+						<Box component="span" sx={{ fontSize: 13, fontWeight: 700, color: DESK.muted }}>
+							Select a weekday to edit availability
+						</Box>
+						<Box sx={{ display: 'flex', gap: '18px' }}>
+							{[
+								{ label: 'Copy to weekdays (Mon-Fri)', mode: 'weekdays' as const },
+								{ label: 'Copy to all days', mode: 'all' as const },
+							].map((c) => (
+								<Box
+									key={c.mode}
+									component="button"
+									type="button"
+									onClick={() => handleApplyAvailability(c.mode)}
+									sx={{ p: 0, border: 0, bgcolor: 'transparent', color: DESK.primary, fontFamily: 'inherit', fontSize: 13, fontWeight: 800, cursor: 'pointer', '&:hover': { textDecoration: 'underline' } }}
+								>
+									{c.label}
+								</Box>
+							))}
+						</Box>
+					</Box>
+					<Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(7, minmax(0, 1fr))', gap: '10px' }}>
+						{weekDates.map((date) => {
+							const isSelected = isSameDay(date, selectedDate)
+							const dayVal = date.getDay()
+							const hasClash = dayClashCount(dayVal) > 0
+							const hasHours = dayBlocks(dayVal).length > 0
+							return (
+								<Box
+									key={date.toISOString()}
+									component="button"
+									type="button"
+									aria-pressed={isSelected}
+									onClick={() => setSelectedDate(date)}
+									title={hasClash ? 'This day has hours that clash with another hospital' : undefined}
+									sx={{
+										display: 'flex',
+										flexDirection: 'column',
+										alignItems: 'center',
+										justifyContent: 'center',
+										gap: '2px',
+										height: 64,
+										borderRadius: '12px',
+										border: `1px solid ${isSelected ? DESK.primary : DESK.lineStrong}`,
+										bgcolor: isSelected ? DESK.primary : DESK.raised,
+										color: isSelected ? '#fff' : DESK.ink,
+										fontFamily: 'inherit',
+										cursor: 'pointer',
+										'&:hover': { borderColor: DESK.primary },
+									}}
+								>
+									<Box component="span" sx={{ fontSize: 10, fontWeight: 800, letterSpacing: '0.06em', textTransform: 'uppercase', opacity: isSelected ? 0.85 : 0.65 }}>
+										{DAYS[dayVal]}
+									</Box>
+									<Box component="span" sx={{ fontSize: 17, fontWeight: 800, lineHeight: '20px' }}>
+										{DAYS[dayVal].charAt(0)}
+									</Box>
 									<Box
 										component="span"
-										sx={{ position: 'absolute', top: 5, right: 8, width: 7, height: 7, borderRadius: '50%', bgcolor: DESK.danger }}
+										sx={{
+											width: 5,
+											height: 5,
+											borderRadius: '50%',
+											bgcolor: hasClash ? DESK.danger : hasHours ? (isSelected ? '#fff' : DESK.primary) : 'transparent',
+										}}
 									/>
-								)}
-							</Box>
-						)
-					})}
+								</Box>
+							)
+						})}
+					</Box>
 				</Box>
 
-				<Box sx={{ fontSize: 13, color: DESK.muted }}>
-					<Box component="span" sx={{ fontWeight: 800, color: DESK.ink }}>
-						{DAY_NAMES[selectedDay]}
+				{/* The chosen day in one line, and "Mark as not available" */}
+				<Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', flexWrap: 'wrap', p: '10px 14px', borderRadius: '10px', bgcolor: DESK.primaryTint, fontSize: 13, color: DESK.inkSoft }}>
+					<Box component="span">
+						<Box component="b" sx={{ color: DESK.ink }}>
+							{DAY_NAMES[selectedDay]}
+						</Box>
+						{selectedBlocks.length > 0
+							? ` · ${selectedBlocks.map((b) => `${formatTime(b.start)} – ${formatTime(b.end)}`).join(', ')} · ${selectedSlotCount} slots`
+							: ' · not available'}
 					</Box>
-					{selectedBlocks.length > 0
-						? ` · ${selectedBlocks.length} time ${selectedBlocks.length === 1 ? 'block' : 'blocks'} · ${selectedSlotCount} slots of ${selectedWorkingHours.slotDuration} min`
-						: ' · not available'}
+					{selectedBlocks.length > 0 && (
+						<Box
+							component="button"
+							type="button"
+							onClick={markNotAvailable}
+							sx={{ p: 0, border: 0, bgcolor: 'transparent', color: DESK.danger, fontFamily: 'inherit', fontSize: 13, fontWeight: 800, cursor: 'pointer', '&:hover': { textDecoration: 'underline' } }}
+						>
+							Mark as not available
+						</Box>
+					)}
 				</Box>
 
 				{/* Time blocks by session */}
-				<Box key={selectedAppointmentType} sx={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
+				<Box key={selectedAppointmentType} sx={{ display: 'flex', flexDirection: 'column' }}>
 					{isSwitching ? (
-						<>
-							{SESSIONS.map((session) => (
-								<Box key={session.key}>
-									<AppSkeleton width={150} height={18} sx={{ mb: 1 }} />
-									<AppSkeleton width={240} height={40} />
-								</Box>
-							))}
-						</>
+						SESSIONS.map((session) => (
+							<Box key={session.key} sx={{ py: '14px' }}>
+								<AppSkeleton width={150} height={18} sx={{ mb: 1 }} />
+								<AppSkeleton width={240} height={40} />
+							</Box>
+						))
 					) : (
-						SESSIONS.map((session) => {
+						SESSIONS.map((session, sessionIdx) => {
 							const blocks = selectedWorkingHours.sections[session.key] ?? []
 							// The button stays on screen while the session has fewer than the maximum blocks; it is disabled when the
 							// last block already reaches the end of the session (no room for another).
@@ -459,17 +495,62 @@ export default function WorkingHoursScheduler({ hospital, others, onSaved }: Wor
 							const windowStart = toMinutes(session.start)
 							const windowEnd = toMinutes(session.end)
 
+							const addButton = showAdd ? (
+								<Tooltip title={canAdd ? '' : 'Shorten the last block to add another one'}>
+									<Box component="span" sx={{ display: 'inline-flex' }}>
+										<Box
+											component="button"
+											type="button"
+											disabled={!canAdd}
+											onClick={() => addSlot(session.key)}
+											sx={{
+												height: 38,
+												px: '14px',
+												borderRadius: '10px',
+												border: `1px solid ${DESK.lineStrong}`,
+												bgcolor: DESK.raised,
+												color: DESK.primary,
+												fontSize: 14,
+												fontWeight: 700,
+												fontFamily: 'inherit',
+												display: 'inline-flex',
+												alignItems: 'center',
+												gap: '6px',
+												whiteSpace: 'nowrap',
+												cursor: 'pointer',
+												'&:hover:not(:disabled)': { bgcolor: DESK.primaryTint },
+												'&:disabled': { opacity: 0.5, cursor: 'default' },
+											}}
+										>
+											<DeskIcon d={DESK_ICONS.plus} size={15} />
+											Add slot block
+										</Box>
+									</Box>
+								</Tooltip>
+							) : null
+
 							return (
-								<Box key={session.key} sx={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-									<Box sx={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-										{SESSION_ICONS[session.key]}
-										<Box component="span" sx={{ fontSize: 12, fontWeight: 800, letterSpacing: '0.06em', textTransform: 'uppercase', color: DESK.inkSoft }}>
+								<Box
+									key={session.key}
+									sx={{ display: 'flex', flexDirection: 'column', gap: '10px', py: '16px', borderTop: sessionIdx === 0 ? 0 : `1px solid ${DESK.lineSoft}` }}
+								>
+									<Box sx={{ display: 'flex', alignItems: 'baseline', gap: '8px' }}>
+										<Box component="span" sx={{ fontSize: 12, fontWeight: 800, letterSpacing: '0.06em', textTransform: 'uppercase', color: DESK.ink }}>
 											{session.label}
 										</Box>
 										<Box component="span" sx={{ fontSize: 12, color: DESK.faint }}>
-											{formatTime(session.start)} - {formatTime(session.end)}
+											({formatTime(session.start)} – {formatTime(session.end)})
 										</Box>
 									</Box>
+
+									{blocks.length === 0 && (
+										<Box sx={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+											<Box component="span" sx={{ fontSize: 13, color: DESK.muted }}>
+												No hours
+											</Box>
+											{addButton}
+										</Box>
+									)}
 
 									{blocks.map((slot, slotIdx) => {
 										const startChoices = timeOptions(windowStart, windowEnd, step, false).filter(
@@ -480,30 +561,21 @@ export default function WorkingHoursScheduler({ hospital, others, onSaved }: Wor
 										)
 										const clash = describeClashes(slot, selectedDay, selectedAppointmentType)
 										const count = slotsOf([slot], step)
+										const isLast = slotIdx === blocks.length - 1
 
 										return (
 											<Box key={slotIdx}>
-												<Box
-													sx={{
-														display: 'flex',
-														alignItems: 'center',
-														gap: '10px',
-														p: '10px 12px',
-														borderRadius: '12px',
-														border: `1px solid ${clash ? DESK.dangerLine : DESK.lineSoft}`,
-														bgcolor: DESK.primaryTint,
-													}}
-												>
+												<Box sx={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
 													<AppSelect
 														value={slot.start}
 														onChange={(e) => updateSlotTime(session.key, slotIdx, 'start', e.target.value)}
 														size="small"
 														error={Boolean(clash)}
 														options={withCurrent(startChoices, slot.start)}
-														sx={selectStyle}
+														sx={{ width: 150 }}
 													/>
-													<Box component="span" sx={{ color: DESK.faint, fontSize: 13 }}>
-														to
+													<Box component="span" sx={{ display: 'flex', color: DESK.faint }}>
+														<DeskIcon d={DESK_ICONS.refer} size={16} />
 													</Box>
 													<AppSelect
 														value={slot.end}
@@ -511,7 +583,7 @@ export default function WorkingHoursScheduler({ hospital, others, onSaved }: Wor
 														size="small"
 														error={Boolean(clash)}
 														options={withCurrent(endChoices, slot.end)}
-														sx={selectStyle}
+														sx={{ width: 150 }}
 													/>
 													<IconAction
 														icon={PROFILE_ICONS.trash}
@@ -519,9 +591,10 @@ export default function WorkingHoursScheduler({ hospital, others, onSaved }: Wor
 														danger
 														onClick={() => removeSlot(session.key, slotIdx)}
 													/>
-													<Box component="span" sx={{ fontSize: 12, fontWeight: 700, color: DESK.muted, whiteSpace: 'nowrap', minWidth: 56, textAlign: 'right' }}>
+													<Box component="span" sx={{ fontSize: 12, color: DESK.muted, whiteSpace: 'nowrap' }}>
 														{count} slots
 													</Box>
+													{isLast && addButton ? <Box sx={{ ml: 'auto' }}>{addButton}</Box> : null}
 												</Box>
 												{clash && (
 													<Box role="alert" sx={{ mt: '4px', fontSize: 12, color: DESK.danger }}>
@@ -531,40 +604,6 @@ export default function WorkingHoursScheduler({ hospital, others, onSaved }: Wor
 											</Box>
 										)
 									})}
-
-									{showAdd && (
-										<Tooltip title={canAdd ? '' : 'Shorten the last block to add another one'}>
-											<Box component="span" sx={{ display: 'block' }}>
-												<Box
-													component="button"
-													type="button"
-													disabled={!canAdd}
-													onClick={() => addSlot(session.key)}
-													sx={{
-														width: '100%',
-														height: 40,
-														borderRadius: '12px',
-														border: `1.5px dashed ${DESK.field}`,
-														bgcolor: 'transparent',
-														color: DESK.primary,
-														fontSize: 14,
-														fontWeight: 700,
-														fontFamily: 'inherit',
-														display: 'inline-flex',
-														alignItems: 'center',
-														justifyContent: 'center',
-														gap: '6px',
-														cursor: 'pointer',
-														'&:hover:not(:disabled)': { bgcolor: DESK.primaryTint, borderColor: DESK.primary },
-														'&:disabled': { opacity: 0.5, cursor: 'default' },
-													}}
-												>
-													<DeskIcon d={DESK_ICONS.plus} size={15} />
-													Add slot block
-												</Box>
-											</Box>
-										</Tooltip>
-									)}
 								</Box>
 							)
 						})
@@ -580,65 +619,6 @@ export default function WorkingHoursScheduler({ hospital, others, onSaved }: Wor
 
 				<Box sx={{ display: 'flex', justifyContent: 'flex-end', pt: '16px', borderTop: `1px solid ${DESK.lineSoft}` }}>
 					<DeskButton label="Save working hours" kind="primary" loading={isSaving} disabled={clashCount > 0} onClick={handleSave} />
-				</Box>
-			</ProfileCard>
-
-			<ProfileCard
-				span={1}
-				title="Your week at a glance"
-				sub={selectedAppointmentType === 'clinic' ? 'Clinic visit hours' : 'Video call hours'}
-			>
-				<Box sx={{ display: 'flex', flexDirection: 'column' }}>
-					{weekDates.map((date) => {
-						const dayVal = date.getDay()
-						const blocks = dayBlocks(dayVal)
-						const isSelected = isSameDay(date, selectedDate)
-						return (
-							<Box
-								key={dayVal}
-								component="button"
-								type="button"
-								onClick={() => setSelectedDate(date)}
-								sx={{
-									display: 'flex',
-									alignItems: 'center',
-									gap: '12px',
-									p: '10px 8px',
-									border: 0,
-									borderBottom: `1px solid ${DESK.lineSoft}`,
-									bgcolor: isSelected ? DESK.primaryTint : 'transparent',
-									borderRadius: isSelected ? '8px' : 0,
-									fontFamily: 'inherit',
-									textAlign: 'left',
-									cursor: 'pointer',
-									'&:last-of-type': { borderBottom: 0 },
-								}}
-							>
-								<Box component="span" sx={{ width: 40, fontSize: 13, fontWeight: 800, color: DESK.ink }}>
-									{DAYS[dayVal]}
-								</Box>
-								<Box component="span" sx={{ flexGrow: 1, minWidth: 0, fontSize: 13, color: blocks.length ? DESK.inkSoft : DESK.faint }}>
-									{blocks.length
-										? blocks.map((b) => `${formatTime(b.start)} - ${formatTime(b.end)}`).join(', ')
-										: 'Not available'}
-								</Box>
-								{blocks.length > 0 && (
-									<StatusPill tone="ok" label={`${slotsOf(blocks, weeklyAvailability[dayVal][selectedAppointmentType].slotDuration)} slots`} />
-								)}
-							</Box>
-						)
-					})}
-				</Box>
-			</ProfileCard>
-
-			<ProfileCard
-				span={1}
-				title={`Copy ${DAY_NAMES[selectedDay]}'s hours`}
-				sub="Use the selected day as the template for other days. Save working hours to keep the change."
-			>
-				<Box sx={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
-					<DeskButton label="Copy to weekdays (Mon-Fri)" kind="secondary" onClick={() => handleApplyAvailability('weekdays')} />
-					<DeskButton label="Copy to all days" kind="secondary" onClick={() => handleApplyAvailability('all')} />
 				</Box>
 			</ProfileCard>
 		</>

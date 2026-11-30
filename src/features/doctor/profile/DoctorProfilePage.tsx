@@ -14,8 +14,7 @@ import DoctorHospitalsTab from './components/DoctorHospitalsTab'
 import DoctorAvailabilityTab from './components/DoctorAvailabilityTab'
 import DoctorSettingTab from './components/DoctorSettingTab'
 import DoctorFavouritesTab from './components/DoctorFavouritesTab'
-import DoctorAdditionalDetailTab from './components/DoctorAdditionalDetailTab'
-import DoctorAchievementsTab from './components/DoctorAchievementsTab'
+import DoctorAchievementsTab, { type AchievementsFormMode } from './components/DoctorAchievementsTab'
 import SessionsTab from '../../../components/common/SessionsTab/SessionsTab'
 import {
 	DoctorProfile,
@@ -32,8 +31,7 @@ const TITLES: Record<string, { title: string; sub: string }> = {
 	professional: { title: 'Professional details', sub: 'Qualifications, certificates and ID.' },
 	hospitals: { title: 'My hospitals & clinics', sub: 'Where patients can visit you.' },
 	availability: { title: 'Availability', sub: 'Hours are set per clinic.' },
-	additional: { title: 'Additional details', sub: 'Areas of expertise and treatments.' },
-	achievements: { title: 'Achievements', sub: 'Awards, publications and memberships.' },
+	achievements: { title: 'Achievements', sub: 'Awards, research, publications and memberships.' },
 	favourites: { title: 'Favourite doctors', sub: 'Doctors you have saved.' },
 	sessions: { title: 'Login & security', sub: 'Devices you are logged in on.' },
 	settings: { title: 'Settings', sub: 'Notifications and account.' },
@@ -59,7 +57,9 @@ export default function DoctorProfilePage() {
 	const homePath = useHomePath()
 	const queryParams = new URLSearchParams(location.search)
 	const tabFromUrl = queryParams.get('tab')
-	const [activeTab, setActiveTab] = useState<string>(tabFromUrl || 'personal')
+	const [activeTab, setActiveTab] = useState<string>(tabFromUrl === 'additional' ? 'professional' : tabFromUrl || 'personal')
+	const [achievementsForm, setAchievementsForm] = useState<AchievementsFormMode>(null)
+	const [availabilityHospitalId, setAvailabilityHospitalId] = useState<string | undefined>(undefined)
 	const [doctor, setDoctor] = useState<DoctorProfile | null>(null)
 	const [loading, setLoading] = useState(true)
 	const [error, setError] = useState<string | null>(null)
@@ -180,28 +180,36 @@ export default function DoctorProfilePage() {
 						data={doctor.professional}
 						onChange={handleProfessionalChange}
 						onSaveSuccess={fetchProfile}
+						additional={{
+							data: doctor.additionalDetail ?? { treatments: [], areas_of_expertise: [] },
+							onChange: handleAdditionalDetailChange,
+							onSave: handleAdditionalDetailsSave,
+						}}
 					/>
 				)
 			case 'hospitals':
-				return <DoctorHospitalsTab hospitals={doctor.hospitals} onChange={handleHospitalsChange} onRefresh={fetchProfile} />
+				return (
+					<DoctorHospitalsTab
+						hospitals={doctor.hospitals}
+						onChange={handleHospitalsChange}
+						onRefresh={fetchProfile}
+						onSetAvailability={(hospitalId) => {
+							setAvailabilityHospitalId(hospitalId)
+							setActiveTab('availability')
+						}}
+					/>
+				)
 			case 'availability':
 				return (
 					<DoctorAvailabilityTab
 						hospitals={doctor.hospitals}
 						availability={doctor.availability}
 						onChange={handleAvailabilityChange}
-					/>
-				)
-			case 'additional':
-				return (
-					<DoctorAdditionalDetailTab
-						data={doctor.additionalDetail ?? { treatments: [], areas_of_expertise: [] }}
-						onChange={handleAdditionalDetailChange}
-						handleSave={handleAdditionalDetailsSave}
+						initialHospitalId={availabilityHospitalId}
 					/>
 				)
 			case 'achievements':
-				return <DoctorAchievementsTab />
+				return <DoctorAchievementsTab formMode={achievementsForm} onFormModeChange={setAchievementsForm} />
 			case 'favourites':
 				return <DoctorFavouritesTab />
 			case 'sessions':
@@ -231,7 +239,6 @@ export default function DoctorProfilePage() {
 				{ id: 'professional', label: 'Professional & documents', sub: 'Qualifications, certificates, ID', icon: PROFILE_ICONS.steth, ...tone(RAIL_TONES.lilac) },
 				{ id: 'hospitals', label: 'My hospitals & clinics', sub: `${doctor.hospitals?.length ?? 0} places · fees and consultation rules`, icon: PROFILE_ICONS.hosp, ...tone(RAIL_TONES.blue) },
 				{ id: 'availability', label: 'Availability', sub: 'Hours and date overrides for each clinic', icon: PROFILE_ICONS.cal, ...tone(RAIL_TONES.sand) },
-				{ id: 'additional', label: 'Additional details', sub: 'Expertise and treatments', icon: PROFILE_ICONS.pill, ...tone(RAIL_TONES.peach) },
 				{ id: 'achievements', label: 'Achievements', sub: 'Awards and memberships', icon: PROFILE_ICONS.grad, ...tone(RAIL_TONES.green) },
 				{ id: 'favourites', label: 'Favourite doctors', sub: 'Doctors you have saved', icon: PROFILE_ICONS.heart, ...tone(RAIL_TONES.lilac) },
 			],
@@ -245,18 +252,27 @@ export default function DoctorProfilePage() {
 		},
 	]
 	const section = TITLES[activeTab] ?? TITLES.personal
+	const inAchievementForm = activeTab === 'achievements' && achievementsForm !== null
 
 	return (
 		<ProfileShell
 			identity={{ name: doctor.personal.name, avatar: doctor.personal.avatar, line: doctor.specialization, completion: completionPercent }}
 			groups={groups}
 			activeId={activeTab}
-			onSelect={setActiveTab}
+			onSelect={(id) => {
+				setAchievementsForm(null)
+				setActiveTab(id)
+			}}
 			onLogout={() => void handleLogout()}
 			onHome={() => navigate(homePath)}
 			crumbs={['My profile', section.title]}
-			title={section.title}
-			subtitle={section.sub}
+			title={inAchievementForm ? (achievementsForm === 'edit' ? 'Edit achievement' : 'Add new achievement') : section.title}
+			subtitle={
+				inAchievementForm
+					? 'Highlight your awards, certifications, research and publications to build trust with patients and peers.'
+					: section.sub
+			}
+			back={inAchievementForm ? { label: 'Back to achievements', onClick: () => setAchievementsForm(null) } : undefined}
 		>
 			<Box sx={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
 				{activeTab === 'personal' && (

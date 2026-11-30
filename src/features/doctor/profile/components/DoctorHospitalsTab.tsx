@@ -1,29 +1,38 @@
 // src/features/doctor/profile/components/DoctorHospitalsTab.tsx
-import { useState } from 'react'
+//
+// "My hospitals & clinics": a card per place (fees, working hours, Set availability / Edit / Make primary / Remove), the "Add hospital or
+// clinic" tile (the form opens in a window) and the Consultation rules that apply to every place.
+import { useEffect, useState } from 'react'
 import { Box } from '@mui/material'
 import { toast } from 'react-toastify'
 import AppInput from '../../../../components/common/Input/AppInput'
 import AppSelect from '../../../../components/common/Select/AppSelect'
-import type { DoctorHospital } from '../../../../types/doctor-profile'
+import type { DoctorHospital, DoctorHospitalHours } from '../../../../types/doctor-profile'
 import ConfirmModal from '../../../../components/common/Modal/ConfirmModal'
+import { PROFILE_FIELD_SX } from '../../../../components/common/ProfileShell/ProfileShell'
+import DeskDialog from '../../../../components/common/Modal/DeskDialog'
 import StatusPill from '../../../../components/common/StatusPill/StatusPill'
 import ProfileCard, {
 	ProfileGrid,
 	FieldGrid,
 	FieldCell,
 	AddTile,
+	InfoLine,
+	SaveBar,
 } from '../../../../components/common/ProfileShell/ProfileCard'
 import { PROFILE_ICONS } from '../../../../components/common/ProfileShell/profileIcons'
 import DeskIcon from '../../../../components/common/Icon/DeskIcon'
 import DeskButton from '../../../../components/common/Button/DeskButton'
 import { DESK } from '../../../../styles/deskTokens'
-import { createHospital, deleteHospital, updateHospital } from '../../doctorService'
+import { createHospital, deleteHospital, getDoctorHospitalHours, updateHospital } from '../../doctorService'
 
 interface DoctorHospitalsTabProps {
 	hospitals: DoctorHospital[]
 	onChange: (hospitals: DoctorHospital[]) => void
 	/** Reloads the profile from the server (used after the primary hospital was deactivated and the server picked another). */
 	onRefresh?: () => void
+	/** Opens the Availability screen on this clinic. */
+	onSetAvailability?: (hospitalId: string) => void
 }
 
 const EMPTY_FORM = {
@@ -34,8 +43,32 @@ const EMPTY_FORM = {
 	offline_consultation_fee: '',
 }
 
-// Pay Later is on for every hospital for now (its toggle was removed), so every save sends it as true.
-const DEFAULT_ALLOW_PAY_LATER = true
+const FOLLOW_UP_OPTIONS = [
+	{ value: 0, label: 'No free follow-up' },
+	{ value: 3, label: '3 days' },
+	{ value: 5, label: '5 days' },
+	{ value: 7, label: '7 days' },
+	{ value: 10, label: '10 days' },
+	{ value: 15, label: '15 days' },
+]
+
+const RESCHEDULE_OPTIONS = [
+	{ value: 1, label: '1 hour before' },
+	{ value: 2, label: '2 hours before' },
+	{ value: 3, label: '3 hours before' },
+	{ value: 4, label: '4 hours before' },
+	{ value: 6, label: '6 hours before' },
+	{ value: 12, label: '12 hours before' },
+	{ value: 24, label: '24 hours before' },
+]
+
+const PAY_AT_CLINIC_OPTIONS = [
+	{ value: 'yes', label: 'Allowed' },
+	{ value: 'no', label: 'Not allowed' },
+]
+
+const DEFAULT_FOLLOW_UP_DAYS = 7
+const DEFAULT_RESCHEDULE_HOURS = 2
 
 const getSuccessMessage = (response: unknown) => {
 	if (
@@ -59,9 +92,54 @@ const getHospitalAddressText = (hospital: DoctorHospital) => {
 }
 
 const feeText = (hospital: DoctorHospital) =>
-	`Video ₹${hospital.video_consultation_fee ?? 0} · Clinic ₹${hospital.clinic_consultation_fee ?? 0}`
+	`Clinic ₹${hospital.clinic_consultation_fee ?? 0} · Video ₹${hospital.video_consultation_fee ?? 0}`
 
-export default function DoctorHospitalsTab({ hospitals, onChange, onRefresh }: DoctorHospitalsTabProps) {
+const DAY_LABELS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+
+const toMinutes = (time: string) => {
+	const [h, m] = time.split(':')
+	return Number(h) * 60 + Number(m ?? 0)
+}
+
+const clock = (minutes: number) => {
+	const h = Math.floor(minutes / 60)
+	const m = minutes % 60
+	return `${h % 12 === 0 ? 12 : h % 12}${m ? `:${String(m).padStart(2, '0')}` : ''} ${h >= 12 ? 'PM' : 'AM'}`
+}
+
+/** "Mon–Sat · 10 AM – 1 PM" from a clinic's saved weekly hours (both visit types), or '' when none are set. */
+const hoursText = (hours?: DoctorHospitalHours) => {
+	if (!hours) return ''
+	const days = new Set<number>()
+	let earliest = Infinity
+	let latest = -Infinity
+	for (const [day, modes] of Object.entries(hours.availability)) {
+		for (const mode of Object.values(modes)) {
+			for (const blocks of Object.values(mode.sections)) {
+				for (const block of blocks) {
+					days.add(Number(day))
+					earliest = Math.min(earliest, toMinutes(block.start))
+					latest = Math.max(latest, toMinutes(block.end))
+				}
+			}
+		}
+	}
+	if (days.size === 0) return ''
+	// runs of days in a row become "Mon–Fri"
+	const sorted = [...days].sort((a, b) => a - b)
+	const runs: number[][] = []
+	for (const d of sorted) {
+		const last = runs[runs.length - 1]
+		if (last && d === last[last.length - 1] + 1) last.push(d)
+		else runs.push([d])
+	}
+	const dayText = runs
+		.map((run) => (run.length > 2 ? `${DAY_LABELS[run[0]]}–${DAY_LABELS[run[run.length - 1]]}` : run.map((d) => DAY_LABELS[d]).join(', ')))
+		.join(', ')
+	return `${dayText} · ${clock(earliest)} – ${clock(latest)}`
+}
+
+export default function DoctorHospitalsTab({ hospitals, onChange, onRefresh, onSetAvailability }: DoctorHospitalsTabProps) {
 	const [showForm, setShowForm] = useState(false)
 	const [form, setForm] = useState(EMPTY_FORM)
 	const [isSaving, setIsSaving] = useState(false)
@@ -71,14 +149,37 @@ export default function DoctorHospitalsTab({ hospitals, onChange, onRefresh }: D
 	// the hospital a set-primary / deactivate call is running for (blocks a second click)
 	const [busyHospitalId, setBusyHospitalId] = useState<string | null>(null)
 
-	const [followUpDays, setFollowUpDays] = useState(7)
-	const [rescheduleCutoff, setRescheduleCutoff] = useState(2)
+	// the working hours of each clinic, for the "Hours" line of its card
+	const [hours, setHours] = useState<DoctorHospitalHours[]>([])
+	useEffect(() => {
+		const loadHours = async () => {
+			try {
+				setHours(await getDoctorHospitalHours())
+			} catch (err) {
+				console.error('Failed to load the working hours', err)
+			}
+		}
+		void loadHours()
+	}, [])
+
+	// The consultation rules apply to every place: shown from the primary one (or the first) and saved to all.
+	const ruleSource = hospitals.find((h) => h.isPrimary) ?? hospitals[0]
+	const savedRules = {
+		followUp: ruleSource?.free_followup_validity_days ?? DEFAULT_FOLLOW_UP_DAYS,
+		reschedule: ruleSource?.reschedule_allowed_until_hours ?? DEFAULT_RESCHEDULE_HOURS,
+		payLater: ruleSource?.allow_pay_later ?? true,
+	}
+	const [rules, setRules] = useState<typeof savedRules | null>(null)
+	const [isSavingRules, setIsSavingRules] = useState(false)
+	const shownRules = rules ?? savedRules
+	const rulesDirty =
+		shownRules.followUp !== savedRules.followUp ||
+		shownRules.reschedule !== savedRules.reschedule ||
+		shownRules.payLater !== savedRules.payLater
 
 	const resetFormState = () => {
 		setForm(EMPTY_FORM)
 		setEditingHospitalId(null)
-		setFollowUpDays(7)
-		setRescheduleCutoff(2)
 	}
 
 	const handleEdit = (hospitalId: string) => {
@@ -92,9 +193,6 @@ export default function DoctorHospitalsTab({ hospitals, onChange, onRefresh }: D
 			video_consultation_fee: h.video_consultation_fee !== undefined && h.video_consultation_fee !== null ? String(h.video_consultation_fee) : '',
 			offline_consultation_fee: h.clinic_consultation_fee !== undefined && h.clinic_consultation_fee !== null ? String(h.clinic_consultation_fee) : '',
 		})
-
-		setFollowUpDays(h.free_followup_validity_days ?? 7)
-		setRescheduleCutoff(h.reschedule_allowed_until_hours ?? 2)
 
 		setEditingHospitalId(hospitalId)
 		setShowForm(true)
@@ -155,6 +253,10 @@ export default function DoctorHospitalsTab({ hospitals, onChange, onRefresh }: D
 		setIsSaving(true)
 		try {
 			if (editingHospitalId) {
+				const current = hospitals.find((h) => h.id === editingHospitalId)
+				const followUp = current?.free_followup_validity_days ?? shownRules.followUp
+				const reschedule = current?.reschedule_allowed_until_hours ?? shownRules.reschedule
+				const payLater = current?.allow_pay_later ?? shownRules.payLater
 				await updateHospital({
 					hospital_id: editingHospitalId,
 					name: trimmedName,
@@ -162,9 +264,9 @@ export default function DoctorHospitalsTab({ hospitals, onChange, onRefresh }: D
 					phone_number: form.phone_number.trim(),
 					video_consultation_fee: form.video_consultation_fee.trim(),
 					offline_consultation_fee: form.offline_consultation_fee.trim(),
-					free_followup_validity_days: followUpDays,
-					reschedule_allowed_until_hours: rescheduleCutoff,
-					allow_pay_later: DEFAULT_ALLOW_PAY_LATER,
+					free_followup_validity_days: followUp,
+					reschedule_allowed_until_hours: reschedule,
+					allow_pay_later: payLater,
 				})
 				const updatedHospitals = hospitals.map((h) =>
 					h.id === editingHospitalId
@@ -176,15 +278,16 @@ export default function DoctorHospitalsTab({ hospitals, onChange, onRefresh }: D
 							phone_number: form.phone_number.trim(),
 							video_consultation_fee: Number(form.video_consultation_fee.trim()) || 0,
 							clinic_consultation_fee: Number(form.offline_consultation_fee.trim()) || 0,
-							free_followup_validity_days: followUpDays,
-							reschedule_allowed_until_hours: rescheduleCutoff,
-							allow_pay_later: DEFAULT_ALLOW_PAY_LATER,
+							free_followup_validity_days: followUp,
+							reschedule_allowed_until_hours: reschedule,
+							allow_pay_later: payLater,
 						}
 						: h
 				)
 				onChange(updatedHospitals)
 				toast.success('Hospital updated successfully')
 			} else {
+				// a new place starts with the rules that apply to the other places
 				const response = await createHospital({
 					name: trimmedName,
 					phone_number: form.phone_number.trim(),
@@ -193,9 +296,9 @@ export default function DoctorHospitalsTab({ hospitals, onChange, onRefresh }: D
 					video_consultation_fee: form.video_consultation_fee.trim(),
 					offline_consultation_fee: form.offline_consultation_fee.trim(),
 					appointment_rules: {
-						free_followup_validity_days: followUpDays,
-						reschedule_allowed_until_hours: rescheduleCutoff,
-						allow_pay_later: DEFAULT_ALLOW_PAY_LATER,
+						free_followup_validity_days: shownRules.followUp,
+						reschedule_allowed_until_hours: shownRules.reschedule,
+						allow_pay_later: shownRules.payLater,
 					},
 				})
 				const hospitalId = response.data.hospital_id
@@ -208,9 +311,9 @@ export default function DoctorHospitalsTab({ hospitals, onChange, onRefresh }: D
 					phone_number: form.phone_number.trim(),
 					video_consultation_fee: Number(form.video_consultation_fee.trim()) || 0,
 					clinic_consultation_fee: Number(form.offline_consultation_fee.trim()) || 0,
-					free_followup_validity_days: followUpDays,
-					reschedule_allowed_until_hours: rescheduleCutoff,
-					allow_pay_later: DEFAULT_ALLOW_PAY_LATER,
+					free_followup_validity_days: shownRules.followUp,
+					reschedule_allowed_until_hours: shownRules.reschedule,
+					allow_pay_later: shownRules.payLater,
 				}
 				onChange([...hospitals, newHospital])
 				toast.success(getSuccessMessage(response))
@@ -226,6 +329,35 @@ export default function DoctorHospitalsTab({ hospitals, onChange, onRefresh }: D
 		}
 	}
 
+	// Saves the consultation rules to every place (one update per hospital).
+	const handleSaveRules = async () => {
+		setIsSavingRules(true)
+		try {
+			for (const h of hospitals) {
+				await updateHospital({
+					hospital_id: h.id,
+					free_followup_validity_days: shownRules.followUp,
+					reschedule_allowed_until_hours: shownRules.reschedule,
+					allow_pay_later: shownRules.payLater,
+				})
+			}
+			onChange(
+				hospitals.map((h) => ({
+					...h,
+					free_followup_validity_days: shownRules.followUp,
+					reschedule_allowed_until_hours: shownRules.reschedule,
+					allow_pay_later: shownRules.payLater,
+				}))
+			)
+			setRules(null)
+			toast.success('Consultation rules saved')
+		} catch {
+			// the shared API client already shows the server's reason
+		} finally {
+			setIsSavingRules(false)
+		}
+	}
+
 	const handleCancelForm = () => {
 		setShowForm(false)
 		resetFormState()
@@ -236,136 +368,16 @@ export default function DoctorHospitalsTab({ hospitals, onChange, onRefresh }: D
 		setShowForm(true)
 	}
 
-	if (showForm) {
-		return (
-			<ProfileGrid>
-				<ProfileCard
-					title={editingHospitalId ? 'Edit hospital details' : 'Add hospital or clinic'}
-					sub="Location, consultation fees and patient booking rules. Set working hours in the Availability tab."
-					action={
-						<DeskButton
-							label="Back to clinic list"
-							kind="secondary"
-							size="md"
-							icon={PROFILE_ICONS.chevL}
-							fullWidth={false}
-							onClick={handleCancelForm}
-						/>
-					}
-				>
-					<FieldGrid>
-						<FieldCell>
-							<AppInput
-								label="Hospital name *"
-								value={form.name}
-								placeholder="e.g. Arogya Clinic"
-								onChange={(e) => setForm((prev) => ({ ...prev, name: e.target.value }))}
-							/>
-						</FieldCell>
-						<FieldCell>
-							<AppInput
-								label="Phone number"
-								value={form.phone_number}
-								placeholder="+91 00000 00000"
-								onChange={(e) => setForm((prev) => ({ ...prev, phone_number: e.target.value }))}
-							/>
-						</FieldCell>
-						<FieldCell full>
-							<AppInput
-								label="Full address *"
-								value={form.fullAddress}
-								placeholder="Enter complete hospital address..."
-								multiline
-								rows={2}
-								onChange={(e) => setForm((prev) => ({ ...prev, fullAddress: e.target.value }))}
-							/>
-						</FieldCell>
-						<FieldCell>
-							<AppInput
-								label="Video consultation fee"
-								value={form.video_consultation_fee}
-								placeholder="e.g. 500"
-								onChange={(e) => setForm((prev) => ({ ...prev, video_consultation_fee: e.target.value }))}
-							/>
-						</FieldCell>
-						<FieldCell>
-							<AppInput
-								label="Clinic consultation fee"
-								value={form.offline_consultation_fee}
-								placeholder="e.g. 500"
-								onChange={(e) => setForm((prev) => ({ ...prev, offline_consultation_fee: e.target.value }))}
-							/>
-						</FieldCell>
-					</FieldGrid>
-				</ProfileCard>
-
-				<ProfileCard title="Consultation rules" sub="Free follow-up and rescheduling for this clinic.">
-					<FieldGrid>
-						<FieldCell>
-							<AppSelect
-								label="Free follow-up window"
-								value={followUpDays}
-								onChange={(e) => setFollowUpDays(Number(e.target.value))}
-								options={[
-									{ value: 0, label: 'No Follow-up' },
-									{ value: 3, label: '3 Days' },
-									{ value: 5, label: '5 Days' },
-									{ value: 7, label: '7 Days' },
-									{ value: 10, label: '10 Days' },
-									{ value: 15, label: '15 Days' },
-								]}
-							/>
-						</FieldCell>
-						<FieldCell>
-							<AppSelect
-								label="Patients can reschedule until"
-								value={rescheduleCutoff}
-								onChange={(e) => setRescheduleCutoff(Number(e.target.value))}
-								options={[
-									{ value: 1, label: '1 Hour' },
-									{ value: 2, label: '2 Hours' },
-									{ value: 3, label: '3 Hours' },
-									{ value: 4, label: '4 Hours' },
-									{ value: 6, label: '6 Hours' },
-									{ value: 12, label: '12 Hours' },
-									{ value: 24, label: '1 Day' },
-								]}
-							/>
-						</FieldCell>
-					</FieldGrid>
-					{/* Cancel / Save the hospital's details. The weekly working hours are set in the Availability tab. */}
-					<Box
-						sx={{
-							display: 'flex',
-							alignItems: 'center',
-							justifyContent: 'space-between',
-							gap: '12px',
-							pt: '16px',
-							borderTop: `1px solid ${DESK.lineSoft}`,
-						}}
-					>
-						<Box component="span" sx={{ fontSize: 13, color: DESK.muted }}>
-							* fields are required
-						</Box>
-						<Box sx={{ display: 'flex', gap: '8px' }}>
-							<DeskButton label="Cancel" kind="secondary" onClick={handleCancelForm} />
-							<DeskButton label="Save" kind="primary" loading={isSaving} onClick={() => void handleSave()} />
-						</Box>
-					</Box>
-				</ProfileCard>
-			</ProfileGrid>
-		)
-	}
-
 	return (
 		<>
 			<ProfileGrid>
 				{hospitals.map((hospital) => {
 					const addressText = getHospitalAddressText(hospital)
 					const busy = busyHospitalId === hospital.id
+					const clinicHours = hoursText(hours.find((x) => x.hospitalId === hospital.id))
 
 					return (
-						<ProfileCard key={hospital.id} span={1} accent={hospital.isPrimary}>
+						<ProfileCard key={hospital.id} span={1}>
 							<Box sx={{ display: 'flex', gap: '14px', alignItems: 'flex-start' }}>
 								<Box
 									sx={{
@@ -383,33 +395,34 @@ export default function DoctorHospitalsTab({ hospitals, onChange, onRefresh }: D
 									<DeskIcon d={PROFILE_ICONS.hosp} size={20} />
 								</Box>
 								<Box sx={{ flex: 1, minWidth: 0 }}>
-									<Box sx={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-										<Box sx={{ fontSize: 15, fontWeight: 800 }}>{hospital.name}</Box>
-										{hospital.isPrimary && (
+									<Box sx={{ fontSize: 16, fontWeight: 800, overflowWrap: 'anywhere' }}>{hospital.name}</Box>
+									{hospital.isPrimary && (
+										<Box sx={{ mt: '4px' }}>
 											<StatusPill tone="ok" label="Primary" />
-										)}
-									</Box>
-									{addressText && (
-										<Box sx={{ fontSize: 13, color: DESK.muted, mt: '2px', overflowWrap: 'anywhere' }}>
-											{addressText}
 										</Box>
 									)}
-									{hospital.phone_number && (
-										<Box sx={{ fontSize: 13, color: DESK.muted }}>{hospital.phone_number}</Box>
+									{addressText && (
+										<Box sx={{ fontSize: 13, color: DESK.muted, mt: '4px', overflowWrap: 'anywhere' }}>{addressText}</Box>
 									)}
 								</Box>
 							</Box>
-							<Box sx={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: 13, color: DESK.inkSoft }}>
-								<DeskIcon d={PROFILE_ICONS.file} size={14} />
-								<Box component="span">
-									Fees: <strong>{feeText(hospital)}</strong>
-								</Box>
+							<Box sx={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+								<InfoLine label="Fees" value={feeText(hospital)} />
+								<InfoLine label="Hours" value={clinicHours || 'Not set yet'} />
 							</Box>
 							<Box sx={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+								<DeskButton
+									label="Set availability"
+									kind="primary"
+									size="md"
+									fullWidth={false}
+									onClick={() => onSetAvailability?.(hospital.id)}
+								/>
+								<DeskButton label="Edit" kind="secondary" size="md" fullWidth={false} onClick={() => handleEdit(hospital.id)} />
 								{!hospital.isPrimary && (
 									<DeskButton
-										label="Set as primary"
-										kind="primary"
+										label="Make primary"
+										kind="secondary"
 										size="md"
 										fullWidth={false}
 										loading={busy}
@@ -418,18 +431,9 @@ export default function DoctorHospitalsTab({ hospitals, onChange, onRefresh }: D
 									/>
 								)}
 								<DeskButton
-									label="Edit"
-									kind="secondary"
-									size="md"
-									icon={PROFILE_ICONS.edit}
-									fullWidth={false}
-									onClick={() => handleEdit(hospital.id)}
-								/>
-								<DeskButton
 									label="Remove"
 									kind="danger"
 									size="md"
-									icon={PROFILE_ICONS.trash}
 									fullWidth={false}
 									onClick={() => handleAskDeactivate(hospital.id)}
 								/>
@@ -440,9 +444,109 @@ export default function DoctorHospitalsTab({ hospitals, onChange, onRefresh }: D
 
 				<AddTile
 					label={hospitals.length === 0 ? 'Register your first clinic or hospital' : 'Add hospital or clinic'}
+					sub="We check new places before patients can book them"
+					minHeight={200}
 					onClick={handleAdd}
 				/>
+
+				{hospitals.length > 0 && (
+					<ProfileCard title="Consultation rules" sub="Apply to all your places.">
+						<FieldGrid>
+							<FieldCell>
+								<AppSelect
+									label="Free follow-up within"
+									value={shownRules.followUp}
+									onChange={(e) => setRules({ ...shownRules, followUp: Number(e.target.value) })}
+									options={FOLLOW_UP_OPTIONS}
+								/>
+								<Box sx={{ mt: '6px', fontSize: 12, color: DESK.muted }}>Patients can revisit free of charge in this window</Box>
+							</FieldCell>
+							<FieldCell>
+								<AppSelect
+									label="Patients can reschedule until"
+									value={shownRules.reschedule}
+									onChange={(e) => setRules({ ...shownRules, reschedule: Number(e.target.value) })}
+									options={RESCHEDULE_OPTIONS}
+								/>
+								<Box sx={{ mt: '6px', fontSize: 12, color: DESK.muted }}>Latest time before the visit to change the slot</Box>
+							</FieldCell>
+							<FieldCell>
+								<AppSelect
+									label="Pay at clinic"
+									value={shownRules.payLater ? 'yes' : 'no'}
+									onChange={(e) => setRules({ ...shownRules, payLater: e.target.value === 'yes' })}
+									options={PAY_AT_CLINIC_OPTIONS}
+								/>
+								<Box sx={{ mt: '6px', fontSize: 12, color: DESK.muted }}>Let patients book now and pay at the visit</Box>
+							</FieldCell>
+						</FieldGrid>
+						<SaveBar
+							dirty={rulesDirty}
+							saving={isSavingRules}
+							onSave={() => void handleSaveRules()}
+							onDiscard={() => setRules(null)}
+						/>
+					</ProfileCard>
+				)}
 			</ProfileGrid>
+
+			<DeskDialog
+				open={showForm}
+				title={editingHospitalId ? 'Edit hospital or clinic' : 'Add hospital or clinic'}
+				sub="Location and consultation fees. Set working hours with Set availability."
+				okLabel={editingHospitalId ? 'Save' : 'Add'}
+				busy={isSaving}
+				width={560}
+				onClose={handleCancelForm}
+				onOk={() => void handleSave()}
+			>
+				<Box sx={PROFILE_FIELD_SX}>
+				<FieldGrid>
+					<FieldCell>
+						<AppInput
+							label="Hospital name *"
+							value={form.name}
+							placeholder="e.g. Arogya Clinic"
+							onChange={(e) => setForm((prev) => ({ ...prev, name: e.target.value }))}
+						/>
+					</FieldCell>
+					<FieldCell>
+						<AppInput
+							label="Phone number"
+							value={form.phone_number}
+							placeholder="+91 00000 00000"
+							onChange={(e) => setForm((prev) => ({ ...prev, phone_number: e.target.value }))}
+						/>
+					</FieldCell>
+					<FieldCell full>
+						<AppInput
+							label="Full address *"
+							value={form.fullAddress}
+							placeholder="Enter complete hospital address..."
+							multiline
+							rows={2}
+							onChange={(e) => setForm((prev) => ({ ...prev, fullAddress: e.target.value }))}
+						/>
+					</FieldCell>
+					<FieldCell>
+						<AppInput
+							label="Clinic consultation fee"
+							value={form.offline_consultation_fee}
+							placeholder="e.g. 800"
+							onChange={(e) => setForm((prev) => ({ ...prev, offline_consultation_fee: e.target.value }))}
+						/>
+					</FieldCell>
+					<FieldCell>
+						<AppInput
+							label="Video consultation fee"
+							value={form.video_consultation_fee}
+							placeholder="e.g. 600"
+							onChange={(e) => setForm((prev) => ({ ...prev, video_consultation_fee: e.target.value }))}
+						/>
+					</FieldCell>
+				</FieldGrid>
+				</Box>
+			</DeskDialog>
 
 			<ConfirmModal
 				open={Boolean(hospitalToDeactivate)}

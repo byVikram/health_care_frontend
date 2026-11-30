@@ -2,12 +2,10 @@
 import { Box } from '@mui/material'
 import { toast } from 'react-toastify'
 import DeskButton from '../../../../components/common/Button/DeskButton'
-import DeskIcon from '../../../../components/common/Icon/DeskIcon'
-import ProfileCard, { ProfileGrid } from '../../../../components/common/ProfileShell/ProfileCard'
-import { DESK, DESK_ICONS, DESK_TILES } from '../../../../styles/deskTokens'
+	import ProfileCard, { ProfileGrid } from '../../../../components/common/ProfileShell/ProfileCard'
+import { DESK } from '../../../../styles/deskTokens'
 import AppSkeleton from '../../../../components/common/Skeleton/AppSkeleton'
-import AppSegmentedToggle, { type SegmentedToggleOption } from '../../../../components/common/Switch/AppSegmentedToggle'
-import DateSlotPicker, { SlotGroup, TimeSlot } from '../../../../components/common/DateSlotPicker/DateSlotPicker'
+	import DateSlotPicker, { SlotGroup, TimeSlot } from '../../../../components/common/DateSlotPicker/DateSlotPicker'
 import { DoctorHospital, DoctorAvailability, DoctorHospitalHours } from '../../../../types/doctor-profile'
 import { BOOKING_WINDOW_DAYS } from '../../../../constants/constants'
 import {
@@ -18,11 +16,15 @@ import {
 	SlotOverrideBatchPayload,
 } from '../../doctorService'
 import WorkingHoursScheduler from './WorkingHoursScheduler'
+import AvailabilityGlance from './AvailabilityGlance'
+import AvailabilityTimeOff from './AvailabilityTimeOff'
 
 interface DoctorAvailabilityTabProps {
 	hospitals: DoctorHospital[]
 	availability: DoctorAvailability
 	onChange: (availability: DoctorAvailability) => void
+	/** The clinic to open on (from "Set availability" on the hospitals screen). */
+	initialHospitalId?: string
 }
 
 type UnselectedSlotsByDate = Record<string, string[]>
@@ -37,13 +39,10 @@ const EMPTY_MODE_SLOTS: Record<AvailabilityMode, SlotGroup[]> = { clinic: [], vi
 
 type AvailabilityView = 'hours' | 'dates'
 
-// The two views of this tab. 'hours' is where a doctor lands.
-const AVAILABILITY_VIEWS: SegmentedToggleOption<AvailabilityView>[] = [
-	{ value: 'hours', label: 'Working Hours' },
-	{ value: 'dates', label: 'Select Follow Up Date' },
-]
+/** A colour square per clinic (the same colours as the week-at-a-glance legend). */
+const CLINIC_COLOURS = [DESK.primary, DESK.info, DESK.lilac, DESK.warning, '#A0306B']
 
-const normalizeAvailabilityByMode = (payload: unknown): Record<AvailabilityMode, SlotGroup[]> => {
+	const normalizeAvailabilityByMode = (payload: unknown): Record<AvailabilityMode, SlotGroup[]> => {
 	const data = Array.isArray(payload)
 		? payload
 		: payload && typeof payload === 'object' && Array.isArray((payload as { data?: unknown[] }).data)
@@ -71,9 +70,10 @@ export default function DoctorAvailabilityTab({
 	hospitals,
 	availability,
 	onChange,
+	initialHospitalId,
 }: DoctorAvailabilityTabProps) {
 	const [selectedHospitalId, setSelectedHospitalId] = useState<string>(
-		hospitals.find((h) => h.isPrimary)?.id ?? hospitals[0]?.id ?? ''
+		hospitals.find((h) => h.id === initialHospitalId)?.id ?? hospitals.find((h) => h.isPrimary)?.id ?? hospitals[0]?.id ?? ''
 	)
 	const [selectedDate, setSelectedDate] = useState<Date>(new Date())
 	const [availableSlotGroups, setAvailableSlotGroups] = useState<SlotGroup[]>([])
@@ -85,6 +85,7 @@ export default function DoctorAvailabilityTab({
 	const [selectedAppointmentType, setSelectedAppointmentType] = useState<'clinic' | 'video'>('clinic')
 	const [toggleRefreshing, setToggleRefreshing] = useState(false)
 	const [activeView, setActiveView] = useState<AvailabilityView>('hours')
+const [overridesVersion, setOverridesVersion] = useState(0)
 	// First API of this tab: the doctor's hospitals with the weekly working hours of each (GET /api/doctors/hospitals)
 	const [hospitalHours, setHospitalHours] = useState<DoctorHospitalHours[] | null>(null)
 	const [hoursLoading, setHoursLoading] = useState(true)
@@ -349,6 +350,7 @@ export default function DoctorAvailabilityTab({
 			}
 
 			setPendingOverrides([])
+			setOverridesVersion((v) => v + 1)
 			toast.success(backendMessage || pendingSaveToast || 'Saved successfully')
 			await fetchAvailability()
 			setPendingSaveToast(null)
@@ -364,16 +366,21 @@ export default function DoctorAvailabilityTab({
 		if (!hours) return ''
 		let blocks = 0
 		const days = new Set<string>()
+		const lengths = new Set<number>()
 		for (const [day, modes] of Object.entries(hours.availability)) {
 			for (const mode of Object.values(modes)) {
 				for (const list of Object.values(mode.sections)) {
-					if (list.length > 0) days.add(day)
+					if (list.length > 0) {
+						days.add(day)
+						lengths.add(mode.slotDuration)
+					}
 					blocks += list.length
 				}
 			}
 		}
 		if (blocks === 0) return 'No hours set'
-		return `${days.size} ${days.size === 1 ? 'day' : 'days'} a week · ${blocks} ${blocks === 1 ? 'block' : 'blocks'}`
+		const slot = lengths.size === 1 ? `${[...lengths][0]} min slots` : 'mixed slot lengths'
+		return `${days.size} ${days.size === 1 ? 'day' : 'days'} a week · ${slot}`
 	}
 
 	return (
@@ -388,49 +395,40 @@ export default function DoctorAvailabilityTab({
 					sx={{
 						gridColumn: 'span 2',
 						display: 'grid',
-						gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'repeat(auto-fill, minmax(260px, 1fr))' },
+						gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'repeat(auto-fit, minmax(240px, 1fr))' },
 						gap: '12px',
 					}}
 				>
 					{hospitals.map((h, index) => {
 						const selected = h.id === selectedHospitalId
-						const tile = index % 2 === 0 ? DESK_TILES.clinic : DESK_TILES.clinicAlt
 						return (
 							<Box
 								key={h.id}
 								component="button"
 								type="button"
 								aria-pressed={selected}
-								onClick={() => setSelectedHospitalId(h.id)}
+								onClick={() => {
+									setSelectedHospitalId(h.id)
+									setActiveView('hours')
+								}}
 								sx={{
 									display: 'flex',
 									alignItems: 'center',
-									gap: '12px',
-									p: '14px 16px',
+									gap: '10px',
+									p: '12px 16px',
 									textAlign: 'left',
 									fontFamily: 'inherit',
 									bgcolor: DESK.raised,
 									border: `${selected ? 2 : 1}px solid ${selected ? DESK.primary : DESK.line}`,
-									borderRadius: '16px',
+									borderRadius: '14px',
 									cursor: 'pointer',
 									minWidth: 0,
 								}}
 							>
 								<Box
-									sx={{
-										width: 40,
-										height: 40,
-										flexShrink: 0,
-										borderRadius: '12px',
-										bgcolor: tile.bg,
-										color: tile.ink,
-										display: 'flex',
-										alignItems: 'center',
-										justifyContent: 'center',
-									}}
-								>
-									<DeskIcon d={DESK_ICONS.clinic} size={20} />
-								</Box>
+									component="span"
+									sx={{ width: 10, height: 10, flexShrink: 0, borderRadius: '3px', bgcolor: CLINIC_COLOURS[index % CLINIC_COLOURS.length] }}
+								/>
 								<Box sx={{ minWidth: 0 }}>
 									<Box sx={{ fontSize: 14, fontWeight: 800, color: DESK.ink, overflowWrap: 'anywhere' }}>{h.name}</Box>
 									<Box sx={{ fontSize: 12, color: DESK.muted }}>
@@ -447,16 +445,6 @@ export default function DoctorAvailabilityTab({
 			    only hidden, so unsaved edits in one survive a switch to the other. */}
 			{selectedHospital && (
 				<>
-					<Box sx={{ gridColumn: 'span 2', display: 'flex' }}>
-						<AppSegmentedToggle
-							value={activeView}
-							onChange={setActiveView}
-							options={AVAILABILITY_VIEWS}
-							fullWidth={false}
-							equalWidth
-						/>
-					</Box>
-
 					{/* Weekly working hours of the chosen hospital (the scheduler renders its own cards into the grid) */}
 					<Box sx={{ display: activeView === 'hours' ? 'contents' : 'none' }}>
 						{hoursLoading ? (
@@ -482,12 +470,27 @@ export default function DoctorAvailabilityTab({
 						)}
 					</Box>
 
+					{activeView === 'hours' && hospitalHours && (
+						<AvailabilityGlance
+							clinics={hospitals.map((h) => ({ id: h.id, name: h.name, hours: hospitalHours.find((x) => x.hospitalId === h.id) }))}
+							selectedId={selectedHospitalId}
+						/>
+					)}
+					{activeView === 'hours' && (
+						<AvailabilityTimeOff hospitalId={selectedHospitalId} refreshKey={overridesVersion} onAdd={() => setActiveView('dates')} />
+					)}
+
 					{/* Follow-up date and per-date slots */}
 					<Box sx={{ display: activeView === 'dates' ? 'contents' : 'none' }}>
 						<ProfileCard
 							title="Follow-up date and slots"
 							sub="Block or open single slots on a date."
-							action={<DeskButton label="Today" kind="secondary" size="sm" onClick={() => setSelectedDate(new Date())} />}
+							action={
+								<Box sx={{ display: 'flex', gap: '8px' }}>
+									<DeskButton label="Today" kind="secondary" size="sm" onClick={() => setSelectedDate(new Date())} />
+									<DeskButton label="Back to weekly hours" kind="secondary" size="sm" onClick={() => setActiveView('hours')} />
+								</Box>
+							}
 						>
 							<DateSlotPicker
 								multiSelect

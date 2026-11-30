@@ -109,6 +109,8 @@ export default function DoctorPersonalTab({ data, onChange, onSaveSuccess }: Doc
 						<AppDatePicker
 							label="Date of birth"
 							labelPosition="top"
+							format="DD/MM/YYYY"
+							valueFormat="DD/MM/YYYY"
 							value={data.dateOfBirth}
 							onChange={(val) => onChange({ dateOfBirth: val ?? '' })}
 							disableFuture

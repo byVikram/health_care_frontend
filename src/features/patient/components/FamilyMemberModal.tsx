@@ -28,6 +28,7 @@ import AppInput from '../../../components/common/Input/AppInput'
 import AppSelect from '../../../components/common/Select/AppSelect'
 import AppMultiSelect from '../../../components/common/Select/AppMultiSelect'
 import AppDatePicker from '../../../components/common/DatePicker/AppDatePicker'
+import ViewDocumentButton from '../../../components/common/ViewDocumentButton/ViewDocumentButton'
 import AppButton from '../../../components/common/Button/AppButton'
 import AppSkeleton from '../../../components/common/Skeleton/AppSkeleton'
 import ConfirmModal from '../../../components/common/Modal/ConfirmModal'
@@ -641,6 +642,8 @@ export default function FamilyMemberModal({ open, memberId, onClose }: Props) {
 										Date of birth
 									</Typography>
 									<AppDatePicker
+										format="DD/MM/YYYY"
+										valueFormat="DD/MM/YYYY"
 										value={values.dob}
 										onChange={(val) => set('dob', val ?? '')}
 										disableFuture
@@ -858,13 +861,16 @@ export default function FamilyMemberModal({ open, memberId, onClose }: Props) {
 										if (file) void pickDocument(file)
 									}}
 								/>
-								<AppButton
-									label={idDocument || pendingDocument ? 'Replace' : 'Upload'}
-									variant="outlined"
-									loading={documentBusy}
-									disabled={busy || loading}
-									onClick={() => documentInput.current?.click()}
-								/>
+								<Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+									<ViewDocumentButton file={pendingDocument} url={idDocument?.url} />
+									<AppButton
+										label={idDocument || pendingDocument ? 'Replace' : 'Upload'}
+										variant="outlined"
+										loading={documentBusy}
+										disabled={busy || loading}
+										onClick={() => documentInput.current?.click()}
+									/>
+								</Box>
 							</Box>
 
 							{/* Access: only for a member that already exists */}

@@ -1,7 +1,7 @@
 // src/components/common/ProfileShell/ProfileCard.tsx
 //
 // The white cards of the profile screens: a card with a heading row (title, optional green tag, sub line, an action at the end), the
-// "No changes / Save changes" footer, the photo card ("Change photo"), the small tags, the icon buttons of list rows, the info strip
+// "No changes / Save" footer, the photo card ("Change photo"), the small tags, the icon buttons of list rows, the info strip
 // and the label / value lines of the address and family cards.
 import { Box } from '@mui/material'
 import type { ChangeEvent, ReactNode } from 'react'
@@ -86,8 +86,8 @@ export function FieldCell({ full, children }: { full?: boolean; children: ReactN
 	return <Box sx={{ gridColumn: full ? { xs: 'auto', sm: 'span 2' } : 'auto', minWidth: 0 }}>{children}</Box>
 }
 
-/** "No changes" / "Save changes" at the bottom of an editable card. */
-export function SaveBar({ dirty, saving, onSave, onDiscard, label = 'Save changes' }: { dirty: boolean; saving?: boolean; onSave: () => void; onDiscard?: () => void; label?: string }) {
+/** "No changes" / "Save" at the bottom of an editable card. */
+export function SaveBar({ dirty, saving, onSave, onDiscard, label = 'Save' }: { dirty: boolean; saving?: boolean; onSave: () => void; onDiscard?: () => void; label?: string }) {
 	return (
 		<Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', pt: '16px', borderTop: `1px solid ${DESK.lineSoft}` }}>
 			<Box component="span" sx={{ fontSize: 13, color: dirty ? DESK.warning : DESK.muted, fontWeight: dirty ? 700 : 500 }}>

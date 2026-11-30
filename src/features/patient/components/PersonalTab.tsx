@@ -73,7 +73,8 @@ export default function PersonalTab({ data, onChange, handleSave }: PersonalTabP
 						<AppDatePicker
 							label="Date of birth"
 							labelPosition="top"
-							format="YYYY-MM-DD"
+							format="DD/MM/YYYY"
+							valueFormat="YYYY-MM-DD"
 							value={data.date_of_birth}
 							disableFuture
 							onChange={(val) => onChange({ date_of_birth: val ?? '' })}
