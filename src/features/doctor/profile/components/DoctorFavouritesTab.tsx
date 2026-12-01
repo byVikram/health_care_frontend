@@ -1,4 +1,4 @@
-﻿// src/features/doctor/profile/components/DoctorFavouritesTab.tsx
+// src/features/doctor/profile/components/DoctorFavouritesTab.tsx
 import { useState, useEffect, useRef, useCallback } from 'react'
 import {
 	Box,
@@ -14,7 +14,7 @@ import {
 	DialogTitle,
 } from '@mui/material'
 import SearchIcon from '@mui/icons-material/Search'
-	import BookmarkIcon from '@mui/icons-material/Bookmark'
+import BookmarkIcon from '@mui/icons-material/Bookmark'
 import BookmarkBorderIcon from '@mui/icons-material/BookmarkBorder'
 import WorkOutlineIcon from '@mui/icons-material/WorkOutline'
 import LocationOnOutlinedIcon from '@mui/icons-material/LocationOnOutlined'
@@ -392,7 +392,7 @@ export function FavouriteDoctorsList({
 									toggling={togglingIds.has(doc.id)}
 									onToggle={onToggle}
 									onShare={onShare}
-								onOpen={onOpen}
+									onOpen={onOpen}
 								/>
 							))}
 						</Box>
@@ -471,7 +471,7 @@ export function FavouriteDoctorsList({
 										toggling={togglingIds.has(doc.id)}
 										onToggle={onToggle}
 										onShare={onShare}
-									onOpen={onOpen}
+										onOpen={onOpen}
 									/>
 								))}
 							</Box>

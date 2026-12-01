@@ -113,15 +113,13 @@ const clock = (minutes: number) => {
 const hoursText = (hours?: DoctorHospitalHours) => {
 	if (!hours) return ''
 	const days = new Set<number>()
-	let earliest = Infinity
-	let latest = -Infinity
+	const windows: { start: number; end: number }[] = []
 	for (const [day, modes] of Object.entries(hours.availability)) {
 		for (const mode of Object.values(modes)) {
 			for (const blocks of Object.values(mode.sections)) {
 				for (const block of blocks) {
 					days.add(Number(day))
-					earliest = Math.min(earliest, toMinutes(block.start))
-					latest = Math.max(latest, toMinutes(block.end))
+					windows.push({ start: toMinutes(block.start), end: toMinutes(block.end) })
 				}
 			}
 		}
@@ -138,7 +136,18 @@ const hoursText = (hours?: DoctorHospitalHours) => {
 	const dayText = runs
 		.map((run) => (run.length > 2 ? `${DAY_LABELS[run[0]]}–${DAY_LABELS[run[run.length - 1]]}` : run.map((d) => DAY_LABELS[d]).join(', ')))
 		.join(', ')
-	return `${dayText} · ${clock(earliest)} – ${clock(latest)}`
+	// the times of the blocks as they are (10 AM – 1 PM, 4 – 5 PM), not one span that hides the gap; a long list becomes one span
+	const merged: { start: number; end: number }[] = []
+	for (const w of windows.sort((a, b) => a.start - b.start)) {
+		const last = merged[merged.length - 1]
+		if (last && w.start <= last.end) last.end = Math.max(last.end, w.end)
+		else merged.push({ ...w })
+	}
+	const timeText =
+		merged.length <= 3
+			? merged.map((w) => `${clock(w.start)} – ${clock(w.end)}`).join(', ')
+			: `${clock(merged[0].start)} – ${clock(merged[merged.length - 1].end)}`
+	return `${dayText} · ${timeText}`
 }
 
 export default function DoctorHospitalsTab({ hospitals, onChange, onRefresh, onSetAvailability }: DoctorHospitalsTabProps) {
@@ -337,27 +346,32 @@ export default function DoctorHospitalsTab({ hospitals, onChange, onRefresh, onS
 	// Saves the consultation rules to every place (one update per hospital).
 	const handleSaveRules = async () => {
 		setIsSavingRules(true)
+		const applied = new Set<string>()
+		const withRules = (h: DoctorHospital): DoctorHospital => ({
+			...h,
+			free_followup_validity_days: shownRules.followUp,
+			reschedule_allowed_until_hours: shownRules.reschedule,
+			allow_pay_later: shownRules.payLater,
+		})
 		try {
-			for (const h of hospitals) {
+			// the place the rules are shown from goes last: if a save fails half way, the rules still differ from what is shown
+			// and can be saved again
+			const order = [...hospitals.filter((h) => h.id !== ruleSource?.id), ...hospitals.filter((h) => h.id === ruleSource?.id)]
+			for (const h of order) {
 				await updateHospital({
 					hospital_id: h.id,
 					free_followup_validity_days: shownRules.followUp,
 					reschedule_allowed_until_hours: shownRules.reschedule,
 					allow_pay_later: shownRules.payLater,
 				})
+				applied.add(h.id)
 			}
-			onChange(
-				hospitals.map((h) => ({
-					...h,
-					free_followup_validity_days: shownRules.followUp,
-					reschedule_allowed_until_hours: shownRules.reschedule,
-					allow_pay_later: shownRules.payLater,
-				}))
-			)
+			onChange(hospitals.map(withRules))
 			setRules(null)
 			toast.success('Consultation rules saved')
 		} catch {
-			// the shared API client already shows the server's reason
+			// the shared API client already shows the server's reason; the places that did take the rules show them
+			if (applied.size > 0) onChange(hospitals.map((h) => (applied.has(h.id) ? withRules(h) : h)))
 		} finally {
 			setIsSavingRules(false)
 		}

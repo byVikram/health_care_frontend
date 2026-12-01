@@ -266,15 +266,32 @@ export default function DoctorProfessionalTab({ data, onChange, onSaveSuccess, a
 		setEditing(null)
 	}
 
-	const handleSave = async () => {
-		// Areas of expertise and treatments have their own save
-		if (additionalDirty && additional) {
+	/** Areas of expertise and treatments have their own save. False when it failed (the shared API client shows why): the edits stay. */
+	const saveAdditional = async (): Promise<boolean> => {
+		if (!additionalDirty || !additional) return true
+		try {
 			await additional.onSave()
 			setSavedAdditional(additional.data)
+			return true
+		} catch (error) {
+			console.error('Failed to save areas of expertise and treatments', error)
+			return false
 		}
-		if (!professionalDirty && !idDirty) return
+	}
 
-		// Validation
+	const handleSave = async () => {
+		// Only areas of expertise / treatments changed: just their own save
+		if (!professionalDirty && !idDirty) {
+			setIsSaving(true)
+			try {
+				if (await saveAdditional()) toast.success('Professional details saved successfully!')
+			} finally {
+				setIsSaving(false)
+			}
+			return
+		}
+
+		// Validation: before anything is saved, so a refusal leaves the server and the edits as they were
 		const degrees = data.degrees || []
 		if (degrees.length === 0) {
 			toast.error('Please add at least one educational qualification.')
@@ -310,6 +327,7 @@ export default function DoctorProfessionalTab({ data, onChange, onSaveSuccess, a
 
 		setIsSaving(true)
 		try {
+			if (!(await saveAdditional())) return
 			const payload: Record<string, unknown> = {
 				experience_years: data.experience ? Number(data.experience) : undefined,
 				registration_number: data.registrationNumber,

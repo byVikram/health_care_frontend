@@ -156,7 +156,9 @@ export default function SessionBlocksEditor({ sections, slotDuration, onChange, 
 							const startChoices = timeOptions(windowStart, windowEnd, slotDuration, false).filter(
 								(o) => slotIdx === 0 || o.value >= blocks[slotIdx - 1].end
 							)
-							const endChoices = timeOptions(toMinutes(slot.start) + slotDuration, windowEnd, slotDuration, true).filter(
+							// a block cannot run into the next one
+							const endLimit = blocks[slotIdx + 1] ? toMinutes(blocks[slotIdx + 1].start) : windowEnd
+							const endChoices = timeOptions(toMinutes(slot.start) + slotDuration, endLimit, slotDuration, true).filter(
 								(o) => o.value > slot.start
 							)
 							const clash = clashFor?.(slot) ?? ''

@@ -29,7 +29,7 @@ export default function FavouriteDoctorView({ doctorId, onBack }: FavouriteDocto
 		const controller = new AbortController()
 		const load = async () => {
 			try {
-				const res = await loadDoctorDetail(doctorId, controller.signal)
+				const res = await loadDoctorDetail(doctorId, controller.signal, { askForPosition: false })
 				if (active) setDoctor(res.data)
 			} catch (err) {
 				console.error(err)

@@ -1,11 +1,11 @@
-﻿import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { Box } from '@mui/material'
 import { toast } from 'react-toastify'
 import DeskButton from '../../../../components/common/Button/DeskButton'
-	import ProfileCard, { ProfileGrid } from '../../../../components/common/ProfileShell/ProfileCard'
+import ProfileCard, { ProfileGrid } from '../../../../components/common/ProfileShell/ProfileCard'
 import { DESK } from '../../../../styles/deskTokens'
 import AppSkeleton from '../../../../components/common/Skeleton/AppSkeleton'
-	import DateSlotPicker, { SlotGroup, TimeSlot } from '../../../../components/common/DateSlotPicker/DateSlotPicker'
+import DateSlotPicker, { SlotGroup, TimeSlot } from '../../../../components/common/DateSlotPicker/DateSlotPicker'
 import { DoctorHospital, DoctorAvailability, DoctorHospitalHours } from '../../../../types/doctor-profile'
 import { BOOKING_WINDOW_DAYS } from '../../../../constants/constants'
 import {
@@ -43,7 +43,7 @@ type AvailabilityView = 'hours' | 'special' | 'dates'
 /** A colour square per clinic (the same colours as the week-at-a-glance legend). */
 const CLINIC_COLOURS = [DESK.primary, DESK.info, DESK.lilac, DESK.warning, '#A0306B']
 
-	const normalizeAvailabilityByMode = (payload: unknown): Record<AvailabilityMode, SlotGroup[]> => {
+const normalizeAvailabilityByMode = (payload: unknown): Record<AvailabilityMode, SlotGroup[]> => {
 	const data = Array.isArray(payload)
 		? payload
 		: payload && typeof payload === 'object' && Array.isArray((payload as { data?: unknown[] }).data)
@@ -86,7 +86,7 @@ export default function DoctorAvailabilityTab({
 	const [selectedAppointmentType, setSelectedAppointmentType] = useState<'clinic' | 'video'>('clinic')
 	const [toggleRefreshing, setToggleRefreshing] = useState(false)
 	const [activeView, setActiveView] = useState<AvailabilityView>('hours')
-const [overridesVersion, setOverridesVersion] = useState(0)
+	const [overridesVersion, setOverridesVersion] = useState(0)
 	// First API of this tab: the doctor's hospitals with the weekly working hours of each (GET /api/doctors/hospitals)
 	const [hospitalHours, setHospitalHours] = useState<DoctorHospitalHours[] | null>(null)
 	const [hoursLoading, setHoursLoading] = useState(true)
@@ -523,12 +523,12 @@ const [overridesVersion, setOverridesVersion] = useState(0)
 					)}
 					{activeView === 'special' && (
 						<AvailabilitySpecialDays
-								hospitalId={selectedHospitalId}
-								hospitalName={selectedHospital?.name}
-								hours={hospitalHours?.find((x) => x.hospitalId === selectedHospitalId)}
-								refreshKey={overridesVersion}
-								onOpenSlots={() => setActiveView('dates')}
-							/>
+							hospitalId={selectedHospitalId}
+							hospitalName={selectedHospital?.name}
+							hours={hospitalHours?.find((x) => x.hospitalId === selectedHospitalId)}
+							refreshKey={overridesVersion}
+							onOpenSlots={() => setActiveView('dates')}
+						/>
 					)}
 
 					{/* Follow-up date and per-date slots */}

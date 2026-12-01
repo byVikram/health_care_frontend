@@ -21,6 +21,7 @@ import {
 	DAY_SHORT,
 	groupSpecialDays,
 	parseIsoDate,
+	rangeError,
 	specialDayPayload,
 	specialDayTitle,
 	subtractBreak,
@@ -59,6 +60,9 @@ const clock = (hhmm: string) => {
 	return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`
 }
 const rangeText = (r: TimeRange) => `${clock(r.start)} – ${clock(r.end)}`
+
+/** No range ends before it starts or overlaps another one. */
+const rangesAreValid = (ranges: TimeRange[]) => ranges.every((_, i) => rangeError(ranges, i) === null)
 
 /** What a special day is: unavailable all day, a break (the open time is the weekly hours minus a window) or different hours. */
 const kindOf = (d: SpecialDay, weekly: TimeRange[]): DayChoice => {
@@ -158,9 +162,10 @@ function DayPanel({ date, existing, weekly, slotDuration, hospitalId, hospitalNa
 	const breakRanges = sectionsToRanges(breaks)
 	const openRanges = sectionsToRanges(open)
 	const afterBreak = breakRanges.reduce((left, r) => subtractBreak(left, toMinutes(r.start), toMinutes(r.end)), weekly)
-	const breakValid = breakRanges.length > 0 && afterBreak.length > 0 && JSON.stringify(afterBreak) !== JSON.stringify(weekly)
-	const canSave =
-		!saving && changed && choice !== null && (choice === 'off' || (choice === 'hours' && openRanges.length > 0) || (choice === 'break' && breakValid))
+	const breakValid =
+		breakRanges.length > 0 && rangesAreValid(breakRanges) && afterBreak.length > 0 && JSON.stringify(afterBreak) !== JSON.stringify(weekly)
+	const hoursValid = openRanges.length > 0 && rangesAreValid(openRanges)
+	const canSave = !saving && changed && choice !== null && (choice === 'off' || (choice === 'hours' && hoursValid) || (choice === 'break' && breakValid))
 
 	const handleSave = async () => {
 		if (!choice) return
@@ -168,7 +173,19 @@ function DayPanel({ date, existing, weekly, slotDuration, hospitalId, hospitalNa
 		try {
 			if (existing) for (const id of existing.ids) await deleteSlotOverride(id)
 			const ranges = choice === 'off' ? [] : choice === 'break' ? afterBreak : openRanges
-			await createSlotOverrideBatch(specialDayPayload(hospitalId, MODE, { date, off: choice === 'off', ranges }, weekly))
+			try {
+				await createSlotOverrideBatch(specialDayPayload(hospitalId, MODE, { date, off: choice === 'off', ranges }, weekly))
+			} catch (err) {
+				// the old rows are already gone: put the day back as it was, so a failed save does not lose it
+				if (existing) {
+					try {
+						await createSlotOverrideBatch(specialDayPayload(hospitalId, MODE, existing, weekly))
+					} catch (restoreErr) {
+						console.error('Could not put the special day back', restoreErr)
+					}
+				}
+				throw err
+			}
 			toast.success('Special day saved')
 		} catch (err) {
 			// the shared API client already shows the server's reason

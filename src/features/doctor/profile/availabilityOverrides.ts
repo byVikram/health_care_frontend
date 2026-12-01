@@ -120,6 +120,15 @@ const openFromBlocks = (blocks: TimeRange[]): TimeRange[] => {
 
 const apiMode = (mode: VisitMode) => (mode === 'clinic' ? 'clinic_visit' : 'video_call')
 
+const blockedWindows = (list: SlotOverrideItem[]): TimeRange[] =>
+	list.filter((r) => r.is_blocked).map((r) => ({ start: r.start_time.slice(0, 5), end: r.end_time.slice(0, 5) }))
+
+/**
+ * A special day is saved as the blocks around its open time, so its blocks always reach both ends of the day (00:00 and 23:59).
+ * A single blocked slot (from "Block or open single slots") does not, and is not a special day.
+ */
+const isSpecialDay = (blocks: TimeRange[]) => blocks.some((b) => b.start === '00:00') && blocks.some((b) => b.end === DAY_END)
+
 /** The special days (today onwards) of one clinic and visit type, from the doctor's override rows. */
 export const groupSpecialDays = (rows: SlotOverrideItem[], hospitalPublicId: string, mode: VisitMode, today: string): SpecialDay[] => {
 	const byDate = new Map<string, SlotOverrideItem[]>()
@@ -130,9 +139,9 @@ export const groupSpecialDays = (rows: SlotOverrideItem[], hospitalPublicId: str
 	return [...byDate.entries()]
 		.filter(([date]) => date >= today)
 		.sort(([a], [b]) => a.localeCompare(b))
-		.filter(([, list]) => list.some((r) => r.is_blocked))
-		.map(([date, list]) => {
-			const blocks = list.filter((r) => r.is_blocked).map((r) => ({ start: r.start_time.slice(0, 5), end: r.end_time.slice(0, 5) }))
+		.map(([date, list]) => [date, list, blockedWindows(list)] as const)
+		.filter(([, , blocks]) => isSpecialDay(blocks))
+		.map(([date, list, blocks]) => {
 			const open = openFromBlocks(blocks)
 			return { ids: list.map((r) => r.id), date, off: open.length === 0, ranges: open }
 		})

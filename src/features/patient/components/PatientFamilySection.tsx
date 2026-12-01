@@ -76,7 +76,7 @@ export default function PatientFamilySection({ members, onOpenMember, loading = 
 				<AddTile label="Add family member" sub="Parents, spouse, children or anyone you care for" onClick={() => setAdding(true)} />
 
 				<Box sx={{ gridColumn: 'span 2' }}>
-					<Notice>Each member gets their own Karola ID and QR. Their reports and prescriptions are kept separately from yours.</Notice>
+					<Notice>Their reports and prescriptions are kept separately from yours.</Notice>
 				</Box>
 			</ProfileGrid>
 			{adding ? <FamilyMemberModal key="new" open onClose={() => setAdding(false)} /> : null}

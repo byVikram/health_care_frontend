@@ -5,10 +5,12 @@ import { toast, ToastContainer, type CloseButtonProps } from 'react-toastify'
 import '../../../CustomToastStyles.css'
 
 const CLOSE_AFTER_MS = 4000
+const ERROR_CLOSE_AFTER_MS = 8000
 
-// Errors stay until the person closes them; a call can still pass its own autoClose.
+// Errors stay longer than the rest, but not until they are closed: with a limit of 3, errors that never close would hold back
+// every later toast. A call can still pass its own autoClose.
 const showError = toast.error
-toast.error = (content, options) => showError(content, { autoClose: false, ...options })
+toast.error = (content, options) => showError(content, { autoClose: ERROR_CLOSE_AFTER_MS, ...options })
 
 function CloseButton({ closeToast }: CloseButtonProps) {
 	return (

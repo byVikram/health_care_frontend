@@ -642,8 +642,6 @@ export default function FamilyMemberModal({ open, memberId, onClose }: Props) {
 										Date of birth
 									</Typography>
 									<AppDatePicker
-										format="DD/MM/YYYY"
-										valueFormat="DD/MM/YYYY"
 										value={values.dob}
 										onChange={(val) => set('dob', val ?? '')}
 										disableFuture

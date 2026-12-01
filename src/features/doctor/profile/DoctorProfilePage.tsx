@@ -134,17 +134,13 @@ export default function DoctorProfilePage() {
 
 	const handleAdditionalDetailsSave = async () => {
 		if (!doctor?.additionalDetail) return
-		try {
-			const payload = {
-				treatments: doctor.additionalDetail.treatments.map((t) => t.id),
-				areas_of_expertise: doctor.additionalDetail.areas_of_expertise.map((a) => a.id),
-			}
-			await updateAdditionalDetails(payload)
-			fetchProfile()
-		} catch (err) {
-			console.error('Failed to save additional details', err)
-			setError('Failed to save additional details')
+		const payload = {
+			treatments: doctor.additionalDetail.treatments.map((t) => t.id),
+			areas_of_expertise: doctor.additionalDetail.areas_of_expertise.map((a) => a.id),
 		}
+		// The screen already holds these values, so there is no reload: a reload swaps the page for its skeleton and drops what is being
+		// edited on the tab. A failure is shown by the shared API client and goes back to the caller, which stops its own save.
+		await updateAdditionalDetails(payload)
 	}
 
 	if (loading) {
