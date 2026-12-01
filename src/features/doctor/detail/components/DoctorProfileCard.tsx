@@ -197,7 +197,8 @@ export default function DoctorProfileCard({ doctor, selectedHospitalId }: Doctor
 							</Typography>
 
 							<Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-								<Tooltip title={isFavourited ? 'Remove from favourites' : 'Add to favourites'}>
+								{role !== 'doctor' && (
+<Tooltip title={isFavourited ? 'Remove from favourites' : 'Add to favourites'}>
 									<IconButton
 										size="small"
 										onClick={handleFavourite}
@@ -216,6 +217,7 @@ export default function DoctorProfileCard({ doctor, selectedHospitalId }: Doctor
 										)}
 									</IconButton>
 								</Tooltip>
+)}
 
 								<Tooltip title="Copy profile link">
 									<IconButton

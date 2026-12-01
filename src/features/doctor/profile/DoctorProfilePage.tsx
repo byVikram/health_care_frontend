@@ -1,8 +1,9 @@
 // src/features/doctor/profile/DoctorProfilePage.tsx
 import { useState, useMemo, useEffect, useCallback } from 'react'
 import { useLocation } from 'react-router-dom'
-import { Box, CircularProgress, Typography } from '@mui/material'
+import { Box, Typography } from '@mui/material'
 import { useNavigate } from 'react-router-dom'
+import { ProfilePageSkeleton } from '../../../components/common/ProfileShell/ProfileSkeleton'
 import ProfileShell, { type ProfileNavGroup } from '../../../components/common/ProfileShell/ProfileShell'
 import ProfileCard, { PhotoCard } from '../../../components/common/ProfileShell/ProfileCard'
 import { PROFILE_ICONS, RAIL_TONES } from '../../../components/common/ProfileShell/profileIcons'
@@ -147,11 +148,7 @@ export default function DoctorProfilePage() {
 	}
 
 	if (loading) {
-		return (
-			<Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '60vh' }}>
-				<CircularProgress sx={{ color: 'primary.main' }} />
-			</Box>
-		)
+		return <ProfilePageSkeleton />
 	}
 
 	if (error || !doctor) {

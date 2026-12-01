@@ -36,7 +36,7 @@ export default function AvailabilityGlance({ clinics, selectedId }: Availability
 	const coloured = clinics.map((c, i) => ({ ...c, colour: CLINIC_COLOURS[i % CLINIC_COLOURS.length] }))
 
 	return (
-		<ProfileCard title="Your week at a glance" sub="All places together, so you can spot clashes. 7 AM – 9 PM." span={1}>
+		<ProfileCard title="Your week at a glance" sub="All places together, so you can spot clashes. 7 AM – 9 PM." span={2}>
 			<Box sx={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
 				{DAYS.map((name, day) => (
 					<Box key={name} sx={{ display: 'flex', alignItems: 'center', gap: '10px' }}>

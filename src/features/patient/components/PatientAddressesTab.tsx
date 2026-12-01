@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react'
 import {
 	Box,
-	CircularProgress,
 	Dialog,
 	DialogTitle,
 	DialogContent,
@@ -12,10 +11,10 @@ import {
 } from '@mui/material'
 import AppButton from '../../../components/common/Button/AppButton'
 import AppInput from '../../../components/common/Input/AppInput'
-import DeskButton from '../../../components/common/Button/DeskButton'
 import DeskIcon from '../../../components/common/Icon/DeskIcon'
 import StatusPill from '../../../components/common/StatusPill/StatusPill'
-import ProfileCard, { ProfileGrid, AddTile, Notice, InfoLine } from '../../../components/common/ProfileShell/ProfileCard'
+import { ProfileCardsSkeleton } from '../../../components/common/ProfileShell/ProfileSkeleton'
+import ProfileCard, { ProfileGrid, AddTile, Notice, InfoLine, IconAction } from '../../../components/common/ProfileShell/ProfileCard'
 import { PROFILE_ICONS } from '../../../components/common/ProfileShell/profileIcons'
 import { DESK } from '../../../styles/deskTokens'
 import { toast } from 'react-toastify'
@@ -132,11 +131,9 @@ export default function PatientAddressesTab() {
 				</Box>
 
 				{loading ? (
-					<ProfileCard span={2}>
-						<Box sx={{ display: 'flex', justifyContent: 'center', p: 3 }}>
-							<CircularProgress size={28} sx={{ color: DESK.primary }} />
-						</Box>
-					</ProfileCard>
+					<Box sx={{ gridColumn: 'span 2' }}>
+						<ProfileCardsSkeleton cards={3} columns={2} rows={2} />
+					</Box>
 				) : (
 					<>
 						{addresses.length === 0 ? (
@@ -167,13 +164,13 @@ export default function PatientAddressesTab() {
 										{addr.label}
 									</Box>
 									{addr.is_default ? <StatusPill tone="ok" label="Default" /> : null}
+									<Box sx={{ ml: 'auto' }}>
+										<IconAction icon={PROFILE_ICONS.edit} label="Edit address" onClick={() => handleOpen(addr)} />
+									</Box>
 								</Box>
 								<Box sx={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
 									<InfoLine label="Address" value={addr.address_line} />
 									<InfoLine label="Contact" value={cityLine(addr) || '—'} />
-								</Box>
-								<Box sx={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-									<DeskButton label="Edit" kind="secondary" size="md" onClick={() => handleOpen(addr)} />
 								</Box>
 							</ProfileCard>
 						))}

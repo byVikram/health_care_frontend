@@ -4,15 +4,12 @@
 // OTHER hospitals are passed in too, so a block that overlaps one of them (one clinic at a time) is flagged while it is edited,
 // before the save would refuse it.
 import { useEffect, useRef, useState } from 'react'
-import { Box, Tooltip } from '@mui/material'
+import { Box } from '@mui/material'
 import { toast } from 'react-toastify'
 import DeskButton from '../../../../components/common/Button/DeskButton'
-import DeskIcon from '../../../../components/common/Icon/DeskIcon'
-import ProfileCard, { IconAction } from '../../../../components/common/ProfileShell/ProfileCard'
-import { PROFILE_ICONS } from '../../../../components/common/ProfileShell/profileIcons'
-import { DESK, DESK_ICONS } from '../../../../styles/deskTokens'
+import ProfileCard from '../../../../components/common/ProfileShell/ProfileCard'
+import { DESK } from '../../../../styles/deskTokens'
 import AppSelect from '../../../../components/common/Select/AppSelect'
-import AppSkeleton from '../../../../components/common/Skeleton/AppSkeleton'
 import AppSegmentedToggle, { type SegmentedToggleOption } from '../../../../components/common/Switch/AppSegmentedToggle'
 import type {
 	AppointmentType,
@@ -23,6 +20,8 @@ import type {
 	WorkingHoursState,
 } from '../../../../types/doctor-profile'
 import { updateWeeklyAvailability } from '../../doctorService'
+import SessionBlocksEditor from './SessionBlocksEditor'
+import { SESSIONS, formatTime, slotsOf, toMinutes, toTime } from './sessionBlocks'
 
 interface WorkingHoursSchedulerProps {
 	/** The hospital being edited, with its saved weekly hours. */
@@ -33,61 +32,9 @@ interface WorkingHoursSchedulerProps {
 	onSaved: () => void
 }
 
-type Option = { value: string; label: string }
-
-// How a day is laid out in this editor. The API does not carry these, and nothing else about the schedule is fixed here: no
-// hours are invented for a day or session that has none.
-const SESSIONS = [
-	{ key: 'morning', label: 'Morning', start: '08:00', end: '12:00' },
-	{ key: 'afternoon', label: 'Afternoon', start: '12:00', end: '17:00' },
-	{ key: 'evening', label: 'Evening', start: '17:00', end: '21:00' },
-]
 const SLOT_DURATIONS = [10, 15, 20, 25, 30]
 const DEFAULT_SLOT_DURATION = 15 // the length of a day that has no hours yet (what the API reports for it too)
-const MAX_BLOCKS_PER_SESSION = 3
-
-const toMinutes = (time: string) => {
-	const [h, m] = time.split(':').map(Number)
-	return h * 60 + m
-}
-
-const toTime = (mins: number) =>
-	String(Math.floor(mins / 60)).padStart(2, '0') + ':' + String(mins % 60).padStart(2, '0')
-
-/** "08:00" -> "8:00 AM", "17:30" -> "5:30 PM" */
-const formatTime = (time: string) => {
-	const [h, m] = time.split(':').map(Number)
-	const period = h < 12 ? 'AM' : 'PM'
-	const h12 = h === 0 ? 12 : h > 12 ? h - 12 : h
-	return `${h12}:${String(m).padStart(2, '0')} ${period}`
-}
-
-/** Times from `from` to `to` (minutes of the day) every `step` minutes; the end itself only for an end-time list. */
-const timeOptions = (from: number, to: number, step: number, includeEnd: boolean): Option[] => {
-	const options: Option[] = []
-	for (let mins = from; includeEnd ? mins <= to : mins < to; mins += step) {
-		const value = toTime(mins)
-		options.push({ value, label: formatTime(value) })
-	}
-	return options
-}
-
-/** The options, plus the current value when it is not among them (hours saved outside the window or off the step). */
-const withCurrent = (options: Option[], current: string): Option[] =>
-	options.some((o) => o.value === current)
-		? options
-		: [...options, { value: current, label: formatTime(current) }].sort((a, b) => a.value.localeCompare(b.value))
-
 const snapToStep = (time: string, stepMins: number): string => toTime(Math.round(toMinutes(time) / stepMins) * stepMins)
-
-/**
- * The end a block gets by default: as many whole slots as fit from `start` up to `limit` (the session end, or the start of
- * the next block). 9:40 with 25-minute slots and a 12:00 limit ends at 11:45. When not even one slot fits it ends at the limit.
- */
-const defaultBlockEnd = (start: number, limit: number, step: number): number => {
-	const slots = Math.floor((limit - start) / step)
-	return slots >= 1 ? start + slots * step : limit
-}
 
 const overlaps = (a: TimeSlot, b: TimeSlot) =>
 	toMinutes(a.start) < toMinutes(b.end) && toMinutes(b.start) < toMinutes(a.end)
@@ -236,66 +183,6 @@ export default function WorkingHoursScheduler({ hospital, others, onSaved }: Wor
 		}))
 	}
 
-	/** Where the next block of a session would start (after the last one), or null when the session is full. */
-	const nextBlockStart = (sessionKey: string, blocks: TimeSlot[]): number | null => {
-		const session = SESSIONS.find((s) => s.key === sessionKey)
-		if (!session || blocks.length >= MAX_BLOCKS_PER_SESSION) return null
-		const start = blocks.length ? toMinutes(blocks[blocks.length - 1].end) : toMinutes(session.start)
-		return start < toMinutes(session.end) ? start : null
-	}
-
-	const addSlot = (sessionKey: string) => {
-		updateMode((current) => {
-			const session = SESSIONS.find((s) => s.key === sessionKey)
-			const blocks = current.sections[sessionKey] ?? []
-			const start = nextBlockStart(sessionKey, blocks)
-			if (!session || start === null) return current
-			// A new block runs to the last whole slot before the end of its session (the doctor shortens it if needed)
-			const end = defaultBlockEnd(start, toMinutes(session.end), current.slotDuration)
-			return {
-				...current,
-				sections: {
-					...current.sections,
-					[sessionKey]: [...blocks, { start: toTime(start), end: toTime(end) }],
-				},
-			}
-		})
-	}
-
-	const removeSlot = (sessionKey: string, slotIndex: number) => {
-		updateMode((current) => ({
-			...current,
-			sections: {
-				...current.sections,
-				[sessionKey]: current.sections[sessionKey].filter((_, i) => i !== slotIndex),
-			},
-		}))
-	}
-
-	const updateSlotTime = (sessionKey: string, slotIndex: number, field: 'start' | 'end', value: string) => {
-		updateMode((current) => {
-			const session = SESSIONS.find((s) => s.key === sessionKey)
-			const blocks = current.sections[sessionKey]
-			return {
-				...current,
-				sections: {
-					...current.sections,
-					[sessionKey]: blocks.map((slot, i) => {
-						if (i !== slotIndex) return slot
-						if (field === 'end' || !session) return { ...slot, [field]: value }
-						// The end the doctor chose is kept when it still fits (at least one slot after the new start, and before the next block or the
-						// session end); only when it does not fit does the new start bring the default end (the last whole slot before that limit).
-						const limit = blocks[slotIndex + 1] ? toMinutes(blocks[slotIndex + 1].start) : toMinutes(session.end)
-						const start = toMinutes(value)
-						const chosenEnd = toMinutes(slot.end)
-						const fits = chosenEnd >= start + current.slotDuration && chosenEnd <= limit
-						return { ...slot, start: value, end: fits ? slot.end : toTime(defaultBlockEnd(start, limit, current.slotDuration)) }
-					}),
-				},
-			}
-		})
-	}
-
 	const updateSlotDuration = (value: number) => {
 		updateMode((current) => ({
 			sections: Object.fromEntries(
@@ -332,9 +219,6 @@ export default function WorkingHoursScheduler({ hospital, others, onSaved }: Wor
 		? SLOT_DURATIONS
 		: [...SLOT_DURATIONS, selectedWorkingHours.slotDuration].sort((a, b) => a - b)
 
-	const slotsOf = (blocks: TimeSlot[], step: number) =>
-		blocks.reduce((total, b) => total + Math.max(0, Math.floor((toMinutes(b.end) - toMinutes(b.start)) / step)), 0)
-
 	/** All blocks of a day (every session) in time order, for the mode on screen. */
 	const dayBlocks = (day: number) =>
 		Object.values(weeklyAvailability[day][selectedAppointmentType].sections)
@@ -348,6 +232,7 @@ export default function WorkingHoursScheduler({ hospital, others, onSaved }: Wor
 		<>
 			<ProfileCard
 				title="Weekly hours"
+				joinTabs
 				sub="Pick a day, then add the blocks of time patients can book. Each block is split into slots by the slot length."
 				action={
 					<Box sx={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
@@ -476,139 +361,14 @@ export default function WorkingHoursScheduler({ hospital, others, onSaved }: Wor
 				</Box>
 
 				{/* Time blocks by session */}
-				<Box key={selectedAppointmentType} sx={{ display: 'flex', flexDirection: 'column' }}>
-					{isSwitching ? (
-						SESSIONS.map((session) => (
-							<Box key={session.key} sx={{ py: '14px' }}>
-								<AppSkeleton width={150} height={18} sx={{ mb: 1 }} />
-								<AppSkeleton width={240} height={40} />
-							</Box>
-						))
-					) : (
-						SESSIONS.map((session, sessionIdx) => {
-							const blocks = selectedWorkingHours.sections[session.key] ?? []
-							// The button stays on screen while the session has fewer than the maximum blocks; it is disabled when the
-							// last block already reaches the end of the session (no room for another).
-							const showAdd = blocks.length < MAX_BLOCKS_PER_SESSION
-							const canAdd = nextBlockStart(session.key, blocks) !== null
-							const step = selectedWorkingHours.slotDuration
-							const windowStart = toMinutes(session.start)
-							const windowEnd = toMinutes(session.end)
-
-							const addButton = showAdd ? (
-								<Tooltip title={canAdd ? '' : 'Shorten the last block to add another one'}>
-									<Box component="span" sx={{ display: 'inline-flex' }}>
-										<Box
-											component="button"
-											type="button"
-											disabled={!canAdd}
-											onClick={() => addSlot(session.key)}
-											sx={{
-												height: 38,
-												px: '14px',
-												borderRadius: '10px',
-												border: `1px solid ${DESK.lineStrong}`,
-												bgcolor: DESK.raised,
-												color: DESK.primary,
-												fontSize: 14,
-												fontWeight: 700,
-												fontFamily: 'inherit',
-												display: 'inline-flex',
-												alignItems: 'center',
-												gap: '6px',
-												whiteSpace: 'nowrap',
-												cursor: 'pointer',
-												'&:hover:not(:disabled)': { bgcolor: DESK.primaryTint },
-												'&:disabled': { opacity: 0.5, cursor: 'default' },
-											}}
-										>
-											<DeskIcon d={DESK_ICONS.plus} size={15} />
-											Add slot block
-										</Box>
-									</Box>
-								</Tooltip>
-							) : null
-
-							return (
-								<Box
-									key={session.key}
-									sx={{ display: 'flex', flexDirection: 'column', gap: '10px', py: '16px', borderTop: sessionIdx === 0 ? 0 : `1px solid ${DESK.lineSoft}` }}
-								>
-									<Box sx={{ display: 'flex', alignItems: 'baseline', gap: '8px' }}>
-										<Box component="span" sx={{ fontSize: 12, fontWeight: 800, letterSpacing: '0.06em', textTransform: 'uppercase', color: DESK.ink }}>
-											{session.label}
-										</Box>
-										<Box component="span" sx={{ fontSize: 12, color: DESK.faint }}>
-											({formatTime(session.start)} – {formatTime(session.end)})
-										</Box>
-									</Box>
-
-									{blocks.length === 0 && (
-										<Box sx={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-											<Box component="span" sx={{ fontSize: 13, color: DESK.muted }}>
-												No hours
-											</Box>
-											{addButton}
-										</Box>
-									)}
-
-									{blocks.map((slot, slotIdx) => {
-										const startChoices = timeOptions(windowStart, windowEnd, step, false).filter(
-											(o) => slotIdx === 0 || o.value >= blocks[slotIdx - 1].end
-										)
-										const endChoices = timeOptions(toMinutes(slot.start) + step, windowEnd, step, true).filter(
-											(o) => o.value > slot.start
-										)
-										const clash = describeClashes(slot, selectedDay, selectedAppointmentType)
-										const count = slotsOf([slot], step)
-										const isLast = slotIdx === blocks.length - 1
-
-										return (
-											<Box key={slotIdx}>
-												<Box sx={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
-													<AppSelect
-														value={slot.start}
-														onChange={(e) => updateSlotTime(session.key, slotIdx, 'start', e.target.value)}
-														size="small"
-														error={Boolean(clash)}
-														options={withCurrent(startChoices, slot.start)}
-														sx={{ width: 150 }}
-													/>
-													<Box component="span" sx={{ display: 'flex', color: DESK.faint }}>
-														<DeskIcon d={DESK_ICONS.refer} size={16} />
-													</Box>
-													<AppSelect
-														value={slot.end}
-														onChange={(e) => updateSlotTime(session.key, slotIdx, 'end', e.target.value)}
-														size="small"
-														error={Boolean(clash)}
-														options={withCurrent(endChoices, slot.end)}
-														sx={{ width: 150 }}
-													/>
-													<IconAction
-														icon={PROFILE_ICONS.trash}
-														label="Remove this time block"
-														danger
-														onClick={() => removeSlot(session.key, slotIdx)}
-													/>
-													<Box component="span" sx={{ fontSize: 12, color: DESK.muted, whiteSpace: 'nowrap' }}>
-														{count} slots
-													</Box>
-													{isLast && addButton ? <Box sx={{ ml: 'auto' }}>{addButton}</Box> : null}
-												</Box>
-												{clash && (
-													<Box role="alert" sx={{ mt: '4px', fontSize: 12, color: DESK.danger }}>
-														Clashes with {clash}
-													</Box>
-												)}
-											</Box>
-										)
-									})}
-								</Box>
-							)
-						})
-					)}
-				</Box>
+				<SessionBlocksEditor
+					key={selectedAppointmentType}
+					sections={selectedWorkingHours.sections}
+					slotDuration={selectedWorkingHours.slotDuration}
+					loading={isSwitching}
+					clashFor={(block) => describeClashes(block, selectedDay, selectedAppointmentType)}
+					onChange={(next) => updateMode((current) => ({ ...current, sections: next }))}
+				/>
 
 				{clashCount > 0 && (
 					<Box role="alert" sx={{ fontSize: 13, color: DESK.danger, fontWeight: 700 }}>

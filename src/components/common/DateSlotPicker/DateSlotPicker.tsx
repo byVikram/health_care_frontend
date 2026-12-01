@@ -90,6 +90,8 @@ type CommonProps = {
 	onAppointmentTypeChange?: (type: 'clinic' | 'video') => void
 	clinicPrice?: number
 	videoPrice?: number
+	/** Video Call is shown but greyed out (video visits cannot be booked yet). */
+	videoDisabled?: boolean
 	// 'pill' (default) is the original filled-pill slot design used everywhere
 	// (Doctor Details booking, Reschedule, etc). 'card' is the newer bordered
 	// card design with a left accent bar - opt-in only, used by the Doctor's
@@ -262,6 +264,7 @@ export default function DateSlotPicker(props: DateSlotPickerProps) {
 		onAppointmentTypeChange,
 		clinicPrice,
 		videoPrice,
+		videoDisabled = false,
 		slotVariant = 'pill',
 	} = props
 
@@ -565,7 +568,12 @@ export default function DateSlotPicker(props: DateSlotPickerProps) {
 								value={selectedAppointmentType}
 								options={[
 									{ value: 'clinic', label: 'Clinic Visit', sub: clinicPrice !== undefined ? formatINR(clinicPrice) : undefined },
-									{ value: 'video', label: 'Video Call', sub: videoPrice !== undefined ? formatINR(videoPrice) : undefined },
+									{
+										value: 'video',
+										label: 'Video Call',
+										sub: videoDisabled ? 'Coming soon' : videoPrice !== undefined ? formatINR(videoPrice) : undefined,
+										disabled: videoDisabled,
+									},
 								]}
 								onChange={onAppointmentTypeChange}
 								ariaLabel="Type of appointment"

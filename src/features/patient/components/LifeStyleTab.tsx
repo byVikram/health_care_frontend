@@ -2,13 +2,15 @@
 import { useState } from 'react'
 import AppSelect from '../../../components/common/Select/AppSelect'
 import AppInput from '../../../components/common/Input/AppInput'
-import ProfileCard, { ProfileGrid, FieldGrid, FieldCell, SaveBar } from '../../../components/common/ProfileShell/ProfileCard'
+import { FormSection, FieldGrid, FieldCell, SaveFooter } from '../../../components/common/ProfileShell/ProfileCard'
 import type { PatientLifeStyle } from '../../../types/patient'
 
 interface LifeStyleTabProps {
 	data: PatientLifeStyle
 	onChange: (updated: Partial<PatientLifeStyle>) => void
 	handleSave: () => void | Promise<void>
+	/** The screen draws one save for the whole page (Health also holds the medical cards). */
+	hideSaveBar?: boolean
 }
 
 const SMOKING_OPTIONS = [
@@ -36,7 +38,7 @@ const DIET_OPTIONS = [
 	{ value: 'jain', label: 'Jain' },
 ]
 
-export default function LifeStyleTab({ data, onChange, handleSave }: LifeStyleTabProps) {
+export default function LifeStyleTab({ data, onChange, handleSave, hideSaveBar = false }: LifeStyleTabProps) {
 	const [saving, setSaving] = useState(false)
 	const [saved, setSaved] = useState(data)
 
@@ -55,8 +57,8 @@ export default function LifeStyleTab({ data, onChange, handleSave }: LifeStyleTa
 	}
 
 	return (
-		<ProfileGrid>
-			<ProfileCard title="Lifestyle" sub="Habits that help your doctors give better advice.">
+		<>
+			<FormSection title="Lifestyle" sub="Habits that help your doctors give better advice.">
 			<FieldGrid>
 				<FieldCell>
 					<AppSelect
@@ -103,8 +105,8 @@ export default function LifeStyleTab({ data, onChange, handleSave }: LifeStyleTa
 					/>
 				</FieldCell>
 			</FieldGrid>
-			<SaveBar dirty={isDirty} saving={saving} onSave={onSave} />
-			</ProfileCard>
-		</ProfileGrid>
+			</FormSection>
+			{hideSaveBar ? null : <SaveFooter dirty={isDirty} saving={saving} onSave={onSave} />}
+		</>
 	)
 }

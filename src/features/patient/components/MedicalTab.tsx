@@ -1,10 +1,11 @@
 // src/features/patient/components/MedicalTab.tsx
 import { useState } from 'react'
+import type { ReactNode } from 'react'
 import { Box } from '@mui/material'
 import AppInput from '../../../components/common/Input/AppInput'
 import DeskButton from '../../../components/common/Button/DeskButton'
 import DeskIcon from '../../../components/common/Icon/DeskIcon'
-import ProfileCard, { ProfileGrid, SaveBar, IconAction, Notice } from '../../../components/common/ProfileShell/ProfileCard'
+import { FormSection, SaveFooter, IconAction, Notice } from '../../../components/common/ProfileShell/ProfileCard'
 import { PROFILE_ICONS } from '../../../components/common/ProfileShell/profileIcons'
 import { DESK } from '../../../styles/deskTokens'
 import type { PatientMedical } from '../../../types/patient'
@@ -13,6 +14,11 @@ interface MedicalTabProps {
 	data: PatientMedical
 	onChange: (updated: Partial<PatientMedical>) => void
 	handleSave: () => void | Promise<void>
+	/** The screen draws one save for the whole page (Health also holds the lifestyle card). */
+	hideSaveBar?: boolean
+	/** Cards drawn before the allergies card / after the family history card (the body and emergency cards of Health). */
+	before?: ReactNode
+	after?: ReactNode
 }
 
 type SectionKey = keyof PatientMedical
@@ -26,10 +32,9 @@ interface Section {
 const ALLERGIES: Section = { key: 'allergies', label: 'Allergies', dialogLabel: 'Allergy' }
 const CONDITIONS: Section = { key: 'chronic_conditions', label: 'Chronic conditions', dialogLabel: 'Chronic disease' }
 const MEDICINES: Section = { key: 'current_medications', label: 'Current medicines', dialogLabel: 'Medication' }
-const SURGERIES: Section = { key: 'past_surgeries', label: 'Past surgeries', dialogLabel: 'Surgery' }
 const FAMILY: Section = { key: 'family_history', label: 'Family medical history', dialogLabel: 'Family history entry' }
 
-export default function MedicalTab({ data, onChange, handleSave }: MedicalTabProps) {
+export default function MedicalTab({ data, onChange, handleSave, hideSaveBar = false, before, after }: MedicalTabProps) {
 	const [isDirty, setIsDirty] = useState(false)
 	const [saving, setSaving] = useState(false)
 
@@ -174,22 +179,23 @@ export default function MedicalTab({ data, onChange, handleSave }: MedicalTabPro
 		)
 	}
 
-	const saveBar = <SaveBar dirty={isDirty} saving={saving} onSave={onSave} />
+	const saveBar = hideSaveBar ? null : <SaveFooter dirty={isDirty} saving={saving} onSave={onSave} />
 	const medicines = getItems(MEDICINES.key)
 
 	return (
-		<ProfileGrid>
-			<Box sx={{ gridColumn: { xs: 'span 2', md: 'span 2' } }}>
+		<>
+			<Box>
 				<Notice>Shared with your care team only. Your doctors see this before each visit.</Notice>
 			</Box>
 
-			<ProfileCard title="Allergies & conditions" sub="Add anything your doctors should know about.">
+			{before}
+
+			<FormSection title="Allergies & conditions" sub="Add anything your doctors should know about.">
 				{renderTags(ALLERGIES)}
 				{renderTags(CONDITIONS)}
-				{saveBar}
-			</ProfileCard>
+			</FormSection>
 
-			<ProfileCard
+			<FormSection
 				title="Current medicines"
 				sub="Medicines you take regularly."
 				action={addButton(MEDICINES, 'Add medicine')}
@@ -239,18 +245,13 @@ export default function MedicalTab({ data, onChange, handleSave }: MedicalTabPro
 				) : activeInputSection !== MEDICINES.key ? (
 					<Box sx={{ fontSize: 13, color: DESK.muted }}>No items added yet.</Box>
 				) : null}
-				{saveBar}
-			</ProfileCard>
+			</FormSection>
 
-			<ProfileCard span={1} title="Past surgeries">
-				{renderTags({ ...SURGERIES, label: 'Surgeries' })}
-				{saveBar}
-			</ProfileCard>
-
-			<ProfileCard span={1} title="Family medical history">
+			<FormSection title="Family medical history">
 				{renderTags({ ...FAMILY, label: 'Conditions in your family' })}
-				{saveBar}
-			</ProfileCard>
-		</ProfileGrid>
+			</FormSection>
+			{after}
+			{saveBar}
+		</>
 	)
 }

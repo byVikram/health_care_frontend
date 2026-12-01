@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react'
-import { Box, CircularProgress } from '@mui/material'
+import { Box } from '@mui/material'
 import DeskButton from '../Button/DeskButton'
 import DeskIcon from '../Icon/DeskIcon'
+import { ProfileRowsSkeleton } from '../ProfileShell/ProfileSkeleton'
 import ProfileCard, { ProfileGrid } from '../ProfileShell/ProfileCard'
 import StatusPill from '../StatusPill/StatusPill'
 import { PROFILE_ICONS } from '../ProfileShell/profileIcons'
@@ -165,9 +166,7 @@ export default function SessionsTab() {
 				}
 			>
 				{loading ? (
-					<Box sx={{ display: 'flex', justifyContent: 'center', p: 3 }}>
-						<CircularProgress size={28} sx={{ color: DESK.primary }} />
-					</Box>
+					<ProfileRowsSkeleton rows={3} />
 				) : sessions.length === 0 ? (
 					<Box sx={{ fontSize: 13, color: DESK.muted }}>No active sessions found.</Box>
 				) : (

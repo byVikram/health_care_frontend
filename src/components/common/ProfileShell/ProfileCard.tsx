@@ -8,7 +8,7 @@ import type { ChangeEvent, ReactNode } from 'react'
 import DeskIcon from '../Icon/DeskIcon'
 import DeskButton from '../Button/DeskButton'
 import { DESK } from '../../../styles/deskTokens'
-import { PROFILE_ICONS } from './profileIcons'
+import { EDIT_SOLID, PROFILE_ICONS } from './profileIcons'
 import AvatarTile from '../Avatar/AvatarTile'
 import StatusPill from '../StatusPill/StatusPill'
 import { initialOf } from './ProfileShell'
@@ -26,19 +26,39 @@ interface ProfileCardProps {
 	tone?: 'default' | 'dashed'
 	/** Highlight border (the default address). */
 	accent?: boolean
+	/** The card sits right under the first of a row of FolderTabs: its top-left corner is square. */
+	joinTabs?: boolean
+	/** The whole card opens something when clicked (it gets a pointer, a hover border and keyboard focus). */
+	onClick?: () => void
 	children?: ReactNode
 }
 
-export default function ProfileCard({ title, sub, badge, action, span = 2, tone = 'default', accent = false, children }: ProfileCardProps) {
+export default function ProfileCard({ title, sub, badge, action, span = 2, tone = 'default', accent = false, joinTabs = false, onClick, children }: ProfileCardProps) {
 	return (
 		<Box
 			component="section"
+			onClick={onClick}
+			role={onClick ? 'button' : undefined}
+			tabIndex={onClick ? 0 : undefined}
+			onKeyDown={
+				onClick
+					? (e) => {
+							if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) {
+								e.preventDefault()
+								onClick()
+							}
+						}
+					: undefined
+			}
 			sx={{
+				cursor: onClick ? 'pointer' : undefined,
+				'&:hover': onClick ? { borderColor: DESK.primary } : undefined,
 				gridColumn: { xs: 'span 2', md: `span ${span}` },
 				minWidth: 0,
 				bgcolor: tone === 'dashed' ? DESK.primaryTint : DESK.raised,
 				border: tone === 'dashed' ? `1.5px dashed ${DESK.field}` : `1px solid ${accent ? DESK.primary : DESK.line}`,
 				borderRadius: '16px',
+				...(joinTabs ? { borderTopLeftRadius: 0 } : {}),
 				p: '24px',
 				display: 'flex',
 				flexDirection: 'column',
@@ -68,10 +88,45 @@ export default function ProfileCard({ title, sub, badge, action, span = 2, tone 
 	)
 }
 
+/** A titled group inside one card: the screen is ONE card, split into groups by a line and a small heading. */
+export function FormSection({ title, sub, badge, action, children }: { title: string; sub?: string; badge?: string; action?: ReactNode; children?: ReactNode }) {
+	return (
+		<Box
+			component="section"
+			data-form-section=""
+			sx={{
+				display: 'flex',
+				flexDirection: 'column',
+				gap: '18px',
+				minWidth: 0,
+				'[data-form-section] + &': { borderTop: `1px solid ${DESK.lineSoft}`, pt: '24px', mt: '6px' },
+			}}
+		>
+			<Box sx={{ display: 'flex', alignItems: 'flex-start', gap: '12px' }}>
+				<Box sx={{ flexGrow: 1, minWidth: 0 }}>
+					<Box sx={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+						<Box component="h2" sx={{ m: 0, fontSize: 16, lineHeight: '22px', fontWeight: 800 }}>
+							{title}
+						</Box>
+						{badge ? <StatusPill tone="ok" label={badge} /> : null}
+					</Box>
+					{sub ? (
+						<Box component="p" sx={{ m: '3px 0 0', fontSize: 13, lineHeight: '18px', color: DESK.muted }}>
+							{sub}
+						</Box>
+					) : null}
+				</Box>
+				{action}
+			</Box>
+			{children}
+		</Box>
+	)
+}
+
 /** The two-column grid the cards sit in. */
 export function ProfileGrid({ children }: { children: ReactNode }) {
 	return (
-		<Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'repeat(2, minmax(0, 1fr))' }, gap: '18px', alignItems: 'start' }}>
+		<Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'repeat(2, minmax(0, 1fr))' }, gap: '18px', alignItems: 'stretch' }}>
 			{children}
 		</Box>
 	)
@@ -87,9 +142,9 @@ export function FieldCell({ full, children }: { full?: boolean; children: ReactN
 }
 
 /** "No changes" / "Save" at the bottom of an editable card. */
-export function SaveBar({ dirty, saving, onSave, onDiscard, label = 'Save' }: { dirty: boolean; saving?: boolean; onSave: () => void; onDiscard?: () => void; label?: string }) {
+export function SaveBar({ dirty, saving, onSave, onDiscard, label = 'Save', bare = false }: { bare?: boolean; dirty: boolean; saving?: boolean; onSave: () => void; onDiscard?: () => void; label?: string }) {
 	return (
-		<Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', pt: '16px', borderTop: `1px solid ${DESK.lineSoft}` }}>
+		<Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', ...(bare ? {} : { pt: '16px', borderTop: `1px solid ${DESK.lineSoft}` }) }}>
 			<Box component="span" sx={{ fontSize: 13, color: dirty ? DESK.warning : DESK.muted, fontWeight: dirty ? 700 : 500 }}>
 				{dirty ? 'Unsaved changes' : 'No changes'}
 			</Box>
@@ -97,6 +152,24 @@ export function SaveBar({ dirty, saving, onSave, onDiscard, label = 'Save' }: { 
 				{dirty && onDiscard ? <DeskButton label="Discard" kind="secondary" onClick={onDiscard} /> : null}
 				<DeskButton label={label} kind="primary" disabled={!dirty} loading={saving} onClick={onSave} />
 			</Box>
+		</Box>
+	)
+}
+
+/** One save for a whole screen: a slim card at the bottom ("No changes" / "Save"), instead of a save in every card. */
+export function SaveFooter(props: { dirty: boolean; saving?: boolean; onSave: () => void; onDiscard?: () => void; label?: string }) {
+	return (
+		<Box
+			sx={{
+				gridColumn: { xs: 'span 2', md: 'span 2' },
+				minWidth: 0,
+				bgcolor: DESK.raised,
+				border: `1px solid ${DESK.line}`,
+				borderRadius: '16px',
+				p: '16px 24px',
+			}}
+		>
+			<SaveBar {...props} bare />
 		</Box>
 	)
 }
@@ -130,7 +203,25 @@ export function PhotoCard({
 					{required && !avatar ? <Box sx={{ fontSize: 12, color: DESK.danger, mt: '2px' }}>Profile photo required</Box> : null}
 				</Box>
 				{onPick ? (
-					<Box component="label" sx={{ display: 'inline-flex' }}>
+					<Box
+						component="label"
+						title={avatar ? 'Change photo' : 'Add photo'}
+						aria-label={avatar ? 'Change photo' : 'Add photo'}
+						sx={{
+							width: 38,
+							height: 38,
+							borderRadius: '50%',
+							border: `1px solid ${DESK.lineStrong}`,
+							bgcolor: DESK.raised,
+							color: DESK.primary,
+							display: 'inline-flex',
+							alignItems: 'center',
+							justifyContent: 'center',
+							cursor: busy ? 'default' : 'pointer',
+							opacity: busy ? 0.6 : 1,
+							'&:hover': { bgcolor: busy ? DESK.raised : DESK.primaryTint },
+						}}
+					>
 						<Box
 							component="input"
 							type="file"
@@ -143,29 +234,11 @@ export function PhotoCard({
 								e.target.value = ''
 							}}
 						/>
-						<Box
-							component="span"
-							sx={{
-								height: 38,
-								px: '14px',
-								borderRadius: '10px',
-								border: `1px solid ${DESK.lineStrong}`,
-								bgcolor: DESK.raised,
-								fontSize: 14,
-								fontWeight: 700,
-								display: 'inline-flex',
-								alignItems: 'center',
-								gap: '6px',
-								cursor: busy ? 'default' : 'pointer',
-								opacity: busy ? 0.6 : 1,
-							}}
-						>
-							<DeskIcon d={PROFILE_ICONS.camera} size={15} />
-							{busy ? 'Saving…' : 'Change photo'}
-						</Box>
+						{/* no photo yet: add (plus); a photo is there: change (the pencil) */}
+						{avatar ? <DeskIcon d={EDIT_SOLID} filled size={18} /> : <DeskIcon d={PROFILE_ICONS.plus} size={18} strokeWidth={2.4} />}
 					</Box>
 				) : null}
-				{onRemove && avatar ? <DeskButton label="Remove" kind="danger" onClick={onRemove} /> : null}
+				{onRemove && avatar ? <IconAction icon={PROFILE_ICONS.trash} label="Remove photo" danger onClick={onRemove} /> : null}
 			</Box>
 		</ProfileCard>
 	)
@@ -182,12 +255,12 @@ export function IconAction({ icon, label, danger, onClick, disabled }: { icon: s
 			disabled={disabled}
 			onClick={onClick}
 			sx={{
-				width: 32,
-				height: 32,
-				borderRadius: '8px',
-				border: `1px solid ${danger ? DESK.dangerLine : DESK.lineStrong}`,
-				bgcolor: danger ? DESK.dangerSoft : DESK.raised,
-				color: danger ? DESK.danger : DESK.ink,
+				width: 38,
+				height: 38,
+				borderRadius: '10px',
+				border: `1px solid ${DESK.lineStrong}`,
+				bgcolor: DESK.raised,
+				color: danger ? DESK.danger : DESK.primary,
 				display: 'inline-flex',
 				alignItems: 'center',
 				justifyContent: 'center',
@@ -195,7 +268,12 @@ export function IconAction({ icon, label, danger, onClick, disabled }: { icon: s
 				'&:disabled': { opacity: 0.5, cursor: 'default' },
 			}}
 		>
-			<DeskIcon d={icon} size={15} />
+			{/* the pencil is solid; the bin is an outline, in red */}
+			<DeskIcon
+				d={icon === PROFILE_ICONS.edit ? EDIT_SOLID : icon}
+				filled={icon === PROFILE_ICONS.edit}
+				size={icon === PROFILE_ICONS.edit || icon === PROFILE_ICONS.trash ? 18 : 16}
+			/>
 		</Box>
 	)
 }
@@ -238,7 +316,7 @@ export function InfoLine({ label, value, danger }: { label: string; value: React
 }
 
 /** The dashed "Add ..." tile at the end of a grid of cards (a family member, an address, a clinic). */
-export function AddTile({ label, sub, onClick, minHeight = 160 }: { label: string; sub?: string; onClick: () => void; minHeight?: number }) {
+export function AddTile({ label, sub, onClick, minHeight = 120 }: { label: string; sub?: string; onClick: () => void; minHeight?: number }) {
 	return (
 		<Box
 			component="button"
@@ -246,6 +324,8 @@ export function AddTile({ label, sub, onClick, minHeight = 160 }: { label: strin
 			onClick={onClick}
 			sx={{
 				gridColumn: { xs: 'span 2', md: 'span 1' },
+				// the grid aligns cards to the top; the tile stretches to the height of the cards beside it
+				alignSelf: 'stretch',
 				minHeight,
 				p: '24px',
 				borderRadius: '16px',

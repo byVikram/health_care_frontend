@@ -6,7 +6,7 @@ import AppInput from '../../../../components/common/Input/AppInput'
 import AppSelect from '../../../../components/common/Select/AppSelect'
 import type { DoctorProfilePersonal } from '../../../../types/doctor-profile'
 import AppDatePicker from '../../../../components/common/DatePicker/AppDatePicker'
-import ProfileCard, { ProfileGrid, FieldGrid, FieldCell, SaveBar } from '../../../../components/common/ProfileShell/ProfileCard'
+import ProfileCard, { ProfileGrid, FieldGrid, FieldCell, SaveBar, FormSection } from '../../../../components/common/ProfileShell/ProfileCard'
 import { updatePersonalDetails } from '../../doctorService'
 import 'react-toastify/dist/ReactToastify.css'
 import { toast } from 'react-toastify'
@@ -80,124 +80,120 @@ export default function DoctorPersonalTab({ data, onChange, onSaveSuccess }: Doc
 		}
 	}
 
-	const saveBar = (
-		<SaveBar dirty={isDirty} saving={isSaving} onSave={() => void handleSave()} onDiscard={() => onChange(saved)} />
-	)
-
 	return (
 		<ProfileGrid>
-			<ProfileCard title="Basic details" sub="Shown to patients on your public profile.">
-				<FieldGrid>
-					<FieldCell>
-						<AppInput
-							label="Full name *"
-							value={data.name}
-							placeholder="Enter your full name"
-							onChange={(e) => onChange({ name: e.target.value })}
-						/>
-					</FieldCell>
-					<FieldCell>
-						<AppSelect
-							label="Gender *"
-							value={data.gender || ''}
-							options={GENDER_OPTIONS}
-							placeholder="Select gender"
-							onChange={(e) => onChange({ gender: e.target.value as string })}
-						/>
-					</FieldCell>
-					<FieldCell>
-						<AppDatePicker
-							label="Date of birth"
-							labelPosition="top"
-							format="DD/MM/YYYY"
-							valueFormat="DD/MM/YYYY"
-							value={data.dateOfBirth}
-							onChange={(val) => onChange({ dateOfBirth: val ?? '' })}
-							disableFuture
-						/>
-					</FieldCell>
-					<FieldCell>
-						<AppInput
-							label="City *"
-							value={data.location}
-							placeholder="Enter your city"
-							onChange={(e) => onChange({ location: e.target.value })}
-						/>
-					</FieldCell>
-					<FieldCell full>
-						<AppMultiSelect
-							label="Languages you consult in"
-							value={data.languages || []}
-							options={LANGUAGE_OPTIONS}
-							placeholder="Select language"
-							onChange={(selected) => onChange({ languages: selected as string[] })}
-						/>
-					</FieldCell>
-				</FieldGrid>
-				{saveBar}
-			</ProfileCard>
+			<ProfileCard>
+				<FormSection title="Basic details" sub="Shown to patients on your public profile.">
+					<FieldGrid>
+						<FieldCell>
+							<AppInput
+								label="Full name *"
+								value={data.name}
+								placeholder="Enter your full name"
+								onChange={(e) => onChange({ name: e.target.value })}
+							/>
+						</FieldCell>
+						<FieldCell>
+							<AppSelect
+								label="Gender *"
+								value={data.gender || ''}
+								options={GENDER_OPTIONS}
+								placeholder="Select gender"
+								onChange={(e) => onChange({ gender: e.target.value as string })}
+							/>
+						</FieldCell>
+						<FieldCell>
+							<AppDatePicker
+								label="Date of birth"
+								labelPosition="top"
+								format="DD/MM/YYYY"
+								valueFormat="DD/MM/YYYY"
+								value={data.dateOfBirth}
+								onChange={(val) => onChange({ dateOfBirth: val ?? '' })}
+								disableFuture
+							/>
+						</FieldCell>
+						<FieldCell>
+							<AppInput
+								label="City *"
+								value={data.location}
+								placeholder="Enter your city"
+								onChange={(e) => onChange({ location: e.target.value })}
+							/>
+						</FieldCell>
+						<FieldCell full>
+							<AppMultiSelect
+								label="Languages you consult in"
+								value={data.languages || []}
+								options={LANGUAGE_OPTIONS}
+								placeholder="Select language"
+								onChange={(selected) => onChange({ languages: selected as string[] })}
+							/>
+						</FieldCell>
+					</FieldGrid>
+				</FormSection>
 
-			<ProfileCard title="Contact" span={1} sub="How patients and the care team reach you.">
-				<FieldGrid>
-					<FieldCell full>
-						<AppInput
-							label="Mobile number *"
-							value={data.contactNumber}
-							placeholder="+91 XXXXXXXXXX"
-							type="tel"
-							disabled
-							slotProps={{ inputLabel: { shrink: true } }}
-							InputProps={{ endAdornment: data.contactVerified ? verifiedAdornment : undefined }}
-						/>
-					</FieldCell>
-					<FieldCell full>
-						<AppInput
-							label="Email ID *"
-							value={data.email}
-							placeholder="Enter your email"
-							type="email"
-							onChange={(e) => onChange({ email: e.target.value })}
-							InputProps={{ endAdornment: data.emailVerified ? verifiedAdornment : undefined }}
-						/>
-					</FieldCell>
-				</FieldGrid>
-				{saveBar}
-			</ProfileCard>
+				<FormSection title="Contact" sub="How patients and the care team reach you.">
+					<FieldGrid>
+						<FieldCell>
+							<AppInput
+								label="Mobile number *"
+								value={data.contactNumber}
+								placeholder="+91 XXXXXXXXXX"
+								type="tel"
+								disabled
+								slotProps={{ inputLabel: { shrink: true } }}
+								InputProps={{ endAdornment: data.contactVerified ? verifiedAdornment : undefined }}
+							/>
+						</FieldCell>
+						<FieldCell>
+							<AppInput
+								label="Email ID *"
+								value={data.email}
+								placeholder="Enter your email"
+								type="email"
+								onChange={(e) => onChange({ email: e.target.value })}
+								InputProps={{ endAdornment: data.emailVerified ? verifiedAdornment : undefined }}
+							/>
+						</FieldCell>
+					</FieldGrid>
+				</FormSection>
 
-			<ProfileCard title="Social links" span={1} sub="Optional links shown on your profile.">
-				<FieldGrid>
-					<FieldCell full>
-						<AppInput
-							label="Instagram"
-							value={data.instagram}
-							placeholder="https://instagram.com/your-handle"
-							type="url"
-							slotProps={{ inputLabel: { shrink: true } }}
-							onChange={(e) => onChange({ instagram: e.target.value })}
-						/>
-					</FieldCell>
-					<FieldCell full>
-						<AppInput
-							label="Facebook"
-							value={data.facebook}
-							placeholder="https://facebook.com/your-profile"
-							type="url"
-							slotProps={{ inputLabel: { shrink: true } }}
-							onChange={(e) => onChange({ facebook: e.target.value })}
-						/>
-					</FieldCell>
-					<FieldCell full>
-						<AppInput
-							label="Twitter"
-							value={data.twitter}
-							placeholder="https://twitter.com/your-handle"
-							type="url"
-							slotProps={{ inputLabel: { shrink: true } }}
-							onChange={(e) => onChange({ twitter: e.target.value })}
-						/>
-					</FieldCell>
-				</FieldGrid>
-				{saveBar}
+				<FormSection title="Social links" sub="Optional links shown on your profile.">
+					<FieldGrid>
+						<FieldCell full>
+							<AppInput
+								label="Instagram"
+								value={data.instagram}
+								placeholder="https://instagram.com/your-handle"
+								type="url"
+								slotProps={{ inputLabel: { shrink: true } }}
+								onChange={(e) => onChange({ instagram: e.target.value })}
+							/>
+						</FieldCell>
+						<FieldCell full>
+							<AppInput
+								label="Facebook"
+								value={data.facebook}
+								placeholder="https://facebook.com/your-profile"
+								type="url"
+								slotProps={{ inputLabel: { shrink: true } }}
+								onChange={(e) => onChange({ facebook: e.target.value })}
+							/>
+						</FieldCell>
+						<FieldCell full>
+							<AppInput
+								label="Twitter"
+								value={data.twitter}
+								placeholder="https://twitter.com/your-handle"
+								type="url"
+								slotProps={{ inputLabel: { shrink: true } }}
+								onChange={(e) => onChange({ twitter: e.target.value })}
+							/>
+						</FieldCell>
+					</FieldGrid>
+				</FormSection>
+				<SaveBar bare dirty={isDirty} saving={isSaving} onSave={() => void handleSave()} onDiscard={() => onChange(saved)} />
 			</ProfileCard>
 		</ProfileGrid>
 	)

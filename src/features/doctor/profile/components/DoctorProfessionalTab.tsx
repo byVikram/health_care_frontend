@@ -11,15 +11,18 @@ import ProfileCard, {
 	ProfileGrid,
 	FieldGrid,
 	FieldCell,
-	SaveBar,
+	SaveBar, FormSection,
 	IconAction,
 } from '../../../../components/common/ProfileShell/ProfileCard'
 import { PROFILE_ICONS, RAIL_TONES } from '../../../../components/common/ProfileShell/profileIcons'
 import DeskIcon from '../../../../components/common/Icon/DeskIcon'
 import DeskButton from '../../../../components/common/Button/DeskButton'
+import DeskDialog from '../../../../components/common/Modal/DeskDialog'
+import { PROFILE_FIELD_SX } from '../../../../components/common/ProfileShell/ProfileShell'
 import ViewDocumentButton from '../../../../components/common/ViewDocumentButton/ViewDocumentButton'
 import StatusPill from '../../../../components/common/StatusPill/StatusPill'
 import { DESK } from '../../../../styles/deskTokens'
+import { ProfileRowsSkeleton } from '../../../../components/common/ProfileShell/ProfileSkeleton'
 import DoctorExpertiseFields from './DoctorExpertiseFields'
 import { getSpecialities, getProfessionalDetails, updateProfessionalDetails } from '../../doctorService'
 import type { ProfessionalDetailsServer } from '../../doctorService'
@@ -145,11 +148,9 @@ function UploadBox({
 				)}
 			</Box>
 			<ViewDocumentButton file={file} url={fileName} />
-			<DeskButton
-				label={fileName ? 'Replace' : 'Upload'}
-				kind="secondary"
-				size="sm"
-				fullWidth={false}
+			<IconAction
+				icon={fileName ? PROFILE_ICONS.edit : PROFILE_ICONS.upload}
+				label={fileName ? 'Replace document' : 'Upload document'}
 				onClick={() => ref.current?.click()}
 			/>
 			<input
@@ -172,11 +173,12 @@ export default function DoctorProfessionalTab({ data, onChange, onSaveSuccess, a
 	const [saved, setSaved] = useState(data)
 	const [savedAdditional, setSavedAdditional] = useState(additional?.data)
 	const [specialities, setSpecialities] = useState<SpecialityValue[]>([])
-	// the qualification being edited (a new one opens straight away)
-	const [openIndex, setOpenIndex] = useState<number | null>(null)
+	// the qualification open in the edit window; `original` is what it was before (null for a new one), to restore on Cancel
+	const [editing, setEditing] = useState<{ index: number; original: DoctorDegree | null } | null>(null)
 	// what the server holds for the documents (ID files and review states), and the ID files picked and not saved yet
 	const [server, setServer] = useState<ProfessionalDetailsServer>({})
 	const [idFiles, setIdFiles] = useState<Record<string, File>>({})
+	const [serverLoaded, setServerLoaded] = useState(false)
 	// the ID type shown in the Documents card ('' = the first stored one, else the first type)
 	const [idType, setIdType] = useState('')
 
@@ -207,6 +209,8 @@ export default function DoctorProfessionalTab({ data, onChange, onSaveSuccess, a
 				setServer(await getProfessionalDetails())
 			} catch (err) {
 				console.error('Failed to load the document details', err)
+			} finally {
+				setServerLoaded(true)
 			}
 		}
 		void loadServer()
@@ -228,13 +232,38 @@ export default function DoctorProfessionalTab({ data, onChange, onSaveSuccess, a
 		}
 		const next = [...(data.degrees || []), newDegree]
 		onChange({ degrees: next })
-		setOpenIndex(next.length - 1)
+		setEditing({ index: next.length - 1, original: null })
 	}
 
 	const handleRemoveDegree = (index: number) => {
 		const currentDegrees = (data.degrees || []).filter((_, idx) => idx !== index)
 		onChange({ degrees: currentDegrees })
-		setOpenIndex(null)
+		setEditing(null)
+	}
+
+	const handleEditDegree = (index: number) => {
+		setEditing({ index, original: { ...(data.degrees || [])[index] } })
+	}
+
+	// Cancel: a new qualification is dropped, an existing one goes back to what it was.
+	const handleCancelEditing = () => {
+		if (!editing) return
+		if (editing.original === null) {
+			onChange({ degrees: (data.degrees || []).filter((_, idx) => idx !== editing.index) })
+		} else {
+			handleDegreeFieldChange(editing.index, editing.original)
+		}
+		setEditing(null)
+	}
+
+	// Done: closes the window once the required fields are filled (the card's Save keeps it).
+	const handleDoneEditing = () => {
+		const deg = editing ? (data.degrees || [])[editing.index] : undefined
+		if (!deg?.degree || !deg.college || !deg.yearOfPassing) {
+			toast.error('Please fill in the degree, college and year of passing.')
+			return
+		}
+		setEditing(null)
 	}
 
 	const handleSave = async () => {
@@ -305,7 +334,7 @@ export default function DoctorProfessionalTab({ data, onChange, onSaveSuccess, a
 			toast.success('Professional details saved successfully!')
 			setSaved(data)
 			setIdFiles({})
-			setOpenIndex(null)
+			setEditing(null)
 			onSaveSuccess?.()
 		} catch (error) {
 			toast.error('Something went wrong. Please try again.')
@@ -319,7 +348,7 @@ export default function DoctorProfessionalTab({ data, onChange, onSaveSuccess, a
 		onChange(saved)
 		if (additional && savedAdditional) additional.onChange(savedAdditional)
 		setIdFiles({})
-		setOpenIndex(null)
+		setEditing(null)
 	}
 
 	const idTypes = server.identity_document_types ?? []
@@ -331,275 +360,286 @@ export default function DoctorProfessionalTab({ data, onChange, onSaveSuccess, a
 	const activePicked = idFiles[activeIdType]
 	const registrationVerified = server.registration_status === 'approved'
 	const degrees = data.degrees || []
-
-	const saveBar = <SaveBar dirty={isDirty} saving={isSaving} onSave={() => void handleSave()} onDiscard={discard} />
+	const editingDeg = editing ? degrees[editing.index] : undefined
 
 	return (
 		<ProfileGrid>
-			<ProfileCard title="Practice" sub="What you practise.">
-				<FieldGrid>
-					<FieldCell full>
-						<AppSelect
-							label="Specialisation *"
-							value={data.specialization_id || ''}
-							options={specialities}
-							placeholder="Select your specialization"
-							onChange={(e) => {
-								const selected = specialities.find((s) => s.value === e.target.value)
-
-								onChange({
-									specialization_id: selected?.value || '',
-									specialization_label: selected?.label || '',
-								})
-							}}
-						/>
-					</FieldCell>
-					{additional && (
+			<ProfileCard>
+				<FormSection title="Practice" sub="What you practise.">
+					<FieldGrid>
 						<FieldCell full>
-							<Box sx={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
-								<DoctorExpertiseFields data={additional.data} onChange={additional.onChange} />
+							<AppSelect
+								label="Specialisation *"
+								value={data.specialization_id || ''}
+								options={specialities}
+								placeholder="Select your specialization"
+								onChange={(e) => {
+									const selected = specialities.find((s) => s.value === e.target.value)
+
+									onChange({
+										specialization_id: selected?.value || '',
+										specialization_label: selected?.label || '',
+									})
+								}}
+							/>
+						</FieldCell>
+						{additional && (
+							<FieldCell full>
+								<Box sx={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
+									<DoctorExpertiseFields data={additional.data} onChange={additional.onChange} />
+								</Box>
+							</FieldCell>
+						)}
+					</FieldGrid>
+				</FormSection>
+
+				<FormSection
+					title="Medical registration"
+					badge={registrationVerified ? 'Verified' : undefined}
+					sub="Changes to your registration number or certificate are checked by our team. Patients can still book you meanwhile."
+				>
+					<FieldGrid>
+						<FieldCell>
+							<AppInput
+								label="Registration number *"
+								value={data.registrationNumber}
+								placeholder="Enter registration number"
+								helperText={registrationVerified ? 'Verified · changes go through a separate check.' : undefined}
+								onChange={(e) => onChange({ registrationNumber: e.target.value })}
+							/>
+						</FieldCell>
+						<FieldCell>
+							<AppSelect
+								label="Years of experience *"
+								value={data.experience || ''}
+								options={EXPERIENCE_OPTIONS}
+								placeholder="Select years of experience"
+								onChange={(e) => onChange({ experience: e.target.value as string })}
+							/>
+						</FieldCell>
+						<FieldCell full>
+							<Box sx={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+								<Box sx={{ fontSize: 13, fontWeight: 700 }}>Registration certificate (state council / NMC)</Box>
+								<UploadBox
+									label="Not uploaded"
+									fileAsLabel
+									description="Image or PDF of your council registration."
+									fileName={data.registrationProof}
+									file={data.registrationFile}
+									status={server.registration_status}
+									onChange={(file) => onChange({ registrationProof: file.name, registrationFile: file })}
+								/>
 							</Box>
 						</FieldCell>
-					)}
-				</FieldGrid>
-				{saveBar}
-			</ProfileCard>
+					</FieldGrid>
+				</FormSection>
 
-			<ProfileCard
-				title="Medical registration"
-				badge={registrationVerified ? 'Verified' : undefined}
-				sub="Changes to your registration number or certificate are checked by our team. Patients can still book you meanwhile."
-			>
-				<FieldGrid>
-					<FieldCell>
-						<AppInput
-							label="Registration number *"
-							value={data.registrationNumber}
-							placeholder="Enter registration number"
-							helperText={registrationVerified ? 'Verified · changes go through a separate check.' : undefined}
-							onChange={(e) => onChange({ registrationNumber: e.target.value })}
-						/>
-					</FieldCell>
-					<FieldCell>
-						<AppSelect
-							label="Years of experience *"
-							value={data.experience || ''}
-							options={EXPERIENCE_OPTIONS}
-							placeholder="Select years of experience"
-							onChange={(e) => onChange({ experience: e.target.value as string })}
-						/>
-					</FieldCell>
-					<FieldCell full>
-						<Box sx={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-							<Box sx={{ fontSize: 13, fontWeight: 700 }}>Registration certificate (state council / NMC)</Box>
-							<UploadBox
-								label="Not uploaded"
-								fileAsLabel
-								description="Image or PDF of your council registration."
-								fileName={data.registrationProof}
-								file={data.registrationFile}
-								status={server.registration_status}
-								onChange={(file) => onChange({ registrationProof: file.name, registrationFile: file })}
-							/>
-						</Box>
-					</FieldCell>
-				</FieldGrid>
-				{saveBar}
-			</ProfileCard>
-
-			<ProfileCard title="About you" sub="Shown at the top of your public profile.">
-				<AppInput
-					label="Bio"
-					value={data.about}
-					placeholder="e.g. I treat heart failure and high BP, and focus on preventive care."
-					helperText={data.about ? undefined : 'No bio yet. Patients are more likely to book doctors who add 2–3 lines.'}
-					multiline
-					rows={4}
-					onChange={(e) => onChange({ about: e.target.value })}
-				/>
-				{saveBar}
-			</ProfileCard>
-
-			<ProfileCard
-				title="Qualifications & achievements"
-				sub="New qualifications show on your profile after we check the certificate."
-				span={1}
-				action={
-					<DeskButton
-						label="Add qualification"
-						kind="secondary"
-						size="md"
-						icon={PROFILE_ICONS.plus}
-						fullWidth={false}
-						onClick={handleAddDegree}
+				<FormSection title="About you" sub="Shown at the top of your public profile.">
+					<AppInput
+						label="Bio"
+						value={data.about}
+						placeholder="e.g. I treat heart failure and high BP, and focus on preventive care."
+						helperText={data.about ? undefined : 'No bio yet. Patients are more likely to book doctors who add 2–3 lines.'}
+						multiline
+						rows={4}
+						onChange={(e) => onChange({ about: e.target.value })}
 					/>
-				}
-			>
-				{degrees.length === 0 ? (
-					<Box
-						sx={{
-							border: `1.5px dashed ${DESK.field}`,
-							borderRadius: '12px',
-							p: '24px',
-							textAlign: 'center',
-							bgcolor: DESK.primaryTint,
-						}}
-					>
-						<Box sx={{ fontSize: 13, color: DESK.muted, mb: '10px' }}>No qualifications added yet.</Box>
+				</FormSection>
+
+				<FormSection
+					title="Qualifications & achievements"
+					sub="New qualifications show on your profile after we check the certificate."
+					action={
 						<DeskButton
 							label="Add qualification"
-							kind="primary"
+							kind="secondary"
 							size="md"
 							icon={PROFILE_ICONS.plus}
 							fullWidth={false}
 							onClick={handleAddDegree}
 						/>
-					</Box>
-				) : (
-					<Box sx={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-						{degrees.map((deg, index) => {
-							const open = openIndex === index
-							const title = [deg.degree ? deg.degree.toUpperCase() : 'New qualification', deg.specialization]
-								.filter(Boolean)
-								.join(', ')
-							const detail = [labelOf(COLLEGE_OPTIONS, deg.college), deg.yearOfPassing].filter(Boolean).join(' · ')
-							return (
-								<Box
-									key={deg.id ?? index}
-									sx={{ border: `1px solid ${DESK.line}`, borderRadius: '12px', p: '12px 14px', display: 'flex', flexDirection: 'column', gap: '16px' }}
-								>
-									<Box sx={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-										<Box
-											sx={{
-												width: 36,
-												height: 36,
-												borderRadius: '10px',
-												bgcolor: RAIL_TONES.lilac[0],
-												color: RAIL_TONES.lilac[1],
-												display: 'flex',
-												alignItems: 'center',
-												justifyContent: 'center',
-												flexShrink: 0,
-											}}
-										>
-											<DeskIcon d={PROFILE_ICONS.grad} size={18} />
-										</Box>
-										<Box sx={{ flex: 1, minWidth: 0 }}>
-											<Box sx={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-												<Box sx={{ fontSize: 14, fontWeight: 800 }}>{title}</Box>
-												{deg.qualificationProof ? (
-													<ReviewPill status={server.degrees?.find((d) => d.id === deg.id)?.certificate_status ?? 'pending'} />
-												) : (
-													<StatusPill tone="wait" label="Certificate needed" />
-												)}
-											</Box>
-											{detail && <Box sx={{ fontSize: 13, color: DESK.muted }}>{detail}</Box>}
-										</Box>
-										<IconAction
-											icon={PROFILE_ICONS.edit}
-											label={open ? 'Close' : 'Edit qualification'}
-											onClick={() => setOpenIndex(open ? null : index)}
-										/>
-										{degrees.length > 1 && (
-											<IconAction
-												icon={PROFILE_ICONS.trash}
-												label="Remove qualification"
-												danger
-												onClick={() => handleRemoveDegree(index)}
-											/>
-										)}
-									</Box>
-
-									{open && (
-										<FieldGrid>
-											<FieldCell>
-												<AppSelect
-													label="Degree *"
-													value={deg.degree || ''}
-													options={DEGREE_OPTIONS}
-													onChange={(e) => handleDegreeFieldChange(index, { degree: e.target.value as string })}
-												/>
-											</FieldCell>
-											<FieldCell>
-												<AppInput
-													label="Specialization / field (optional)"
-													value={deg.specialization || ''}
-													placeholder="e.g. Cardiology, Pediatrics"
-													onChange={(e) => handleDegreeFieldChange(index, { specialization: e.target.value })}
-												/>
-											</FieldCell>
-											<FieldCell>
-												<AppSelect
-													label="College / university *"
-													value={deg.college || ''}
-													options={COLLEGE_OPTIONS}
-													placeholder="Select college or university"
-													onChange={(e) => handleDegreeFieldChange(index, { college: e.target.value as string })}
-												/>
-											</FieldCell>
-											<FieldCell>
-												<AppInput
-													label="Year of passing *"
-													value={deg.yearOfPassing || ''}
-													placeholder="YYYY"
-													onChange={(e) => handleDegreeFieldChange(index, { yearOfPassing: e.target.value })}
-												/>
-											</FieldCell>
-											<FieldCell full>
-												<UploadBox
-													label="Certificate *"
-													description="Passing certificate (image or PDF)."
-													fileName={deg.qualificationProof}
-													file={deg.qualificationFile}
-													onChange={(file) =>
-														handleDegreeFieldChange(index, {
-															qualificationProof: file.name,
-															qualificationFile: file,
-														})
-													}
-												/>
-											</FieldCell>
-										</FieldGrid>
-									)}
-								</Box>
-							)
-						})}
-					</Box>
-				)}
-				{saveBar}
-			</ProfileCard>
-
-			<ProfileCard title="Documents *" sub="Upload at least one government ID. Our team checks each upload, usually within 1–2 working days." span={1}>
-				{idTypes.length === 0 ? (
-					<Box sx={{ fontSize: 13, color: DESK.muted }}>Document types could not be loaded.</Box>
-				) : (
-					<>
-						<AppSelect
-							label="Government ID type *"
-							value={activeIdType}
-							options={idTypes.map((t) => ({
-								value: t.code,
-								label: storedIds.some((d) => d.type === t.code) || idFiles[t.code] ? `${t.label} (added)` : t.label,
-							}))}
-							onChange={(e) => setIdType(e.target.value as string)}
-						/>
-						{activeId && (
-							<UploadBox
-								label="Not uploaded"
-								fileAsLabel
-								fileName={activePicked ? activePicked.name : (activeStored?.url ?? undefined)}
-								file={activePicked}
-								status={activePicked ? 'pending' : activeStored?.status}
-								description={activePicked || activeStored?.url ? undefined : 'Image or PDF, up to 10 MB.'}
-								onChange={(file) => setIdFiles((prev) => ({ ...prev, [activeId.code]: file }))}
+					}
+				>
+					{degrees.length === 0 ? (
+						<Box
+							sx={{
+								border: `1.5px dashed ${DESK.field}`,
+								borderRadius: '12px',
+								p: '24px',
+								textAlign: 'center',
+								bgcolor: DESK.primaryTint,
+							}}
+						>
+							<Box sx={{ fontSize: 13, color: DESK.muted, mb: '10px' }}>No qualifications added yet.</Box>
+							<DeskButton
+								label="Add qualification"
+								kind="primary"
+								size="md"
+								icon={PROFILE_ICONS.plus}
+								fullWidth={false}
+								onClick={handleAddDegree}
 							/>
-						)}
-						{!hasIdDocument && (
-							<Box sx={{ fontSize: 12, color: DESK.danger }}>A government ID is required.</Box>
-						)}
-					</>
-				)}
-				{saveBar}
+						</Box>
+					) : (
+						<Box sx={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+							{degrees.map((deg, index) => {
+								const title = [deg.degree ? deg.degree.toUpperCase() : 'New qualification', deg.specialization]
+									.filter(Boolean)
+									.join(', ')
+								const detail = [labelOf(COLLEGE_OPTIONS, deg.college), deg.yearOfPassing].filter(Boolean).join(' · ')
+								return (
+									<Box
+										key={deg.id ?? index}
+										sx={{ border: `1px solid ${DESK.line}`, borderRadius: '12px', p: '12px 14px', display: 'flex', flexDirection: 'column', gap: '16px' }}
+									>
+										<Box sx={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+											<Box
+												sx={{
+													width: 36,
+													height: 36,
+													borderRadius: '10px',
+													bgcolor: RAIL_TONES.lilac[0],
+													color: RAIL_TONES.lilac[1],
+													display: 'flex',
+													alignItems: 'center',
+													justifyContent: 'center',
+													flexShrink: 0,
+												}}
+											>
+												<DeskIcon d={PROFILE_ICONS.grad} size={18} />
+											</Box>
+											<Box sx={{ flex: 1, minWidth: 0 }}>
+												<Box sx={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+													<Box sx={{ fontSize: 14, fontWeight: 800 }}>{title}</Box>
+													{deg.qualificationProof ? (
+														<ReviewPill status={server.degrees?.find((d) => d.id === deg.id)?.certificate_status ?? 'pending'} />
+													) : (
+														<StatusPill tone="wait" label="Certificate needed" />
+													)}
+												</Box>
+												{detail && <Box sx={{ fontSize: 13, color: DESK.muted }}>{detail}</Box>}
+											</Box>
+											<IconAction
+												icon={PROFILE_ICONS.edit}
+												label="Edit qualification"
+												onClick={() => handleEditDegree(index)}
+											/>
+											{degrees.length > 1 && (
+												<IconAction
+													icon={PROFILE_ICONS.trash}
+													label="Remove qualification"
+													danger
+													onClick={() => handleRemoveDegree(index)}
+												/>
+											)}
+										</Box>
+
+									</Box>
+								)
+							})}
+						</Box>
+					)}
+				</FormSection>
+
+				<FormSection title="Documents" sub="Upload at least one government ID. Our team checks each upload, usually within 1–2 working days.">
+					{!serverLoaded ? (
+						<ProfileRowsSkeleton rows={2} />
+					) : idTypes.length === 0 ? (
+						<Box sx={{ fontSize: 13, color: DESK.muted }}>Document types could not be loaded.</Box>
+					) : (
+						<>
+							<AppSelect
+								label="Government ID type"
+								value={activeIdType}
+								options={idTypes.map((t) => ({
+									value: t.code,
+									label: storedIds.some((d) => d.type === t.code) || idFiles[t.code] ? `${t.label} (added)` : t.label,
+								}))}
+								onChange={(e) => setIdType(e.target.value as string)}
+							/>
+							{activeId && (
+								<UploadBox
+									label="Not uploaded"
+									fileAsLabel
+									fileName={activePicked ? activePicked.name : (activeStored?.url ?? undefined)}
+									file={activePicked}
+									status={activePicked ? 'pending' : activeStored?.status}
+									description={activePicked || activeStored?.url ? undefined : 'Image or PDF, up to 10 MB.'}
+									onChange={(file) => setIdFiles((prev) => ({ ...prev, [activeId.code]: file }))}
+								/>
+							)}
+							{!hasIdDocument && (
+								<Box sx={{ fontSize: 12, color: DESK.danger }}>A government ID is required.</Box>
+							)}
+						</>
+					)}
+				</FormSection>
+
+				<DeskDialog
+					open={editing !== null && !!editingDeg}
+					title={editing?.original === null ? 'Add qualification' : 'Edit qualification'}
+					sub="Your degree, with the certificate our team checks."
+					okLabel="Done"
+					hideCancel
+					width={600}
+					onClose={handleCancelEditing}
+					onOk={handleDoneEditing}
+				>
+					{editing && editingDeg && (
+						<Box sx={PROFILE_FIELD_SX}>
+							<FieldGrid>
+								<FieldCell>
+									<AppSelect
+										label="Degree *"
+										value={editingDeg.degree || ''}
+										options={DEGREE_OPTIONS}
+										onChange={(e) => handleDegreeFieldChange(editing.index, { degree: e.target.value as string })}
+									/>
+								</FieldCell>
+								<FieldCell>
+									<AppInput
+										label="Specialization / field (optional)"
+										value={editingDeg.specialization || ''}
+										placeholder="e.g. Cardiology, Pediatrics"
+										onChange={(e) => handleDegreeFieldChange(editing.index, { specialization: e.target.value })}
+									/>
+								</FieldCell>
+								<FieldCell>
+									<AppSelect
+										label="College / university *"
+										value={editingDeg.college || ''}
+										options={COLLEGE_OPTIONS}
+										placeholder="Select college or university"
+										onChange={(e) => handleDegreeFieldChange(editing.index, { college: e.target.value as string })}
+									/>
+								</FieldCell>
+								<FieldCell>
+									<AppInput
+										label="Year of passing *"
+										value={editingDeg.yearOfPassing || ''}
+										placeholder="YYYY"
+										onChange={(e) => handleDegreeFieldChange(editing.index, { yearOfPassing: e.target.value })}
+									/>
+								</FieldCell>
+								<FieldCell full>
+									<UploadBox
+										label="Certificate *"
+										description="Passing certificate (image or PDF)."
+										fileName={editingDeg.qualificationProof}
+										file={editingDeg.qualificationFile}
+										onChange={(file) =>
+											handleDegreeFieldChange(editing.index, {
+												qualificationProof: file.name,
+												qualificationFile: file,
+											})
+										}
+									/>
+								</FieldCell>
+							</FieldGrid>
+						</Box>
+					)}
+				</DeskDialog>
+				<SaveBar bare dirty={isDirty} saving={isSaving} onSave={() => void handleSave()} onDiscard={discard} />
 			</ProfileCard>
 		</ProfileGrid>
 	)

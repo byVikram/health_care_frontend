@@ -2,14 +2,15 @@
 import { useState, useMemo, useEffect } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { Box } from '@mui/material'
-import AppSkeleton from '../../components/common/Skeleton/AppSkeleton'
+import { ProfileCardsSkeleton } from '../../components/common/ProfileShell/ProfileSkeleton'
 import DeskButton from '../../components/common/Button/DeskButton'
 import ProfileShell, { type ProfileNavGroup } from '../../components/common/ProfileShell/ProfileShell'
-import ProfileCard, { PhotoCard } from '../../components/common/ProfileShell/ProfileCard'
+import ProfileCard, { PhotoCard, ProfileGrid, SaveBar } from '../../components/common/ProfileShell/ProfileCard'
 import { PROFILE_ICONS, RAIL_TONES } from '../../components/common/ProfileShell/profileIcons'
 import PersonalTab from './components/PersonalTab'
 import MedicalTab from './components/MedicalTab'
 import LifeStyleTab from './components/LifeStyleTab'
+import { BodyBloodCard, EmergencyContactCard } from './components/BodyBloodCards'
 import { Patient, PatientPersonal, PatientMedical, PatientLifeStyle } from '../../types/patient'
 import { updatePatientProfile, getPatientDetails } from './patientService'
 import { toast } from 'react-toastify'
@@ -131,7 +132,7 @@ export default function PatientProfilePage() {
 	// caller is that member's guardian on every request. `memberId` is set only for a family member (a photo change
 	// must go to that person).
 	const selfId = accountHolderId({ lookupData, user })
-	const { members } = useFamilyMembers()
+	const { members, loading: membersLoading } = useFamilyMembers()
 	const [selectedPatientId, setSelectedPatientId] = useState('') // '' = the account holder
 	const activePatientId = selectedPatientId || selfId
 	const memberId = selectedPatientId && selectedPatientId !== selfId ? selectedPatientId : undefined
@@ -244,6 +245,22 @@ export default function PatientProfilePage() {
 		setDirtyLifeStyle({})
 	}
 
+	// the Health screen has one save for the medical and the lifestyle cards
+	const healthDirty =
+		Object.keys(dirtyMedical).length > 0 || Object.keys(dirtyLifeStyle).length > 0 || Object.keys(dirtyPersonal).length > 0
+	const [healthSaving, setHealthSaving] = useState(false)
+	const handleHealthSave = async () => {
+		setHealthSaving(true)
+		try {
+			// blood group, height, weight and the emergency contact are part of the personal record
+			await handlePersonalSave()
+			await handleMedicalSave()
+			await handleLifeStyleSave()
+		} finally {
+			setHealthSaving(false)
+		}
+	}
+
 	const handleLogout = async () => {
 		await logout()
 		navigate('/login')
@@ -292,14 +309,7 @@ export default function PatientProfilePage() {
 
 	const renderBody = () => {
 		if (loading) {
-			return (
-				<ProfileCard>
-					<AppSkeleton variant="text" width={200} height={32} />
-					<AppSkeleton height={56} />
-					<AppSkeleton height={56} />
-					<AppSkeleton height={56} />
-				</ProfileCard>
-			)
+			return <ProfileCardsSkeleton cards={3} />
 		}
 
 		const personal = (
@@ -317,14 +327,25 @@ export default function PatientProfilePage() {
 					onChange={handlePersonalChange}
 					onAvatarChange={handleAvatarChange}
 					handleSave={handlePersonalSave}
+					member={showingMember}
 				/>
 			</>
 		)
 		const health = (
-			<>
-				<MedicalTab data={patient.medical} onChange={handleMedicalUpdate} handleSave={handleMedicalSave} />
-				<LifeStyleTab data={patient.lifestyle} onChange={handleLifeStyleUpdate} handleSave={handleLifeStyleSave} />
-			</>
+			<ProfileGrid>
+				<ProfileCard>
+					<MedicalTab
+						data={patient.medical}
+						onChange={handleMedicalUpdate}
+						handleSave={handleMedicalSave}
+						hideSaveBar
+						before={<BodyBloodCard data={patient.personal} onChange={handlePersonalChange} />}
+						after={showingMember ? null : <EmergencyContactCard data={patient.personal} onChange={handlePersonalChange} />}
+					/>
+					<LifeStyleTab data={patient.lifestyle} onChange={handleLifeStyleUpdate} handleSave={handleLifeStyleSave} hideSaveBar />
+					<SaveBar dirty={healthDirty} saving={healthSaving} onSave={() => void handleHealthSave()} />
+				</ProfileCard>
+			</ProfileGrid>
 		)
 
 		if (showingMember) {
@@ -350,6 +371,7 @@ export default function PatientProfilePage() {
 				return (
 					<PatientFamilySection
 						members={familyMembers}
+						loading={membersLoading}
 						onOpenMember={(id) => {
 							setSelectedPatientId(id)
 							setActiveTab('family')

@@ -21,6 +21,7 @@ export const PROFILE_ICONS = {
 	edit: 'M4 20h4L19 9l-4-4L4 16zM14 6l4 4',
 	trash: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6',
 	plus: 'M12 5v14M5 12h14',
+	upload: 'M12 16V5M7 10l5-5 5 5M5 20h14',
 	camera: 'M4 8h3l2-3h6l2 3h3v12H4zM12 17a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z',
 	ext: 'M14 4h6v6M20 4l-9 9M18 14v6H4V6h6',
 	logout: 'M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10',
@@ -32,6 +33,10 @@ export const PROFILE_ICONS = {
 	alert: 'M12 3l10 18H2zM12 10v5M12 18h.01',
 	clock: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2',
 } as const
+
+/** The solid pencil used on every edit button (draw it with `filled`). */
+export const EDIT_SOLID =
+	'M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a.996.996 0 0 0 0-1.41l-2.34-2.34a.996.996 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z'
 
 /** Tile colours of the rail rows: [background, ink]. */
 export const RAIL_TONES = {

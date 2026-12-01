@@ -8,6 +8,7 @@ import { toast } from 'react-toastify'
 import AppInput from '../../../../components/common/Input/AppInput'
 import AppSelect from '../../../../components/common/Select/AppSelect'
 import type { DoctorHospital, DoctorHospitalHours } from '../../../../types/doctor-profile'
+import AppSkeleton from '../../../../components/common/Skeleton/AppSkeleton'
 import ConfirmModal from '../../../../components/common/Modal/ConfirmModal'
 import { PROFILE_FIELD_SX } from '../../../../components/common/ProfileShell/ProfileShell'
 import DeskDialog from '../../../../components/common/Modal/DeskDialog'
@@ -18,6 +19,7 @@ import ProfileCard, {
 	FieldCell,
 	AddTile,
 	InfoLine,
+	IconAction,
 	SaveBar,
 } from '../../../../components/common/ProfileShell/ProfileCard'
 import { PROFILE_ICONS } from '../../../../components/common/ProfileShell/profileIcons'
@@ -151,12 +153,15 @@ export default function DoctorHospitalsTab({ hospitals, onChange, onRefresh, onS
 
 	// the working hours of each clinic, for the "Hours" line of its card
 	const [hours, setHours] = useState<DoctorHospitalHours[]>([])
+	const [hoursLoaded, setHoursLoaded] = useState(false)
 	useEffect(() => {
 		const loadHours = async () => {
 			try {
 				setHours(await getDoctorHospitalHours())
 			} catch (err) {
 				console.error('Failed to load the working hours', err)
+			} finally {
+				setHoursLoaded(true)
 			}
 		}
 		void loadHours()
@@ -408,9 +413,9 @@ export default function DoctorHospitalsTab({ hospitals, onChange, onRefresh, onS
 							</Box>
 							<Box sx={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
 								<InfoLine label="Fees" value={feeText(hospital)} />
-								<InfoLine label="Hours" value={clinicHours || 'Not set yet'} />
+								<InfoLine label="Hours" value={hoursLoaded ? clinicHours || 'Not set yet' : <AppSkeleton variant="text" width={140} height={20} />} />
 							</Box>
-							<Box sx={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+							<Box sx={{ display: 'flex', gap: '8px', flexWrap: 'wrap', mt: 'auto' }}>
 								<DeskButton
 									label="Set availability"
 									kind="primary"
@@ -418,7 +423,6 @@ export default function DoctorHospitalsTab({ hospitals, onChange, onRefresh, onS
 									fullWidth={false}
 									onClick={() => onSetAvailability?.(hospital.id)}
 								/>
-								<DeskButton label="Edit" kind="secondary" size="md" fullWidth={false} onClick={() => handleEdit(hospital.id)} />
 								{!hospital.isPrimary && (
 									<DeskButton
 										label="Make primary"
@@ -430,13 +434,15 @@ export default function DoctorHospitalsTab({ hospitals, onChange, onRefresh, onS
 										onClick={() => void handleSetPrimary(hospital.id)}
 									/>
 								)}
-								<DeskButton
-									label="Remove"
-									kind="danger"
-									size="md"
-									fullWidth={false}
-									onClick={() => handleAskDeactivate(hospital.id)}
-								/>
+								<Box sx={{ ml: 'auto', display: 'flex', gap: '8px' }}>
+									<IconAction icon={PROFILE_ICONS.edit} label="Edit hospital" onClick={() => handleEdit(hospital.id)} />
+									<IconAction
+										icon={PROFILE_ICONS.trash}
+										label="Remove hospital"
+										danger
+										onClick={() => handleAskDeactivate(hospital.id)}
+									/>
+								</Box>
 							</Box>
 						</ProfileCard>
 					)
@@ -445,7 +451,6 @@ export default function DoctorHospitalsTab({ hospitals, onChange, onRefresh, onS
 				<AddTile
 					label={hospitals.length === 0 ? 'Register your first clinic or hospital' : 'Add hospital or clinic'}
 					sub="We check new places before patients can book them"
-					minHeight={200}
 					onClick={handleAdd}
 				/>
 

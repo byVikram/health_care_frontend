@@ -1,5 +1,4 @@
 // src/features/doctor/DoctorDetailPage.tsx
-import { getBrowserPosition } from '../../../hooks/useCurrentLocation'
 import { useEffect, useState } from 'react'
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom'
 import { Alert, Box, Container, Typography, Divider, Grid, Card, Avatar, Chip, Radio } from '@mui/material'
@@ -7,7 +6,8 @@ import PlaceOutlinedIcon from '@mui/icons-material/PlaceOutlined'
 // import ApartmentOutlinedIcon from '@mui/icons-material/ApartmentOutlined'
 import PhoneOutlinedIcon from '@mui/icons-material/PhoneOutlined'
 // import PersonIcon from '@mui/icons-material/Person'
-import DoctorProfileCard from './components/DoctorProfileCard'
+import DoctorDetailInfo from './components/DoctorDetailInfo'
+import { loadDoctorDetail } from './loadDoctorDetail'
 import AppSelect from '../../../components/common/Select/AppSelect'
 // import AppointmentTypeSelector from './components/AppointmentTypeSelector'
 import AppButton from '../../../components/common/Button/AppButton'
@@ -18,17 +18,13 @@ import { useLoginPrompt } from '../../../components/common/AuthModal/useLoginPro
 import { customCardStyle } from '../../../styles/commonStyles'
 import { AppointmentType } from '../../../types/doctor'
 import { DoctorDetailData } from '../../../types/doctor-detail'
-import { getDoctorById, getDoctorAvailability } from '../doctorService'
+import { getDoctorAvailability } from '../doctorService'
 import { getBookingRestriction, type BookingRestriction } from '../../../services/appointmentService'
 import AppSkeleton from '../../../components/common/Skeleton/AppSkeleton'
 import ConsentForm from '../../appointments/components/ConsentForm'
 import { useAuth } from '../../../hooks/useAuth'
 import { BOOKING_WINDOW_DAYS } from '../../../constants/constants'
 import { useFamilyMembers } from '../../../hooks/useFamilyMembers'
-import AchievementCard, { AchievementCardData } from '../../../components/common/Card/AchievementCard'
-import HorizontalCardCarousel from '../../../components/common/Carousel/HorizontalCardCarousel'
-import ProfessionalDetailsSection from './components/ProfessionalDetailsSection'
-import AchievementDetailsModal from '../../../components/common/Modal/AchievementDetailsModal'
 import { buildS3Url } from '../../../utils/s3'
 
 type AvailabilityMode = 'clinic' | 'video'
@@ -74,9 +70,6 @@ export default function DoctorDetailPage() {
 	const [selectedType, setSelectedType] = useState<'clinic' | 'video'>('clinic')
 	const [selectedDate, setSelectedDate] = useState(new Date())
 	const [selectedTime, setSelectedTime] = useState('')
-	const [showFullAbout, setShowFullAbout] = useState(false)
-	const [selectedAchievement, setSelectedAchievement] = useState<AchievementCardData | null>(null)
-	const [detailsModalOpen, setDetailsModalOpen] = useState(false)
 
 	// Patient selection / Booking For state
 	// The signed-in patient and their family members, from the backend (the account holder first). Choosing one only sets
@@ -170,23 +163,7 @@ export default function DoctorDetailPage() {
 				setLoading(true)
 				setError(null)
 				
-				const cachedLat = sessionStorage.getItem('user_lat')
-				const cachedLon = sessionStorage.getItem('user_lon')
-				let lat = cachedLat ? parseFloat(cachedLat) : undefined
-				let lon = cachedLon ? parseFloat(cachedLon) : undefined
-				
-				if (lat === undefined || lon === undefined) {
-					const here = await getBrowserPosition({ enableHighAccuracy: true, timeout: 10000, maximumAge: 0 })
-					// no position: the default one (Bengaluru)
-					lat = here.coords?.latitude ?? 12.9716
-					lon = here.coords?.longitude ?? 77.5946
-					sessionStorage.setItem('user_lat', lat.toString())
-					sessionStorage.setItem('user_lon', lon.toString())
-				}
-				
-				if (!active) return
-
-				const res = await getDoctorById(id, lat, lon, controller.signal)
+				const res = await loadDoctorDetail(id, controller.signal)
 				if (!active) return
 				setDoctorDetail(res.data)
 				if (res.data.hospitals && res.data.hospitals.length > 0) {
@@ -317,13 +294,6 @@ export default function DoctorDetailPage() {
 	const bookingPaused = restriction?.restricted === true
 	const canBook = !!resolvedSelectedTime && !!selectedDate && !!selectedHospital && !slotsLoading && !bookingPaused
 
-	const aboutText = (() => {
-		const about = doctorDetail?.details?.about
-		if (!about) return 'No description available.'
-		if (showFullAbout) return about
-		return about.length > 120 ? `${about.slice(0, 120)}...` : about
-	})()
-
 	if (error) {
 		return (
 			<Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '60vh' }}>
@@ -378,120 +348,7 @@ export default function DoctorDetailPage() {
 							</Box>
 						) : (
 							<Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
-								{doctorDetail && (
-									<>
-										<DoctorProfileCard doctor={doctorDetail} selectedHospitalId={selectedHospital} />
-										<Box sx={{ ...customCardStyle, p: 3 }}>
-											<Typography variant="h5" sx={{ mb: 1.5 }}>
-												About
-											</Typography>
-											<Typography variant="body2">
-												{aboutText}
-												<Typography
-													component="span"
-													onClick={() => setShowFullAbout(!showFullAbout)}
-													sx={{
-														color: 'primary.main',
-														fontWeight: 600,
-														cursor: 'pointer',
-														ml: 0.5,
-														fontSize: '14px',
-													}}
-												>
-													{showFullAbout ? 'Show less' : 'Read more'}
-												</Typography>
-											</Typography>
-										</Box>
-										<ProfessionalDetailsSection doctorDetail={doctorDetail} />
-										{doctorDetail.achievements && doctorDetail.achievements.length > 0 && (
-											<Box sx={{ ...customCardStyle, p: 3 }}>
-												<Typography variant="h5" sx={{ mb: 2 }}>
-													Achievements
-												</Typography>
-												<HorizontalCardCarousel gap={2} ariaLabel="doctor-achievements">
-													{doctorDetail.achievements.map((achievement) => (
-														<AchievementCard
-															key={achievement.id}
-															achievement={achievement}
-															onClick={(ach) => {
-																setSelectedAchievement(ach)
-																setDetailsModalOpen(true)
-															}}
-														/>
-													))}
-												</HorizontalCardCarousel>
-											</Box>
-										)}
-
-										{/* Location Section */}
-										<Box sx={{ ...customCardStyle, p: 3 }}>
-											<Typography variant="h5" sx={{ mb: 2 }}>
-												Location
-											</Typography>
-											{selectedHospitalEntry?.hospital ? (
-												<Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-													<Box sx={{ display: 'flex', gap: 1.5, alignItems: 'flex-start' }}>
-														<Box
-															sx={{
-																bgcolor: 'rgba(43,111,113,0.08)',
-																color: 'primary.main',
-																p: 1,
-																borderRadius: '8px',
-																display: 'flex',
-																alignItems: 'center',
-																justifyContent: 'center',
-																flexShrink: 0,
-															}}
-														>
-															<PlaceOutlinedIcon sx={{ fontSize: 22 }} />
-														</Box>
-														<Box>
-															<Typography variant="subtitle1" sx={{ fontWeight: 600, color: 'text.primary', mb: 0.5 }}>
-																{selectedHospitalEntry.hospital.name}
-															</Typography>
-															<Typography variant="body2" sx={{ color: 'text.secondary', lineHeight: 1.6 }}>
-																{selectedHospitalEntry.hospital.address || 'No address details available.'}
-															</Typography>
-														</Box>
-													</Box>
-
-													{/* Embedded Map Widget */}
-													<Box
-														sx={{
-															width: '100%',
-															height: 250,
-															borderRadius: '12px',
-															overflow: 'hidden',
-															border: '1px solid',
-															borderColor: 'divider',
-															bgcolor: 'action.hover',
-														}}
-													>
-														<iframe
-															title={`Map of ${selectedHospitalEntry.hospital.name}`}
-															width="100%"
-															height="100%"
-															style={{ border: 0 }}
-															src={
-																selectedHospitalEntry.hospital.latitude && selectedHospitalEntry.hospital.longitude
-																	? `https://maps.google.com/maps?q=${selectedHospitalEntry.hospital.latitude},${selectedHospitalEntry.hospital.longitude}&z=15&output=embed`
-																	: `https://maps.google.com/maps?q=${encodeURIComponent(
-																			selectedHospitalEntry.hospital.address || selectedHospitalEntry.hospital.name
-																		)}&z=15&output=embed`
-															}
-															allowFullScreen
-															loading="lazy"
-														/>
-													</Box>
-												</Box>
-											) : (
-												<Typography variant="body2" sx={{ color: 'text.secondary', fontStyle: 'italic' }}>
-													No location details available. Please select a hospital.
-												</Typography>
-											)}
-										</Box>
-									</>
-								)}
+								{doctorDetail && <DoctorDetailInfo doctor={doctorDetail} selectedHospitalId={selectedHospital} />}
 							</Box>
 						)}
 					</Grid>
@@ -652,6 +509,7 @@ export default function DoctorDetailPage() {
 								onAppointmentTypeChange={setSelectedType}
 								clinicPrice={appointmentTypes[0]?.price}
 								videoPrice={appointmentTypes[1]?.price}
+								videoDisabled
 							/>
 
 							{bookingPaused && (

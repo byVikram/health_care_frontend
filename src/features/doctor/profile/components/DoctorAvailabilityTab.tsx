@@ -16,8 +16,9 @@ import {
 	SlotOverrideBatchPayload,
 } from '../../doctorService'
 import WorkingHoursScheduler from './WorkingHoursScheduler'
+import FolderTabs from '../../../../components/common/Tabs/FolderTabs'
 import AvailabilityGlance from './AvailabilityGlance'
-import AvailabilityTimeOff from './AvailabilityTimeOff'
+import AvailabilitySpecialDays from './AvailabilitySpecialDays'
 
 interface DoctorAvailabilityTabProps {
 	hospitals: DoctorHospital[]
@@ -37,7 +38,7 @@ type ApiAvailabilityBlock = {
 
 const EMPTY_MODE_SLOTS: Record<AvailabilityMode, SlotGroup[]> = { clinic: [], video: [] }
 
-type AvailabilityView = 'hours' | 'dates'
+type AvailabilityView = 'hours' | 'special' | 'dates'
 
 /** A colour square per clinic (the same colours as the week-at-a-glance legend). */
 const CLINIC_COLOURS = [DESK.primary, DESK.info, DESK.lilac, DESK.warning, '#A0306B']
@@ -409,7 +410,7 @@ const [overridesVersion, setOverridesVersion] = useState(0)
 								aria-pressed={selected}
 								onClick={() => {
 									setSelectedHospitalId(h.id)
-									setActiveView('hours')
+									if (activeView === 'dates') setActiveView('special')
 								}}
 								sx={{
 									display: 'flex',
@@ -438,13 +439,57 @@ const [overridesVersion, setOverridesVersion] = useState(0)
 							</Box>
 						)
 					})}
+					<Box
+						aria-disabled="true"
+						title="Video consultations are coming soon"
+						sx={{
+							display: 'flex',
+							alignItems: 'center',
+							gap: '10px',
+							p: '12px 16px',
+							bgcolor: DESK.raised,
+							border: `1px solid ${DESK.line}`,
+							borderRadius: '14px',
+							opacity: 0.5,
+							cursor: 'not-allowed',
+							minWidth: 0,
+						}}
+					>
+						<Box component="span" sx={{ width: 10, height: 10, flexShrink: 0, borderRadius: '3px', bgcolor: DESK.lilac }} />
+						<Box sx={{ minWidth: 0 }}>
+							<Box sx={{ fontSize: 14, fontWeight: 800, color: DESK.ink }}>Video consultations</Box>
+							<Box sx={{ fontSize: 12, color: DESK.muted }}>Coming soon</Box>
+						</Box>
+					</Box>
 				</Box>
 			)}
 
 			{/* Two views: the weekly working hours (landing view) and the follow-up date / slots. Both stay mounted and are
 			    only hidden, so unsaved edits in one survive a switch to the other. */}
 			{selectedHospital && (
-				<>
+				<Box
+					sx={{
+						gridColumn: 'span 2',
+						display: 'grid',
+						gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'repeat(2, minmax(0, 1fr))' },
+						gap: '18px',
+						bgcolor: DESK.segmentTrack,
+						border: `1px solid ${DESK.line}`,
+						borderRadius: '16px',
+						p: '12px 18px 18px',
+					}}
+				>
+					<Box sx={{ gridColumn: 'span 2', mb: '-19px', position: 'relative', zIndex: 1 }}>
+						<FolderTabs
+							value={activeView === 'dates' ? 'special' : activeView}
+							onChange={(v) => setActiveView(v as AvailabilityView)}
+							ariaLabel="Availability"
+							options={[
+								{ value: 'hours', label: 'Weekly hours' },
+								{ value: 'special', label: 'Special days' },
+							]}
+						/>
+					</Box>
 					{/* Weekly working hours of the chosen hospital (the scheduler renders its own cards into the grid) */}
 					<Box sx={{ display: activeView === 'hours' ? 'contents' : 'none' }}>
 						{hoursLoading ? (
@@ -476,8 +521,14 @@ const [overridesVersion, setOverridesVersion] = useState(0)
 							selectedId={selectedHospitalId}
 						/>
 					)}
-					{activeView === 'hours' && (
-						<AvailabilityTimeOff hospitalId={selectedHospitalId} refreshKey={overridesVersion} onAdd={() => setActiveView('dates')} />
+					{activeView === 'special' && (
+						<AvailabilitySpecialDays
+								hospitalId={selectedHospitalId}
+								hospitalName={selectedHospital?.name}
+								hours={hospitalHours?.find((x) => x.hospitalId === selectedHospitalId)}
+								refreshKey={overridesVersion}
+								onOpenSlots={() => setActiveView('dates')}
+							/>
 					)}
 
 					{/* Follow-up date and per-date slots */}
@@ -488,7 +539,7 @@ const [overridesVersion, setOverridesVersion] = useState(0)
 							action={
 								<Box sx={{ display: 'flex', gap: '8px' }}>
 									<DeskButton label="Today" kind="secondary" size="sm" onClick={() => setSelectedDate(new Date())} />
-									<DeskButton label="Back to weekly hours" kind="secondary" size="sm" onClick={() => setActiveView('hours')} />
+									<DeskButton label="Back to special days" kind="secondary" size="sm" onClick={() => setActiveView('special')} />
 								</Box>
 							}
 						>
@@ -534,7 +585,7 @@ const [overridesVersion, setOverridesVersion] = useState(0)
 							</Box>
 						</ProfileCard>
 					</Box>
-				</>
+				</Box>
 			)}
 		</ProfileGrid>
 	)

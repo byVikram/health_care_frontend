@@ -437,12 +437,9 @@ export default function DoctorAchievementsTab({ formMode, onFormModeChange }: Do
 						</Box>
 						<ViewDocumentButton file={form.documentFile} url={form.documentUrl} />
 						{form.documentName && <IconAction icon={PROFILE_ICONS.trash} label="Remove file" danger onClick={handleRemoveFile} />}
-						<DeskButton
-							label={form.documentName ? 'Replace' : 'Upload'}
-							kind="secondary"
-							size="sm"
-							icon="M12 16V5M7 10l5-5 5 5M5 20h14"
-							fullWidth={false}
+						<IconAction
+							icon={form.documentName ? PROFILE_ICONS.edit : PROFILE_ICONS.upload}
+							label={form.documentName ? 'Replace document' : 'Upload document'}
 							onClick={() => fileInputRef.current?.click()}
 						/>
 					</Box>
@@ -539,7 +536,7 @@ export default function DoctorAchievementsTab({ formMode, onFormModeChange }: Do
 									{item.description}
 								</Box>
 							)}
-							<Box sx={{ display: 'flex', alignItems: 'center', gap: '8px', pt: '14px', borderTop: `1px solid ${DESK.lineSoft}` }}>
+							<Box sx={{ display: 'flex', alignItems: 'center', gap: '8px', pt: '14px', mt: 'auto', borderTop: `1px solid ${DESK.lineSoft}` }}>
 								<Box sx={{ flex: 1, display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
 									<StatusPill tone={item.is_public ? 'ok' : 'done'} label={item.is_public ? 'Public' : 'Only you'} />
 									{item.document_s3_key ? <StatusPill tone="wait" label="In review" /> : <StatusPill tone="done" label="No document" />}
@@ -555,7 +552,6 @@ export default function DoctorAchievementsTab({ formMode, onFormModeChange }: Do
 					<AddTile
 						label="Add your first achievement"
 						sub="Highlight your awards, certifications, research and publications to build trust with patients and peers."
-						minHeight={200}
 						onClick={openAdd}
 					/>
 				)}
