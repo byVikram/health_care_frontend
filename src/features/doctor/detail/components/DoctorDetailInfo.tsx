@@ -7,7 +7,7 @@ import { useState } from 'react'
 import { Box, Typography } from '@mui/material'
 import PlaceOutlinedIcon from '@mui/icons-material/PlaceOutlined'
 import DoctorProfileCard from './DoctorProfileCard'
-import ProfessionalDetailsSection from './ProfessionalDetailsSection'
+import { EducationCard, ServicesCard } from './ProfessionalDetailsSection'
 import AchievementCard, { type AchievementCardData } from '../../../../components/common/Card/AchievementCard'
 import HorizontalCardCarousel from '../../../../components/common/Carousel/HorizontalCardCarousel'
 import AchievementDetailsModal from '../../../../components/common/Modal/AchievementDetailsModal'
@@ -42,7 +42,7 @@ export default function DoctorDetailInfo({ doctor, selectedHospitalId = '', alwa
 
 	return (
 		<Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
-			<DoctorProfileCard doctor={doctor} selectedHospitalId={hospitalId} />
+			<DoctorProfileCard doctor={doctor} />
 			<Box sx={{ ...customCardStyle, p: 3 }}>
 				<Typography variant="h5" sx={{ mb: 1.5 }}>
 					About
@@ -64,7 +64,8 @@ export default function DoctorDetailInfo({ doctor, selectedHospitalId = '', alwa
 					</Typography>
 				</Typography>
 			</Box>
-			<ProfessionalDetailsSection doctorDetail={doctor} />
+			<ServicesCard doctor={doctor} />
+			<EducationCard doctor={doctor} />
 			{(alwaysShowAchievements || (doctor.achievements && doctor.achievements.length > 0)) && (
 				<Box sx={{ ...customCardStyle, p: 3 }}>
 					<Typography variant="h5" sx={{ mb: 2 }}>

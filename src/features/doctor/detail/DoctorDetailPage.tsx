@@ -1,75 +1,75 @@
 // src/features/doctor/DoctorDetailPage.tsx
-import { useEffect, useState } from 'react'
-import { useParams, useNavigate, useSearchParams } from 'react-router-dom'
-import { Alert, Box, Container, Typography, Divider, Grid, Card, Avatar, Chip, Radio } from '@mui/material'
-import PlaceOutlinedIcon from '@mui/icons-material/PlaceOutlined'
+import { useEffect, useState, type MouseEvent } from 'react'
+import { Link, useParams, useNavigate, useSearchParams } from 'react-router-dom'
+import { Alert, Box, Typography } from '@mui/material'
 // import ApartmentOutlinedIcon from '@mui/icons-material/ApartmentOutlined'
-import PhoneOutlinedIcon from '@mui/icons-material/PhoneOutlined'
 // import PersonIcon from '@mui/icons-material/Person'
-import DoctorDetailInfo from './components/DoctorDetailInfo'
-import { loadDoctorDetail } from './loadDoctorDetail'
-import AppSelect from '../../../components/common/Select/AppSelect'
+import DoctorProfileCard from './components/DoctorProfileCard'
+import ClinicSelect from '../../../components/common/ClinicSelect/ClinicSelect'
+import PersonSelect from '../../../components/common/PersonSelect/PersonSelect'
+import DeskIcon from '../../../components/common/Icon/DeskIcon'
+import { ROUTES } from '../../../constants/routes'
+import { DESK, DESK_ICONS } from '../../../styles/deskTokens'
+import { BOOKING_CARD, BOOKING_H2 } from '../../booking/bookingStyles'
+import { formatINR } from '../../../utils/Utils'
 // import AppointmentTypeSelector from './components/AppointmentTypeSelector'
-import AppButton from '../../../components/common/Button/AppButton'
-import DateSlotPicker, { SlotGroup, TimeSlot } from '../../../components/common/DateSlotPicker/DateSlotPicker'
-import AppModal from '../../../components/common/Modal/AppModal'
+import DateSlotPicker, { type SlotGroup, type TimeSlot } from '../../../components/common/DateSlotPicker/DateSlotPicker'
+import PillToggle from '../../../components/common/PillToggle/PillToggle'
+import DeskButton from '../../../components/common/Button/DeskButton'
+import FamilyMemberModal from '../../patient/components/FamilyMemberModal'
 import { useLoginPrompt } from '../../../components/common/AuthModal/useLoginPrompt'
 
-import { customCardStyle } from '../../../styles/commonStyles'
-import { AppointmentType } from '../../../types/doctor'
-import { DoctorDetailData } from '../../../types/doctor-detail'
+import type { AppointmentType } from '../../../types/doctor'
+import type { DoctorDetailData, DoctorDetailHospital } from '../../../types/doctor-detail'
 import { getDoctorAvailability } from '../doctorService'
+import { loadDoctorDetail } from './loadDoctorDetail'
 import { getBookingRestriction, type BookingRestriction } from '../../../services/appointmentService'
 import AppSkeleton from '../../../components/common/Skeleton/AppSkeleton'
 import ConsentForm from '../../appointments/components/ConsentForm'
 import { useAuth } from '../../../hooks/useAuth'
 import { BOOKING_WINDOW_DAYS } from '../../../constants/constants'
 import { useFamilyMembers } from '../../../hooks/useFamilyMembers'
+import type { AchievementCardData } from '../../../components/common/Card/AchievementCard'
+import { EducationCard, ServicesCard } from './components/ProfessionalDetailsSection'
+import { daysLabel, normalizeAvailabilityByMode, servicesOf } from './doctorDetailHelpers'
+import AchievementDetailsModal from '../../../components/common/Modal/AchievementDetailsModal'
 import { buildS3Url } from '../../../utils/s3'
 
-type AvailabilityMode = 'clinic' | 'video'
-type ApiAvailabilityMode = 'clinic_visit' | 'video_call'
-type ApiAvailabilityBlock = {
-	appointment_mode?: ApiAvailabilityMode
-	sessions?: SlotGroup[]
+// An award medal (stroke path, 24x24)
+const AWARD_ICON = 'M12 15a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM8.5 14l-1.5 7 5-3 5 3-1.5-7'
+
+type DetailTab = 'about' | 'services' | 'clinics' | 'awards'
+
+/** 'HH:MM' (24 hour) as '6:30 PM'. */
+const timeLabel = (hhmm: string) => {
+	const [h, m] = hhmm.split(':').map(Number)
+	if (Number.isNaN(h)) return hhmm
+	return `${h % 12 === 0 ? 12 : h % 12}:${String(m || 0).padStart(2, '0')} ${h >= 12 ? 'PM' : 'AM'}`
 }
 
-/** One line under a person's name: "45 Yrs • Male • Blood: O+" (parts that are not known are left out). */
-const personSummary = (p: { age: string | number; gender: string; bloodGroup?: string }, bloodLabel = 'Blood') =>
-	[p.age ? `${p.age} Yrs` : '', p.gender, p.bloodGroup ? `${bloodLabel}: ${p.bloodGroup}` : ''].filter(Boolean).join(' • ')
-
-const EMPTY_MODE_SLOTS: Record<AvailabilityMode, SlotGroup[]> = { clinic: [], video: [] }
-
-const normalizeAvailabilityByMode = (payload: unknown): Record<AvailabilityMode, SlotGroup[]> => {
-	const data = Array.isArray(payload)
-		? payload
-		: payload && typeof payload === 'object' && Array.isArray((payload as { data?: unknown[] }).data)
-			? (payload as { data: unknown[] }).data
-			: []
-
-	if (data.length === 0) return EMPTY_MODE_SLOTS
-
-	// Backward compatibility: older API returned SlotGroup[] directly.
-	if (data[0] && typeof data[0] === 'object' && 'label' in (data[0] as object) && 'slots' in (data[0] as object)) {
-		return { clinic: data as SlotGroup[], video: [] }
-	}
-
-	const mapped: Record<AvailabilityMode, SlotGroup[]> = { clinic: [], video: [] }
-	for (const item of data as ApiAvailabilityBlock[]) {
-		const mode = item.appointment_mode
-		const sessions = Array.isArray(item.sessions) ? item.sessions : []
-		if (mode === 'clinic_visit') mapped.clinic = sessions
-		if (mode === 'video_call') mapped.video = sessions
-	}
-	return mapped
-}
-
+/** The line under a person's name: "You", or "Father · 68" (the relation and, when it is known, the age). */
+const personNote = (p: { relationship: string; age: string | number }) =>
+	p.relationship === 'Self' ? 'You' : [p.relationship, p.age !== '' ? p.age : ''].filter((x) => x !== '').join(' \u00B7 ')
 
 export default function DoctorDetailPage() {
 	const [selectedHospital, setSelectedHospital] = useState('')
+	// Video consults are switched off for now (the Video option of the toggle is disabled), so every link opens on a clinic visit,
+	// also one with ?mode=video
 	const [selectedType, setSelectedType] = useState<'clinic' | 'video'>('clinic')
-	const [selectedDate, setSelectedDate] = useState(new Date())
-	const [selectedTime, setSelectedTime] = useState('')
+	// A search card opens this page with the clinic, day and time that was pressed (?hospital=&date=&time=): they stay changeable here
+	const [selectedDate, setSelectedDate] = useState(() => {
+		const picked = new URLSearchParams(window.location.search).get('date')
+		const match = picked && /^(\d{4})-(\d{2})-(\d{2})$/.exec(picked)
+		if (!match) return new Date()
+		const day = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]))
+		const today = new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate())
+		return day < today ? new Date() : day
+	})
+	const [selectedTime, setSelectedTime] = useState(() => new URLSearchParams(window.location.search).get('time') ?? '')
+	const [showFullAbout, setShowFullAbout] = useState(false)
+	const [tab, setTab] = useState<DetailTab>('about')
+	const [selectedAchievement, setSelectedAchievement] = useState<AchievementCardData | null>(null)
+	const [detailsModalOpen, setDetailsModalOpen] = useState(false)
 
 	// Patient selection / Booking For state
 	// The signed-in patient and their family members, from the backend (the account holder first). Choosing one only sets
@@ -78,7 +78,7 @@ export default function DoctorDetailPage() {
 	const [selectedPatientId, setSelectedPatientId] = useState<string>('')
 
 	// Modals State
-	const [switchPatientModalOpen, setSwitchPatientModalOpen] = useState(false)
+	const [addMemberOpen, setAddMemberOpen] = useState(false)
 
 
 
@@ -170,7 +170,9 @@ export default function DoctorDetailPage() {
 					const primaryHospitalData =
 						res.data.hospitals.find((h: { is_primary: boolean }) => h.is_primary) ||
 						res.data.hospitals[0]
-					setSelectedHospital(primaryHospitalData.hospital.id)
+					const wanted = new URLSearchParams(window.location.search).get('hospital')
+					const chosen = res.data.hospitals.find((h: { hospital: { id: string } }) => h.hospital.id === wanted) ?? primaryHospitalData
+					setSelectedHospital(chosen.hospital.id)
 				}
 			} catch (err) {
 				console.error(err)
@@ -305,241 +307,399 @@ export default function DoctorDetailPage() {
 	}
 
 
+	const linkSx = { color: DESK.primary, fontWeight: 700, textDecoration: 'none' } as const
+	const cardSx = { ...BOOKING_CARD, p: '26px', display: 'flex', flexDirection: 'column', gap: '16px' } as const
+
+	const hasServices = !!doctorDetail && servicesOf(doctorDetail).length > 0
+	const tabs: { id: DetailTab; label: string }[] = [
+		{ id: 'about', label: 'About' },
+		{ id: 'services', label: 'Services' },
+		{ id: 'clinics', label: 'Clinics' },
+		{ id: 'awards', label: 'Awards' },
+	]
+
+	const about = doctorDetail?.details?.about ?? ''
+	const aboutText = showFullAbout || about.length <= 120 ? about : `${about.slice(0, 120).trimEnd()}…`
+
+	const fee = appointmentTypes.find((t) => t.id === selectedType)?.price ?? 0
+	const firstName = selectedPatient?.relationship === 'Self' ? 'you' : (selectedPatient?.name?.split(' ')[0] ?? 'you')
+	const slotLine = resolvedSelectedTime
+		? `${selectedDate.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })} · ${timeLabel(resolvedSelectedTime)}`
+		: 'Pick a time slot'
+	const clinicShort = (selectedHospitalEntry?.hospital?.name ?? '').split(',').pop()?.trim()
+	const summaryWhere = selectedType === 'clinic' ? `Clinic visit · ${clinicShort ?? ''}` : 'Video consult'
+
+	const mapsLink = (h: DoctorDetailHospital['hospital']) =>
+		h.latitude && h.longitude
+			? `https://www.google.com/maps/dir/?api=1&destination=${h.latitude},${h.longitude}`
+			: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(h.address || h.name)}`
+
 	return (
-		<Box sx={{ bgcolor: 'background.default', minHeight: '100vh', py: 4 }}>
-			<Container maxWidth="lg">
-				<Grid container spacing={4}>
+		<Box sx={{ bgcolor: DESK.page, color: DESK.ink, minHeight: 'calc(100vh - 64px)', px: '24px' }}>
+			<Box sx={{ maxWidth: 1240, mx: 'auto', pt: '22px', pb: '56px', display: 'flex', flexDirection: 'column', gap: '18px' }}>
+				<Box component="nav" aria-label="Breadcrumb" sx={{ fontSize: 13, color: DESK.muted }}>
+					<Box component={Link} to={ROUTES.PORTAL.HOME} sx={linkSx}>
+						Home
+					</Box>{' '}
+					/{' '}
+					<Box component={Link} to={ROUTES.DOCTORS.SEARCH} sx={linkSx}>
+						Find doctors
+					</Box>
+					{doctorDetail ? (
+						<>
+							{' '}
+							/ <span>{doctorDetail.name}</span>
+						</>
+					) : null}
+				</Box>
+
+				<Box sx={{ display: 'flex', flexDirection: { xs: 'column', lg: 'row' }, gap: '26px', alignItems: { xs: 'stretch', lg: 'flex-start' } }}>
 					{/* -- LEFT COLUMN -- */}
-					<Grid size={{ xs: 12, md: 7 }}>
+					<Box sx={{ flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '18px' }}>
 						{loading ? (
-							<Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
-								<Card sx={{ ...customCardStyle, p: 4 }}>
-									<Box sx={{ width: '100%', display: 'flex', gap: 2.5, alignItems: 'flex-start' }}>
-										<AppSkeleton width={80} height={80} sx={{ borderRadius: '50%' }} />
-										<Box mb={2}>
-											<AppSkeleton variant="text" width={200} height={24} />
-											<AppSkeleton variant="text" width={200} height={24} />
-											<AppSkeleton variant="text" width={200} height={24} />
-											<AppSkeleton variant="text" width={200} height={24} />
-										</Box>
-									</Box>
-									<Divider />
-									<Box mt={2} display={'flex'} justifyContent={'space-between'}>
-										<AppSkeleton width={80} height={80} />
-										<AppSkeleton width={80} height={80} />
-										<AppSkeleton width={80} height={80} />
-										<AppSkeleton width={80} height={80} />
-									</Box>
-								</Card>
-								<Card sx={{ ...customCardStyle, p: 2 }}>
-									<AppSkeleton variant="text" width={160} height={30} />
-									<AppSkeleton sx={{ mt: 1 }} height={60} />
-									<Divider sx={{ my: 2 }} />
-									<AppSkeleton sx={{ mt: 1 }} height={60} />
-								</Card>
-								<Card sx={{ ...customCardStyle, p: 2 }}>
-									<AppSkeleton variant="text" width={160} height={30} />
-									<AppSkeleton sx={{ mt: 1 }} height={60} />
-								</Card>
-								<Card sx={{ ...customCardStyle, p: 2 }}>
-									<AppSkeleton variant="text" width={160} height={30} />
-									<AppSkeleton sx={{ mt: 1 }} height={60} />
-								</Card>
-							</Box>
-						) : (
-							<Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
-								{doctorDetail && <DoctorDetailInfo doctor={doctorDetail} selectedHospitalId={selectedHospital} />}
-							</Box>
-						)}
-					</Grid>
+							<>
+								<AppSkeleton height={250} sx={{ borderRadius: '18px', transform: 'none' }} />
+								<AppSkeleton height={48} sx={{ borderRadius: '14px', transform: 'none' }} />
+								<AppSkeleton height={160} sx={{ borderRadius: '18px', transform: 'none' }} />
+								<AppSkeleton height={160} sx={{ borderRadius: '18px', transform: 'none' }} />
+							</>
+						) : doctorDetail ? (
+							<>
+								<DoctorProfileCard doctor={doctorDetail} />
 
-					{/* -- RIGHT COLUMN (sticky) -- */}
-					<Grid size={{ xs: 12, md: 5 }}>
-						<Box
-							sx={{
-								position: { md: 'sticky' },
-								top: { md: 24 },
-								...customCardStyle,
-								p: 3,
-								display: 'flex',
-								flexDirection: 'column',
-								gap: 2.25,
-							}}
-						>
-							{/* Booking For (Patient Selection) Section */}
-							<Box>
-								<Typography variant="h6" sx={{ mb: 1, fontWeight: 600, fontSize: '15.5px', color: 'text.primary' }}>
-									Booking For
-								</Typography>
-
-								{selectedPatient && (
-									<Box
-										onClick={() => setSwitchPatientModalOpen(true)}
-										sx={{
-											p: 1.35,
-											borderRadius: '10px',
-											bgcolor: 'rgba(43,111,113,0.06)',
-											border: '1px solid',
-											borderColor: 'rgba(43,111,113,0.18)',
-											display: 'flex',
-											alignItems: 'center',
-											justifyContent: 'space-between',
-											cursor: 'pointer',
-											transition: 'all 0.2s ease',
-											'&:hover': {
-												bgcolor: 'rgba(43,111,113,0.1)',
-												borderColor: 'primary.main',
-											},
-										}}
-									>
-										<Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, minWidth: 0, flex: 1 }}>
-											<Avatar
-												src={selectedPatient.avatar}
+								<Box role="tablist" aria-label="Doctor details" sx={{ display: 'flex', flexWrap: 'wrap', gap: '12px' }}>
+									{tabs.map((t) => {
+										const on = tab === t.id
+										return (
+											<Box
+												key={t.id}
+												component="button"
+												type="button"
+												role="tab"
+												aria-selected={on}
+												onClick={() => setTab(t.id)}
 												sx={{
-													width: 34,
-													height: 34,
-													bgcolor: 'primary.main',
-													fontSize: '13px',
-													fontWeight: 700,
-													color: '#fff',
+													height: 46,
+													minWidth: 114,
+													px: '28px',
+													borderRadius: '12px',
+													border: `1px solid ${on ? DESK.primary : DESK.cardLine}`,
+													bgcolor: on ? DESK.primary : DESK.raised,
+													color: on ? '#FFFFFF' : DESK.ink,
+													fontFamily: 'inherit',
+													fontSize: 15,
+													fontWeight: 800,
+													cursor: 'pointer',
 												}}
 											>
-												{selectedPatient.name.charAt(0).toUpperCase()}
-											</Avatar>
-											<Box sx={{ minWidth: 0, flex: 1 }}>
-												<Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
-													<Typography
-														variant="subtitle2"
-														noWrap
-														sx={{ fontWeight: 700, fontSize: '13px', color: 'text.primary', lineHeight: 1.2 }}
+												{t.label}
+											</Box>
+										)
+									})}
+								</Box>
+
+								{tab === 'about' && (
+									<>
+										<Box component="section" sx={cardSx}>
+											<Box component="h2" sx={BOOKING_H2}>
+												About
+											</Box>
+											<Box sx={{ fontSize: 16, lineHeight: '26px', color: DESK.inkSoft }}>
+												{aboutText}
+												{(doctorDetail.details?.about?.length ?? 0) > 120 ? (
+													<Box
+														component="button"
+														type="button"
+														onClick={() => setShowFullAbout(!showFullAbout)}
+														sx={{ ml: '6px', p: 0, border: 0, bgcolor: 'transparent', color: DESK.primary, fontFamily: 'inherit', fontSize: 14, fontWeight: 800, cursor: 'pointer' }}
 													>
-														{selectedPatient.name}
-													</Typography>
-													<Chip
-														label={selectedPatient.relationship}
-														size="small"
-														sx={{
-															height: 18,
-															fontSize: '10px',
-															fontWeight: 700,
-															bgcolor: selectedPatient.relationship === 'Self' ? 'primary.main' : 'rgba(15,23,42,0.08)',
-															color: selectedPatient.relationship === 'Self' ? '#ffffff' : 'text.primary',
-															'& .MuiChip-label': { px: 0.75 },
-														}}
-													/>
-												</Box>
-												<Typography variant="caption" sx={{ color: 'text.secondary', fontSize: '11.5px', display: 'block', mt: 0.25 }}>
-													{personSummary(selectedPatient)}
-												</Typography>
+														{showFullAbout ? 'Show less' : 'Read more'}
+													</Box>
+												) : null}
 											</Box>
 										</Box>
-										<Typography variant="caption" sx={{ color: 'primary.main', fontWeight: 600, fontSize: '12px', ml: 1, flexShrink: 0 }}>
-											Switch
-										</Typography>
-									</Box>
+										<ServicesCard doctor={doctorDetail} />
+										<EducationCard doctor={doctorDetail} />
+									</>
 								)}
-							</Box>
 
-							<Box>
-								<Typography variant="h6" sx={{ mb: 1, fontWeight: 600, fontSize: '15.5px', color: 'text.primary' }}>
-									Choose Hospital
-								</Typography>
-								<AppSelect
-									value={selectedHospital}
-									onChange={(e) => setSelectedHospital(e.target.value as string)}
-									options={(doctorDetail?.hospitals ?? []).map((h) => ({ value: h.hospital.id, label: h.hospital.name }))}
-									size="small"
-									sx={{ '& .MuiOutlinedInput-root': { borderRadius: '10px' } }}
-								/>
-
-								{selectedHospitalEntry && (
-									<Box
-										sx={{
-											mt: 1,
-											display: 'flex',
-											flexDirection: 'column',
-											gap: 0.75,
-										}}
-									>
-										{/* Address */}
-										{selectedHospitalEntry.hospital.address && (
-											<Box sx={{ display: 'flex', gap: 0.75, alignItems: 'flex-start' }}>
-												<PlaceOutlinedIcon sx={{ fontSize: 14, color: 'text.secondary', mt: 0.2 }} />
-												<Typography
-													variant="body2"
-													sx={{
-														color: 'text.secondary',
-														fontSize: '12.5px',
-														lineHeight: 1.45,
-													}}
-												>
-													{selectedHospitalEntry.hospital.address}
-												</Typography>
+								{tab === 'services' && (
+									<Box component="section" sx={cardSx}>
+										<Box component="h2" sx={BOOKING_H2}>
+											Services
+										</Box>
+										{hasServices ? (
+											<Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: '12px' }}>
+												{servicesOf(doctorDetail).map((label) => (
+													<Box key={label} sx={{ p: '14px 16px', borderRadius: '12px', bgcolor: DESK.page, display: 'flex', alignItems: 'center', gap: '12px' }}>
+														<Box component="span" sx={{ width: 28, height: 28, borderRadius: '9999px', bgcolor: DESK.primarySoft, color: DESK.primary, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+															<DeskIcon d={DESK_ICONS.check} size={15} strokeWidth={2.6} />
+														</Box>
+														<Box component="b" sx={{ fontSize: 15 }}>
+															{label}
+														</Box>
+													</Box>
+												))}
 											</Box>
-										)}
-
-										{/* Contact Number */}
-										{selectedHospitalEntry.hospital.contact_number && (
-											<Box sx={{ display: 'flex', gap: 0.75, alignItems: 'flex-start' }}>
-												<PhoneOutlinedIcon sx={{ fontSize: 14, color: 'text.secondary', mt: 0.2 }} />
-												<Typography
-													variant="body2"
-													sx={{
-														color: 'text.secondary',
-														fontSize: '12.5px',
-													}}
-												>
-													{selectedHospitalEntry.hospital.contact_number}
-												</Typography>
+										) : (
+											<Box component="span" sx={{ fontSize: 14, color: DESK.muted }}>
+												This doctor has not listed services yet.
 											</Box>
 										)}
 									</Box>
 								)}
-							</Box>
-							<DateSlotPicker
-								selectedDate={selectedDate}
-								onDateChange={setSelectedDate}
-								selectedTime={resolvedSelectedTime}
-								onTimeChange={setSelectedTime}
-								availableSlots={availableSlotGroups.length > 0 ? availableSlotGroups : undefined}
-								loading={slotsLoading || loading}
-								disableBookedSlots={true}
-								rollingDays={BOOKING_WINDOW_DAYS}
-								selectedAppointmentType={selectedType}
-								onAppointmentTypeChange={setSelectedType}
-								clinicPrice={appointmentTypes[0]?.price}
-								videoPrice={appointmentTypes[1]?.price}
-								videoDisabled
-							/>
 
-							{bookingPaused && (
-								<Alert severity="warning" sx={{ borderRadius: 2 }}>
-									{restriction?.message || 'Online booking is paused because of missed appointments.'}
-								</Alert>
-							)}
+								{tab === 'clinics' && (
+									<Box sx={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+										{doctorDetail.hospitals.length === 0 ? (
+											<Box component="section" sx={cardSx}>
+												<Box component="span" sx={{ fontSize: 14, color: DESK.muted }}>
+													No clinic details available.
+												</Box>
+											</Box>
+										) : null}
+										{doctorDetail.hospitals.map((h) => {
+											const on = h.hospital.id === selectedHospital
+											const days = daysLabel(h.available_days)
+											const hours = [days, h.working_hours].filter(Boolean).join(' · ')
+											const where = [h.hospital.address, h.hospital.distance && h.hospital.distance !== 'N/A' ? h.hospital.distance.replace(' away', '') : ''].filter(Boolean).join(' · ')
+											return (
+												<Box
+													key={h.id}
+													component="article"
+													onClick={() => setSelectedHospital(h.hospital.id)}
+													sx={{ ...BOOKING_CARD, border: `1.5px solid ${on ? DESK.primary : DESK.cardLine}`, p: '20px 22px', display: 'flex', alignItems: 'center', gap: '16px', cursor: 'pointer' }}
+												>
+													<Box component="span" sx={{ width: 48, height: 48, borderRadius: '12px', bgcolor: DESK.primarySoft, color: DESK.primary, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+														<DeskIcon d={DESK_ICONS.clinic} size={22} />
+													</Box>
+													<Box sx={{ flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '3px' }}>
+														<Box component="b" sx={{ fontSize: 17 }}>
+															{h.hospital.name}
+														</Box>
+														{where ? (
+															<Box component="span" sx={{ fontSize: 14, color: DESK.muted }}>
+																{where}
+															</Box>
+														) : null}
+														{hours ? (
+															<Box component="b" sx={{ fontSize: 14 }}>
+																{hours}
+															</Box>
+														) : null}
+													</Box>
+													<Box sx={{ flexShrink: 0, display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '4px' }}>
+														{Number(h.offline_consultation_fee) > 0 ? (
+															<Box component="b" sx={{ fontSize: 20 }}>
+																{formatINR(Number(h.offline_consultation_fee)).replace(/\.00$/, '')}
+															</Box>
+														) : null}
+														<Box
+															component="a"
+															href={mapsLink(h.hospital)}
+															target="_blank"
+															rel="noopener noreferrer"
+															onClick={(e: MouseEvent) => e.stopPropagation()}
+															sx={{ fontSize: 14, fontWeight: 800, color: DESK.ink, textDecoration: 'none', '&:hover': { color: DESK.primary } }}
+														>
+															Get directions
+														</Box>
+													</Box>
+												</Box>
+											)
+										})}
+									</Box>
+								)}
 
-							{!loading && (
-								<AppButton
-									label="Book Appointment"
-									fullWidth
-									disabled={!canBook}
-									loading={false}
-									onClick={() => {
-										if (!accessToken) {
-											// After login, open the consent form automatically
-											promptLogin(() => setConsentOpen(true))
-										} else {
-											setConsentOpen(true)
-										}
-									}}
-								/>
-							)}
+								{tab === 'awards' && (
+									<Box component="section" sx={cardSx}>
+										<Box component="h2" sx={BOOKING_H2}>
+											Awards &amp; recognition
+										</Box>
+										{doctorDetail.achievements?.length ? (
+											<Box sx={{ display: 'flex', flexDirection: 'column' }}>
+												{doctorDetail.achievements.map((achievement, i) => {
+													const year = achievement.achievement_date ? new Date(achievement.achievement_date).getFullYear() : null
+													return (
+														<Box
+															key={achievement.id}
+															component="button"
+															type="button"
+															onClick={() => {
+																setSelectedAchievement(achievement)
+																setDetailsModalOpen(true)
+															}}
+															sx={{
+																p: '14px 0',
+																border: 0,
+																borderTop: i === 0 ? 0 : `1px solid ${DESK.lineSoft}`,
+																bgcolor: 'transparent',
+																color: DESK.ink,
+																fontFamily: 'inherit',
+																textAlign: 'left',
+																cursor: 'pointer',
+																display: 'flex',
+																alignItems: 'center',
+																gap: '14px',
+															}}
+														>
+															<Box component="span" sx={{ width: 44, height: 44, borderRadius: '12px', bgcolor: DESK.warningSoft, color: DESK.warning, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+																<DeskIcon d={AWARD_ICON} size={22} />
+															</Box>
+															<Box component="span" sx={{ flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '2px' }}>
+																<Box component="b" sx={{ fontSize: 16 }}>
+																	{achievement.title}
+																</Box>
+																{achievement.organization ? (
+																	<Box component="span" sx={{ fontSize: 13, color: DESK.muted }}>
+																		{achievement.organization}
+																	</Box>
+																) : null}
+															</Box>
+															{year && !Number.isNaN(year) ? (
+																<Box component="b" sx={{ fontSize: 15 }}>
+																	{year}
+																</Box>
+															) : null}
+														</Box>
+													)
+												})}
+											</Box>
+										) : (
+											<Box component="span" sx={{ fontSize: 14, color: DESK.muted }}>
+												No awards listed yet.
+											</Box>
+										)}
+									</Box>
+								)}
+							</>
+						) : null}
+					</Box>
+
+					{/* -- RIGHT COLUMN (sticky): the booking card -- */}
+					<Box
+						component="aside"
+						aria-label="Book an appointment"
+						sx={{
+							...BOOKING_CARD,
+							width: { xs: '100%', lg: 468 },
+							flexShrink: 0,
+							boxSizing: 'border-box',
+							position: { lg: 'sticky' },
+							top: { lg: 20 },
+							p: '24px',
+							display: 'flex',
+							flexDirection: 'column',
+							gap: '16px',
+							boxShadow: '0 10px 32px #12373E14',
+						}}
+					>
+						<Box component="h2" sx={{ ...BOOKING_H2, fontSize: 22 }}>
+							Book an appointment
 						</Box>
-					</Grid>
-				</Grid>
-			</Container>
+
+						{/* Visit type */}
+						<PillToggle
+							value={selectedType}
+							onChange={setSelectedType}
+							ariaLabel="Visit type"
+							options={[
+								{ value: 'clinic', label: 'Clinic Visit', sub: formatINR(appointmentTypes[0]?.price ?? 0) },
+								{ value: 'video', label: 'Video Call', sub: formatINR(appointmentTypes[1]?.price ?? 0), disabled: true },
+							]}
+						/>
+
+						{/* Booking For (patient selection) */}
+						{selectedPatient && (
+							<PersonSelect
+								label="Booking for"
+								value={selectedPatient.id}
+								onChange={setSelectedPatientId}
+								onAdd={() => setAddMemberOpen(true)}
+								people={patientProfiles.map((profile) => ({
+									id: profile.id,
+									name: profile.name,
+									note: personNote(profile),
+									avatar: profile.avatar,
+								}))}
+							/>
+						)}
+
+						{/* Clinic */}
+						<ClinicSelect
+							label="Clinic"
+							value={selectedHospital}
+							onChange={setSelectedHospital}
+							clinics={(doctorDetail?.hospitals ?? []).map((h) => ({
+								id: h.hospital.id,
+								name: h.hospital.name,
+								address: h.hospital.address,
+								distance: h.hospital.distance && h.hospital.distance !== 'N/A' ? h.hospital.distance.replace(' away', '') : undefined,
+							}))}
+						/>
+
+						<DateSlotPicker
+							selectedDate={selectedDate}
+							onDateChange={setSelectedDate}
+							selectedTime={resolvedSelectedTime}
+							onTimeChange={setSelectedTime}
+							dateLabel=""
+							timeLabel="Select Time"
+							rollingDays={BOOKING_WINDOW_DAYS}
+							timeSlotColumns={4}
+							hideLegend
+							disableBookedSlots
+							availableSlots={availableSlotGroups.length > 0 ? availableSlotGroups : undefined}
+							loading={slotsLoading || loading}
+						/>
+
+						{bookingPaused && (
+							<Alert severity="warning" sx={{ borderRadius: '12px' }}>
+								{restriction?.message || 'Online booking is paused because of missed appointments.'}
+							</Alert>
+						)}
+
+						{/* What will be booked, and the fee */}
+						<Box sx={{ p: '14px 16px', borderRadius: '12px', bgcolor: DESK.page, display: 'flex', alignItems: 'center', gap: '12px' }}>
+							<Box component="span" sx={{ flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '2px' }}>
+								<Box component="span" sx={{ fontSize: 13, color: DESK.muted, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+									{summaryWhere} · for {firstName}
+								</Box>
+								<Box component="b" sx={{ fontSize: 16 }}>
+									{slotLine}
+								</Box>
+							</Box>
+							<Box component="b" sx={{ fontSize: 26 }}>
+								{formatINR(fee).replace(/\.00$/, '')}
+							</Box>
+						</Box>
+
+						{!loading && (
+							<DeskButton
+								label={bookingPaused ? 'Booking paused' : canBook ? 'Book appointment' : 'Select a slot'}
+								kind="primary"
+								disabled={!canBook}
+								onClick={() => {
+									if (!accessToken) {
+										// After login, open the consent form automatically
+										promptLogin(() => setConsentOpen(true))
+									} else {
+										setConsentOpen(true)
+									}
+								}}
+							/>
+						)}
+						<Box component="span" sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px', fontSize: 13, color: DESK.muted }}>
+							<DeskIcon d={DESK_ICONS.shield} size={14} />
+							Free cancellation up to 2 hours before
+						</Box>
+					</Box>
+				</Box>
+			</Box>
 
 			{loginModal}
+
+			<AchievementDetailsModal open={detailsModalOpen} onClose={() => setDetailsModalOpen(false)} achievement={selectedAchievement} />
 
 			<ConsentForm
 				open={consentOpen}
@@ -578,99 +738,7 @@ export default function DoctorDetailPage() {
 				}}
 			/>
 
-			{/* Switch Patient Profile Modal */}
-			<AppModal
-				open={switchPatientModalOpen}
-				onClose={() => setSwitchPatientModalOpen(false)}
-				title="Select Patient Profile"
-				maxWidth="xs"
-				fullWidth
-			>
-				<Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5, pt: 1, pb: 1 }}>
-					<Typography variant="caption" sx={{ color: 'text.secondary', fontSize: '12.5px' }}>
-						Choose who this appointment / booking is for:
-					</Typography>
-
-					<Box sx={{ display: 'flex', flexDirection: 'column', gap: 1, maxHeight: 320, overflowY: 'auto', pr: 0.5 }}>
-						{patientProfiles.map((profile) => {
-							const isSelected = profile.id === selectedPatientId
-							return (
-								<Box
-									key={profile.id}
-									onClick={() => {
-										setSelectedPatientId(profile.id)
-										setSwitchPatientModalOpen(false)
-									}}
-									sx={{
-										p: 1.5,
-										borderRadius: '10px',
-										border: '1px solid',
-										borderColor: isSelected ? 'primary.main' : 'divider',
-										bgcolor: isSelected ? 'rgba(43,111,113,0.08)' : 'background.paper',
-										display: 'flex',
-										alignItems: 'center',
-										justifyContent: 'space-between',
-										cursor: 'pointer',
-										transition: 'all 0.15s ease',
-										'&:hover': {
-											borderColor: 'primary.main',
-											bgcolor: isSelected ? 'rgba(43,111,113,0.1)' : 'action.hover',
-										},
-									}}
-								>
-									<Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-										<Avatar
-											src={profile.avatar}
-											sx={{
-												width: 38,
-												height: 38,
-												bgcolor: isSelected ? 'primary.main' : 'grey.400',
-												fontSize: '14px',
-												fontWeight: 700,
-												color: '#fff',
-											}}
-										>
-											{profile.name.charAt(0).toUpperCase()}
-										</Avatar>
-										<Box>
-											<Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
-												<Typography variant="subtitle2" sx={{ fontWeight: 700, fontSize: '13.5px', color: 'text.primary' }}>
-													{profile.name}
-												</Typography>
-												<Chip
-													label={profile.relationship}
-													size="small"
-													sx={{
-														height: 18,
-														fontSize: '10px',
-														fontWeight: 700,
-														bgcolor: profile.relationship === 'Self' ? 'primary.main' : 'rgba(15,23,42,0.08)',
-														color: profile.relationship === 'Self' ? '#ffffff' : 'text.primary',
-														'& .MuiChip-label': { px: 0.75 },
-													}}
-												/>
-											</Box>
-											<Typography variant="caption" sx={{ color: 'text.secondary', fontSize: '11.5px' }}>
-												{personSummary(profile, 'BG')}
-											</Typography>
-										</Box>
-									</Box>
-
-									<Radio
-										checked={isSelected}
-										onChange={() => {
-											setSelectedPatientId(profile.id)
-											setSwitchPatientModalOpen(false)
-										}}
-										size="small"
-										sx={{ color: isSelected ? 'primary.main' : 'action.active' }}
-									/>
-								</Box>
-							)
-						})}
-					</Box>
-				</Box>
-			</AppModal>
+			{addMemberOpen ? <FamilyMemberModal key="new" open onClose={() => setAddMemberOpen(false)} /> : null}
 		</Box>
 	)
 }

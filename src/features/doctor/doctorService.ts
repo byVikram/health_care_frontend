@@ -41,6 +41,18 @@ export interface DoctorSearchParams {
 	consultation_type?: 'clinic' | 'video' | 'all'
 	min_rating?: number
 	max_price?: number
+	/** 'clinic_visit' | 'video_call': only doctors who offer it. */
+	appointment_mode?: 'clinic_visit' | 'video_call'
+	gender?: 'female' | 'male'
+	/** Only doctors with a bookable slot left today. */
+	available_today?: boolean
+	/** Only doctors with a bookable slot today, tomorrow or on any of the next 7 days. */
+	available_when?: 'today' | 'tomorrow' | 'week'
+	min_experience?: number
+	/** Fee bands, comma separated: '0-499,801-'. */
+	fee_range?: string
+	/** Also return each doctor's next free times (next_slots), for the cards of the page. */
+	include_slots?: boolean
 	sort?: string
 	latitude?: number
 	longitude?: number
