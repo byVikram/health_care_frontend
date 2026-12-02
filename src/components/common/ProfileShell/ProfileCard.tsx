@@ -142,14 +142,14 @@ export function FieldCell({ full, children }: { full?: boolean; children: ReactN
 }
 
 /** "No changes" / "Save" at the bottom of an editable card. */
-export function SaveBar({ dirty, saving, onSave, onDiscard, label = 'Save', bare = false }: { bare?: boolean; dirty: boolean; saving?: boolean; onSave: () => void; onDiscard?: () => void; label?: string }) {
+export function SaveBar({ dirty, saving, onSave, onDiscard, label = 'Save', bare = false, discardLabel = 'Discard', discardKind = 'secondary' }: { bare?: boolean; dirty: boolean; saving?: boolean; onSave: () => void; onDiscard?: () => void; label?: string; /** The text and look of the button next to Save (a screen of an existing item offers "Delete"). */ discardLabel?: string; discardKind?: 'secondary' | 'danger' }) {
 	return (
 		<Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', ...(bare ? {} : { pt: '16px', borderTop: `1px solid ${DESK.lineSoft}` }) }}>
 			<Box component="span" sx={{ fontSize: 13, color: dirty ? DESK.warning : DESK.muted, fontWeight: dirty ? 700 : 500 }}>
 				{dirty ? 'Unsaved changes' : 'No changes'}
 			</Box>
 			<Box sx={{ display: 'flex', gap: '8px' }}>
-				{dirty && onDiscard ? <DeskButton label="Discard" kind="secondary" onClick={onDiscard} /> : null}
+				{onDiscard && (dirty || discardKind === 'danger') ? <DeskButton label={discardLabel} kind={discardKind} onClick={onDiscard} /> : null}
 				<DeskButton label={label} kind="primary" disabled={!dirty} loading={saving} onClick={onSave} />
 			</Box>
 		</Box>

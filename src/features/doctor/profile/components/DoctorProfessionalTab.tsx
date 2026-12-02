@@ -314,6 +314,16 @@ export default function DoctorProfessionalTab({ data, onChange, onSaveSuccess, a
 			}
 		}
 
+		if (!data.specialization_id) {
+			toast.error('Please select your specialisation.')
+			return
+		}
+
+		if (!data.experience) {
+			toast.error('Please select your years of experience.')
+			return
+		}
+
 		if (!data.registrationNumber) {
 			toast.error('Registration number is required.')
 			return
@@ -383,7 +393,7 @@ export default function DoctorProfessionalTab({ data, onChange, onSaveSuccess, a
 	return (
 		<ProfileGrid>
 			<ProfileCard>
-				<FormSection title="Practice" sub="What you practise.">
+				<FormSection title="Practice">
 					<FieldGrid>
 						<FieldCell full>
 							<AppSelect
@@ -391,6 +401,8 @@ export default function DoctorProfessionalTab({ data, onChange, onSaveSuccess, a
 								value={data.specialization_id || ''}
 								options={specialities}
 								placeholder="Select your specialization"
+								// set at registration: the server does not take a change here (the app shows it read-only too)
+								disabled
 								onChange={(e) => {
 									const selected = specialities.find((s) => s.value === e.target.value)
 
@@ -452,7 +464,7 @@ export default function DoctorProfessionalTab({ data, onChange, onSaveSuccess, a
 					</FieldGrid>
 				</FormSection>
 
-				<FormSection title="About you" sub="Shown at the top of your public profile.">
+				<FormSection title="About you">
 					<AppInput
 						label="Bio"
 						value={data.about}

@@ -2,9 +2,8 @@
 //
 // The "Family members" screen of the profile: one card per family member (from useFamilyMembers), a notice when someone's details are
 // missing and the "Add family member" tile. "View & edit" opens that person's own screen (the profile page's member mode); adding
-// uses the same FamilyMemberModal as the rest of the app.
+// opens the same screen, empty (the profile page's "new member" mode).
 import { Box } from '@mui/material'
-import { useState } from 'react'
 import DeskButton from '../../../components/common/Button/DeskButton'
 import ProfileCard, { AddTile, IconAction, InfoLine, Notice, ProfileGrid } from '../../../components/common/ProfileShell/ProfileCard'
 import { PROFILE_ICONS } from '../../../components/common/ProfileShell/profileIcons'
@@ -14,20 +13,22 @@ import StatusPill from '../../../components/common/StatusPill/StatusPill'
 import { initialOf } from '../../../components/common/ProfileShell/ProfileShell'
 import type { FamilyMemberOption } from '../../../hooks/useFamilyMembers'
 import { DESK } from '../../../styles/deskTokens'
-import FamilyMemberModal from './FamilyMemberModal'
 
 interface PatientFamilySectionProps {
 	/** The family without the account holder. */
 	members: FamilyMemberOption[]
 	onOpenMember: (id: string) => void
+	/** Opens the screen for a new member. */
+	onAdd: () => void
+	/** The bin on a card (the screen asks to confirm). */
+	onDelete: (id: string) => void
 	/** The list is still loading. */
 	loading?: boolean
 }
 
 const ageText = (m: FamilyMemberOption) => (m.age !== '' && m.age !== undefined ? `${m.age} yrs` : '')
 
-export default function PatientFamilySection({ members, onOpenMember, loading = false }: PatientFamilySectionProps) {
-	const [adding, setAdding] = useState(false)
+export default function PatientFamilySection({ members, onOpenMember, onAdd, onDelete, loading = false }: PatientFamilySectionProps) {
 	const incomplete = members.filter((m) => !m.isComplete)
 	if (loading && members.length === 0) return <ProfileCardsSkeleton cards={2} columns={2} rows={2} />
 	const first = incomplete[0]
@@ -60,11 +61,14 @@ export default function PatientFamilySection({ members, onOpenMember, loading = 
 								</Box>
 								<Box>{m.isComplete ? <StatusPill tone="ok" label="Complete" /> : <StatusPill tone="wait" label="Add details" />}</Box>
 							</Box>
-							<IconAction
-								icon={PROFILE_ICONS.edit}
-								label={m.isComplete ? `Edit ${m.name}` : `Complete ${m.name}'s details`}
-								onClick={() => onOpenMember(m.id)}
-							/>
+							<Box sx={{ display: 'flex', gap: '8px' }}>
+								<IconAction
+									icon={PROFILE_ICONS.edit}
+									label={m.isComplete ? `Edit ${m.name}` : `Complete ${m.name}'s details`}
+									onClick={() => onOpenMember(m.id)}
+								/>
+								<IconAction icon={PROFILE_ICONS.trash} label={`Remove ${m.name}`} danger onClick={() => onDelete(m.id)} />
+							</Box>
 						</Box>
 						<Box sx={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
 							<InfoLine label="Blood group" value={m.bloodGroup || 'Don’t know'} />
@@ -73,13 +77,12 @@ export default function PatientFamilySection({ members, onOpenMember, loading = 
 					</ProfileCard>
 				))}
 
-				<AddTile label="Add family member" sub="Parents, spouse, children or anyone you care for" onClick={() => setAdding(true)} />
+				<AddTile label="Add family member" sub="Parents, spouse, children or anyone you care for" onClick={onAdd} />
 
 				<Box sx={{ gridColumn: 'span 2' }}>
 					<Notice>Their reports and prescriptions are kept separately from yours.</Notice>
 				</Box>
 			</ProfileGrid>
-			{adding ? <FamilyMemberModal key="new" open onClose={() => setAdding(false)} /> : null}
 		</>
 	)
 }

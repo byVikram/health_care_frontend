@@ -29,13 +29,13 @@ import { useAvatarChange } from '../../../hooks/useAvatarChange'
 
 const TITLES: Record<string, { title: string; sub: string }> = {
 	personal: { title: 'Personal details', sub: 'Shown on your public profile.' },
-	professional: { title: 'Professional details', sub: 'Qualifications, certificates and ID.' },
+	professional: { title: 'Professional & documents', sub: 'Qualifications, certificates and ID.' },
 	hospitals: { title: 'My hospitals & clinics', sub: 'Where patients can visit you.' },
 	availability: { title: 'Availability', sub: 'Hours are set per clinic.' },
 	achievements: { title: 'Achievements', sub: 'Awards, research, publications and memberships.' },
 	favourites: { title: 'Favourite doctors', sub: 'Doctors you have saved.' },
 	sessions: { title: 'Login & security', sub: 'Devices you are logged in on.' },
-	settings: { title: 'Settings', sub: 'Notifications and account.' },
+	settings: { title: 'Settings', sub: 'Notifications, language, privacy.' },
 }
 
 function calcCompletion(doctor: DoctorProfile): number {
@@ -228,7 +228,7 @@ export default function DoctorProfilePage() {
 		{
 			title: 'YOUR PRACTICE',
 			items: [
-				{ id: 'personal', label: 'Personal details', sub: 'Name, registration & certificate, contact', icon: PROFILE_ICONS.user, ...tone(RAIL_TONES.teal) },
+				{ id: 'personal', label: 'Personal details', sub: 'Name, languages, contact, email', icon: PROFILE_ICONS.user, ...tone(RAIL_TONES.teal) },
 				{ id: 'professional', label: 'Professional & documents', sub: 'Qualifications, certificates, ID', icon: PROFILE_ICONS.steth, ...tone(RAIL_TONES.lilac) },
 				{ id: 'hospitals', label: 'My hospitals & clinics', sub: `${doctor.hospitals?.length ?? 0} places · fees and consultation rules`, icon: PROFILE_ICONS.hosp, ...tone(RAIL_TONES.blue) },
 				{ id: 'availability', label: 'Availability', sub: 'Hours and date overrides for each clinic', icon: PROFILE_ICONS.cal, ...tone(RAIL_TONES.sand) },
@@ -239,7 +239,7 @@ export default function DoctorProfilePage() {
 		{
 			title: 'APP',
 			items: [
-				{ id: 'settings', label: 'Settings', sub: 'Notifications, account', icon: PROFILE_ICONS.gear, ...tone(RAIL_TONES.blue) },
+				{ id: 'settings', label: 'Settings', sub: 'Notifications, language, privacy', icon: PROFILE_ICONS.gear, ...tone(RAIL_TONES.blue) },
 				{ id: 'sessions', label: 'Login & security', sub: 'Logged-in devices', icon: PROFILE_ICONS.lock, ...tone(RAIL_TONES.green) },
 			],
 		},

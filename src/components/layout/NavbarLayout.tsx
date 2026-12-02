@@ -9,11 +9,12 @@ import AccountMenuContainer from '../../features/account/AccountMenuContainer'
 import type { LookupHospital } from '../../hooks/useAuth'
 import { USER_ROLES } from '../../constants/constants'
 import { useMemo } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { ROUTES } from '../../constants/routes'
 import ChatBot from '../ChatBot'
 import AppFooter from './AppFooter'
 import { buildS3Url } from '../../utils/s3'
 import { getPatientDetails } from '../../features/patient/patientService'
-import FamilyMemberModal from '../../features/patient/components/FamilyMemberModal'
 import { useFamilyMembers } from '../../hooks/useFamilyMembers'
 import { AVATAR_CHANGED_EVENT } from '../../hooks/useAvatarChange'
 
@@ -29,10 +30,9 @@ export default function NavbarLayout({ children, showFooter = false }: NavbarLay
 	const { role, user, lookupData } = useAuth()
 	const { members } = useFamilyMembers() // the signed-in patient and their family (a patient only)
 	const familyMembers = members.filter((m) => !m.isSelf)
+	const navigate = useNavigate()
 	const [dropdownOpen, setDropdownOpen] = useState(false)
 	const [activeHospital, setActiveHospital] = useState<LookupHospital | null>(null)
-	// the family-member dialog: `{}` adds a member, `{ memberId }` views / edits one; null = closed
-	const [memberModal, setMemberModal] = useState<{ memberId?: string } | null>(null)
 	const [patientAvatarKey, setPatientAvatarKey] = useState('')
 
 	// The signed-in patient is always the account holder; family members are chosen on the pages that need one
@@ -137,18 +137,11 @@ export default function NavbarLayout({ children, showFooter = false }: NavbarLay
 					role={role || 'patient'}
 					account={{ name: profileAccount.name, avatar: profileAccount.avatar }}
 					familyMembers={familyMembers}
-					onOpenMember={(memberId) => setMemberModal({ memberId })}
+					onOpenMember={(memberId) => {
+						navigate(memberId ? `${ROUTES.PORTAL.PROFILE}?tab=family&member=${memberId}` : `${ROUTES.PORTAL.PROFILE}?tab=family&new=1`)
+					}}
 					onClose={handleCloseAll}
 					topOffset={NAVBAR_HEIGHT}
-				/>
-			)}
-
-			{memberModal && (
-				<FamilyMemberModal
-					key={memberModal.memberId ?? 'new'}
-					open
-					memberId={memberModal.memberId}
-					onClose={() => setMemberModal(null)}
 				/>
 			)}
 

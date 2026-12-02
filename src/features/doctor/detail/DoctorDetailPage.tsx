@@ -16,7 +16,6 @@ import { formatINR } from '../../../utils/Utils'
 import DateSlotPicker, { type SlotGroup, type TimeSlot } from '../../../components/common/DateSlotPicker/DateSlotPicker'
 import PillToggle from '../../../components/common/PillToggle/PillToggle'
 import DeskButton from '../../../components/common/Button/DeskButton'
-import FamilyMemberModal from '../../patient/components/FamilyMemberModal'
 import { useLoginPrompt } from '../../../components/common/AuthModal/useLoginPrompt'
 
 import type { AppointmentType } from '../../../types/doctor'
@@ -78,7 +77,6 @@ export default function DoctorDetailPage() {
 	const [selectedPatientId, setSelectedPatientId] = useState<string>('')
 
 	// Modals State
-	const [addMemberOpen, setAddMemberOpen] = useState(false)
 
 
 
@@ -615,7 +613,7 @@ export default function DoctorDetailPage() {
 								label="Booking for"
 								value={selectedPatient.id}
 								onChange={setSelectedPatientId}
-								onAdd={() => setAddMemberOpen(true)}
+								onAdd={() => navigate('/profile?tab=family&new=1')}
 								people={patientProfiles.map((profile) => ({
 									id: profile.id,
 									name: profile.name,
@@ -738,7 +736,6 @@ export default function DoctorDetailPage() {
 				}}
 			/>
 
-			{addMemberOpen ? <FamilyMemberModal key="new" open onClose={() => setAddMemberOpen(false)} /> : null}
 		</Box>
 	)
 }

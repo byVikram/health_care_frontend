@@ -13,6 +13,12 @@ export const API_ENDPOINTS = {
 		CREATE_USER: '/api/auth/create-user',
 		SESSIONS: '/api/auth/sessions',
 		SESSION_LOGOUT: (id: string) => `/api/auth/sessions/${id}`,
+		/** DELETE: logs out every session but the calling one; answers how many (`revoked`). */
+		SESSIONS_OTHERS: '/api/auth/sessions/others',
+		/** POST: marks a new login as recognised ("Yes, it was me"). */
+		SESSION_ACKNOWLEDGE: (id: string) => `/api/auth/sessions/${id}/acknowledge`,
+		/** DELETE: soft-deletes the signed-in account (any role) and logs out every session. */
+		DELETE_ACCOUNT: '/api/auth/me',
 	},
 	DOCTORS: {
 		SEARCH: '/api/doctors',

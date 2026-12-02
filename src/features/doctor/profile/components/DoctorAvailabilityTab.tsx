@@ -439,28 +439,6 @@ export default function DoctorAvailabilityTab({
 							</Box>
 						)
 					})}
-					<Box
-						aria-disabled="true"
-						title="Video consultations are coming soon"
-						sx={{
-							display: 'flex',
-							alignItems: 'center',
-							gap: '10px',
-							p: '12px 16px',
-							bgcolor: DESK.raised,
-							border: `1px solid ${DESK.line}`,
-							borderRadius: '14px',
-							opacity: 0.5,
-							cursor: 'not-allowed',
-							minWidth: 0,
-						}}
-					>
-						<Box component="span" sx={{ width: 10, height: 10, flexShrink: 0, borderRadius: '3px', bgcolor: DESK.lilac }} />
-						<Box sx={{ minWidth: 0 }}>
-							<Box sx={{ fontSize: 14, fontWeight: 800, color: DESK.ink }}>Video consultations</Box>
-							<Box sx={{ fontSize: 12, color: DESK.muted }}>Coming soon</Box>
-						</Box>
-					</Box>
 				</Box>
 			)}
 
@@ -565,6 +543,7 @@ export default function DoctorAvailabilityTab({
 									setPendingSaveToast('Unselected All Successfully')
 								}}
 								selectedAppointmentType={selectedAppointmentType}
+								videoDisabled
 								onAppointmentTypeChange={(type) => {
 									setToggleRefreshing(true)
 									setSelectedAppointmentType(type)
