@@ -1,6 +1,6 @@
 // src/features/doctor/profile/components/DoctorPersonalTab.tsx
 import { useState, useEffect } from 'react'
-import { InputAdornment } from '@mui/material'
+import { Autocomplete, Box, InputAdornment, TextField } from '@mui/material'
 import CheckCircleIcon from '@mui/icons-material/CheckCircle'
 import AppInput from '../../../../components/common/Input/AppInput'
 import AppSelect from '../../../../components/common/Select/AppSelect'
@@ -10,7 +10,7 @@ import ProfileCard, { ProfileGrid, FieldGrid, FieldCell, SaveBar, FormSection } 
 import { updatePersonalDetails } from '../../doctorService'
 import 'react-toastify/dist/ReactToastify.css'
 import { toast } from 'react-toastify'
-import AppMultiSelect from '../../../../components/common/Select/AppMultiSelect'
+import { DESK } from '../../../../styles/deskTokens'
 import dayjs from 'dayjs'
 
 interface DoctorPersonalTabProps {
@@ -44,7 +44,22 @@ export default function DoctorPersonalTab({ data, onChange, onSaveSuccess }: Doc
 		setIsDirty(JSON.stringify(data) !== JSON.stringify(saved))
 	}, [data, saved])
 
+	// the errors show once Save was pressed and go as the fields are fixed
+	const [tried, setTried] = useState(false)
+	const problems: Partial<Record<'name' | 'gender' | 'location' | 'email', string>> = {}
+	if (!data.name?.trim()) problems.name = 'Full name is required'
+	if (!data.gender) problems.gender = 'Gender is required'
+	if (!data.location?.trim()) problems.location = 'City is required'
+	if (!data.email?.trim()) problems.email = 'Email is required'
+	else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email.trim())) problems.email = 'Enter a valid email address'
+	const errors = tried ? problems : {}
+
 	const handleSave = async () => {
+		setTried(true)
+		if (Object.keys(problems).length) {
+			toast.error('Please fill in the required fields.')
+			return
+		}
 		// a profile photo is compulsory for doctors (added from the picture in the sidebar)
 		if (!data.avatar) {
 			toast.error('Please add a profile photo to continue.')
@@ -83,12 +98,14 @@ export default function DoctorPersonalTab({ data, onChange, onSaveSuccess }: Doc
 	return (
 		<ProfileGrid>
 			<ProfileCard>
-				<FormSection title="Basic details" sub="Shown to patients on your public profile.">
+				<FormSection title="Basic details">
 					<FieldGrid>
 						<FieldCell>
 							<AppInput
 								label="Full name *"
 								value={data.name}
+								error={Boolean(errors.name)}
+								helperText={errors.name}
 								placeholder="Enter your full name"
 								onChange={(e) => onChange({ name: e.target.value })}
 							/>
@@ -97,6 +114,8 @@ export default function DoctorPersonalTab({ data, onChange, onSaveSuccess }: Doc
 							<AppSelect
 								label="Gender *"
 								value={data.gender || ''}
+								error={Boolean(errors.gender)}
+								helperText={errors.gender}
 								options={GENDER_OPTIONS}
 								placeholder="Select gender"
 								onChange={(e) => onChange({ gender: e.target.value as string })}
@@ -117,23 +136,40 @@ export default function DoctorPersonalTab({ data, onChange, onSaveSuccess }: Doc
 							<AppInput
 								label="City *"
 								value={data.location}
+								error={Boolean(errors.location)}
+								helperText={errors.location}
 								placeholder="Enter your city"
 								onChange={(e) => onChange({ location: e.target.value })}
 							/>
 						</FieldCell>
 						<FieldCell full>
-							<AppMultiSelect
-								label="Languages you consult in"
-								value={data.languages || []}
-								options={LANGUAGE_OPTIONS}
-								placeholder="Select language"
-								onChange={(selected) => onChange({ languages: selected as string[] })}
-							/>
+							<Box sx={{ display: 'flex', flexDirection: 'column', gap: '6px', minWidth: 0 }}>
+								<Box component="span" sx={{ fontSize: 13, fontWeight: 700, color: DESK.ink }}>
+									Languages you consult in
+								</Box>
+								<Autocomplete
+									multiple
+									options={LANGUAGE_OPTIONS}
+									getOptionLabel={(option) => option.label}
+									value={LANGUAGE_OPTIONS.filter((o) => (data.languages || []).some((l) => l.toLowerCase() === o.value))}
+									isOptionEqualToValue={(option, selected) => option.value === selected.value}
+									onChange={(_, next) => onChange({ languages: next.map((o) => o.value) })}
+									renderInput={(params) => (
+										<TextField {...params} placeholder={data.languages?.length ? '' : 'Select language'} />
+									)}
+									slotProps={{
+										chip: {
+											size: 'small',
+											sx: { bgcolor: DESK.primarySoft, color: DESK.primary, fontWeight: 700, borderRadius: '8px' },
+										},
+									}}
+								/>
+							</Box>
 						</FieldCell>
 					</FieldGrid>
 				</FormSection>
 
-				<FormSection title="Contact" sub="How patients and the care team reach you.">
+				<FormSection title="Contact">
 					<FieldGrid>
 						<FieldCell>
 							<AppInput
@@ -150,6 +186,8 @@ export default function DoctorPersonalTab({ data, onChange, onSaveSuccess }: Doc
 							<AppInput
 								label="Email ID *"
 								value={data.email}
+								error={Boolean(errors.email)}
+								helperText={errors.email}
 								placeholder="Enter your email"
 								type="email"
 								onChange={(e) => onChange({ email: e.target.value })}
@@ -159,7 +197,7 @@ export default function DoctorPersonalTab({ data, onChange, onSaveSuccess }: Doc
 					</FieldGrid>
 				</FormSection>
 
-				<FormSection title="Social links" sub="Optional links shown on your profile.">
+				<FormSection title="Social links">
 					<FieldGrid>
 						<FieldCell full>
 							<AppInput

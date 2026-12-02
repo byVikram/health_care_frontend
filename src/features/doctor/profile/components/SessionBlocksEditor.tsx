@@ -11,7 +11,7 @@ import AppSkeleton from '../../../../components/common/Skeleton/AppSkeleton'
 import { DESK, DESK_ICONS } from '../../../../styles/deskTokens'
 import type { SectionSlots, TimeSlot } from '../../../../types/doctor-profile'
 
-import { MAX_BLOCKS_PER_SESSION, SESSIONS, defaultBlockEnd, formatTime, slotsOf, timeOptions, toMinutes, toTime, withCurrent } from './sessionBlocks'
+import { MAX_BLOCKS_PER_SESSION, SESSIONS, defaultBlockEnd, formatTime, timeOptions, toMinutes, toTime, withCurrent } from './sessionBlocks'
 
 interface SessionBlocksEditorProps {
 	/** The blocks of the day, by session key. */
@@ -95,6 +95,14 @@ export default function SessionBlocksEditor({ sections, slotDuration, onChange, 
 				const windowStart = toMinutes(session.start)
 				const windowEnd = toMinutes(session.end)
 
+				const addIcon = showAdd ? (
+					<Tooltip title={canAdd ? 'Add another time block' : 'Shorten the last block to add another one'}>
+						<Box component="span" sx={{ display: 'inline-flex' }}>
+							<IconAction icon={PROFILE_ICONS.plus} label="Add another time block" disabled={!canAdd} onClick={() => addSlot(session.key)} />
+						</Box>
+					</Tooltip>
+				) : null
+
 				const addButton = showAdd ? (
 					<Tooltip title={canAdd ? '' : 'Shorten the last block to add another one'}>
 						<Box component="span" sx={{ display: 'inline-flex' }}>
@@ -162,7 +170,6 @@ export default function SessionBlocksEditor({ sections, slotDuration, onChange, 
 								(o) => o.value > slot.start
 							)
 							const clash = clashFor?.(slot) ?? ''
-							const count = slotsOf([slot], slotDuration)
 							const isLast = slotIdx === blocks.length - 1
 
 							return (
@@ -187,11 +194,8 @@ export default function SessionBlocksEditor({ sections, slotDuration, onChange, 
 											options={withCurrent(endChoices, slot.end)}
 											sx={{ width: 150 }}
 										/>
+										{isLast ? addIcon : null}
 										<IconAction icon={PROFILE_ICONS.trash} label="Remove this time block" danger onClick={() => removeSlot(session.key, slotIdx)} />
-										<Box component="span" sx={{ fontSize: 12, color: DESK.muted, whiteSpace: 'nowrap' }}>
-											{count} slots
-										</Box>
-										{isLast && addButton ? <Box sx={{ ml: 'auto' }}>{addButton}</Box> : null}
 									</Box>
 									{clash && (
 										<Box role="alert" sx={{ mt: '4px', fontSize: 12, color: DESK.danger }}>

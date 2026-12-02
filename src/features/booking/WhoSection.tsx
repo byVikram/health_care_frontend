@@ -3,10 +3,10 @@
 // Step 1 of the Lab tests cart and the home-care booking: who it is for. The signed-in patient and their family members as tiles, and "Add member" (the same
 // family-member dialog the profile uses).
 import { Avatar, Box } from '@mui/material'
-import { useEffect, useRef, useState } from 'react'
 import DeskIcon from '../../components/common/Icon/DeskIcon'
 import { DESK, DESK_ICONS, DESK_TILES } from '../../styles/deskTokens'
-import FamilyMemberModal from '../patient/components/FamilyMemberModal'
+import { useNavigate } from 'react-router-dom'
+import { ROUTES } from '../../constants/routes'
 import { bookingPatientKey, type BookingPatient } from './useBookingPatients'
 import { choiceSx } from './bookingStyles'
 import CartSection from './CartSection'
@@ -34,16 +34,7 @@ interface WhoSectionProps {
 }
 
 export default function WhoSection({ title, sub, patients, loading, selectedKey, onSelect }: WhoSectionProps) {
-	const [adding, setAdding] = useState(false)
-	// How many people there were when "Add member" was opened: when the list grows, the new person is chosen.
-	const before = useRef<number | null>(null)
-
-	useEffect(() => {
-		if (before.current !== null && patients.length > before.current) {
-			onSelect(patients[patients.length - 1])
-			before.current = null
-		}
-	}, [patients, onSelect])
+	const navigate = useNavigate()
 
 	return (
 		<CartSection step={1} title={title} sub={sub}>
@@ -114,8 +105,7 @@ export default function WhoSection({ title, sub, patients, loading, selectedKey,
 					component="button"
 					type="button"
 					onClick={() => {
-						before.current = patients.length
-						setAdding(true)
+						navigate(`${ROUTES.PORTAL.PROFILE}?tab=family&new=1`)
 					}}
 					sx={{
 						p: '14px 8px',
@@ -152,7 +142,6 @@ export default function WhoSection({ title, sub, patients, loading, selectedKey,
 					</Box>
 				</Box>
 			</Box>
-			{adding ? <FamilyMemberModal key="new" open onClose={() => setAdding(false)} /> : null}
 		</CartSection>
 	)
 }

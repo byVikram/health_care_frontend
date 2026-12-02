@@ -50,12 +50,12 @@ export default function BookingDetailPanel({ item, actions, onViewDetails }: Boo
 				gap: '18px',
 			}}
 		>
-			<Box sx={{ display: 'flex', alignItems: 'flex-start', gap: '14px' }}>
+			<Box sx={{ display: 'flex', alignItems: 'flex-start', gap: '22px' }}>
 				<AvatarTile
 					src={buildS3Url(item.avatar_url) || undefined}
 					icon={look.icon}
-					size={56}
-					radius={14}
+					size={88}
+					radius={20}
 					bg={look.tile.bg}
 					ink={look.tile.ink}
 				/>

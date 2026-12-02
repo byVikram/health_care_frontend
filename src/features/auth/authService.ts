@@ -158,4 +158,7 @@ export const logout = async (): Promise<void> => {
 	return logoutPromise
 }
 
-
+/** Soft-deletes the signed-in account (any role) and logs out every session. */
+export const deleteMyAccount = async (): Promise<void> => {
+	await ApiService.delete(API_ENDPOINTS.AUTH.DELETE_ACCOUNT)
+}

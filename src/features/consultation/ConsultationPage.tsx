@@ -163,7 +163,7 @@ const mapPatientToConsultationPatient = (patient: Patient): ConsultationPatient 
 	allergies: splitCsv(patient.medical.allergies),
 	smokingStatus: formatDisplayValue(patient.lifestyle.smoking_status),
 	alcoholConsumption: formatDisplayValue(patient.lifestyle.alcohol_consumption),
-	dietType: formatDisplayValue(patient.lifestyle.diet_type),
+	dietType: formatDisplayValue(patient.lifestyle.food_preference),
 })
 
 const mapAppointmentToConsultationDoctor = (

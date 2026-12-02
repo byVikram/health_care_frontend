@@ -1,112 +1,116 @@
 // src/features/patient/components/LifeStyleTab.tsx
-import { useState } from 'react'
+//
+// The patient's Lifestyle screen (the same fields, groups and options as the app's Lifestyle screen): Habits (smoking, alcohol),
+// Activity & diet (exercise, food preference, sleep per night) and Work (occupation). Saved with the rest of the details
+// (PATCH /api/patients/me/details); the screen draws the save bar.
 import AppSelect from '../../../components/common/Select/AppSelect'
-import AppInput from '../../../components/common/Input/AppInput'
-import { FormSection, FieldGrid, FieldCell, SaveFooter } from '../../../components/common/ProfileShell/ProfileCard'
+import { FormSection, FieldGrid, FieldCell } from '../../../components/common/ProfileShell/ProfileCard'
 import type { PatientLifeStyle } from '../../../types/patient'
 
 interface LifeStyleTabProps {
 	data: PatientLifeStyle
 	onChange: (updated: Partial<PatientLifeStyle>) => void
-	handleSave: () => void | Promise<void>
-	/** The screen draws one save for the whole page (Health also holds the medical cards). */
-	hideSaveBar?: boolean
 }
 
-const SMOKING_OPTIONS = [
-	{ value: 'never', label: 'Never' },
-	{ value: 'former', label: 'Former Smoker' },
-	{ value: 'current', label: 'Current Smoker' },
-]
-const ALCOHOL_OPTIONS = [
-	{ value: 'never', label: 'Never' },
-	{ value: 'occasional', label: 'Occasional' },
-	{ value: 'moderate', label: 'Moderate' },
-	{ value: 'heavy', label: 'Heavy' },
-]
-const ACTIVITY_OPTIONS = [
-	{ value: 'sedentary', label: 'Sedentary' },
-	{ value: 'light', label: 'Lightly Active' },
-	{ value: 'moderate', label: 'Moderately Active' },
-	{ value: 'very', label: 'Very Active' },
-]
-const DIET_OPTIONS = [
-	{ value: 'vegetarian', label: 'Vegetarian' },
-	{ value: 'vegan', label: 'Vegan' },
-	{ value: 'nonveg', label: 'Non-Veg' },
-	{ value: 'eggetarian', label: 'Eggetarian' },
-	{ value: 'jain', label: 'Jain' },
-]
+const opts = (...labels: string[]) => labels.map((l) => ({ value: l, label: l }))
 
-export default function LifeStyleTab({ data, onChange, handleSave, hideSaveBar = false }: LifeStyleTabProps) {
-	const [saving, setSaving] = useState(false)
-	const [saved, setSaved] = useState(data)
+// the app's option lists (the values the server stores)
+const SMOKING_OPTIONS = opts('Never', 'Former smoker', 'Occasional', 'Regular')
+const ALCOHOL_OPTIONS = opts('Never', 'Occasionally', 'Socially', 'Regularly')
+const ACTIVITY_OPTIONS = opts('Sedentary', '1-2 days/week', '3-4 days/week', '5+ days/week')
+const FOOD_OPTIONS = opts('Omnivore', 'Vegetarian', 'Vegan', 'Keto', 'Gluten-free')
+const SLEEP_OPTIONS = ['5', '6', '7', '8', '9'].map((h) => ({ value: h, label: `${h} hours` }))
+const OCCUPATION_OPTIONS = opts(
+	'Student',
+	'Doctor',
+	'Engineer',
+	'Teacher',
+	'Nurse',
+	'Business',
+	'Farmer',
+	'Homemaker',
+	'Self-employed',
+	'Retired',
+	'Other'
+)
 
-	const isDirty = JSON.stringify(data) !== JSON.stringify(saved)
+/** A value saved earlier (by an older version) that is not in the list stays selectable. */
+const withCurrent = (options: { value: string; label: string }[], current: string) =>
+	current && !options.some((o) => o.value === current) ? [{ value: current, label: current }, ...options] : options
 
-	const onSave = async () => {
-		setSaving(true)
-		try {
-			await handleSave()
-			setSaved(data)
-		} catch {
-			// Keep the form dirty if save fails.
-		} finally {
-			setSaving(false)
-		}
-	}
+export default function LifeStyleTab({ data, onChange }: LifeStyleTabProps) {
+	const sleep = data.sleep_hours && Number(data.sleep_hours) ? String(Math.round(Number(data.sleep_hours))) : ''
 
 	return (
 		<>
-			<FormSection title="Lifestyle" sub="Habits that help your doctors give better advice.">
-			<FieldGrid>
-				<FieldCell>
-					<AppSelect
-						label="Smoking status"
-						value={data.smoking_status || ''}
-						options={SMOKING_OPTIONS}
-						placeholder="Select smoking status"
-						onChange={(e) => onChange({ smoking_status: e.target.value as string })}
-					/>
-				</FieldCell>
-				<FieldCell>
-					<AppSelect
-						label="Alcohol consumption"
-						value={data.alcohol_consumption || ''}
-						options={ALCOHOL_OPTIONS}
-						placeholder="Select alcohol consumption"
-						onChange={(e) => onChange({ alcohol_consumption: e.target.value as string })}
-					/>
-				</FieldCell>
-				<FieldCell>
-					<AppSelect
-						label="Activity level"
-						value={data.activity_level || ''}
-						options={ACTIVITY_OPTIONS}
-						placeholder="Select activity level"
-						onChange={(e) => onChange({ activity_level: e.target.value as string })}
-					/>
-				</FieldCell>
-				<FieldCell>
-					<AppSelect
-						label="Diet type"
-						value={data.diet_type || ''}
-						options={DIET_OPTIONS}
-						placeholder="Select diet type"
-						onChange={(e) => onChange({ diet_type: e.target.value as string })}
-					/>
-				</FieldCell>
-				<FieldCell>
-					<AppInput
-						label="Sleep hours (per night)"
-						value={data.sleep_hours}
-						placeholder="e.g. 7"
-						onChange={(e) => onChange({ sleep_hours: e.target.value })}
-					/>
-				</FieldCell>
-			</FieldGrid>
+			<FormSection title="Habits">
+				<FieldGrid>
+					<FieldCell>
+						<AppSelect
+							label="Smoking"
+							value={data.smoking_status || ''}
+							options={withCurrent(SMOKING_OPTIONS, data.smoking_status || '')}
+							placeholder="Select smoking"
+							onChange={(e) => onChange({ smoking_status: e.target.value as string })}
+						/>
+					</FieldCell>
+					<FieldCell>
+						<AppSelect
+							label="Alcohol"
+							value={data.alcohol_consumption || ''}
+							options={withCurrent(ALCOHOL_OPTIONS, data.alcohol_consumption || '')}
+							placeholder="Select alcohol"
+							onChange={(e) => onChange({ alcohol_consumption: e.target.value as string })}
+						/>
+					</FieldCell>
+				</FieldGrid>
 			</FormSection>
-			{hideSaveBar ? null : <SaveFooter dirty={isDirty} saving={saving} onSave={onSave} />}
+
+			<FormSection title="Activity & diet">
+				<FieldGrid>
+					<FieldCell>
+						<AppSelect
+							label="Exercise"
+							value={data.activity_level || ''}
+							options={withCurrent(ACTIVITY_OPTIONS, data.activity_level || '')}
+							placeholder="Select exercise"
+							onChange={(e) => onChange({ activity_level: e.target.value as string })}
+						/>
+					</FieldCell>
+					<FieldCell>
+						<AppSelect
+							label="Food preference"
+							value={data.food_preference || ''}
+							options={withCurrent(FOOD_OPTIONS, data.food_preference || '')}
+							placeholder="Select food preference"
+							onChange={(e) => onChange({ food_preference: e.target.value as string })}
+						/>
+					</FieldCell>
+					<FieldCell>
+						<AppSelect
+							label="Sleep per night"
+							value={sleep}
+							options={withCurrent(SLEEP_OPTIONS, sleep)}
+							placeholder="Select sleep per night"
+							onChange={(e) => onChange({ sleep_hours: e.target.value as string })}
+						/>
+					</FieldCell>
+				</FieldGrid>
+			</FormSection>
+
+			<FormSection title="Work">
+				<FieldGrid>
+					<FieldCell>
+						<AppSelect
+							label="Occupation"
+							value={data.occupation || ''}
+							options={withCurrent(OCCUPATION_OPTIONS, data.occupation || '')}
+							placeholder="Select occupation"
+							onChange={(e) => onChange({ occupation: e.target.value as string })}
+						/>
+					</FieldCell>
+				</FieldGrid>
+			</FormSection>
 		</>
 	)
 }

@@ -3,6 +3,7 @@
 // Stroke icon paths (24x24, drawn by DeskIcon) used by the profile screens' rail and cards (the "My profile" desktop design).
 export const PROFILE_ICONS = {
 	user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 20a8 8 0 0 1 16 0',
+	pulse: 'M3 12h4l2-6 4 12 2-6h6',
 	heart: 'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z',
 	fam: 'M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 19a6 6 0 0 1 12 0M16 11a2.5 2.5 0 1 0 0-5M17 19h4a5 5 0 0 0-4-4.8',
 	home: 'M4 11l8-6 8 6v9H4zM10 20v-5h4v5',

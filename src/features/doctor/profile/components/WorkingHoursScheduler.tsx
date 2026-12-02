@@ -21,7 +21,7 @@ import type {
 } from '../../../../types/doctor-profile'
 import { updateWeeklyAvailability } from '../../doctorService'
 import SessionBlocksEditor from './SessionBlocksEditor'
-import { SESSIONS, formatTime, slotsOf, toMinutes, toTime } from './sessionBlocks'
+import { SESSIONS, formatTime, toMinutes, toTime } from './sessionBlocks'
 
 interface WorkingHoursSchedulerProps {
 	/** The hospital being edited, with its saved weekly hours. */
@@ -41,7 +41,7 @@ const overlaps = (a: TimeSlot, b: TimeSlot) =>
 
 const APPOINTMENT_TYPE_OPTIONS: SegmentedToggleOption<AppointmentType>[] = [
 	{ value: 'clinic', label: 'Clinic Visit' },
-	{ value: 'video', label: 'Video Call' },
+	{ value: 'video', label: 'Video Call', disabled: true },
 ]
 const APPOINTMENT_TYPES: AppointmentType[] = ['clinic', 'video']
 
@@ -226,7 +226,6 @@ export default function WorkingHoursScheduler({ hospital, others, onSaved }: Wor
 			.sort((a, b) => a.start.localeCompare(b.start))
 
 	const selectedBlocks = dayBlocks(selectedDay)
-	const selectedSlotCount = slotsOf(selectedBlocks, selectedWorkingHours.slotDuration)
 
 	return (
 		<>
@@ -345,7 +344,7 @@ export default function WorkingHoursScheduler({ hospital, others, onSaved }: Wor
 							{DAY_NAMES[selectedDay]}
 						</Box>
 						{selectedBlocks.length > 0
-							? ` · ${selectedBlocks.map((b) => `${formatTime(b.start)} – ${formatTime(b.end)}`).join(', ')} · ${selectedSlotCount} slots`
+							? ` · ${selectedBlocks.map((b) => `${formatTime(b.start)} – ${formatTime(b.end)}`).join(', ')}`
 							: ' · not available'}
 					</Box>
 					{selectedBlocks.length > 0 && (

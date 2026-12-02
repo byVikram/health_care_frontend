@@ -105,7 +105,7 @@ export default function AppDatePicker({
 							// Match AppSelect's input padding/height exactly so the Date
 							// box lines up pixel-for-pixel with Hospital / Mode / Status.
 							'& .MuiOutlinedInput-input, & .MuiPickersOutlinedInput-input, & .MuiPickersSectionList-root': {
-								padding: '8.5px 14px',
+								padding: '8.5px 0',
 								fontSize: 'inherit',
 							},
 							...sx,
