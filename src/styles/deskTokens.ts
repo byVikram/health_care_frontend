@@ -92,6 +92,7 @@ export const DESK_ICONS = {
 	chevronRight: 'M9 6l6 6-6 6',
 	chevronLeft: 'M15 18l-6-6 6-6',
 	chevronDown: 'M6 9l6 6 6-6',
+	chevronUp: 'M6 15l6-6 6 6',
 	search: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4',
 	check: 'M5 12.5l4.5 4.5L19 7.5',
 	tick: 'M5 12l5 5 9-10',
@@ -126,4 +127,5 @@ export const DESK_ICONS = {
 	share: 'M18 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM18 22a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM8.6 13.5l6.8 4M15.4 6.5l-6.8 4',
 	qr: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2M14 18h2v2M18 18h2v2',
 	plus: 'M12 5v14M5 12h14',
+	globe: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3c2.5 2.5 3.8 5.5 3.8 9S14.5 18.5 12 21c-2.5-2.5-3.8-5.5-3.8-9S9.5 5.5 12 3z',
 } as const
