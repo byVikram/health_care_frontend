@@ -16,6 +16,8 @@ interface DeskDialogProps {
 	children?: ReactNode
 	okLabel: string
 	cancelLabel?: string
+	/** Hide the Cancel button (a window with a single Done button); the close button at the top still closes it. */
+	hideCancel?: boolean
 	/** A destructive choice: the OK button is red. */
 	danger?: boolean
 	busy?: boolean
@@ -33,6 +35,7 @@ export default function DeskDialog({
 	children,
 	okLabel,
 	cancelLabel = 'Cancel',
+	hideCancel = false,
 	danger = false,
 	busy = false,
 	okDisabled = false,
@@ -101,11 +104,13 @@ export default function DeskDialog({
 				</Box>
 			) : null}
 			{children}
-			<Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', pt: '4px' }}>
-				<Box sx={{ minWidth: 120 }}>
-					<DeskButton label={cancelLabel} kind="secondary" onClick={onClose} disabled={busy} />
-				</Box>
-				<Box sx={{ minWidth: 140 }}>
+			<Box sx={{ display: 'flex', justifyContent: 'flex-end', alignSelf: 'stretch', gap: '8px', pt: '4px' }}>
+				{hideCancel ? null : (
+					<Box sx={{ minWidth: 120 }}>
+						<DeskButton label={cancelLabel} kind="secondary" onClick={onClose} disabled={busy} />
+					</Box>
+				)}
+				<Box sx={{ minWidth: hideCancel ? undefined : 140 }}>
 					<DeskButton
 						label={okLabel}
 						kind={danger ? 'danger' : 'primary'}

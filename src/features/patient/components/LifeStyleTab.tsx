@@ -1,17 +1,16 @@
 // src/features/patient/components/LifeStyleTab.tsx
-import { useState, useEffect } from 'react'
-import { Box, Typography, Grid } from '@mui/material'
+import { useState } from 'react'
 import AppSelect from '../../../components/common/Select/AppSelect'
 import AppInput from '../../../components/common/Input/AppInput'
-// import ProfileFormActions from '../../../components/common/ProfileFormActions/ProfileFormActions'
-import { PatientLifeStyle } from '../../../types/patient'
-import { customCardStyle } from '../../../styles/commonStyles'
-import AppButton from '../../../components/common/Button/AppButton'
+import { FormSection, FieldGrid, FieldCell, SaveFooter } from '../../../components/common/ProfileShell/ProfileCard'
+import type { PatientLifeStyle } from '../../../types/patient'
 
 interface LifeStyleTabProps {
 	data: PatientLifeStyle
 	onChange: (updated: Partial<PatientLifeStyle>) => void
 	handleSave: () => void | Promise<void>
+	/** The screen draws one save for the whole page (Health also holds the medical cards). */
+	hideSaveBar?: boolean
 }
 
 const SMOKING_OPTIONS = [
@@ -39,91 +38,75 @@ const DIET_OPTIONS = [
 	{ value: 'jain', label: 'Jain' },
 ]
 
-export default function LifeStyleTab({ data, onChange, handleSave }: LifeStyleTabProps) {
-	const [isDirty, setIsDirty] = useState(false)
-	// const [showSuccess, setShowSuccess] = useState(false)
+export default function LifeStyleTab({ data, onChange, handleSave, hideSaveBar = false }: LifeStyleTabProps) {
+	const [saving, setSaving] = useState(false)
 	const [saved, setSaved] = useState(data)
 
-	useEffect(() => {
-		setIsDirty(JSON.stringify(data) !== JSON.stringify(saved))
-	}, [data, saved])
+	const isDirty = JSON.stringify(data) !== JSON.stringify(saved)
 
 	const onSave = async () => {
+		setSaving(true)
 		try {
 			await handleSave()
 			setSaved(data)
-			setIsDirty(false)
 		} catch {
 			// Keep the form dirty if save fails.
+		} finally {
+			setSaving(false)
 		}
 	}
 
 	return (
-		<Box
-			sx={{
-				...customCardStyle,
-			}}
-		>
-			<Typography variant="h4" sx={{ fontWeight: 700, mb: 3, color: 'text.primary' }}>
-				Life Style
-			</Typography>
-
-			<Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
-				<Grid container spacing={2}>
-					<Grid size={{ xs: 12, sm: 6 }}>
-						<AppSelect
-							label="Smoking Status"
-							value={data.smoking_status || ''}
-							options={SMOKING_OPTIONS}
-							placeholder="Select smoking status"
-							onChange={(e) => onChange({ smoking_status: e.target.value as string })}
-						/>
-					</Grid>
-					<Grid size={{ xs: 12, sm: 6 }}>
-						<AppSelect
-							label="Alcohol Consumption"
-							value={data.alcohol_consumption || ''}
-							options={ALCOHOL_OPTIONS}
-							placeholder="Select alcohol consumption"
-							onChange={(e) => onChange({ alcohol_consumption: e.target.value as string })}
-						/>
-					</Grid>
-				</Grid>
-				<Grid container spacing={2}>
-					<Grid size={{ xs: 12, sm: 6 }}>
-						<AppSelect
-							label="Activity Level"
-							value={data.activity_level || ''}
-							options={ACTIVITY_OPTIONS}
-							placeholder="Select activity level"
-							onChange={(e) => onChange({ activity_level: e.target.value as string })}
-						/>
-					</Grid>
-					<Grid size={{ xs: 12, sm: 6 }}>
-						<AppSelect
-							label="Diet Type"
-							value={data.diet_type || ''}
-							options={DIET_OPTIONS}
-							placeholder="Select diet type"
-							onChange={(e) => onChange({ diet_type: e.target.value as string })}
-						/>
-					</Grid>
-				</Grid>
-				<Grid container spacing={2}>
-					<Grid size={{ xs: 12, sm: 6 }}>
-						<AppInput
-							label="Sleep Hours (per night)"
-							value={data.sleep_hours}
-							placeholder="e.g. 7"
-							onChange={(e) => onChange({ sleep_hours: e.target.value })}
-						/>
-					</Grid>
-				</Grid>
-			</Box>
-
-			<Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 3 }}>
-				<AppButton variant="contained" label="Save" disabled={!isDirty} onClick={onSave} />
-			</Box>
-		</Box>
+		<>
+			<FormSection title="Lifestyle" sub="Habits that help your doctors give better advice.">
+			<FieldGrid>
+				<FieldCell>
+					<AppSelect
+						label="Smoking status"
+						value={data.smoking_status || ''}
+						options={SMOKING_OPTIONS}
+						placeholder="Select smoking status"
+						onChange={(e) => onChange({ smoking_status: e.target.value as string })}
+					/>
+				</FieldCell>
+				<FieldCell>
+					<AppSelect
+						label="Alcohol consumption"
+						value={data.alcohol_consumption || ''}
+						options={ALCOHOL_OPTIONS}
+						placeholder="Select alcohol consumption"
+						onChange={(e) => onChange({ alcohol_consumption: e.target.value as string })}
+					/>
+				</FieldCell>
+				<FieldCell>
+					<AppSelect
+						label="Activity level"
+						value={data.activity_level || ''}
+						options={ACTIVITY_OPTIONS}
+						placeholder="Select activity level"
+						onChange={(e) => onChange({ activity_level: e.target.value as string })}
+					/>
+				</FieldCell>
+				<FieldCell>
+					<AppSelect
+						label="Diet type"
+						value={data.diet_type || ''}
+						options={DIET_OPTIONS}
+						placeholder="Select diet type"
+						onChange={(e) => onChange({ diet_type: e.target.value as string })}
+					/>
+				</FieldCell>
+				<FieldCell>
+					<AppInput
+						label="Sleep hours (per night)"
+						value={data.sleep_hours}
+						placeholder="e.g. 7"
+						onChange={(e) => onChange({ sleep_hours: e.target.value })}
+					/>
+				</FieldCell>
+			</FieldGrid>
+			</FormSection>
+			{hideSaveBar ? null : <SaveFooter dirty={isDirty} saving={saving} onSave={onSave} />}
+		</>
 	)
 }

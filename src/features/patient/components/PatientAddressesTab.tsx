@@ -1,10 +1,6 @@
 import { useState, useEffect } from 'react'
 import {
 	Box,
-	Typography,
-	CircularProgress,
-	Divider,
-	Chip,
 	Dialog,
 	DialogTitle,
 	DialogContent,
@@ -12,18 +8,17 @@ import {
 	FormControlLabel,
 	Checkbox,
 	Grid,
-	IconButton,
 } from '@mui/material'
-import LocationOnOutlinedIcon from '@mui/icons-material/LocationOnOutlined'
-import HomeOutlinedIcon from '@mui/icons-material/HomeOutlined'
-import BusinessOutlinedIcon from '@mui/icons-material/BusinessOutlined'
-import EditOutlinedIcon from '@mui/icons-material/EditOutlined'
 import AppButton from '../../../components/common/Button/AppButton'
 import AppInput from '../../../components/common/Input/AppInput'
-import { customCardStyle } from '../../../styles/commonStyles'
+import DeskIcon from '../../../components/common/Icon/DeskIcon'
+import StatusPill from '../../../components/common/StatusPill/StatusPill'
+import { ProfileCardsSkeleton } from '../../../components/common/ProfileShell/ProfileSkeleton'
+import ProfileCard, { ProfileGrid, AddTile, Notice, InfoLine, IconAction } from '../../../components/common/ProfileShell/ProfileCard'
+import { PROFILE_ICONS } from '../../../components/common/ProfileShell/profileIcons'
+import { DESK } from '../../../styles/deskTokens'
 import { toast } from 'react-toastify'
 import { getPatientAddresses, addPatientAddress, updatePatientAddress, PatientAddressOut } from '../patientService'
-
 
 export default function PatientAddressesTab() {
 	const [addresses, setAddresses] = useState<PatientAddressOut[]>([])
@@ -120,114 +115,70 @@ export default function PatientAddressesTab() {
 
 	const getIcon = (addrLabel: string) => {
 		const lower = addrLabel.toLowerCase()
-		if (lower.includes('office') || lower.includes('work')) return <BusinessOutlinedIcon fontSize="small" />
-		if (lower.includes('home')) return <HomeOutlinedIcon fontSize="small" />
-		return <LocationOnOutlinedIcon fontSize="small" />
+		if (lower.includes('office') || lower.includes('work')) return PROFILE_ICONS.hosp
+		if (lower.includes('home')) return PROFILE_ICONS.home
+		return PROFILE_ICONS.pin
 	}
 
-	return (
-		<Box sx={{ ...customCardStyle, p: 2.5 }}>
-			{/* Header – compact, one line */}
-			<Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 0.5 }}>
-				<Typography variant="h6" fontWeight={600} sx={{ color: 'text.primary' }}>
-					My Addresses
-				</Typography>
-				<AppButton variant="contained" size="small" label="+ Add Address" onClick={() => handleOpen()} />
-			</Box>
-			<Typography variant="body2" sx={{ color: 'text.secondary', mb: 2.5 }}>
-				Manage your saved addresses for home sample collection and medicine delivery.
-			</Typography>
+	const cityLine = (addr: PatientAddressOut) =>
+		[addr.city && addr.state ? `${addr.city}, ${addr.state}` : addr.city || addr.state, addr.pincode].filter(Boolean).join(' ')
 
-			{loading ? (
-				<Box sx={{ display: 'flex', justifyContent: 'center', p: 3 }}>
-					<CircularProgress size={28} sx={{ color: 'primary.main' }} />
+	return (
+		<>
+			<ProfileGrid>
+				<Box sx={{ gridColumn: 'span 2' }}>
+					<Notice>Your default address is picked first when you book home sample collection.</Notice>
 				</Box>
-			) : (
-				<Box sx={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
-					{addresses.length === 0 ? (
-						<Typography variant="body2" sx={{ color: 'text.secondary', py: 2 }}>
-							No addresses saved yet. Add one to get started.
-						</Typography>
-					) : (
-						addresses.map((addr, index) => (
-							<Box key={addr.id}>
-								<Box
-									sx={{
-										display: 'flex',
-										alignItems: 'center', // center vertically for better compact alignment
-										py: 1.5,
-										px: 1,
-										gap: 2,
-										borderRadius: 2,
-										transition: 'background-color 0.2s',
-										'&:hover': {
-											bgcolor: 'action.hover',
-										},
-									}}
-								>
-									{/* Icon */}
+
+				{loading ? (
+					<Box sx={{ gridColumn: 'span 2' }}>
+						<ProfileCardsSkeleton cards={3} columns={2} rows={2} />
+					</Box>
+				) : (
+					<>
+						{addresses.length === 0 ? (
+							<ProfileCard span={2}>
+								<Box sx={{ fontSize: 13, color: DESK.muted }}>No addresses saved yet. Add one to get started.</Box>
+							</ProfileCard>
+						) : null}
+
+						{addresses.map((addr) => (
+							<ProfileCard key={addr.id} span={1} accent={addr.is_default}>
+								<Box sx={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
 									<Box
 										sx={{
-											p: 1,
-											borderRadius: 1.5,
-											bgcolor: 'rgba(43,111,113,0.08)',
-											color: 'primary.main',
+											width: 36,
+											height: 36,
+											borderRadius: '10px',
+											bgcolor: DESK.primaryTint,
+											color: DESK.primary,
 											display: 'flex',
+											alignItems: 'center',
+											justifyContent: 'center',
 											flexShrink: 0,
 										}}
 									>
-										{getIcon(addr.label)}
+										<DeskIcon d={getIcon(addr.label)} size={18} />
 									</Box>
-
-									{/* Address details */}
-									<Box sx={{ flex: 1, minWidth: 0 }}>
-										<Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap', mb: 0.25 }}>
-											<Typography
-												variant="subtitle2"
-												fontWeight={600}
-												noWrap
-												sx={{ maxWidth: { xs: '100%', sm: 200 } }}
-											>
-												{addr.label}
-											</Typography>
-											{addr.is_default && (
-												<Chip
-													label="Default"
-													size="small"
-													sx={{
-														bgcolor: 'rgba(43,111,113,0.1)',
-														color: 'primary.main',
-														fontWeight: 600,
-														fontSize: '0.65rem',
-														height: 20,
-														'& .MuiChip-label': { px: 0.8 },
-													}}
-												/>
-											)}
-										</Box>
-										<Typography variant="caption" sx={{ color: 'text.disabled', display: 'block' }}>
-											{addr.address_line}
-											{addr.city ? ' · ' : ''}
-											{addr.city && addr.state ? `${addr.city}, ${addr.state}` : ''}
-											{addr.pincode ? ` ${addr.pincode}` : ''}
-										</Typography>
+									<Box component="h2" sx={{ m: 0, fontSize: 16, fontWeight: 800, minWidth: 0, overflowWrap: 'anywhere' }}>
+										{addr.label}
 									</Box>
-
-									{/* Edit button */}
-									<IconButton
-										size="small"
-										onClick={() => handleOpen(addr)}
-										sx={{ flexShrink: 0 }}
-									>
-										<EditOutlinedIcon fontSize="small" sx={{ color: 'text.secondary' }} />
-									</IconButton>
+									{addr.is_default ? <StatusPill tone="ok" label="Default" /> : null}
+									<Box sx={{ ml: 'auto' }}>
+										<IconAction icon={PROFILE_ICONS.edit} label="Edit address" onClick={() => handleOpen(addr)} />
+									</Box>
 								</Box>
-								{index < addresses.length - 1 && <Divider />}
-							</Box>
-						))
-					)}
-				</Box>
-			)}
+								<Box sx={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+									<InfoLine label="Address" value={addr.address_line} />
+									<InfoLine label="Contact" value={cityLine(addr) || '—'} />
+								</Box>
+							</ProfileCard>
+						))}
+
+						<AddTile label="Add new address" sub="Home, work or a family member's place" onClick={() => handleOpen()} />
+					</>
+				)}
+			</ProfileGrid>
 
 			<Dialog open={dialogOpen} onClose={handleClose} maxWidth="sm" fullWidth>
 				<DialogTitle sx={{ fontWeight: 600 }}>{editingId ? 'Edit Address' : 'Add New Address'}</DialogTitle>
@@ -299,10 +250,10 @@ export default function PatientAddressesTab() {
 						variant="contained"
 						onClick={handleSubmit}
 						disabled={submitting}
-						label={submitting ? 'Saving...' : (editingId ? 'Update Address' : 'Save Address')}
+						label={submitting ? 'Saving...' : editingId ? 'Update Address' : 'Save Address'}
 					/>
 				</DialogActions>
 			</Dialog>
-		</Box>
+		</>
 	)
 }

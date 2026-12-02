@@ -1,11 +1,14 @@
 import { useState, useEffect } from 'react'
-import { Box, Typography, CircularProgress, Divider, Chip } from '@mui/material'
-import DesktopWindowsOutlinedIcon from '@mui/icons-material/DesktopWindowsOutlined'
-import PhoneIphoneOutlinedIcon from '@mui/icons-material/PhoneIphoneOutlined'
-import AppButton from '../Button/AppButton'
+import { Box } from '@mui/material'
+import DeskButton from '../Button/DeskButton'
+import DeskIcon from '../Icon/DeskIcon'
+import { ProfileRowsSkeleton } from '../ProfileShell/ProfileSkeleton'
+import ProfileCard, { ProfileGrid } from '../ProfileShell/ProfileCard'
+import StatusPill from '../StatusPill/StatusPill'
+import { PROFILE_ICONS } from '../ProfileShell/profileIcons'
+import { DESK } from '../../../styles/deskTokens'
 import ApiService from '../../../services/apiService'
 import { API_ENDPOINTS } from '../../../constants/apiUrls'
-import { customCardStyle } from '../../../styles/commonStyles'
 import { toast } from 'react-toastify'
 import { clearAuth } from '../../../hooks/useAuth'
 import { useNavigate } from 'react-router-dom'
@@ -39,6 +42,14 @@ function parseDeviceName(ua: string) {
 	else if (/Edg/i.test(ua)) browser = 'Edge'
 
 	return { isMobile, label: `${os} · ${browser}` }
+}
+
+function SectionCaption({ children }: { children: string }) {
+	return (
+		<Box sx={{ fontSize: 11, fontWeight: 800, letterSpacing: '0.06em', color: DESK.muted, textTransform: 'uppercase' }}>
+			{children}
+		</Box>
+	)
 }
 
 export default function SessionsTab() {
@@ -86,131 +97,95 @@ export default function SessionsTab() {
 		}
 	}
 
+	const renderRow = (session: Session) => {
+		const { isMobile, label } = parseDeviceName(session.device_name)
+		const busy = loggingOutId === session.id
+		return (
+			<Box
+				key={session.id}
+				sx={{
+					display: 'flex',
+					alignItems: 'center',
+					gap: '14px',
+					py: '12px',
+					borderTop: `1px solid ${DESK.lineSoft}`,
+					flexWrap: { xs: 'wrap', sm: 'nowrap' },
+				}}
+			>
+				<Box
+					sx={{
+						width: 40,
+						height: 40,
+						borderRadius: '10px',
+						bgcolor: DESK.primaryTint,
+						color: DESK.primary,
+						display: 'flex',
+						alignItems: 'center',
+						justifyContent: 'center',
+						flexShrink: 0,
+					}}
+				>
+					<DeskIcon d={session.device_type === 'mobile' || isMobile ? PROFILE_ICONS.mobile : PROFILE_ICONS.device} size={20} />
+				</Box>
+				<Box sx={{ flexGrow: 1, minWidth: 0 }}>
+					<Box sx={{ fontSize: 14, fontWeight: 800, overflowWrap: 'anywhere' }}>{label}</Box>
+					<Box sx={{ fontSize: 12.5, color: DESK.muted }}>
+						<Box component="span" sx={{ fontFamily: 'monospace' }}>
+							{session.ip_address}
+						</Box>
+						{' · Last active: '}
+						{new Date(session.last_active_at).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}
+					</Box>
+				</Box>
+				{session.is_current ? <StatusPill tone="ok" label="Active now" /> : null}
+				<DeskButton
+					label={busy ? 'Logging out...' : 'Log out'}
+					kind={session.is_current ? 'secondary' : 'danger'}
+					size="sm"
+					disabled={busy}
+					onClick={() => handleLogout(session)}
+				/>
+			</Box>
+		)
+	}
+
+	const current = sessions.filter((s) => s.is_current)
+	const others = sessions.filter((s) => !s.is_current)
+
 	return (
-		<Box sx={{ ...customCardStyle, p: 2.5 }}>
-			<Typography variant="h6" fontWeight={600} sx={{ mb: 0.5, color: 'text.primary' }}>
-				Active Sessions
-			</Typography>
-			<Typography variant="body2" sx={{ color: 'text.secondary', mb: 2.5 }}>
-				Review and manage your active login sessions across all devices.
-			</Typography>
-
-			{loading ? (
-				<Box sx={{ display: 'flex', justifyContent: 'center', p: 3 }}>
-					<CircularProgress size={28} sx={{ color: 'primary.main' }} />
-				</Box>
-			) : (
-				<Box sx={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
-					{sessions.length === 0 ? (
-						<Typography variant="body2" sx={{ color: 'text.secondary', py: 2 }}>
-							No active sessions found.
-						</Typography>
-					) : (
-						sessions.map((session, index) => {
-							const { isMobile, label } = parseDeviceName(session.device_name)
-							return (
-								<Box key={session.id}>
-									<Box
-										sx={{
-											display: 'flex',
-											alignItems: 'center',
-											justifyContent: 'space-between',
-											py: 1.5,
-											px: 1,
-											gap: 2,
-											flexWrap: { xs: 'wrap', sm: 'nowrap' },
-											borderRadius: 2,
-											transition: 'background-color 0.2s',
-											'&:hover': {
-												bgcolor: 'action.hover',
-											},
-										}}
-									>
-										{/* Device icon + info */}
-										<Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flex: 1, minWidth: 0 }}>
-											<Box
-												sx={{
-													p: 1,
-													borderRadius: 1.5,
-													bgcolor: 'rgba(43,111,113,0.08)',
-													color: 'primary.main',
-													display: 'flex',
-													flexShrink: 0,
-												}}
-											>
-												{session.device_type === 'mobile' || isMobile ? (
-													<PhoneIphoneOutlinedIcon fontSize="small" />
-												) : (
-													<DesktopWindowsOutlinedIcon fontSize="small" />
-												)}
-											</Box>
-
-											<Box sx={{ flex: 1, minWidth: 0 }}>
-												<Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
-													<Typography
-														variant="subtitle2"
-														fontWeight={600}
-														noWrap
-														sx={{ maxWidth: { xs: '100%', sm: 280 } }}
-													>
-														{label}
-													</Typography>
-													{session.is_current && (
-														<Chip
-															label="Current"
-															size="small"
-															sx={{
-																bgcolor: 'rgba(43,111,113,0.1)',
-																color: 'primary.main',
-																fontWeight: 600,
-																fontSize: '0.65rem',
-																height: 20,
-																'& .MuiChip-label': { px: 0.8 },
-															}}
-														/>
-													)}
-												</Box>
-												<Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mt: 0.25, flexWrap: 'wrap' }}>
-													<Typography variant="caption" sx={{ color: 'text.disabled', fontFamily: 'monospace' }}>
-														{session.ip_address}
-													</Typography>
-													<Typography variant="caption" sx={{ color: 'text.disabled' }}>
-														· Last active:{' '}
-														{new Date(session.last_active_at).toLocaleString([], {
-															dateStyle: 'medium',
-															timeStyle: 'short',
-														})}
-													</Typography>
-												</Box>
-											</Box>
-										</Box>
-
-										{/* Logout button */}
-										<Box sx={{ flexShrink: 0 }}>
-											<AppButton
-												variant="outlined"
-												color="error"
-												size="small"
-												disabled={loggingOutId === session.id}
-												onClick={() => handleLogout(session)}
-												label={loggingOutId === session.id ? 'Logging out...' : 'Log out'}
-												sx={{
-													borderRadius: 1.5,
-													borderWidth: 1,
-													px: 2,
-													fontWeight: 500,
-													fontSize: '0.75rem',
-												}}
-											/>
-										</Box>
-									</Box>
-									{index < sessions.length - 1 && <Divider />}
-								</Box>
-							)
-						})
-					)}
-				</Box>
-			)}
-		</Box>
+		<ProfileGrid>
+			<ProfileCard
+				title="Logged-in devices"
+				sub="Review and manage your active login sessions across all devices."
+				action={
+					loading ? null : (
+						<Box component="span" sx={{ fontSize: 13, fontWeight: 700, color: DESK.muted }}>
+							{sessions.length} {sessions.length === 1 ? 'device' : 'devices'}
+						</Box>
+					)
+				}
+			>
+				{loading ? (
+					<ProfileRowsSkeleton rows={3} />
+				) : sessions.length === 0 ? (
+					<Box sx={{ fontSize: 13, color: DESK.muted }}>No active sessions found.</Box>
+				) : (
+					<>
+						{current.length > 0 ? (
+							<Box>
+								<SectionCaption>This device</SectionCaption>
+								{current.map(renderRow)}
+							</Box>
+						) : null}
+						{others.length > 0 ? (
+							<Box>
+								<SectionCaption>Other devices</SectionCaption>
+								{others.map(renderRow)}
+							</Box>
+						) : null}
+					</>
+				)}
+			</ProfileCard>
+		</ProfileGrid>
 	)
 }

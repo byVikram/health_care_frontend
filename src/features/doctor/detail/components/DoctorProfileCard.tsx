@@ -197,25 +197,27 @@ export default function DoctorProfileCard({ doctor, selectedHospitalId }: Doctor
 							</Typography>
 
 							<Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-								<Tooltip title={isFavourited ? 'Remove from favourites' : 'Add to favourites'}>
-									<IconButton
-										size="small"
-										onClick={handleFavourite}
-										sx={{
-											color: isFavourited ? 'error.main' : 'text.secondary',
-											transition: 'color 0.2s, transform 0.15s',
-											'&:hover': { transform: 'scale(1.15)' },
-											'&:focus': { outline: 'none' },
-											p: 0.5,
-										}}
-									>
-										{isFavourited ? (
-											<FavoriteIcon sx={{ fontSize: 20 }} />
-										) : (
-											<FavoriteBorderIcon sx={{ fontSize: 20 }} />
-										)}
-									</IconButton>
-								</Tooltip>
+								{role !== 'doctor' && (
+									<Tooltip title={isFavourited ? 'Remove from favourites' : 'Add to favourites'}>
+										<IconButton
+											size="small"
+											onClick={handleFavourite}
+											sx={{
+												color: isFavourited ? 'error.main' : 'text.secondary',
+												transition: 'color 0.2s, transform 0.15s',
+												'&:hover': { transform: 'scale(1.15)' },
+												'&:focus': { outline: 'none' },
+												p: 0.5,
+											}}
+										>
+											{isFavourited ? (
+												<FavoriteIcon sx={{ fontSize: 20 }} />
+											) : (
+												<FavoriteBorderIcon sx={{ fontSize: 20 }} />
+											)}
+										</IconButton>
+									</Tooltip>
+								)}
 
 								<Tooltip title="Copy profile link">
 									<IconButton

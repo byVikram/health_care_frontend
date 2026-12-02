@@ -142,8 +142,8 @@ export default function PersonFilter({ people, value, onChange }: PersonFilterPr
 				anchorEl={anchor}
 				open={!!anchor}
 				onClose={close}
-				anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
-				transformOrigin={{ vertical: 'top', horizontal: 'left' }}
+				anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+				transformOrigin={{ vertical: 'top', horizontal: 'right' }}
 				slotProps={{
 					paper: {
 						sx: {

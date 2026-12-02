@@ -1,77 +1,116 @@
-/* Base toast style (applies to all) */
-.Toastify__toast,
-.app-toast {
-	border-radius: 14px !important;
-	padding: 12px 14px !important;
-	box-shadow:
-		0 12px 30px rgba(0, 0, 0, 0.18),
-		0 2px 8px rgba(0, 0, 0, 0.12);
-	border: 1px solid rgba(255, 255, 255, 0.12);
-	backdrop-filter: blur(10px);
+/* Status toast (Components.html > "Admin toasts"): tinted card, bold title, one line of detail, close button and a timer bar.
+   Each call site still passes only a message; the title comes from the toast type. */
+
+.Toastify__toast-container {
+	--toastify-toast-width: 400px;
+	width: 400px;
+	max-width: calc(100vw - 32px);
 }
 
-.app-toast-body {
+.Toastify__toast.app-toast {
+	--toast-ink: #12373e;
+	--toast-accent: #2b6f71;
+	--toast-tint: #e3efef;
+	--toast-title: 'Note';
+	position: relative;
+	display: block;
+	min-height: 0;
+	margin-bottom: 10px;
+	padding: 14px 52px 14px 16px;
+	overflow: hidden;
+	font-size: 13px;
+	line-height: 19px;
+	border-radius: 14px;
+	border: 1px solid color-mix(in srgb, var(--toast-accent) 25%, transparent);
+	background: linear-gradient(100deg, var(--toast-tint) 0%, #ffffff 70%);
+	color: var(--toast-ink);
+	box-shadow: 0 16px 40px -8px rgba(18, 55, 62, 0.25);
+	font-family: inherit;
+}
+
+.Toastify__toast.app-toast.Toastify__toast--success {
+	--toast-accent: #1e7a4e;
+	--toast-tint: #e6f4ec;
+	--toast-title: 'Done';
+}
+
+.Toastify__toast.app-toast.Toastify__toast--info,
+.Toastify__toast.app-toast.Toastify__toast--default {
+	--toast-accent: #2b6f71;
+	--toast-tint: #e3efef;
+	--toast-title: 'Note';
+}
+
+.Toastify__toast.app-toast.Toastify__toast--warning {
+	--toast-accent: #8a5300;
+	--toast-tint: #fdf1dc;
+	--toast-title: 'Heads up';
+}
+
+.Toastify__toast.app-toast.Toastify__toast--error {
+	--toast-accent: #b42318;
+	--toast-tint: #fdecea;
+	--toast-title: 'Something went wrong';
+}
+
+/* The message is the toast's own text; the title is drawn above it from the toast type */
+.Toastify__toast.app-toast::before {
+	content: var(--toast-title);
+	display: block;
+	margin-bottom: 2px;
 	font-size: 14px;
-	font-weight: 500;
-	letter-spacing: 0.01em;
-	display: flex;
-	align-items: center;
-	gap: 10px;
+	line-height: 20px;
+	font-weight: 700;
+	color: var(--toast-accent);
 }
 
-.app-toast-progress {
-	height: 3px !important;
-	border-radius: 10px !important;
-	opacity: 0.9;
-}
-
-/* Success toast override */
-.Toastify__toast--success {
-	background: linear-gradient(135deg, #0f9d58, #2ecc71) !important;
-	color: #ffffff !important;
-	border-color: rgba(46, 204, 113, 0.6);
-}
-
-/* Error toast override */
-.Toastify__toast--error {
-	background: linear-gradient(135deg, #d32f2f, #ff5b5b) !important;
-	color: #ffffff !important;
-	border-color: rgba(255, 91, 91, 0.6);
-}
-
-/* Info toast override */
-.Toastify__toast--info {
-	background: linear-gradient(135deg, #1e88e5, #64b5f6) !important;
-	color: #ffffff !important;
-	border-color: rgba(100, 181, 246, 0.6);
-}
-
-/* Warning toast override */
-.Toastify__toast--warning {
-	background: linear-gradient(135deg, #f57c00, #ffb74d) !important;
-	color: #2c1a00 !important;
-	border-color: rgba(255, 183, 77, 0.7);
-}
-
-.Toastify__toast-icon {
-	width: 22px;
-	height: 22px;
-	border-radius: 50%;
-	background: rgba(255, 255, 255, 0.18);
-	display: flex;
+.app-toast-close {
+	position: absolute;
+	top: 10px;
+	right: 8px;
+	width: 28px;
+	height: 28px;
+	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-}
-
-.Toastify__close-button {
-	top: auto !important;
-}
-
-.Toastify__close-button {
-	color: rgba(255, 255, 255, 0.85);
-	opacity: 0.8;
-}
-
-.Toastify__close-button:hover {
+	flex-shrink: 0;
+	padding: 0;
+	border: 0;
+	border-radius: 8px;
+	background: transparent;
+	color: var(--toast-accent);
 	opacity: 1;
+	cursor: pointer;
+}
+
+.app-toast-close:hover {
+	background: color-mix(in srgb, var(--toast-accent) 12%, transparent);
+}
+
+.app-toast-close:focus-visible {
+	outline: 2px solid var(--toast-accent);
+	outline-offset: 1px;
+}
+
+/* Timer bar: a thin tinted track at the bottom with the accent bar running down */
+.Toastify__toast.app-toast .Toastify__progress-bar--wrp {
+	height: 3px;
+}
+
+.Toastify__toast.app-toast .Toastify__progress-bar--bg {
+	opacity: 1;
+	background: color-mix(in srgb, var(--toast-accent) 12%, transparent);
+}
+
+.Toastify__progress-bar.app-toast-progress {
+	z-index: 1;
+	height: 3px;
+	opacity: 1;
+	background: var(--toast-accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.Toastify__toast.app-toast {
+		animation-duration: 1ms;
+	}
 }
