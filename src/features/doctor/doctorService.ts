@@ -237,6 +237,28 @@ export const createSlotOverrideBatch = async (payload: SlotOverrideBatchPayload)
 	return res.data
 }
 
+/** One saved override of a date: a blocked window (time off) or extra hours (special hours) for a clinic and visit type. */
+export interface SlotOverrideItem {
+	id: number
+	hospital_id: number | null
+	hospital_public_id: string | null
+	appointment_mode: string
+	date: string // "YYYY-MM-DD"
+	start_time: string // "HH:MM:SS"
+	end_time: string // "HH:MM:SS"
+	is_blocked: boolean
+	reason?: string | null
+}
+
+export const getSlotOverrides = async (): Promise<SlotOverrideItem[]> => {
+	const res = await ApiService.get<{ data: SlotOverrideItem[] }>(API_ENDPOINTS.DOCTORS.OVERRIDES)
+	return res.data?.data ?? []
+}
+
+export const deleteSlotOverride = async (overrideId: number): Promise<void> => {
+	await ApiService.delete(`${API_ENDPOINTS.DOCTORS.OVERRIDES}/${overrideId}`)
+}
+
 // -- Doctor profile -------------------------------------------------------------
 export const getDoctorProfile = async (): Promise<DoctorProfileApiResponse> => {
 	const res = await ApiService.get<DoctorProfileApiResponse>(API_ENDPOINTS.DOCTOR_PROFILE.DETAILS)
@@ -252,6 +274,8 @@ export interface ProfessionalDetailsFiles {
 	/** Index-aligned with `data.degrees`: the newly picked certificate for that degree, if any. */
 	degreeCertificates?: (File | null | undefined)[]
 	registrationProof?: File | null
+	/** Government ID files by ID type code (`pan_card`, `aadhaar`, ...): sent as `identity_document_<type>`; a type sent again replaces the earlier file. */
+	identityDocuments?: Record<string, File>
 }
 
 /**
@@ -262,7 +286,8 @@ export interface ProfessionalDetailsFiles {
 export const updateProfessionalDetails = async (data: Record<string, unknown>, files?: ProfessionalDetailsFiles) => {
 	const certificates = files?.degreeCertificates ?? []
 	const registrationProof = files?.registrationProof
-	if (!registrationProof && !certificates.some(Boolean)) {
+	const identityDocuments = Object.entries(files?.identityDocuments ?? {})
+	if (!registrationProof && !certificates.some(Boolean) && identityDocuments.length === 0) {
 		const res = await ApiService.patch(API_ENDPOINTS.DOCTOR_PROFILE.PROFESSIONAL_DETAILS, data)
 		return res.data
 	}
@@ -276,8 +301,22 @@ export const updateProfessionalDetails = async (data: Record<string, unknown>, f
 		if (file) form.append(`degree_certificate_d${i}`, file)
 	})
 	if (registrationProof) form.append('registration_proof', registrationProof)
+	identityDocuments.forEach(([type, file]) => form.append(`identity_document_${type}`, file))
 	const res = await ApiService.patch(API_ENDPOINTS.DOCTOR_PROFILE.PROFESSIONAL_DETAILS, form)
 	return res.data
+}
+
+/** What the server holds for the Professional details screen: the ID documents with their review status, the ID types to choose from, and the review status of the registration proof and each certificate. */
+export interface ProfessionalDetailsServer {
+	registration_status?: string | null
+	identity_documents?: { type: string; label: string; url: string | null; status: string | null }[]
+	identity_document_types?: { code: string; label: string }[]
+	degrees?: { id: number; certificate_status?: string | null }[]
+}
+
+export const getProfessionalDetails = async (): Promise<ProfessionalDetailsServer> => {
+	const res = await ApiService.get<{ data: ProfessionalDetailsServer }>(API_ENDPOINTS.DOCTOR_PROFILE.PROFESSIONAL_DETAILS)
+	return res.data?.data ?? {}
 }
 
 export const updateAdditionalDetails = async (data: Record<string, unknown>) => {

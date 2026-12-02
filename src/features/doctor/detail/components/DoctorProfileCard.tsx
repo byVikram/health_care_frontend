@@ -137,17 +137,19 @@ export default function DoctorProfileCard({ doctor }: DoctorProfileCardProps) {
 								</Box>
 							) : null}
 							<Box sx={{ ml: 'auto', display: 'flex', gap: '8px' }}>
-								<Tooltip title={isFavourited ? 'Remove from favourites' : 'Add to favourites'}>
-									<Box
-										component="button"
-										type="button"
-										aria-label={isFavourited ? 'Remove from favourites' : 'Add to favourites'}
-										onClick={() => void handleFavourite()}
-										sx={{ ...iconButtonSx, color: isFavourited ? DESK.danger : DESK.muted }}
-									>
-										{isFavourited ? <FavoriteIcon sx={{ fontSize: 20 }} /> : <FavoriteBorderIcon sx={{ fontSize: 20 }} />}
-									</Box>
-								</Tooltip>
+								{role !== 'doctor' && (
+									<Tooltip title={isFavourited ? 'Remove from favourites' : 'Add to favourites'}>
+										<Box
+											component="button"
+											type="button"
+											aria-label={isFavourited ? 'Remove from favourites' : 'Add to favourites'}
+											onClick={() => void handleFavourite()}
+											sx={{ ...iconButtonSx, color: isFavourited ? DESK.danger : DESK.muted }}
+										>
+											{isFavourited ? <FavoriteIcon sx={{ fontSize: 20 }} /> : <FavoriteBorderIcon sx={{ fontSize: 20 }} />}
+										</Box>
+									</Tooltip>
+								)}
 								<Tooltip title="Copy profile link">
 									<Box component="button" type="button" aria-label="Copy profile link" onClick={() => void handleShare()} sx={iconButtonSx}>
 										<ShareIcon sx={{ fontSize: 19 }} />

@@ -105,6 +105,7 @@ export default function RescheduleDrawer({
 				rollingDays={BOOKING_WINDOW_DAYS}
 				selectedAppointmentType={appointmentType}
 				onAppointmentTypeChange={setAppointmentType}
+				videoDisabled
 			/>
 
 			{onReasonChange && (

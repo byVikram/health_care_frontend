@@ -1,5 +1,4 @@
 // src/features/doctor/DoctorDetailPage.tsx
-import { getBrowserPosition } from '../../../hooks/useCurrentLocation'
 import { useEffect, useState, type MouseEvent } from 'react'
 import { Link, useParams, useNavigate, useSearchParams } from 'react-router-dom'
 import { Alert, Box, Typography } from '@mui/material'
@@ -22,7 +21,8 @@ import { useLoginPrompt } from '../../../components/common/AuthModal/useLoginPro
 
 import type { AppointmentType } from '../../../types/doctor'
 import type { DoctorDetailData, DoctorDetailHospital } from '../../../types/doctor-detail'
-import { getDoctorById, getDoctorAvailability } from '../doctorService'
+import { getDoctorAvailability } from '../doctorService'
+import { loadDoctorDetail } from './loadDoctorDetail'
 import { getBookingRestriction, type BookingRestriction } from '../../../services/appointmentService'
 import AppSkeleton from '../../../components/common/Skeleton/AppSkeleton'
 import ConsentForm from '../../appointments/components/ConsentForm'
@@ -163,23 +163,7 @@ export default function DoctorDetailPage() {
 				setLoading(true)
 				setError(null)
 				
-				const cachedLat = sessionStorage.getItem('user_lat')
-				const cachedLon = sessionStorage.getItem('user_lon')
-				let lat = cachedLat ? parseFloat(cachedLat) : undefined
-				let lon = cachedLon ? parseFloat(cachedLon) : undefined
-				
-				if (lat === undefined || lon === undefined) {
-					const here = await getBrowserPosition({ enableHighAccuracy: true, timeout: 10000, maximumAge: 0 })
-					// no position: the default one (Bengaluru)
-					lat = here.coords?.latitude ?? 12.9716
-					lon = here.coords?.longitude ?? 77.5946
-					sessionStorage.setItem('user_lat', lat.toString())
-					sessionStorage.setItem('user_lon', lon.toString())
-				}
-				
-				if (!active) return
-
-				const res = await getDoctorById(id, lat, lon, controller.signal)
+				const res = await loadDoctorDetail(id, controller.signal)
 				if (!active) return
 				setDoctorDetail(res.data)
 				if (res.data.hospitals && res.data.hospitals.length > 0) {
@@ -312,13 +296,6 @@ export default function DoctorDetailPage() {
 	const bookingPaused = restriction?.restricted === true
 	const canBook = !!resolvedSelectedTime && !!selectedDate && !!selectedHospital && !slotsLoading && !bookingPaused
 
-	const aboutText = (() => {
-		const about = doctorDetail?.details?.about
-		if (!about) return 'No description available.'
-		if (showFullAbout) return about
-		return about.length > 120 ? `${about.slice(0, 120)}...` : about
-	})()
-
 	if (error) {
 		return (
 			<Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '60vh' }}>
@@ -340,6 +317,9 @@ export default function DoctorDetailPage() {
 		{ id: 'clinics', label: 'Clinics' },
 		{ id: 'awards', label: 'Awards' },
 	]
+
+	const about = doctorDetail?.details?.about ?? ''
+	const aboutText = showFullAbout || about.length <= 120 ? about : `${about.slice(0, 120).trimEnd()}…`
 
 	const fee = appointmentTypes.find((t) => t.id === selectedType)?.price ?? 0
 	const firstName = selectedPatient?.relationship === 'Self' ? 'you' : (selectedPatient?.name?.split(' ')[0] ?? 'you')

@@ -4,8 +4,7 @@
 import AppRoutes from './routes/AppRoutes'
 
 import ScrollToTop from './components/common/ScrollToTop'
-import { ToastContainer } from 'react-toastify'
-import './CustomToastStyles.css'
+import AppToastContainer from './components/common/Toast/AppToastContainer'
 
 export default function App() {
 	return (
@@ -14,17 +13,7 @@ export default function App() {
 
 			<AppRoutes />
 
-			<ToastContainer
-				position="top-right"
-				autoClose={3000}
-				hideProgressBar={true}
-				pauseOnHover={false}
-				newestOnTop
-				theme="colored"
-				toastClassName="app-toast"
-				// bodyClassName="app-toast-body"
-				progressClassName="app-toast-progress"
-			/>
+			<AppToastContainer />
 		</>
 	)
 }

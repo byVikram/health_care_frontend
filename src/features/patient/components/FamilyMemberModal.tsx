@@ -20,14 +20,15 @@ import {
 import {
 	CameraAltOutlined as CameraIcon,
 	Close as CloseIcon,
-	DeleteOutline as DeleteIcon,
-	EditOutlined as EditIcon,
 } from '@mui/icons-material'
 import { toast } from 'react-toastify'
 import AppInput from '../../../components/common/Input/AppInput'
 import AppSelect from '../../../components/common/Select/AppSelect'
 import AppMultiSelect from '../../../components/common/Select/AppMultiSelect'
 import AppDatePicker from '../../../components/common/DatePicker/AppDatePicker'
+import { IconAction } from '../../../components/common/ProfileShell/ProfileCard'
+import { PROFILE_ICONS } from '../../../components/common/ProfileShell/profileIcons'
+import ViewDocumentButton from '../../../components/common/ViewDocumentButton/ViewDocumentButton'
 import AppButton from '../../../components/common/Button/AppButton'
 import AppSkeleton from '../../../components/common/Skeleton/AppSkeleton'
 import ConfirmModal from '../../../components/common/Modal/ConfirmModal'
@@ -776,25 +777,24 @@ export default function FamilyMemberModal({ open, memberId, onClose }: Props) {
 												</Typography>
 											</Box>
 											<Box sx={{ flexShrink: 0 }}>
-												<IconButton
-													size="small"
-													aria-label={`Edit ${m.name}`}
-													disabled={!!medicine}
-													onClick={() => {
-														setMedicineError('')
-														setMedicine({ index, draft: { ...m } })
-													}}
-												>
-													<EditIcon fontSize="small" />
-												</IconButton>
-												<IconButton
-													size="small"
-													aria-label={`Remove ${m.name}`}
-													disabled={!!medicine}
-													onClick={() => set('medications', values.medications.filter((_, i) => i !== index))}
-												>
-													<DeleteIcon fontSize="small" />
-												</IconButton>
+												<Box sx={{ display: 'flex', gap: 1 }}>
+													<IconAction
+														icon={PROFILE_ICONS.edit}
+														label={`Edit ${m.name}`}
+														disabled={!!medicine}
+														onClick={() => {
+															setMedicineError('')
+															setMedicine({ index, draft: { ...m } })
+														}}
+													/>
+													<IconAction
+														icon={PROFILE_ICONS.trash}
+														label={`Remove ${m.name}`}
+														danger
+														disabled={!!medicine}
+														onClick={() => set('medications', values.medications.filter((_, i) => i !== index))}
+													/>
+												</Box>
 											</Box>
 										</Box>
 									)
@@ -858,13 +858,15 @@ export default function FamilyMemberModal({ open, memberId, onClose }: Props) {
 										if (file) void pickDocument(file)
 									}}
 								/>
-								<AppButton
-									label={idDocument || pendingDocument ? 'Replace' : 'Upload'}
-									variant="outlined"
-									loading={documentBusy}
-									disabled={busy || loading}
-									onClick={() => documentInput.current?.click()}
-								/>
+								<Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+									<ViewDocumentButton file={pendingDocument} url={idDocument?.url} />
+									<IconAction
+										icon={idDocument || pendingDocument ? PROFILE_ICONS.edit : PROFILE_ICONS.upload}
+										label={idDocument || pendingDocument ? 'Replace document' : 'Upload document'}
+										disabled={busy || loading || documentBusy}
+										onClick={() => documentInput.current?.click()}
+									/>
+								</Box>
 							</Box>
 
 							{/* Access: only for a member that already exists */}

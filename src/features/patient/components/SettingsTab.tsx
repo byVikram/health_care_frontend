@@ -1,28 +1,19 @@
 // src/features/patient/profile/components/PatientSettingTab.tsx
 
 import { useState } from 'react'
-import {
-	Box,
-	Typography,
-	Button,
-	Dialog,
-	DialogContent,
-	DialogActions,
-	Divider,
-} from '@mui/material'
+import { Box, Typography } from '@mui/material'
 
-import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline'
-import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined'
-import StarBorderIcon from '@mui/icons-material/StarBorder'
-import ShareOutlinedIcon from '@mui/icons-material/ShareOutlined'
-import ChevronRightIcon from '@mui/icons-material/ChevronRight'
 
-import { customCardStyle } from '../../../styles/commonStyles'
 import { useNavigate } from 'react-router-dom'
 
 import { toast } from 'react-toastify'
 import 'react-toastify/dist/ReactToastify.css'
 import AppSwitch from '../../../components/common/Switch/AppSwitch'
+import DeskDialog from '../../../components/common/Modal/DeskDialog'
+import DeskIcon from '../../../components/common/Icon/DeskIcon'
+import ProfileCard, { ProfileGrid } from '../../../components/common/ProfileShell/ProfileCard'
+import { PROFILE_ICONS } from '../../../components/common/ProfileShell/profileIcons'
+import { DESK } from '../../../styles/deskTokens'
 
 export default function PatientSettingTab() {
 	const [openDialog, setOpenDialog] = useState(false)
@@ -50,17 +41,17 @@ export default function PatientSettingTab() {
 
 	const infoRows = [
 		{
-			icon: <InfoOutlinedIcon sx={{ fontSize: 20, color: '#2B6F71' }} />,
+			icon: PROFILE_ICONS.help,
 			label: 'About Whisper ai',
 		},
 
 		{
-			icon: <StarBorderIcon sx={{ fontSize: 20, color: '#2B6F71' }} />,
+			icon: PROFILE_ICONS.heart,
 			label: 'Rate us on app store',
 		},
 
 		{
-			icon: <ShareOutlinedIcon sx={{ fontSize: 20, color: '#2B6F71' }} />,
+			icon: PROFILE_ICONS.ext,
 			label: 'Share the app with family & friends',
 		},
 	]
@@ -86,246 +77,92 @@ export default function PatientSettingTab() {
 	]
 
 	return (
-		<Box sx={{ ...customCardStyle, p: 4 }}>
-			<Typography
-				variant="h6"
-				fontWeight={600}
-				sx={{
-					mb: 3,
-					color: 'text.primary',
-				}}
-			>
-				Account Settings
-			</Typography>
-
-			{/* ── Info Rows ── */}
-
-			<Box
-				sx={{
-					border: '1px solid #EAECF0',
-					borderRadius: '12px',
-					overflow: 'hidden',
-					mb: 3,
-				}}
-			>
-				{infoRows.map((row, i) => (
-					<Box key={row.label}>
-						<Box
-							sx={{
-								display: 'flex',
-								alignItems: 'center',
-								justifyContent: 'space-between',
-								px: 2.5,
-								py: 1.8,
-								cursor: 'pointer',
-								transition: 'background 0.15s',
-
-								'&:hover': {
-									backgroundColor: 'rgba(43,111,113,0.04)',
-								},
-							}}
-						>
+		<>
+			<ProfileGrid>
+				<ProfileCard title="Notifications" sub="Choose what you want to be told about." span={1}>
+					<Box sx={{ display: 'flex', flexDirection: 'column' }}>
+						{notifRows.map((row, i) => (
 							<Box
+								key={row.label}
 								sx={{
 									display: 'flex',
 									alignItems: 'center',
-									gap: 1.5,
+									gap: '16px',
+									py: '12px',
+									borderTop: i === 0 ? 'none' : `1px solid ${DESK.lineSoft}`,
 								}}
 							>
-								{row.icon}
-
-								<Typography
-									sx={{
-										fontSize: '14px',
-										color: 'text.primary',
-										fontWeight: 450,
-									}}
-								>
-									{row.label}
-								</Typography>
+								<Typography sx={{ fontSize: 14, fontWeight: 600, flex: 1 }}>{row.label}</Typography>
+								<AppSwitch checked={row.value} onChange={(e) => row.setter(e.target.checked)} />
 							</Box>
-
-							<ChevronRightIcon
-								sx={{
-									fontSize: 18,
-									color: '#9CA3AF',
-								}}
-							/>
-						</Box>
-
-						{i < infoRows.length - 1 && <Divider />}
+						))}
 					</Box>
-				))}
-			</Box>
+				</ProfileCard>
 
-			{/* ── Notification Settings ── */}
-
-			<Typography
-				variant="subtitle2"
-				fontWeight={600}
-				sx={{
-					mb: 1.5,
-					color: 'text.primary',
-					fontSize: '14px',
-				}}
-			>
-				Notification Settings
-			</Typography>
-
-			<Box
-				sx={{
-					border: '1px solid #EAECF0',
-					borderRadius: '12px',
-					overflow: 'hidden',
-					mb: 3,
-				}}
-			>
-				{notifRows.map((row, i) => (
-					<Box key={row.label}>
-						<Box
-							sx={{
-								display: 'flex',
-								alignItems: 'center',
-								justifyContent: 'space-between',
-								px: 2.5,
-								py: 1.8,
-								gap: 2,
-							}}
-						>
-							<Typography
+				<ProfileCard title="Privacy & help" span={1}>
+					<Box sx={{ display: 'flex', flexDirection: 'column' }}>
+						{infoRows.map((row, i) => (
+							<Box
+								key={row.label}
 								sx={{
-									fontSize: '14px',
-									color: 'text.primary',
-									fontWeight: 450,
-									flex: 1,
+									display: 'flex',
+									alignItems: 'center',
+									gap: '12px',
+									py: '12px',
+									cursor: 'pointer',
+									borderTop: i === 0 ? 'none' : `1px solid ${DESK.lineSoft}`,
 								}}
 							>
-								{row.label}
-							</Typography>
-
-							<AppSwitch
-								checked={row.value}
-								onChange={(e) => row.setter(e.target.checked)}
-							/>
-						</Box>
-
-						{i < notifRows.length - 1 && <Divider />}
+								<Box sx={{ color: DESK.primary, display: 'flex' }}>
+									<DeskIcon d={row.icon} size={18} />
+								</Box>
+								<Typography sx={{ fontSize: 14, fontWeight: 600, flex: 1 }}>{row.label}</Typography>
+								<Box sx={{ color: DESK.muted, display: 'flex' }}>
+									<DeskIcon d={PROFILE_ICONS.chevR} size={16} />
+								</Box>
+							</Box>
+						))}
 					</Box>
-				))}
-			</Box>
+				</ProfileCard>
 
-			{/* ── Deactivate Account ── */}
-
-			<Button
-				variant="contained"
-				fullWidth
-				startIcon={<DeleteOutlineIcon />}
-				onClick={handleDeleteClick}
-				sx={{
-					backgroundColor: '#e53935',
-					color: '#fff',
-					borderRadius: '10px',
-					py: 1.5,
-					fontWeight: 600,
-					textTransform: 'none',
-					fontSize: '1rem',
-					justifyContent: 'flex-start',
-					px: 3,
-
-					'&:hover': {
-						backgroundColor: '#c62828',
-					},
-				}}
-			>
-				Deactivate the Account
-			</Button>
+				<ProfileCard title="Account" span={2}>
+					<Box
+						component="button"
+						type="button"
+						onClick={handleDeleteClick}
+						sx={{
+							display: 'flex',
+							alignItems: 'center',
+							gap: '12px',
+							width: '100%',
+							p: 0,
+							bgcolor: 'transparent',
+							border: 'none',
+							fontFamily: 'inherit',
+							textAlign: 'left',
+							cursor: 'pointer',
+							color: DESK.danger,
+						}}
+					>
+						<DeskIcon d={PROFILE_ICONS.trash} size={18} />
+						<Typography sx={{ fontSize: 14, fontWeight: 700, flex: 1, color: 'inherit' }}>Deactivate the Account</Typography>
+						<DeskIcon d={PROFILE_ICONS.chevR} size={16} />
+					</Box>
+				</ProfileCard>
+			</ProfileGrid>
 
 			{/* ── Confirmation Dialog ── */}
 
-			<Dialog
+			<DeskDialog
 				open={openDialog}
+				title="Are you sure?"
+				body="You want to delete your account"
+				okLabel="Yes, Delete"
+				danger
+				width={400}
 				onClose={handleCancel}
-				slotProps={{
-					paper: {
-						sx: {
-							borderRadius: '20px',
-							px: 2,
-							py: 1,
-							maxWidth: 360,
-							width: '100%',
-							textAlign: 'center',
-						},
-					},
-				}}
-			>
-				<DialogContent sx={{ pb: 1 }}>
-					<Typography
-						variant="h6"
-						fontWeight={700}
-						sx={{ mb: 1 }}
-					>
-						Are you sure?
-					</Typography>
-
-					<Typography
-						variant="body2"
-						color="text.secondary"
-					>
-						You want to delete your account
-					</Typography>
-				</DialogContent>
-
-				<DialogActions
-					sx={{
-						justifyContent: 'space-between',
-						px: 3,
-						pb: 3,
-						gap: 2,
-					}}
-				>
-					<Button
-						onClick={handleCancel}
-						variant="outlined"
-						fullWidth
-						sx={{
-							borderRadius: '50px',
-							borderColor: '#2e7d6b',
-							color: '#2e7d6b',
-							fontWeight: 600,
-							textTransform: 'none',
-							py: 1.2,
-
-							'&:hover': {
-								borderColor: '#1b5e4f',
-								color: '#1b5e4f',
-								backgroundColor: 'transparent',
-							},
-						}}
-					>
-						Cancel
-					</Button>
-
-					<Button
-						onClick={handleConfirmDelete}
-						variant="contained"
-						fullWidth
-						sx={{
-							borderRadius: '50px',
-							backgroundColor: '#e53935',
-							color: '#fff',
-							fontWeight: 600,
-							textTransform: 'none',
-							py: 1.2,
-
-							'&:hover': {
-								backgroundColor: '#c62828',
-							},
-						}}
-					>
-						Yes, Delete
-					</Button>
-				</DialogActions>
-			</Dialog>
-		</Box>
+				onOk={handleConfirmDelete}
+			/>
+		</>
 	)
 }

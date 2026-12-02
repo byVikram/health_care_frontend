@@ -1,4 +1,4 @@
-﻿// src/features/doctor/profile/components/DoctorFavouritesTab.tsx
+// src/features/doctor/profile/components/DoctorFavouritesTab.tsx
 import { useState, useEffect, useRef, useCallback } from 'react'
 import {
 	Box,
@@ -14,13 +14,15 @@ import {
 	DialogTitle,
 } from '@mui/material'
 import SearchIcon from '@mui/icons-material/Search'
-import MicNoneOutlinedIcon from '@mui/icons-material/MicNoneOutlined'
 import BookmarkIcon from '@mui/icons-material/Bookmark'
 import BookmarkBorderIcon from '@mui/icons-material/BookmarkBorder'
 import WorkOutlineIcon from '@mui/icons-material/WorkOutline'
 import LocationOnOutlinedIcon from '@mui/icons-material/LocationOnOutlined'
 import CloseIcon from '@mui/icons-material/Close'
-import { customCardStyle, customScrollbar } from '../../../../styles/commonStyles'
+import { customScrollbar } from '../../../../styles/commonStyles'
+import { ProfileGrid } from '../../../../components/common/ProfileShell/ProfileCard'
+import { DESK } from '../../../../styles/deskTokens'
+import FavouriteDoctorView from './FavouriteDoctorView'
 import { getDoctors, getFavouriteDoctors, toggleFavouriteDoctor } from '../../doctorService'
 import { FavouriteDoctor } from '../../doctorService'
 import { DoctorSearchItem } from '../../../../types/doctor-search'
@@ -51,8 +53,10 @@ export interface FavouriteDoctorsListProps {
 	favourites?: DoctorRow[]
 	favLoading?: boolean
 	togglingIds?: Set<string>
-	onToggle?: (id: string) => void
+	onToggle?: (id: string, doctor: DoctorRow) => void
 	onShare?: (doctor: DoctorRow) => void
+	/** A doctor's card was clicked: open that doctor. */
+	onOpen?: (doctor: DoctorRow) => void
 }
 
 export interface ReferModalProps {
@@ -116,13 +120,15 @@ function DoctorCard({
 	toggling,
 	onToggle,
 	onShare,
+	onOpen,
 }: {
 	doctor: DoctorRow
 	mode: FavDoctorsListMode
 	isFavourited: boolean
 	toggling: boolean
-	onToggle?: (id: string) => void
+	onToggle?: (id: string, doctor: DoctorRow) => void
 	onShare?: (d: DoctorRow) => void
+	onOpen?: (d: DoctorRow) => void
 }) {
 	const specialization = doctor.specialities?.[0] || 'General Physician'
 	const avatarUrl = buildS3Url(doctor.avatar_s3_key)
@@ -137,8 +143,22 @@ function DoctorCard({
 				py: 1.5,
 				borderRadius: '12px',
 				transition: 'background 0.15s',
+				cursor: onOpen ? 'pointer' : undefined,
 				'&:hover': { bgcolor: 'action.hover' },
 			}}
+			onClick={onOpen ? () => onOpen(doctor) : undefined}
+			role={onOpen ? 'button' : undefined}
+			tabIndex={onOpen ? 0 : undefined}
+			onKeyDown={
+				onOpen
+					? (e) => {
+							if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) {
+								e.preventDefault()
+								onOpen(doctor)
+							}
+						}
+					: undefined
+			}
 		>
 			<Avatar
 				src={avatarUrl || undefined}
@@ -204,7 +224,10 @@ function DoctorCard({
 			{mode === 'bookmark' ? (
 				<IconButton
 					size="small"
-					onClick={() => onToggle?.(doctor.id)}
+					onClick={(e) => {
+						e.stopPropagation()
+						onToggle?.(doctor.id, doctor)
+					}}
 					disabled={toggling}
 					sx={{ flexShrink: 0, color: isFavourited ? 'primary.main' : 'text.disabled' }}
 				>
@@ -255,6 +278,7 @@ export function FavouriteDoctorsList({
 	togglingIds = new Set(),
 	onToggle,
 	onShare,
+	onOpen,
 }: FavouriteDoctorsListProps) {
 	const [searchQuery, setSearchQuery] = useState('')
 	const [searchResults, setSearchResults] = useState<DoctorRow[]>([])
@@ -316,11 +340,6 @@ export function FavouriteDoctorsList({
 								<SearchIcon sx={{ color: 'text.disabled', fontSize: 20 }} />
 							</InputAdornment>
 						),
-						endAdornment: (
-							<InputAdornment position="end">
-								<MicNoneOutlinedIcon sx={{ color: 'text.disabled', fontSize: 20, cursor: 'pointer' }} />
-							</InputAdornment>
-						),
 					}}
 					sx={{
 						...(mode === 'refer' && { mb: 2 }),
@@ -373,6 +392,7 @@ export function FavouriteDoctorsList({
 									toggling={togglingIds.has(doc.id)}
 									onToggle={onToggle}
 									onShare={onShare}
+									onOpen={onOpen}
 								/>
 							))}
 						</Box>
@@ -380,8 +400,8 @@ export function FavouriteDoctorsList({
 				</Box>
 			)}
 
-			{/* Saved / Favourites section – hidden while searching to avoid duplication */}
-			{!isSearching && (
+			{/* Saved / Favourites section – below the search results while searching (the refer window hides it then) */}
+			{(!isSearching || mode === 'bookmark') && (
 				<>
 					{favourites.length > 0 && <Divider sx={{ mx: 3 }} />}
 					<Box sx={{ px: 3, pb: 3 }}>
@@ -451,6 +471,7 @@ export function FavouriteDoctorsList({
 										toggling={togglingIds.has(doc.id)}
 										onToggle={onToggle}
 										onShare={onShare}
+										onOpen={onOpen}
 									/>
 								))}
 							</Box>
@@ -550,6 +571,8 @@ export default function DoctorFavouritesTab({
 	const [favourites, setFavourites] = useState<DoctorRow[]>([])
 	const [favLoading, setFavLoading] = useState(true)
 	const [togglingIds, setTogglingIds] = useState<Set<string>>(new Set())
+	// the saved doctor opened from the list (bookmark mode)
+	const [openDoctorId, setOpenDoctorId] = useState<string | null>(null)
 
 	useEffect(() => {
 		const load = async () => {
@@ -569,24 +592,34 @@ export default function DoctorFavouritesTab({
 	}, [])
 
 	const handleToggle = useCallback(
-		async (publicId: string) => {
+		async (publicId: string, doctor?: DoctorRow) => {
 			if (togglingIds.has(publicId)) return
+			const adding = !favouriteIds.has(publicId)
+			const before = { ids: favouriteIds, list: favourites }
+			// the list changes at once; the answer of the server settles it below, and a failure puts it back
+			setFavouriteIds((prev) => {
+				const next = new Set(prev)
+				if (adding) next.add(publicId)
+				else next.delete(publicId)
+				return next
+			})
+			setFavourites((prev) => {
+				if (!adding) return prev.filter((d) => d.id !== publicId)
+				return doctor && !prev.some((d) => d.id === publicId) ? [doctor, ...prev] : prev
+			})
 			setTogglingIds((prev) => new Set(prev).add(publicId))
 			try {
 				const res = await toggleFavouriteDoctor(publicId)
 				if (res.success) {
-					const newIds = new Set(res.data.favourite_ids)
-					setFavouriteIds(newIds)
-					if (res.data.action === 'added') {
-						const found = favourites.find((d) => d.id === publicId)
-						if (found) setFavourites((prev) => [...prev, found])
-						toast.success('Added to favourites')
-					} else {
-						setFavourites((prev) => prev.filter((d) => d.id !== publicId))
-						toast.success('Removed from favourites')
-					}
+					setFavouriteIds(new Set(res.data.favourite_ids))
+					toast.success(res.data.action === 'added' ? 'Added to favourites' : 'Removed from favourites')
+				} else {
+					setFavouriteIds(before.ids)
+					setFavourites(before.list)
 				}
 			} catch {
+				setFavouriteIds(before.ids)
+				setFavourites(before.list)
 				toast.error('Failed to update favourites')
 			} finally {
 				setTogglingIds((prev) => {
@@ -596,17 +629,37 @@ export default function DoctorFavouritesTab({
 				})
 			}
 		},
-		[togglingIds, favourites]
+		[togglingIds, favouriteIds, favourites]
 	)
 
+	if (mode === 'bookmark' && openDoctorId) {
+		return (
+			<ProfileGrid>
+				<FavouriteDoctorView doctorId={openDoctorId} onBack={() => setOpenDoctorId(null)} />
+			</ProfileGrid>
+		)
+	}
+
 	return (
-		<Box sx={{ ...customCardStyle, p: 0, overflow: 'hidden' }}>
-			<Box sx={{ px: 3, pt: 3, pb: 2 }}>
-				<Typography variant="h6" sx={{ fontWeight: 500, color: 'text.primary', mb: 0.5 }}>
+		<ProfileGrid>
+		<Box
+			component="section"
+			sx={{
+				gridColumn: '1 / -1',
+				minWidth: 0,
+				bgcolor: DESK.raised,
+				border: `1px solid ${DESK.line}`,
+				borderRadius: '16px',
+				p: 0,
+				overflow: 'hidden',
+			}}
+		>
+			<Box sx={{ px: '24px', pt: '24px', pb: '16px' }}>
+				<Box component="h2" sx={{ m: 0, fontSize: 16, lineHeight: '22px', fontWeight: 800, color: DESK.ink }}>
 					{title}
-				</Typography>
+				</Box>
 			</Box>
-			<Divider />
+			<Divider sx={{ borderColor: DESK.lineSoft }} />
 			<FavouriteDoctorsList
 				mode={mode}
 				favouriteIds={favouriteIds}
@@ -615,7 +668,9 @@ export default function DoctorFavouritesTab({
 				togglingIds={togglingIds}
 				onToggle={mode === 'bookmark' ? handleToggle : undefined}
 				onShare={onShare}
+				onOpen={mode === 'bookmark' ? (doctor) => setOpenDoctorId(doctor.id) : undefined}
 			/>
 		</Box>
+		</ProfileGrid>
 	)
 }

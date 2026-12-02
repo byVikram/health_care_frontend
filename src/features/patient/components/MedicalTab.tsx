@@ -1,24 +1,24 @@
 // src/features/patient/components/MedicalTab.tsx
 import { useState } from 'react'
-import {
-	Box,
-	Typography,
-	IconButton,
-	Collapse,
-	Chip,
-	Card,
-} from '@mui/material'
-import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
-import ExpandLessIcon from '@mui/icons-material/ExpandLess'
+import type { ReactNode } from 'react'
+import { Box } from '@mui/material'
 import AppInput from '../../../components/common/Input/AppInput'
-import { PatientMedical } from '../../../types/patient'
-import { customCardStyle } from '../../../styles/commonStyles'
-import AppButton from '../../../components/common/Button/AppButton'
+import DeskButton from '../../../components/common/Button/DeskButton'
+import DeskIcon from '../../../components/common/Icon/DeskIcon'
+import { FormSection, SaveFooter, IconAction, Notice } from '../../../components/common/ProfileShell/ProfileCard'
+import { PROFILE_ICONS } from '../../../components/common/ProfileShell/profileIcons'
+import { DESK } from '../../../styles/deskTokens'
+import type { PatientMedical } from '../../../types/patient'
 
 interface MedicalTabProps {
 	data: PatientMedical
 	onChange: (updated: Partial<PatientMedical>) => void
 	handleSave: () => void | Promise<void>
+	/** The screen draws one save for the whole page (Health also holds the lifestyle card). */
+	hideSaveBar?: boolean
+	/** Cards drawn before the allergies card / after the family history card (the body and emergency cards of Health). */
+	before?: ReactNode
+	after?: ReactNode
 }
 
 type SectionKey = keyof PatientMedical
@@ -29,22 +29,12 @@ interface Section {
 	dialogLabel: string
 }
 
-const SECTIONS: Section[] = [
-	{ key: 'allergies', label: 'Allergies', dialogLabel: 'Allergy' },
-	{ key: 'chronic_conditions', label: 'Chronic diseases', dialogLabel: 'Chronic disease' },
-	{ key: 'current_medications', label: 'Current medications', dialogLabel: 'Medication' },
-	{ key: 'past_surgeries', label: 'Past surgeries', dialogLabel: 'Surgery' },
-	{ key: 'family_history', label: 'Family medical history', dialogLabel: 'Family history entry' },
-]
+const ALLERGIES: Section = { key: 'allergies', label: 'Allergies', dialogLabel: 'Allergy' }
+const CONDITIONS: Section = { key: 'chronic_conditions', label: 'Chronic conditions', dialogLabel: 'Chronic disease' }
+const MEDICINES: Section = { key: 'current_medications', label: 'Current medicines', dialogLabel: 'Medication' }
+const FAMILY: Section = { key: 'family_history', label: 'Family medical history', dialogLabel: 'Family history entry' }
 
-export default function MedicalTab({ data, onChange, handleSave }: MedicalTabProps) {
-	const [expanded, setExpanded] = useState<Record<SectionKey, boolean>>({
-		allergies: true,
-		chronic_conditions: true,
-		current_medications: true,
-		past_surgeries: false,
-		family_history: false,
-	})
+export default function MedicalTab({ data, onChange, handleSave, hideSaveBar = false, before, after }: MedicalTabProps) {
 	const [isDirty, setIsDirty] = useState(false)
 	const [saving, setSaving] = useState(false)
 
@@ -57,17 +47,9 @@ export default function MedicalTab({ data, onChange, handleSave }: MedicalTabPro
 		return Array.isArray(val) ? val : []
 	}
 
-	const toggleExpand = (key: SectionKey) => {
-		setExpanded((prev) => ({ ...prev, [key]: !prev[key] }))
-	}
-
 	const startAdding = (section: Section) => {
 		setActiveInputSection(section.key)
 		setInputValue('')
-		// auto-expand if collapsed
-		if (!expanded[section.key]) {
-			setExpanded((prev) => ({ ...prev, [section.key]: true }))
-		}
 	}
 
 	const cancelAdding = () => {
@@ -104,145 +86,172 @@ export default function MedicalTab({ data, onChange, handleSave }: MedicalTabPro
 		}
 	}
 
-	return (
-		<Box sx={{ ...customCardStyle, p: 2.5 }}>
-			{/* Header */}
-			<Typography variant="h6" fontWeight={600} sx={{ mb: 2.5, color: 'text.primary' }}>
-				Medical Details
-			</Typography>
+	const addButton = (section: Section, label: string) => (
+		<DeskButton
+			label={label}
+			kind="secondary"
+			size="md"
+			icon={PROFILE_ICONS.plus}
+			fullWidth={false}
+			onClick={() => startAdding(section)}
+		/>
+	)
 
-			<Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
-				{SECTIONS.map((section) => {
-					const items = getItems(section.key)
-					const isExpanded = expanded[section.key]
-					const isAdding = activeInputSection === section.key
+	const addRow = (section: Section) =>
+		activeInputSection === section.key ? (
+			<Box sx={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+				<Box sx={{ flexGrow: 1, minWidth: 220 }}>
+					<AppInput
+						value={inputValue}
+						onChange={(e) => setInputValue(e.target.value)}
+						onKeyDown={(e) => {
+							if (e.key === 'Enter') handleInlineAdd()
+							if (e.key === 'Escape') cancelAdding()
+						}}
+						placeholder={`Add ${section.dialogLabel}`}
+						autoFocus
+					/>
+				</Box>
+				<DeskButton
+					label="Add"
+					kind="primary"
+					size="md"
+					fullWidth={false}
+					disabled={!inputValue.trim()}
+					onClick={handleInlineAdd}
+				/>
+				<DeskButton label="Cancel" kind="secondary" size="md" fullWidth={false} onClick={cancelAdding} />
+			</Box>
+		) : null
 
-					return (
-						<Card
-							key={section.key}
-							sx={{
-								border: '1px solid',
-								borderColor: 'divider',
-								borderRadius: 1,
-								overflow: 'hidden',
-							}}
-						>
-							{/* Section header */}
+	// Tag-style list (allergies, conditions, surgeries, family history).
+	const renderTags = (section: Section) => {
+		const items = getItems(section.key)
+		return (
+			<Box sx={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+				<Box sx={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+					<Box sx={{ flexGrow: 1, fontSize: 14, fontWeight: 800 }}>{section.label}</Box>
+					{addButton(section, 'Add')}
+				</Box>
+				{addRow(section)}
+				{items.length > 0 ? (
+					<Box sx={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+						{items.map((item, idx) => (
 							<Box
+								key={`${item}-${idx}`}
+								sx={{
+									display: 'inline-flex',
+									alignItems: 'center',
+									gap: '6px',
+									height: 32,
+									pl: '12px',
+									pr: '8px',
+									borderRadius: '8px',
+									bgcolor: DESK.chip,
+									fontSize: 13,
+									fontWeight: 700,
+								}}
+							>
+								{item}
+								<Box
+									component="button"
+									type="button"
+									aria-label={`Remove ${item}`}
+									onClick={() => handleDelete(section.key, idx)}
+									sx={{
+										border: 0,
+										bgcolor: 'transparent',
+										color: DESK.muted,
+										p: 0,
+										display: 'inline-flex',
+										cursor: 'pointer',
+									}}
+								>
+									<DeskIcon d="M6 6l12 12M18 6L6 18" size={13} strokeWidth={2.6} />
+								</Box>
+							</Box>
+						))}
+					</Box>
+				) : activeInputSection !== section.key ? (
+					<Box sx={{ fontSize: 13, color: DESK.muted }}>No items added yet.</Box>
+				) : null}
+			</Box>
+		)
+	}
+
+	const saveBar = hideSaveBar ? null : <SaveFooter dirty={isDirty} saving={saving} onSave={onSave} />
+	const medicines = getItems(MEDICINES.key)
+
+	return (
+		<>
+			<Box>
+				<Notice>Shared with your care team only. Your doctors see this before each visit.</Notice>
+			</Box>
+
+			{before}
+
+			<FormSection title="Allergies & conditions" sub="Add anything your doctors should know about.">
+				{renderTags(ALLERGIES)}
+				{renderTags(CONDITIONS)}
+			</FormSection>
+
+			<FormSection
+				title="Current medicines"
+				sub="Medicines you take regularly."
+				action={addButton(MEDICINES, 'Add medicine')}
+			>
+				{addRow(MEDICINES)}
+				{medicines.length > 0 ? (
+					<Box sx={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+						{medicines.map((item, idx) => (
+							<Box
+								key={`${item}-${idx}`}
 								sx={{
 									display: 'flex',
 									alignItems: 'center',
-									px: 2,
-									py: 1,
-									cursor: 'pointer',
-									'&:hover': { bgcolor: 'action.hover' },
+									gap: '12px',
+									p: '12px 14px',
+									border: `1px solid ${DESK.line}`,
+									borderRadius: '12px',
 								}}
-								onClick={() => toggleExpand(section.key)}
 							>
-								<Typography
-									variant="subtitle2"
-									fontWeight={600}
-									sx={{ flexGrow: 1, color: 'text.primary', fontSize: '0.9rem' }}
-								>
-									{section.label}
-								</Typography>
-								<Typography
-									onClick={(e) => {
-										e.stopPropagation() // don't toggle expand on "+ add"
-										startAdding(section)
-									}}
+								<Box
 									sx={{
-										fontSize: '0.75rem',
-										fontWeight: 600,
-										color: 'primary.main',
-										cursor: 'pointer',
-										mr: 1,
-										'&:hover': { textDecoration: 'underline' },
-										userSelect: 'none',
+										width: 36,
+										height: 36,
+										borderRadius: '10px',
+										bgcolor: DESK.primaryTint,
+										color: DESK.primary,
+										display: 'inline-flex',
+										alignItems: 'center',
+										justifyContent: 'center',
+										flexShrink: 0,
 									}}
 								>
-									+ add
-								</Typography>
-								<IconButton size="small" sx={{ p: 0.3 }}>
-									{isExpanded ? <ExpandLessIcon fontSize="small" /> : <ExpandMoreIcon fontSize="small" />}
-								</IconButton>
+									<DeskIcon d={PROFILE_ICONS.pill} size={18} />
+								</Box>
+								<Box sx={{ flexGrow: 1, minWidth: 0, fontSize: 14, fontWeight: 700, overflowWrap: 'anywhere' }}>
+									{item}
+								</Box>
+								<IconAction
+									icon={PROFILE_ICONS.trash}
+									label={`Remove ${item}`}
+									danger
+									onClick={() => handleDelete(MEDICINES.key, idx)}
+								/>
 							</Box>
+						))}
+					</Box>
+				) : activeInputSection !== MEDICINES.key ? (
+					<Box sx={{ fontSize: 13, color: DESK.muted }}>No items added yet.</Box>
+				) : null}
+			</FormSection>
 
-							<Collapse in={isExpanded}>
-								{/* Inline add input */}
-								{isAdding && (
-									<Box sx={{ px: 2, pb: 1, display: 'flex', alignItems: 'center', gap: 1 }}>
-										<AppInput
-											size="small"
-											value={inputValue}
-											onChange={(e) => setInputValue(e.target.value)}
-											onKeyDown={(e) => {
-												if (e.key === 'Enter') handleInlineAdd()
-												if (e.key === 'Escape') cancelAdding()
-											}}
-											placeholder={`Add ${section.dialogLabel}`}
-											autoFocus
-											fullWidth={false}
-											sx={{ minWidth: 280 }}
-											inputProps={{ style: { fontSize: '0.82rem' } }}
-										/>
-										<AppButton
-											variant="contained"
-											size="small"
-											label="Add"
-											onClick={handleInlineAdd}
-											disabled={!inputValue.trim()}
-											sx={{ whiteSpace: 'nowrap', px: 2 }}
-										/>
-									</Box>
-								)}
-
-								{/* Items as chips */}
-								{items.length > 0 && (
-									<Box sx={{ px: 1.5, pb: 1.5, pt: 0.5, display: 'flex', flexWrap: 'wrap', gap: 0.75 }}>
-										{items.map((item, idx) => (
-											<Chip
-												key={idx}
-												label={item}
-												size="small"
-												onDelete={() => handleDelete(section.key, idx)}
-												sx={{
-													fontSize: '0.78rem',
-													height: 28,
-													bgcolor: 'action.hover',
-													'& .MuiChip-deleteIcon': {
-														fontSize: '1rem',
-														color: 'text.secondary',
-													},
-												}}
-											/>
-										))}
-									</Box>
-								)}
-
-								{!isAdding && items.length === 0 && (
-									<Box sx={{ px: 2, pb: 1.5 }}>
-										<Typography variant="caption" sx={{ color: 'text.disabled' }}>
-											No items added yet.
-										</Typography>
-									</Box>
-								)}
-							</Collapse>
-						</Card>
-					)
-				})}
-			</Box>
-
-			{/* Save button */}
-			<Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 2.5 }}>
-				<AppButton
-					variant="contained"
-					label="Save Changes"
-					disabled={!isDirty}
-					loading={saving}
-					onClick={onSave}
-				/>
-			</Box>
-		</Box>
+			<FormSection title="Family medical history">
+				{renderTags({ ...FAMILY, label: 'Conditions in your family' })}
+			</FormSection>
+			{after}
+			{saveBar}
+		</>
 	)
 }

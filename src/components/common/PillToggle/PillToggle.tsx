@@ -10,7 +10,7 @@ export interface PillToggleOption<T extends string> {
 	label: string
 	/** The small second line under the label (a price, "Free"). */
 	sub?: string
-	/** Greyed out and not selectable. */
+	/** Greyed out and not selectable (an option that is not available yet). */
 	disabled?: boolean
 }
 
@@ -56,6 +56,7 @@ export default function PillToggle<T extends string>({
 			>
 				{options.map((option) => {
 					const on = option.value === value
+					const off = option.disabled === true
 					return (
 						<Box
 							key={option.value}
@@ -63,8 +64,8 @@ export default function PillToggle<T extends string>({
 							type="button"
 							role="radio"
 							aria-checked={on}
-							aria-disabled={option.disabled || undefined}
-							disabled={option.disabled}
+							aria-disabled={off || undefined}
+							disabled={off}
 							onClick={() => onChange(option.value)}
 							sx={{
 								display: 'flex',
@@ -76,8 +77,8 @@ export default function PillToggle<T extends string>({
 								py: s.py,
 								border: 0,
 								borderRadius: '50px',
-								cursor: option.disabled ? 'not-allowed' : 'pointer',
-								opacity: option.disabled ? 0.5 : 1,
+								cursor: off ? 'not-allowed' : 'pointer',
+								opacity: off ? 0.45 : 1,
 								bgcolor: on ? '#fff' : 'transparent',
 								fontFamily: 'inherit',
 								transition: 'all 0.2s',
