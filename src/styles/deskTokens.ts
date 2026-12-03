@@ -32,6 +32,7 @@ export const DESK = {
 	successSoft: '#E6F4EC',
 	warning: '#8A5300',
 	warningSoft: '#FDF1DC',
+	warningLine: '#F3DDB4',
 	info: '#2463A8',
 	infoSoft: '#DDEBFA',
 	lilac: '#6A4BB5',

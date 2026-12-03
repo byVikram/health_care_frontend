@@ -1,5 +1,5 @@
 // src/features/doctor/profile/components/DoctorPersonalTab.tsx
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { Autocomplete, Box, InputAdornment, TextField } from '@mui/material'
 import CheckCircleIcon from '@mui/icons-material/CheckCircle'
 import AppInput from '../../../../components/common/Input/AppInput'
@@ -8,10 +8,13 @@ import type { DoctorProfilePersonal } from '../../../../types/doctor-profile'
 import AppDatePicker from '../../../../components/common/DatePicker/AppDatePicker'
 import ProfileCard, { ProfileGrid, FieldGrid, FieldCell, SaveBar, FormSection } from '../../../../components/common/ProfileShell/ProfileCard'
 import { updatePersonalDetails } from '../../doctorService'
-import 'react-toastify/dist/ReactToastify.css'
 import { toast } from 'react-toastify'
 import { DESK } from '../../../../styles/deskTokens'
 import dayjs from 'dayjs'
+import customParseFormat from 'dayjs/plugin/customParseFormat'
+
+// the date of birth is parsed from DD/MM/YYYY below; without this plugin dayjs ignores the format
+dayjs.extend(customParseFormat)
 
 interface DoctorPersonalTabProps {
 	data: DoctorProfilePersonal
@@ -36,13 +39,10 @@ const verifiedAdornment = (
 )
 
 export default function DoctorPersonalTab({ data, onChange, onSaveSuccess }: DoctorPersonalTabProps) {
-	const [isDirty, setIsDirty] = useState(false)
 	const [isSaving, setIsSaving] = useState(false)
 	const [saved, setSaved] = useState(data)
 
-	useEffect(() => {
-		setIsDirty(JSON.stringify(data) !== JSON.stringify(saved))
-	}, [data, saved])
+	const isDirty = JSON.stringify(data) !== JSON.stringify(saved)
 
 	// the errors show once Save was pressed and go as the fields are fixed
 	const [tried, setTried] = useState(false)
@@ -85,7 +85,6 @@ export default function DoctorPersonalTab({ data, onChange, onSaveSuccess }: Doc
 
 			toast.success('Personal details saved successfully!')
 			setSaved(data)
-			setIsDirty(false)
 			onSaveSuccess?.()
 		} catch (error) {
 			toast.error('Something went wrong. Please try again.')
@@ -191,7 +190,7 @@ export default function DoctorPersonalTab({ data, onChange, onSaveSuccess }: Doc
 								placeholder="Enter your email"
 								type="email"
 								onChange={(e) => onChange({ email: e.target.value })}
-								InputProps={{ endAdornment: data.emailVerified ? verifiedAdornment : undefined }}
+								InputProps={{ endAdornment: data.emailVerified && data.email === saved.email ? verifiedAdornment : undefined }}
 							/>
 						</FieldCell>
 					</FieldGrid>
