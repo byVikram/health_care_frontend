@@ -1,7 +1,7 @@
 // src/features/bookings/BookingListItem.tsx
 //
 // One booking row of the My bookings list: the doctor's photo or a tinted category tile, the kind (small capitals in the category's
-// colour), the title, "when · where", the status chip and a chevron. The chosen row has a teal outline.
+// colour), the title, "when · where", who it is for, the status chip and a chevron. The chosen row has a teal outline.
 import { Box } from '@mui/material'
 import AvatarTile from '../../components/common/Avatar/AvatarTile'
 import DeskIcon from '../../components/common/Icon/DeskIcon'
@@ -9,7 +9,7 @@ import StatusPill from '../../components/common/StatusPill/StatusPill'
 import { buildS3Url } from '../../utils/s3'
 import { DESK, DESK_ICONS } from '../../styles/deskTokens'
 import type { BookingItem } from './bookingsTypes'
-import { categoryLook, statusTone, whenLabel } from './bookingListUtils'
+import { categoryLook, listPatientLabel, statusTone, whenLabel } from './bookingListUtils'
 
 interface BookingListItemProps {
 	item: BookingItem
@@ -70,6 +70,23 @@ export default function BookingListItem({ item, selected, onSelect }: BookingLis
 						{meta}
 					</Box>
 				) : null}
+				<Box
+					component="span"
+					sx={{
+						display: 'flex',
+						alignItems: 'center',
+						gap: '5px',
+						fontSize: 12,
+						fontWeight: 600,
+						color: DESK.inkSoft,
+						...ellipsis,
+					}}
+				>
+					<Box component="span" sx={{ display: 'flex', flexShrink: 0, color: DESK.muted }}>
+						<DeskIcon d={DESK_ICONS.user} size={13} />
+					</Box>
+					{listPatientLabel(item)}
+				</Box>
 			</Box>
 			<StatusPill label={item.status.label} tone={statusTone(item.status)} />
 			<Box component="span" sx={{ flexShrink: 0, display: 'flex', color: DESK.fainter }}>

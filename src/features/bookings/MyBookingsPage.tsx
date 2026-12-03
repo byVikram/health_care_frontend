@@ -2,7 +2,7 @@
 //
 // The patient's "My bookings" (route ROUTES.BOOKINGS): every booking in one place, from GET /api/patients/me/bookings (the app's
 // Bookings tab list): doctor appointments, home care, lab tests and pharmacy orders, the patient's own and their family members'.
-// Upcoming / Past tabs, a category rail, a search box, the list grouped by day (or month, for Past) and a sticky detail panel with the
+// A category rail, a person filter, a search box, the list grouped by day (open bookings) or month (closed ones) and a sticky detail panel with the
 // buttons that work on the web (see useBookingActions). A doctor who lands here is sent to the Schedule page.
 import { Box } from '@mui/material'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
@@ -16,7 +16,6 @@ import RailItem from '../../components/common/Rail/RailItem'
 import ReasonDialog from '../../components/common/Modal/ReasonDialog'
 import SearchField from '../../components/common/SearchField/SearchField'
 import SectionLabel from '../../components/common/SectionLabel/SectionLabel'
-import UnderlineTabs from '../../components/common/Tabs/UnderlineTabs'
 import RescheduleDrawer from '../doctor/search/components/RescheduleDrawer'
 import { USER_ROLES } from '../../constants/constants'
 import { ROUTES } from '../../constants/routes'
@@ -27,15 +26,10 @@ import BookingDetailPanel from './BookingDetailPanel'
 import BookingListItem from './BookingListItem'
 import { CATEGORY_RAIL, bookingKey, groupBookings, whenLabel } from './bookingListUtils'
 import { getMyBookings } from './bookingsService'
-import type { BookingItem, BookingsCategoryFilter, BookingsPage, BookingsWhen } from './bookingsTypes'
+import type { BookingItem, BookingsCategoryFilter, BookingsPage } from './bookingsTypes'
 import { CANCEL_REASONS, useBookingActions } from './useBookingActions'
 
 const PAGE_SIZE = 20
-
-const WHEN_TABS: { value: BookingsWhen; label: string }[] = [
-	{ value: 'upcoming', label: 'Upcoming' },
-	{ value: 'past', label: 'Past' },
-]
 
 const NEW_LINKS = [
 	{ label: 'Find a doctor', to: ROUTES.DOCTORS.SEARCH },
@@ -48,17 +42,13 @@ const matches = (item: BookingItem, query: string) =>
 const CATEGORIES: BookingsCategoryFilter[] = ['all', 'doctor', 'ancillary', 'lab', 'pharmacy']
 const categoryFromParam = (value: string | null): BookingsCategoryFilter | null =>
 	CATEGORIES.find((entry) => entry === value) ?? null
-const whenFromParam = (value: string | null): BookingsWhen | null =>
-	value === 'upcoming' || value === 'past' ? value : null
 
 function PatientBookings() {
 	const [searchParams] = useSearchParams()
 	const linkedId = searchParams.get('appointment_id') || searchParams.get('open_appointment_id')
 
-	// A link can open the page on a tab and a category (?when=past&category=lab: the account menu's Lab Bookings row).
-	const linkedWhen = whenFromParam(searchParams.get('when'))
+	// A link can open the page on a category (?category=lab: the account menu's Lab Bookings row). An old ?when= is ignored.
 	const linkedCategory = categoryFromParam(searchParams.get('category'))
-	const [when, setWhen] = useState<BookingsWhen>(linkedWhen ?? 'upcoming')
 	const [category, setCategory] = useState<BookingsCategoryFilter>(linkedCategory ?? 'all')
 	const [query, setQuery] = useState('')
 	const { members } = useFamilyMembers()
@@ -79,11 +69,10 @@ function PatientBookings() {
 	const requestRef = useRef(0)
 	const linkApplied = useRef<string | null>(null)
 
-	// The page is already open and another link to it is followed (a different row of the account menu): take that tab / category.
+	// The page is already open and another link to it is followed (a different row of the account menu): take that category.
 	useEffect(() => {
-		if (linkedWhen) setWhen(linkedWhen)
 		if (linkedCategory) setCategory(linkedCategory)
-	}, [linkedWhen, linkedCategory])
+	}, [linkedCategory])
 
 	const reload = useCallback(() => setReloadKey((n) => n + 1), [])
 	const actions = useBookingActions(reload)
@@ -98,7 +87,7 @@ function PatientBookings() {
 				setLoadingMore(true)
 			}
 			try {
-				const res = await getMyBookings({ when, category, page: pageNo, limit: PAGE_SIZE, patientId })
+				const res = await getMyBookings({ category, page: pageNo, limit: PAGE_SIZE, patientId })
 				if (request !== requestRef.current) return
 				setItems((prev) => (pageNo === 1 ? res.items : [...prev, ...res.items]))
 				setCounts(res.counts ?? {})
@@ -115,7 +104,7 @@ function PatientBookings() {
 				}
 			}
 		},
-		[when, category, patientId]
+		[category, patientId]
 	)
 
 	useEffect(() => {
@@ -130,7 +119,7 @@ function PatientBookings() {
 
 	const q = query.trim().toLowerCase()
 	const visible = useMemo(() => (q ? items.filter((item) => matches(item, q)) : items), [items, q])
-	const sections = useMemo(() => groupBookings(visible, when), [visible, when])
+	const sections = useMemo(() => groupBookings(visible), [visible])
 
 	// A link from a notification (?appointment_id=) picks that booking once it is on screen.
 	useEffect(() => {
@@ -147,8 +136,8 @@ function PatientBookings() {
 	const emptyTitle = q
 		? `No bookings match “${query.trim()}”`
 		: person
-			? `No ${when} bookings for ${person.name.split(' ')[0]}`
-			: `No ${when} bookings here`
+			? `No bookings for ${person.name.split(' ')[0]}`
+			: 'No bookings here'
 	const emptySub = q
 		? 'Try a doctor’s name, test or booking ID.'
 		: 'Book a doctor, lab test or home visit to see it here.'
@@ -206,16 +195,6 @@ function PatientBookings() {
 						voice
 					/>
 				</Box>
-
-				<UnderlineTabs
-					value={when}
-					options={WHEN_TABS}
-					ariaLabel="Bookings"
-					onChange={(next) => {
-						setWhen(next)
-						setSelectedKey(null)
-					}}
-				/>
 
 				<Box
 					sx={{
