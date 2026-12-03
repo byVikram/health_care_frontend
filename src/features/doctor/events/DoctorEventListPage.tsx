@@ -168,7 +168,12 @@ export default function DoctorEventListPage() {
 								<Tooltip title="Refresh list">
 									<IconButton
 										onClick={fetchEvents}
-										sx={{ border: '1px solid #cbd5e1', borderRadius: 2, color: '#64748b', '&:hover': { color: '#0f172a', bgcolor: '#f1f5f9' } }}
+										sx={{
+											border: '1px solid #cbd5e1',
+											borderRadius: 2,
+											color: '#64748b',
+											'&:hover': { color: '#0f172a', bgcolor: '#f1f5f9' },
+										}}
 									>
 										<RefreshIcon fontSize="small" />
 									</IconButton>
@@ -226,7 +231,11 @@ export default function DoctorEventListPage() {
 										endAdornment: (
 											<InputAdornment position="end">
 												{searchQuery ? (
-													<IconButton size="small" onClick={() => setSearchQuery('')} aria-label="Clear search">
+													<IconButton
+														size="small"
+														onClick={() => setSearchQuery('')}
+														aria-label="Clear search"
+													>
 														<ClearIcon sx={{ fontSize: 16 }} />
 													</IconButton>
 												) : null}
@@ -253,7 +262,11 @@ export default function DoctorEventListPage() {
 									scrollButtons="auto"
 									sx={{
 										minHeight: 40,
-										'& .MuiTabs-indicator': { bgcolor: '#0d9488', height: 3, borderRadius: '2px 2px 0 0' },
+										'& .MuiTabs-indicator': {
+											bgcolor: '#0d9488',
+											height: 3,
+											borderRadius: '2px 2px 0 0',
+										},
 										'& .MuiTab-root': {
 											textTransform: 'none',
 											fontWeight: 600,
@@ -264,10 +277,22 @@ export default function DoctorEventListPage() {
 										},
 									}}
 								>
-									<Tab label={`All (${events.filter(e => !(e as any).is_expired).length})`} value="all" />
-									<Tab label={`Published (${events.filter((e) => e.status === 'published' && !(e as any).is_expired).length})`} value="published" />
-									<Tab label={`Drafts (${events.filter((e) => e.status === 'draft' && !(e as any).is_expired).length})`} value="draft" />
-									<Tab label={`Expired (${events.filter((e) => (e as any).is_expired).length})`} value="expired" />
+									<Tab
+										label={`All (${events.filter((e) => !(e as any).is_expired).length})`}
+										value="all"
+									/>
+									<Tab
+										label={`Published (${events.filter((e) => e.status === 'published' && !(e as any).is_expired).length})`}
+										value="published"
+									/>
+									<Tab
+										label={`Drafts (${events.filter((e) => e.status === 'draft' && !(e as any).is_expired).length})`}
+										value="draft"
+									/>
+									<Tab
+										label={`Expired (${events.filter((e) => (e as any).is_expired).length})`}
+										value="expired"
+									/>
 								</Tabs>
 							</Grid>
 						</Grid>
@@ -275,7 +300,15 @@ export default function DoctorEventListPage() {
 				)}
 
 				{loading ? (
-					<Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', py: 12 }}>
+					<Box
+						sx={{
+							display: 'flex',
+							flexDirection: 'column',
+							alignItems: 'center',
+							justifyContent: 'center',
+							py: 12,
+						}}
+					>
 						<CircularProgress sx={{ color: '#0d9488', mb: 2 }} />
 						<Typography variant="body2" color="text.secondary" fontWeight={500}>
 							Loading your events...
@@ -315,8 +348,13 @@ export default function DoctorEventListPage() {
 						<Typography variant="h5" color="#0f172a" fontWeight={800} sx={{ mb: 1 }}>
 							No events scheduled yet
 						</Typography>
-						<Typography variant="body2" color="text.secondary" sx={{ maxWidth: 480, mx: 'auto', mb: 4, lineHeight: 1.6 }}>
-							Create your first health camp, public webinar, or workshop to engage patients and provide expert healthcare guidance.
+						<Typography
+							variant="body2"
+							color="text.secondary"
+							sx={{ maxWidth: 480, mx: 'auto', mb: 4, lineHeight: 1.6 }}
+						>
+							Create your first health camp, public webinar, or workshop to engage patients and provide
+							expert healthcare guidance.
 						</Typography>
 						<Button
 							variant="contained"
@@ -389,7 +427,14 @@ export default function DoctorEventListPage() {
 									}}
 								>
 									{/* Cover Image Container */}
-									<Box sx={{ position: 'relative', width: '100%', pt: '52%' /* aspect ratio ~ 1.9:1 */, bgcolor: '#f1f5f9' }}>
+									<Box
+										sx={{
+											position: 'relative',
+											width: '100%',
+											pt: '52%' /* aspect ratio ~ 1.9:1 */,
+											bgcolor: '#f1f5f9',
+										}}
+									>
 										<CardMedia
 											component="img"
 											image={event.cover_image_url || FALLBACK_IMAGE}
@@ -421,7 +466,14 @@ export default function DoctorEventListPage() {
 										</Box>
 									</Box>
 
-									<CardContent sx={{ flexGrow: 1, p: { xs: 2.25, sm: 2.75 }, display: 'flex', flexDirection: 'column' }}>
+									<CardContent
+										sx={{
+											flexGrow: 1,
+											p: { xs: 2.25, sm: 2.75 },
+											display: 'flex',
+											flexDirection: 'column',
+										}}
+									>
 										{/* Category Badge */}
 										<Box sx={{ mb: 1.25 }}>
 											<Chip
@@ -459,10 +511,22 @@ export default function DoctorEventListPage() {
 										</Typography>
 
 										{/* Event Details: Date, Time & Registration */}
-										<Stack spacing={1.25} sx={{ mb: 2.5, bgcolor: '#f8fafc', p: 1.75, borderRadius: 2, border: '1px solid #f1f5f9' }}>
+										<Stack
+											spacing={1.25}
+											sx={{
+												mb: 2.5,
+												bgcolor: '#f8fafc',
+												p: 1.75,
+												borderRadius: 2,
+												border: '1px solid #f1f5f9',
+											}}
+										>
 											<Stack direction="row" spacing={1.25} alignItems="center">
 												<CalendarTodayIcon sx={{ fontSize: 16, color: '#0d9488' }} />
-												<Typography variant="body2" sx={{ fontWeight: 600, color: '#334155', fontSize: '0.825rem' }}>
+												<Typography
+													variant="body2"
+													sx={{ fontWeight: 600, color: '#334155', fontSize: '0.825rem' }}
+												>
 													{new Date(event.event_date).toLocaleDateString('en-IN', {
 														day: 'numeric',
 														month: 'short',
@@ -472,12 +536,20 @@ export default function DoctorEventListPage() {
 											</Stack>
 											<Stack direction="row" spacing={1.25} alignItems="center">
 												<AccessTimeIcon sx={{ fontSize: 16, color: '#0d9488' }} />
-												<Typography variant="body2" sx={{ color: '#475569', fontSize: '0.825rem' }}>
+												<Typography
+													variant="body2"
+													sx={{ color: '#475569', fontSize: '0.825rem' }}
+												>
 													{formatTime(event.event_time)} - {formatTime(event.end_time)}
 												</Typography>
 											</Stack>
 											{event.registration_link && (
-												<Stack direction="row" spacing={1.25} alignItems="center" sx={{ minWidth: 0 }}>
+												<Stack
+													direction="row"
+													spacing={1.25}
+													alignItems="center"
+													sx={{ minWidth: 0 }}
+												>
 													<LinkIcon sx={{ fontSize: 16, color: '#0d9488', flexShrink: 0 }} />
 													<Typography
 														variant="body2"
@@ -504,7 +576,10 @@ export default function DoctorEventListPage() {
 
 										{/* Footer Actions */}
 										<Stack direction="row" justifyContent="space-between" alignItems="center">
-											<Typography variant="caption" sx={{ color: '#94a3b8', fontSize: '0.75rem', fontWeight: 500 }}>
+											<Typography
+												variant="caption"
+												sx={{ color: '#94a3b8', fontSize: '0.75rem', fontWeight: 500 }}
+											>
 												{new Date(event.created_at).toLocaleDateString('en-IN')}
 											</Typography>
 

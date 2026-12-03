@@ -24,7 +24,22 @@ export default function NursingBrowseCart({ onContinue }: NursingBrowseCartProps
 	const visitFee = perVisitFee(items)
 
 	return (
-		<Box component="aside" aria-label="Your booking" sx={{ ...BOOKING_CARD, position: { lg: 'sticky' }, top: 20, width: { xs: '100%', lg: 320 }, flexShrink: 0, p: '20px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: '14px' }}>
+		<Box
+			component="aside"
+			aria-label="Your booking"
+			sx={{
+				...BOOKING_CARD,
+				position: { lg: 'sticky' },
+				top: 20,
+				width: { xs: '100%', lg: 320 },
+				flexShrink: 0,
+				p: '20px',
+				boxSizing: 'border-box',
+				display: 'flex',
+				flexDirection: 'column',
+				gap: '14px',
+			}}
+		>
 			<Box sx={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
 				<Box component="b" sx={{ flexGrow: 1, fontSize: 18 }}>
 					Your booking
@@ -34,7 +49,18 @@ export default function NursingBrowseCart({ onContinue }: NursingBrowseCartProps
 				</Box>
 			</Box>
 			{items.length === 0 ? (
-				<Box sx={{ p: '24px 8px', borderRadius: '14px', bgcolor: DESK.page, textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '6px' }}>
+				<Box
+					sx={{
+						p: '24px 8px',
+						borderRadius: '14px',
+						bgcolor: DESK.page,
+						textAlign: 'center',
+						display: 'flex',
+						flexDirection: 'column',
+						alignItems: 'center',
+						gap: '6px',
+					}}
+				>
 					<Box component="span" sx={{ display: 'flex', color: DESK.fainter }}>
 						<DeskIcon d={DESK_ICONS.cart} size={28} />
 					</Box>
@@ -49,13 +75,30 @@ export default function NursingBrowseCart({ onContinue }: NursingBrowseCartProps
 				<>
 					<Box sx={{ display: 'flex', flexDirection: 'column' }}>
 						{items.map((item) => (
-							<Box key={item.id} sx={{ display: 'flex', alignItems: 'flex-start', gap: '10px', py: '10px', borderBottom: `1px solid ${DESK.lineSoft}` }}>
-								<Box component="span" sx={{ flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
+							<Box
+								key={item.id}
+								sx={{
+									display: 'flex',
+									alignItems: 'flex-start',
+									gap: '10px',
+									py: '10px',
+									borderBottom: `1px solid ${DESK.lineSoft}`,
+								}}
+							>
+								<Box
+									component="span"
+									sx={{ flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}
+								>
 									<Box component="b" sx={{ fontSize: 14, lineHeight: '19px' }}>
 										{item.name}
 									</Box>
 									<Box component="span" sx={{ fontSize: 12, color: DESK.muted }}>
-										{[item.visitsCount ? plural(item.visitsCount, 'visit', 'visits') : '', durationLabel(item.durationMinutes)].filter(Boolean).join(' · ') || 'At your home'}
+										{[
+											item.visitsCount ? plural(item.visitsCount, 'visit', 'visits') : '',
+											durationLabel(item.durationMinutes),
+										]
+											.filter(Boolean)
+											.join(' · ') || 'At your home'}
 									</Box>
 								</Box>
 								<Box component="b" sx={{ fontSize: 14 }}>
@@ -66,7 +109,18 @@ export default function NursingBrowseCart({ onContinue }: NursingBrowseCartProps
 									type="button"
 									onClick={() => nursingBooking.removeItem(item.id)}
 									aria-label={`Remove ${item.name}`}
-									sx={{ width: 26, height: 26, border: 0, borderRadius: '8px', bgcolor: DESK.chip, color: DESK.inkSoft, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}
+									sx={{
+										width: 26,
+										height: 26,
+										border: 0,
+										borderRadius: '8px',
+										bgcolor: DESK.chip,
+										color: DESK.inkSoft,
+										display: 'flex',
+										alignItems: 'center',
+										justifyContent: 'center',
+										cursor: 'pointer',
+									}}
 								>
 									<DeskIcon d={DESK_ICONS.close} size={12} strokeWidth={2.6} />
 								</Box>
@@ -74,7 +128,10 @@ export default function NursingBrowseCart({ onContinue }: NursingBrowseCartProps
 						))}
 					</Box>
 					<Box sx={{ display: 'flex', flexDirection: 'column', gap: '6px', fontSize: 14 }}>
-						<Box component="span" sx={{ display: 'flex', justifyContent: 'space-between', pt: '4px', fontSize: 17 }}>
+						<Box
+							component="span"
+							sx={{ display: 'flex', justifyContent: 'space-between', pt: '4px', fontSize: 17 }}
+						>
 							<b>Total</b>
 							<b>{inr(total)}</b>
 						</Box>
@@ -91,9 +148,28 @@ export default function NursingBrowseCart({ onContinue }: NursingBrowseCartProps
 					<DeskButton label="Schedule for later" kind="secondary" onClick={() => onContinue('later')} />
 				</>
 			)}
-			<Box sx={{ display: 'flex', flexDirection: 'column', gap: '8px', pt: '4px', borderTop: `1px solid ${DESK.lineSoft}` }}>
+			<Box
+				sx={{
+					display: 'flex',
+					flexDirection: 'column',
+					gap: '8px',
+					pt: '4px',
+					borderTop: `1px solid ${DESK.lineSoft}`,
+				}}
+			>
 				{care.trust.slice(0, 3).map((t) => (
-					<Box key={t.label} component="span" sx={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: 12, color: DESK.muted, pt: '6px' }}>
+					<Box
+						key={t.label}
+						component="span"
+						sx={{
+							display: 'flex',
+							alignItems: 'center',
+							gap: '8px',
+							fontSize: 12,
+							color: DESK.muted,
+							pt: '6px',
+						}}
+					>
 						<Box component="span" sx={{ display: 'flex', color: DESK.primary }}>
 							<DeskIcon d={DESK_ICONS[t.icon]} size={15} />
 						</Box>

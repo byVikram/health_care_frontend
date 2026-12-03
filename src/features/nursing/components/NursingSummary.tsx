@@ -43,7 +43,23 @@ interface NursingSummaryProps {
 	footer?: ReactNode
 }
 
-export default function NursingSummary({ forWho, where, when, whenMissing, items, perVisit, visits, total, blocker, buttonLabel, busy = false, onContinue, addMoreTo, note, footer }: NursingSummaryProps) {
+export default function NursingSummary({
+	forWho,
+	where,
+	when,
+	whenMissing,
+	items,
+	perVisit,
+	visits,
+	total,
+	blocker,
+	buttonLabel,
+	busy = false,
+	onContinue,
+	addMoreTo,
+	note,
+	footer,
+}: NursingSummaryProps) {
 	const rows: Row[] = [
 		{ icon: DESK_ICONS.user, label: 'For', value: forWho, missing: 'Choose who it is for' },
 		{ icon: DESK_ICONS.home, label: 'Where', value: where, missing: 'Choose an address' },
@@ -51,17 +67,52 @@ export default function NursingSummary({ forWho, where, when, whenMissing, items
 	]
 	const ready = !blocker && !busy
 	return (
-		<Box component="aside" aria-label="Booking summary" sx={{ ...BOOKING_CARD, position: { lg: 'sticky' }, top: 20, width: { xs: '100%', lg: 380 }, flexShrink: 0, p: '22px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: '16px' }}>
+		<Box
+			component="aside"
+			aria-label="Booking summary"
+			sx={{
+				...BOOKING_CARD,
+				position: { lg: 'sticky' },
+				top: 20,
+				width: { xs: '100%', lg: 380 },
+				flexShrink: 0,
+				p: '22px',
+				boxSizing: 'border-box',
+				display: 'flex',
+				flexDirection: 'column',
+				gap: '16px',
+			}}
+		>
 			<Box component="b" sx={{ fontSize: 18 }}>
 				Booking summary
 			</Box>
-			<Box sx={{ display: 'flex', flexDirection: 'column', borderRadius: '14px', bgcolor: DESK.page, overflow: 'hidden' }}>
+			<Box
+				sx={{
+					display: 'flex',
+					flexDirection: 'column',
+					borderRadius: '14px',
+					bgcolor: DESK.page,
+					overflow: 'hidden',
+				}}
+			>
 				{rows.map((r, i) => (
-					<Box key={r.label} sx={{ display: 'flex', alignItems: 'center', gap: '12px', p: '12px 14px', borderTop: i > 0 ? `1px solid ${DESK.raised}` : 0 }}>
+					<Box
+						key={r.label}
+						sx={{
+							display: 'flex',
+							alignItems: 'center',
+							gap: '12px',
+							p: '12px 14px',
+							borderTop: i > 0 ? `1px solid ${DESK.raised}` : 0,
+						}}
+					>
 						<Box component="span" sx={{ display: 'flex', color: DESK.primary }}>
 							<DeskIcon d={r.icon} size={18} />
 						</Box>
-						<Box component="span" sx={{ flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
+						<Box
+							component="span"
+							sx={{ flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}
+						>
 							<Box component="span" sx={{ fontSize: 12, color: DESK.muted }}>
 								{r.label}
 							</Box>
@@ -74,13 +125,27 @@ export default function NursingSummary({ forWho, where, when, whenMissing, items
 			</Box>
 			<Box sx={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
 				{items.map((item) => (
-					<Box key={item.id} component="span" sx={{ display: 'flex', justifyContent: 'space-between', gap: '10px', fontSize: 14 }}>
+					<Box
+						key={item.id}
+						component="span"
+						sx={{ display: 'flex', justifyContent: 'space-between', gap: '10px', fontSize: 14 }}
+					>
 						<span>{item.name}</span>
 						<b>{inr(item.price)}</b>
 					</Box>
 				))}
 				{addMoreTo ? (
-					<Box component={Link} to={addMoreTo} sx={{ alignSelf: 'flex-start', fontSize: 13, fontWeight: 800, color: DESK.primary, textDecoration: 'none' }}>
+					<Box
+						component={Link}
+						to={addMoreTo}
+						sx={{
+							alignSelf: 'flex-start',
+							fontSize: 13,
+							fontWeight: 800,
+							color: DESK.primary,
+							textDecoration: 'none',
+						}}
+					>
 						+ Add another service
 					</Box>
 				) : null}
@@ -93,11 +158,25 @@ export default function NursingSummary({ forWho, where, when, whenMissing, items
 					<Box
 						component="textarea"
 						value={note.value}
-						onChange={(e: ChangeEvent<HTMLTextAreaElement>) => note.onChange(e.target.value.slice(0, note.max))}
+						onChange={(e: ChangeEvent<HTMLTextAreaElement>) =>
+							note.onChange(e.target.value.slice(0, note.max))
+						}
 						placeholder="Optional. For example: ring the bell twice, the patient is on the 3rd floor"
 						rows={3}
 						aria-label={note.label}
-						sx={{ width: '100%', boxSizing: 'border-box', p: '10px 12px', border: `1.5px solid ${DESK.lineStrong}`, borderRadius: '12px', fontFamily: 'inherit', fontSize: 13, color: DESK.ink, resize: 'vertical', outline: 0, '&:focus': { borderColor: DESK.primary } }}
+						sx={{
+							width: '100%',
+							boxSizing: 'border-box',
+							p: '10px 12px',
+							border: `1.5px solid ${DESK.lineStrong}`,
+							borderRadius: '12px',
+							fontFamily: 'inherit',
+							fontSize: 13,
+							color: DESK.ink,
+							resize: 'vertical',
+							outline: 0,
+							'&:focus': { borderColor: DESK.primary },
+						}}
 					/>
 					<Box component="span" sx={{ alignSelf: 'flex-end', fontSize: 12, color: DESK.muted }}>
 						{note.value.length}/{note.max}
@@ -119,7 +198,16 @@ export default function NursingSummary({ forWho, where, when, whenMissing, items
 						Free
 					</Box>
 				</Box>
-				<Box component="span" sx={{ display: 'flex', justifyContent: 'space-between', pt: '10px', borderTop: `1px dashed ${DESK.lineStrong}`, fontSize: 17 }}>
+				<Box
+					component="span"
+					sx={{
+						display: 'flex',
+						justifyContent: 'space-between',
+						pt: '10px',
+						borderTop: `1px dashed ${DESK.lineStrong}`,
+						fontSize: 17,
+					}}
+				>
 					<b>To pay after the visit{visits > 1 ? 's' : ''}</b>
 					<b>{inr(total)}</b>
 				</Box>

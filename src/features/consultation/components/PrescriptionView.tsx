@@ -81,7 +81,16 @@ export default function PrescriptionView({ treatment, loading, appointmentId }: 
 			{loading ? (
 				<PrescriptionSkeleton />
 			) : (
-				<Box sx={{ flex: 1, minHeight: 0, overflowY: 'auto', ...customScrollbar, display: 'flex', flexDirection: 'column' }}>
+				<Box
+					sx={{
+						flex: 1,
+						minHeight: 0,
+						overflowY: 'auto',
+						...customScrollbar,
+						display: 'flex',
+						flexDirection: 'column',
+					}}
+				>
 					{/* Notes body — read-only display of what the doctor recorded */}
 					<Box sx={{ p: imageUrl ? 0 : 2.5, flex: 1 }}>
 						{imageUrl ? (
@@ -127,7 +136,10 @@ export default function PrescriptionView({ treatment, loading, appointmentId }: 
 								<EventAvailableIcon sx={{ fontSize: 16, color: 'text.secondary' }} />
 								<Typography sx={{ fontSize: '12.5px', color: 'text.secondary' }}>
 									Follow-up recommended on{' '}
-									<Typography component="span" sx={{ fontWeight: 600, color: 'text.primary', fontSize: 'inherit' }}>
+									<Typography
+										component="span"
+										sx={{ fontWeight: 600, color: 'text.primary', fontSize: 'inherit' }}
+									>
 										{formatFollowUpDate(treatment.follow_up_date)}
 									</Typography>
 								</Typography>
@@ -150,7 +162,9 @@ export default function PrescriptionView({ treatment, loading, appointmentId }: 
 								}}
 							>
 								<Box sx={{ display: 'flex', alignItems: 'center', gap: 1, minWidth: 0 }}>
-									<DescriptionOutlinedIcon sx={{ fontSize: 18, color: 'text.secondary', flexShrink: 0 }} />
+									<DescriptionOutlinedIcon
+										sx={{ fontSize: 18, color: 'text.secondary', flexShrink: 0 }}
+									/>
 									<Typography
 										sx={{
 											fontSize: '12.5px',

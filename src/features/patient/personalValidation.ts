@@ -7,7 +7,9 @@ import dayjs from 'dayjs'
 import type { PatientPersonal } from '../../types/patient'
 import { EMAIL_ERROR, isValidEmail, isValidIndianMobile, MOBILE_ERROR } from '../../utils/regex'
 
-export type PersonalErrors = Partial<Record<'name' | 'relation' | 'gender' | 'date_of_birth' | 'email' | 'contact_number', string>>
+export type PersonalErrors = Partial<
+	Record<'name' | 'relation' | 'gender' | 'date_of_birth' | 'email' | 'contact_number', string>
+>
 
 export const validatePersonal = (p: PatientPersonal, member: boolean, relation = ''): PersonalErrors => {
 	const errors: PersonalErrors = {}
@@ -15,8 +17,10 @@ export const validatePersonal = (p: PatientPersonal, member: boolean, relation =
 	if (member && !relation) errors.relation = 'Choose how they are related to you'
 	if (!p.gender) errors.gender = 'Gender is required'
 	if (!p.date_of_birth) errors.date_of_birth = 'Date of birth is required'
-	else if (dayjs(p.date_of_birth, 'YYYY-MM-DD').isAfter(dayjs())) errors.date_of_birth = 'Date of birth cannot be in the future'
-	if (member && p.contact_number?.trim() && !isValidIndianMobile(p.contact_number)) errors.contact_number = MOBILE_ERROR
+	else if (dayjs(p.date_of_birth, 'YYYY-MM-DD').isAfter(dayjs()))
+		errors.date_of_birth = 'Date of birth cannot be in the future'
+	if (member && p.contact_number?.trim() && !isValidIndianMobile(p.contact_number))
+		errors.contact_number = MOBILE_ERROR
 	if (!member) {
 		if (!p.email?.trim()) errors.email = 'Email is required'
 		else if (!isValidEmail(p.email.trim())) errors.email = EMAIL_ERROR

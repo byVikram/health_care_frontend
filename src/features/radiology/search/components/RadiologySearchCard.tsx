@@ -97,7 +97,10 @@ export default function RadiologySearchCard({ item, onBookScan }: RadiologySearc
 			{/* Info area — compact like DoctorSearchCard */}
 			<Box sx={{ p: 2 }}>
 				{/* Facility Name */}
-				<Typography variant="h6" sx={{ fontWeight: 700, color: 'text.primary', mb: 0.2, lineHeight: 1.25, fontSize: '1rem' }}>
+				<Typography
+					variant="h6"
+					sx={{ fontWeight: 700, color: 'text.primary', mb: 0.2, lineHeight: 1.25, fontSize: '1rem' }}
+				>
 					{item.name}
 				</Typography>
 
@@ -113,7 +116,10 @@ export default function RadiologySearchCard({ item, onBookScan }: RadiologySearc
 				<Box sx={{ display: 'flex', alignItems: 'baseline', gap: 0.5, mb: 2 }}>
 					{item.pricing_model !== 'quote_required' && item.base_price !== null ? (
 						<>
-							<Typography variant="h6" sx={{ fontWeight: 800, color: 'primary.main', fontSize: '1.1rem' }}>
+							<Typography
+								variant="h6"
+								sx={{ fontWeight: 800, color: 'primary.main', fontSize: '1.1rem' }}
+							>
 								{formatINR(item.base_price)}
 							</Typography>
 							{item.pricing_model === 'starting_from' && (

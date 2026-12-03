@@ -52,7 +52,16 @@ export default function LabReportPage() {
 		<Box
 			component={Link}
 			to={orderPath}
-			sx={{ alignSelf: 'flex-start', fontSize: 14, fontWeight: 800, color: DESK.primary, textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '4px' }}
+			sx={{
+				alignSelf: 'flex-start',
+				fontSize: 14,
+				fontWeight: 800,
+				color: DESK.primary,
+				textDecoration: 'none',
+				display: 'flex',
+				alignItems: 'center',
+				gap: '4px',
+			}}
 		>
 			<DeskIcon d={DESK_ICONS.chevronLeft} size={16} strokeWidth={2.4} />
 			Back to order
@@ -87,7 +96,12 @@ export default function LabReportPage() {
 						<Box component="span" sx={{ fontSize: 14, color: DESK.muted }}>
 							{error || 'Something went wrong. Please try again.'}
 						</Box>
-						<DeskButton label="Try again" kind="primary" fullWidth={false} onClick={() => setReload((n) => n + 1)} />
+						<DeskButton
+							label="Try again"
+							kind="primary"
+							fullWidth={false}
+							onClick={() => setReload((n) => n + 1)}
+						/>
 					</Box>
 				)}
 			</PatientPageShell>
@@ -140,10 +154,22 @@ export default function LabReportPage() {
 					<DeskIcon d={LAB_ICONS.document} size={26} />
 				</Box>
 				<Box sx={{ flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '2px' }}>
-					<Box component="span" sx={{ fontSize: 12, lineHeight: '16px', fontWeight: 800, letterSpacing: '0.06em', color: ready ? DESK.success : DESK.primary }}>
+					<Box
+						component="span"
+						sx={{
+							fontSize: 12,
+							lineHeight: '16px',
+							fontWeight: 800,
+							letterSpacing: '0.06em',
+							color: ready ? DESK.success : DESK.primary,
+						}}
+					>
 						{ready ? 'REPORT READY' : 'REPORT BEING PREPARED'}
 					</Box>
-					<Box component="h1" sx={{ m: 0, fontSize: 24, lineHeight: '32px', fontWeight: 800, overflowWrap: 'anywhere' }}>
+					<Box
+						component="h1"
+						sx={{ m: 0, fontSize: 24, lineHeight: '32px', fontWeight: 800, overflowWrap: 'anywhere' }}
+					>
 						{title}
 					</Box>
 					<Box component="span" sx={{ fontSize: 14, color: DESK.muted }}>
@@ -161,7 +187,14 @@ export default function LabReportPage() {
 				</Box>
 			</Box>
 
-			<Box sx={{ display: 'flex', flexDirection: { xs: 'column', lg: 'row' }, gap: '28px', alignItems: { xs: 'stretch', lg: 'flex-start' } }}>
+			<Box
+				sx={{
+					display: 'flex',
+					flexDirection: { xs: 'column', lg: 'row' },
+					gap: '28px',
+					alignItems: { xs: 'stretch', lg: 'flex-start' },
+				}}
+			>
 				<Box
 					component="section"
 					sx={{
@@ -179,7 +212,16 @@ export default function LabReportPage() {
 					<Box sx={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
 						<Box
 							component="span"
-							sx={{ width: 40, height: 40, borderRadius: '12px', bgcolor: DESK.infoSoft, color: DESK.info, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+							sx={{
+								width: 40,
+								height: 40,
+								borderRadius: '12px',
+								bgcolor: DESK.infoSoft,
+								color: DESK.info,
+								display: 'flex',
+								alignItems: 'center',
+								justifyContent: 'center',
+							}}
 						>
 							<DeskIcon d={LAB_ICONS.info} size={20} />
 						</Box>
@@ -188,15 +230,18 @@ export default function LabReportPage() {
 						</Box>
 					</Box>
 					<Box component="p" sx={{ m: 0, fontSize: 15, lineHeight: '23px', color: DESK.inkSoft }}>
-						Online reports are not switched on yet. When the lab has your results, Karolahealth will notify you, and the report for this order
-						will be shown on this page.
+						Online reports are not switched on yet. When the lab has your results, Karolahealth will notify
+						you, and the report for this order will be shown on this page.
 					</Box>
 					<Box component="p" sx={{ m: 0, fontSize: 15, lineHeight: '23px', color: DESK.inkSoft }}>
 						Until then, your order page shows where your sample is.
 					</Box>
 					{tests.length > 1 ? (
 						<Box sx={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-							<Box component="span" sx={{ fontSize: 12, fontWeight: 800, letterSpacing: '0.06em', color: DESK.primary }}>
+							<Box
+								component="span"
+								sx={{ fontSize: 12, fontWeight: 800, letterSpacing: '0.06em', color: DESK.primary }}
+							>
 								TESTS IN THIS ORDER
 							</Box>
 							{tests.map((name) => (
@@ -207,11 +252,19 @@ export default function LabReportPage() {
 						</Box>
 					) : null}
 					<Box sx={{ alignSelf: 'flex-start' }}>
-						<DeskButton label="View order" kind="secondary" fullWidth={false} onClick={() => navigate(orderPath)} />
+						<DeskButton
+							label="View order"
+							kind="secondary"
+							fullWidth={false}
+							onClick={() => navigate(orderPath)}
+						/>
 					</Box>
 				</Box>
 
-				<Box component="aside" sx={{ width: 360, flexShrink: 0, display: 'flex', flexDirection: 'column', gap: '10px' }}>
+				<Box
+					component="aside"
+					sx={{ width: 360, flexShrink: 0, display: 'flex', flexDirection: 'column', gap: '10px' }}
+				>
 					<Box component="h2" sx={{ m: 0, fontSize: 16, fontWeight: 800 }}>
 						Report details
 					</Box>

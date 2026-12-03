@@ -58,7 +58,9 @@ export default function DoctorProfilePage() {
 	const homePath = useHomePath()
 	const queryParams = new URLSearchParams(location.search)
 	const tabFromUrl = queryParams.get('tab')
-	const [activeTab, setActiveTab] = useState<string>(tabFromUrl === 'additional' ? 'professional' : tabFromUrl || 'personal')
+	const [activeTab, setActiveTab] = useState<string>(
+		tabFromUrl === 'additional' ? 'professional' : tabFromUrl || 'personal'
+	)
 	const [achievementsForm, setAchievementsForm] = useState<AchievementsFormMode>(null)
 	const [availabilityHospitalId, setAvailabilityHospitalId] = useState<string | undefined>(undefined)
 	const [doctor, setDoctor] = useState<DoctorProfile | null>(null)
@@ -130,7 +132,11 @@ export default function DoctorProfilePage() {
 		setDoctor((prev) => (prev ? { ...prev, availability } : prev))
 
 	const handleAdditionalDetailChange = (updated: Partial<DoctorAdditionalDetail>) =>
-		setDoctor((prev) => (prev ? { ...prev, additionalDetail: { ...prev.additionalDetail, ...updated } as DoctorAdditionalDetail } : prev))
+		setDoctor((prev) =>
+			prev
+				? { ...prev, additionalDetail: { ...prev.additionalDetail, ...updated } as DoctorAdditionalDetail }
+				: prev
+		)
 
 	const handleAdditionalDetailsSave = async () => {
 		if (!doctor?.additionalDetail) return
@@ -228,19 +234,67 @@ export default function DoctorProfilePage() {
 		{
 			title: 'YOUR PRACTICE',
 			items: [
-				{ id: 'personal', label: 'Personal details', sub: 'Name, languages, contact, email', icon: PROFILE_ICONS.user, ...tone(RAIL_TONES.teal) },
-				{ id: 'professional', label: 'Professional & documents', sub: 'Qualifications, certificates, ID', icon: PROFILE_ICONS.steth, ...tone(RAIL_TONES.lilac) },
-				{ id: 'hospitals', label: 'My hospitals & clinics', sub: `${doctor.hospitals?.length ?? 0} places · fees and consultation rules`, icon: PROFILE_ICONS.hosp, ...tone(RAIL_TONES.blue) },
-				{ id: 'availability', label: 'Availability', sub: 'Hours and date overrides for each clinic', icon: PROFILE_ICONS.cal, ...tone(RAIL_TONES.sand) },
-				{ id: 'achievements', label: 'Achievements', sub: 'Awards and memberships', icon: PROFILE_ICONS.grad, ...tone(RAIL_TONES.green) },
-				{ id: 'favourites', label: 'Favourite doctors', sub: 'Doctors you have saved', icon: PROFILE_ICONS.heart, ...tone(RAIL_TONES.lilac) },
+				{
+					id: 'personal',
+					label: 'Personal details',
+					sub: 'Name, languages, contact, email',
+					icon: PROFILE_ICONS.user,
+					...tone(RAIL_TONES.teal),
+				},
+				{
+					id: 'professional',
+					label: 'Professional & documents',
+					sub: 'Qualifications, certificates, ID',
+					icon: PROFILE_ICONS.steth,
+					...tone(RAIL_TONES.lilac),
+				},
+				{
+					id: 'hospitals',
+					label: 'My hospitals & clinics',
+					sub: `${doctor.hospitals?.length ?? 0} places · fees and consultation rules`,
+					icon: PROFILE_ICONS.hosp,
+					...tone(RAIL_TONES.blue),
+				},
+				{
+					id: 'availability',
+					label: 'Availability',
+					sub: 'Hours and date overrides for each clinic',
+					icon: PROFILE_ICONS.cal,
+					...tone(RAIL_TONES.sand),
+				},
+				{
+					id: 'achievements',
+					label: 'Achievements',
+					sub: 'Awards and memberships',
+					icon: PROFILE_ICONS.grad,
+					...tone(RAIL_TONES.green),
+				},
+				{
+					id: 'favourites',
+					label: 'Favourite doctors',
+					sub: 'Doctors you have saved',
+					icon: PROFILE_ICONS.heart,
+					...tone(RAIL_TONES.lilac),
+				},
 			],
 		},
 		{
 			title: 'APP',
 			items: [
-				{ id: 'settings', label: 'Settings', sub: 'Notifications, language, privacy', icon: PROFILE_ICONS.gear, ...tone(RAIL_TONES.blue) },
-				{ id: 'sessions', label: 'Login & security', sub: 'Logged-in devices', icon: PROFILE_ICONS.lock, ...tone(RAIL_TONES.green) },
+				{
+					id: 'settings',
+					label: 'Settings',
+					sub: 'Notifications, language, privacy',
+					icon: PROFILE_ICONS.gear,
+					...tone(RAIL_TONES.blue),
+				},
+				{
+					id: 'sessions',
+					label: 'Login & security',
+					sub: 'Logged-in devices',
+					icon: PROFILE_ICONS.lock,
+					...tone(RAIL_TONES.green),
+				},
 			],
 		},
 	]
@@ -249,7 +303,12 @@ export default function DoctorProfilePage() {
 
 	return (
 		<ProfileShell
-			identity={{ name: doctor.personal.name, avatar: doctor.personal.avatar, line: doctor.specialization, completion: completionPercent }}
+			identity={{
+				name: doctor.personal.name,
+				avatar: doctor.personal.avatar,
+				line: doctor.specialization,
+				completion: completionPercent,
+			}}
 			groups={groups}
 			activeId={activeTab}
 			onSelect={(id) => {
@@ -259,13 +318,23 @@ export default function DoctorProfilePage() {
 			onLogout={() => void handleLogout()}
 			onHome={() => navigate(homePath)}
 			crumbs={['My profile', section.title]}
-			title={inAchievementForm ? (achievementsForm === 'edit' ? 'Edit achievement' : 'Add new achievement') : section.title}
+			title={
+				inAchievementForm
+					? achievementsForm === 'edit'
+						? 'Edit achievement'
+						: 'Add new achievement'
+					: section.title
+			}
 			subtitle={
 				inAchievementForm
 					? 'Highlight your awards, certifications, research and publications to build trust with patients and peers.'
 					: section.sub
 			}
-			back={inAchievementForm ? { label: 'Back to achievements', onClick: () => setAchievementsForm(null) } : undefined}
+			back={
+				inAchievementForm
+					? { label: 'Back to achievements', onClick: () => setAchievementsForm(null) }
+					: undefined
+			}
 		>
 			<Box sx={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
 				{activeTab === 'personal' && (

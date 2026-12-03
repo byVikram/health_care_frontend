@@ -5,7 +5,10 @@
 import { nursingBooking } from './nursingBookingStore'
 import { fetchCatalogue, type NursingItem, type NursingOrder } from './nursingService'
 
-export async function restoreCartFromOrder(order: Pick<NursingOrder, 'services' | 'package'>, serviceKey: string): Promise<{ ok: boolean; missing: number }> {
+export async function restoreCartFromOrder(
+	order: Pick<NursingOrder, 'services' | 'package'>,
+	serviceKey: string
+): Promise<{ ok: boolean; missing: number }> {
 	const catalogue = await fetchCatalogue(serviceKey)
 	const items: NursingItem[] = []
 	let wanted = 1

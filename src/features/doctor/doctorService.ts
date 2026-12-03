@@ -101,17 +101,18 @@ export const getDoctors = async (params?: DoctorSearchParams, signal?: AbortSign
 	return res.data
 }
 
-
-
-export const getDoctorById = async (id: string, latitude?: number, longitude?: number, signal?: AbortSignal): Promise<DoctorDetailResponse> => {
+export const getDoctorById = async (
+	id: string,
+	latitude?: number,
+	longitude?: number,
+	signal?: AbortSignal
+): Promise<DoctorDetailResponse> => {
 	const params: Record<string, unknown> = {}
 	if (latitude !== undefined) params.latitude = latitude
 	if (longitude !== undefined) params.longitude = longitude
-	const res = await ApiService.getWithParams<DoctorDetailResponse>(
-		API_ENDPOINTS.DOCTORS.DETAIL(id),
-		params,
-		{ signal }
-	)
+	const res = await ApiService.getWithParams<DoctorDetailResponse>(API_ENDPOINTS.DOCTORS.DETAIL(id), params, {
+		signal,
+	})
 	return res.data
 }
 
@@ -315,7 +316,9 @@ export interface ProfessionalDetailsServer {
 }
 
 export const getProfessionalDetails = async (): Promise<ProfessionalDetailsServer> => {
-	const res = await ApiService.get<{ data: ProfessionalDetailsServer }>(API_ENDPOINTS.DOCTOR_PROFILE.PROFESSIONAL_DETAILS)
+	const res = await ApiService.get<{ data: ProfessionalDetailsServer }>(
+		API_ENDPOINTS.DOCTOR_PROFILE.PROFESSIONAL_DETAILS
+	)
 	return res.data?.data ?? {}
 }
 

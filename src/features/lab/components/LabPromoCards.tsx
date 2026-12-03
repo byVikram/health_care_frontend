@@ -52,8 +52,13 @@ const cardSx = {
 
 export default function LabPromoCards({ packages, tests, cart, onOpen, onToggleAll }: LabPromoCardsProps) {
 	const biggest = [...packages].sort((a, b) => (b.tests ?? 0) - (a.tests ?? 0))[0]
-	const maxOff = Math.max(0, ...packages.map((p) => (p.mrp > p.price && p.mrp > 0 ? Math.round((1 - p.price / p.mrp) * 100) : 0)))
-	const diabetes = packages.find((p) => p.tags.includes('diabetes') && p.id !== biggest?.id) ?? packages.find((p) => p.tags.includes('diabetes'))
+	const maxOff = Math.max(
+		0,
+		...packages.map((p) => (p.mrp > p.price && p.mrp > 0 ? Math.round((1 - p.price / p.mrp) * 100) : 0))
+	)
+	const diabetes =
+		packages.find((p) => p.tags.includes('diabetes') && p.id !== biggest?.id) ??
+		packages.find((p) => p.tags.includes('diabetes'))
 	const vitD = tests.find((t) => /vitamin\s*d/i.test(t.name))
 	const b12 = tests.find((t) => /b[\s-]?12/i.test(t.name))
 	const pair = vitD && b12 ? [vitD, b12] : null
@@ -66,10 +71,26 @@ export default function LabPromoCards({ packages, tests, cart, onOpen, onToggleA
 				component="button"
 				type="button"
 				onClick={() => onOpen(biggest)}
-				sx={{ ...cardSx, position: 'relative', overflow: 'hidden', background: `linear-gradient(135deg, ${DESK.hero} 0%, #1E5459 100%)`, color: '#FFFFFF' }}
+				sx={{
+					...cardSx,
+					position: 'relative',
+					overflow: 'hidden',
+					background: `linear-gradient(135deg, ${DESK.hero} 0%, #1E5459 100%)`,
+					color: '#FFFFFF',
+				}}
 			>
 				{maxOff > 0 ? (
-					<Box component="span" sx={{ alignSelf: 'flex-start', p: '3px 8px', borderRadius: '6px', bgcolor: DESK.discountBadge, fontSize: 11, fontWeight: 800 }}>
+					<Box
+						component="span"
+						sx={{
+							alignSelf: 'flex-start',
+							p: '3px 8px',
+							borderRadius: '6px',
+							bgcolor: DESK.discountBadge,
+							fontSize: 11,
+							fontWeight: 800,
+						}}
+					>
 						UP TO {maxOff}% OFF
 					</Box>
 				) : null}
@@ -86,8 +107,17 @@ export default function LabPromoCards({ packages, tests, cart, onOpen, onToggleA
 			</Box>
 		) : null,
 		diabetes ? (
-			<Box key="diabetes" component="button" type="button" onClick={() => onOpen(diabetes)} sx={{ ...cardSx, bgcolor: DESK.lilacSoft, color: DESK.ink }}>
-				<Box component="span" sx={{ fontSize: 11, fontWeight: 800, letterSpacing: '0.06em', color: DESK.lilac }}>
+			<Box
+				key="diabetes"
+				component="button"
+				type="button"
+				onClick={() => onOpen(diabetes)}
+				sx={{ ...cardSx, bgcolor: DESK.lilacSoft, color: DESK.ink }}
+			>
+				<Box
+					component="span"
+					sx={{ fontSize: 11, fontWeight: 800, letterSpacing: '0.06em', color: DESK.lilac }}
+				>
 					DIABETES CARE
 				</Box>
 				<Box component="b" sx={{ fontSize: 17, lineHeight: '23px' }}>
@@ -102,7 +132,13 @@ export default function LabPromoCards({ packages, tests, cart, onOpen, onToggleA
 			</Box>
 		) : null,
 		pair ? (
-			<Box key="vitamins" component="button" type="button" onClick={() => onToggleAll(pair)} sx={{ ...cardSx, bgcolor: '#FDE8DC', color: DESK.ink }}>
+			<Box
+				key="vitamins"
+				component="button"
+				type="button"
+				onClick={() => onToggleAll(pair)}
+				sx={{ ...cardSx, bgcolor: '#FDE8DC', color: DESK.ink }}
+			>
 				<Box component="span" sx={{ fontSize: 11, fontWeight: 800, letterSpacing: '0.06em', color: DESK.sand }}>
 					VITAMIN CHECK
 				</Box>

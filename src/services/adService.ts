@@ -36,7 +36,10 @@ export const getActiveAds = async (
 	if (category) {
 		params.category = category
 	}
-	const res = await ApiService.getWithParams<{ success: boolean; data: AdPlacementConfig[] }>('/api/ads/active', params)
+	const res = await ApiService.getWithParams<{ success: boolean; data: AdPlacementConfig[] }>(
+		'/api/ads/active',
+		params
+	)
 	return res.data
 }
 

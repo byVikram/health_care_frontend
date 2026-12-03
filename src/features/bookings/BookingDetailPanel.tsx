@@ -1,7 +1,7 @@
 // src/features/bookings/BookingDetailPanel.tsx
 //
 // The sticky panel on the right of My bookings: the chosen booking's photo / tile, kind, title, subtitle and status, a grey box of facts
-// (When, Where / Delivery, For, Booking ID), a note (the server's preparation hint or why it was cancelled), the buttons and the
+// (For, When, Where / Delivery, Booking ID), a note (the server's preparation hint or why it was cancelled), the buttons and the
 // booking's id. A booking with no web page (home care) has no buttons, only a line saying it is managed in the app.
 import { Box } from '@mui/material'
 import AvatarTile from '../../components/common/Avatar/AvatarTile'
@@ -11,24 +11,24 @@ import StatusPill from '../../components/common/StatusPill/StatusPill'
 import { buildS3Url } from '../../utils/s3'
 import { DESK } from '../../styles/deskTokens'
 import type { BookingItem } from './bookingsTypes'
-import { categoryLook, noteColours, patientLabel, statusTone, whenLabel } from './bookingListUtils'
+import { categoryLook, forValue, noteColours, statusTone, whenLabel } from './bookingListUtils'
 import type { PanelAction } from './useBookingActions'
 
 interface BookingDetailPanelProps {
 	item: BookingItem
+	/** The people of the account: names the account holder in the "For" row. */
+	people?: { name: string; relationship: string }[]
 	actions: PanelAction[]
 	/** A small "View details" link under the buttons (an open appointment whose first button is Get directions). */
 	onViewDetails: (() => void) | null
 }
 
-export default function BookingDetailPanel({ item, actions, onViewDetails }: BookingDetailPanelProps) {
+export default function BookingDetailPanel({ item, people, actions, onViewDetails }: BookingDetailPanelProps) {
 	const look = categoryLook(item.category)
-	const facts: Fact[] = []
+	const facts: Fact[] = [{ label: 'For', value: forValue(item, people) }]
 	const when = whenLabel(item)
 	if (when) facts.push({ label: 'When', value: when })
 	if (item.where) facts.push({ label: item.category === 'pharmacy' ? 'Delivery' : 'Where', value: item.where })
-	const forWhom = patientLabel(item)
-	if (forWhom) facts.push({ label: 'For', value: forWhom.replace(/^For /, '') })
 	if (item.ref) facts.push({ label: 'Booking ID', value: item.ref })
 	const note = noteColours(item.category)
 

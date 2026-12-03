@@ -27,20 +27,27 @@ interface IssueFlagSelectorProps {
 	onToggleFlag: (flag: string) => void
 }
 
-export default function IssueFlagSelector({
-	selectedFlags,
-	onToggleFlag,
-}: IssueFlagSelectorProps) {
+export default function IssueFlagSelector({ selectedFlags, onToggleFlag }: IssueFlagSelectorProps) {
 	return (
 		<Box>
 			<Stack direction="row" spacing={0.75} alignItems="center" sx={{ mb: 0.5 }}>
 				<FlagIcon sx={{ fontSize: 15, color: '#d97706' }} />
-				<Typography variant="caption" fontWeight={800} color="#0f172a" sx={{ textTransform: 'uppercase', letterSpacing: '0.04em', fontSize: '11.5px' }}>
+				<Typography
+					variant="caption"
+					fontWeight={800}
+					color="#0f172a"
+					sx={{ textTransform: 'uppercase', letterSpacing: '0.04em', fontSize: '11.5px' }}
+				>
 					Document Issue Flags
 				</Typography>
 			</Stack>
 
-			<Typography variant="caption" color="#64748b" display="block" sx={{ mb: 1, fontSize: '11px', fontStyle: 'italic', lineHeight: 1.35 }}>
+			<Typography
+				variant="caption"
+				color="#64748b"
+				display="block"
+				sx={{ mb: 1, fontSize: '11px', fontStyle: 'italic', lineHeight: 1.35 }}
+			>
 				Click tags to flag issues for applicant re-upload or rejection:
 			</Typography>
 

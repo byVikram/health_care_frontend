@@ -138,7 +138,16 @@ export default function AdminAppointmentsPage() {
 			label: 'Patient & Doctor',
 			render: (_: unknown, row: AdminAppointmentItem) => (
 				<Stack direction="row" spacing={1.5} alignItems="center">
-					<Avatar sx={{ bgcolor: 'rgba(13,148,136,0.12)', color: '#0d9488', width: 34, height: 34, fontSize: 12, fontWeight: 800 }}>
+					<Avatar
+						sx={{
+							bgcolor: 'rgba(13,148,136,0.12)',
+							color: '#0d9488',
+							width: 34,
+							height: 34,
+							fontSize: 12,
+							fontWeight: 800,
+						}}
+					>
 						{(row.patient_name || 'P').substring(0, 1).toUpperCase()}
 					</Avatar>
 					<Box sx={{ minWidth: 0 }}>
@@ -165,10 +174,7 @@ export default function AdminAppointmentsPage() {
 			field: 'status',
 			label: 'Status',
 			render: (_: unknown, row: AdminAppointmentItem) => (
-				<StatusBadge
-					status={row.status || 'scheduled'}
-					label={(row.status || 'SCHEDULED').toUpperCase()}
-				/>
+				<StatusBadge status={row.status || 'scheduled'} label={(row.status || 'SCHEDULED').toUpperCase()} />
 			),
 		},
 		{
@@ -307,7 +313,10 @@ export default function AdminAppointmentsPage() {
 					pageSize={pageSize}
 					totalRows={totalRows}
 					onPageChange={(newPage) => setPage(newPage)}
-					onPageSizeChange={(newSize) => { setPageSize(newSize); setPage(1) }}
+					onPageSizeChange={(newSize) => {
+						setPageSize(newSize)
+						setPage(1)
+					}}
 				/>
 			)}
 
@@ -332,11 +341,18 @@ export default function AdminAppointmentsPage() {
 			/>
 
 			{/* Cancel Dialog */}
-			<Dialog open={cancelConfirmOpen} onClose={handleCloseCancelConfirm} maxWidth="xs" fullWidth PaperProps={{ sx: { borderRadius: 2 } }}>
+			<Dialog
+				open={cancelConfirmOpen}
+				onClose={handleCloseCancelConfirm}
+				maxWidth="xs"
+				fullWidth
+				PaperProps={{ sx: { borderRadius: 2 } }}
+			>
 				<DialogTitle sx={{ fontWeight: 800, color: '#0f172a' }}>Cancel Appointment?</DialogTitle>
 				<DialogContent>
 					<DialogContentText color="text.secondary">
-						Are you sure you want to cancel appointment {apptPendingCancel?.id}? This action will update status to cancelled.
+						Are you sure you want to cancel appointment {apptPendingCancel?.id}? This action will update
+						status to cancelled.
 					</DialogContentText>
 				</DialogContent>
 				<DialogActions sx={{ p: 3, pt: 1, gap: 1 }}>

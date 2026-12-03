@@ -63,11 +63,7 @@ export default function AdminArticleCreatePage() {
 				}
 			/>
 
-			<ArticleForm
-				onSubmit={handleSubmit}
-				onCancel={handleBack}
-				submitting={submitting}
-			/>
+			<ArticleForm onSubmit={handleSubmit} onCancel={handleBack} submitting={submitting} />
 		</Box>
 	)
 }

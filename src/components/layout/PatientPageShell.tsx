@@ -26,7 +26,17 @@ export default function PatientPageShell({ children, maxWidth = 1240, hero }: Pa
 		<Box sx={{ bgcolor: DESK.page, color: DESK.ink, minHeight: 'calc(100vh - 64px)' }}>
 			{hero}
 			<Box sx={{ px: '24px' }}>
-				<Box sx={{ maxWidth, mx: 'auto', pt: '22px', pb: '48px', display: 'flex', flexDirection: 'column', gap: '18px' }}>
+				<Box
+					sx={{
+						maxWidth,
+						mx: 'auto',
+						pt: '22px',
+						pb: '48px',
+						display: 'flex',
+						flexDirection: 'column',
+						gap: '18px',
+					}}
+				>
 					{children}
 				</Box>
 			</Box>

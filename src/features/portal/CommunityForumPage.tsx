@@ -76,7 +76,12 @@ export default function CommunityForumPage() {
 			setLoading(true)
 			setFailed(false)
 			try {
-				const res = await listCommunityGroups(undefined, { category: cat === ALL ? undefined : cat, search: needle, limit: PER_PAGE, page })
+				const res = await listCommunityGroups(undefined, {
+					category: cat === ALL ? undefined : cat,
+					search: needle,
+					limit: PER_PAGE,
+					page,
+				})
 				if (!active) return
 				const lastPage = Math.max(1, res.meta.pages)
 				// A link to a page that no longer exists falls back to the last real page.
@@ -99,7 +104,11 @@ export default function CommunityForumPage() {
 	}, [cat, needle, page, setPage])
 
 	const setJoined = (id: string, joined: boolean) => {
-		const bump = (g: CommunityGroup): CommunityGroup => ({ ...g, is_joined: joined, member_count: Math.max(0, (g.member_count ?? 0) + (joined ? 1 : -1)) })
+		const bump = (g: CommunityGroup): CommunityGroup => ({
+			...g,
+			is_joined: joined,
+			member_count: Math.max(0, (g.member_count ?? 0) + (joined ? 1 : -1)),
+		})
 		setGroups((prev) => prev.map((g) => (g.id === id ? bump(g) : g)))
 		setMine((prev) => {
 			if (!joined) return prev.filter((g) => g.id !== id)
@@ -112,32 +121,95 @@ export default function CommunityForumPage() {
 		<ReadsPage>
 			{login.modal}
 			<ReadsSubNav active="communities" />
-			<Hero eyebrow="COMMUNITIES" title="Talk to people who get it" subtitle="Support groups for conditions and caregiving, moderated by verified doctors." crumbs={[{ label: 'Communities' }]}>
-				<SearchPill value={q} onChange={setQ} placeholder="Search by condition or topic" label="Search communities" />
+			<Hero
+				eyebrow="COMMUNITIES"
+				title="Talk to people who get it"
+				subtitle="Support groups for conditions and caregiving, moderated by verified doctors."
+				crumbs={[{ label: 'Communities' }]}
+			>
+				<SearchPill
+					value={q}
+					onChange={setQ}
+					placeholder="Search by condition or topic"
+					label="Search communities"
+				/>
 			</Hero>
 
-			<Column sx={{ pt: '28px', pb: '64px', display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) 360px', gap: '28px', alignItems: 'start' }}>
+			<Column
+				sx={{
+					pt: '28px',
+					pb: '64px',
+					display: 'grid',
+					gridTemplateColumns: 'minmax(0, 1fr) 360px',
+					gap: '28px',
+					alignItems: 'start',
+				}}
+			>
 				<Box sx={{ display: 'flex', flexDirection: 'column', gap: '28px', minWidth: 0 }}>
 					{loading ? null : failed ? (
-						<EmptyBox title="We couldn’t load the communities" text="Check your connection and try again." />
+						<EmptyBox
+							title="We couldn’t load the communities"
+							text="Check your connection and try again."
+						/>
 					) : (
 						<>
 							{mine.length > 0 && (
 								<Box component="section" sx={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-									<Box sx={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between' }}>
-										<Box component="h2" sx={{ m: 0, fontSize: 22, fontWeight: 800 }}>Your communities</Box>
+									<Box
+										sx={{
+											display: 'flex',
+											alignItems: 'baseline',
+											justifyContent: 'space-between',
+										}}
+									>
+										<Box component="h2" sx={{ m: 0, fontSize: 22, fontWeight: 800 }}>
+											Your communities
+										</Box>
 									</Box>
-									<Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: '14px' }}>
+									<Box
+										sx={{
+											display: 'grid',
+											gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
+											gap: '14px',
+										}}
+									>
 										{mine.map((g) => {
 											const [bg, ink] = TONES[topicStyle(g.category || g.name).tone]
 											const { icon } = topicStyle(g.category || g.name)
 											return (
-												<Box key={g.id} sx={{ p: '18px', borderRadius: '18px', bgcolor: bg, color: DESK.ink, display: 'flex', flexDirection: 'column', gap: '10px', ...hoverCardSx }}>
-													<Box sx={{ width: 44, height: 44, borderRadius: '12px', bgcolor: '#fff', color: ink, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+												<Box
+													key={g.id}
+													sx={{
+														p: '18px',
+														borderRadius: '18px',
+														bgcolor: bg,
+														color: DESK.ink,
+														display: 'flex',
+														flexDirection: 'column',
+														gap: '10px',
+														...hoverCardSx,
+													}}
+												>
+													<Box
+														sx={{
+															width: 44,
+															height: 44,
+															borderRadius: '12px',
+															bgcolor: '#fff',
+															color: ink,
+															display: 'flex',
+															alignItems: 'center',
+															justifyContent: 'center',
+														}}
+													>
 														<Svg name={icon} size={22} />
 													</Box>
-													<Box component="b" sx={{ fontSize: 16, lineHeight: '22px' }}>{g.name}</Box>
-													<Box sx={{ fontSize: 13, fontWeight: 700, color: ink }}>{members(g.member_count)}</Box>
+													<Box component="b" sx={{ fontSize: 16, lineHeight: '22px' }}>
+														{g.name}
+													</Box>
+													<Box sx={{ fontSize: 13, fontWeight: 700, color: ink }}>
+														{members(g.member_count)}
+													</Box>
 												</Box>
 											)
 										})}
@@ -146,61 +218,192 @@ export default function CommunityForumPage() {
 							)}
 
 							<Box component="section" sx={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-								<Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px', flexWrap: 'wrap' }}>
-									<Box component="h2" sx={{ m: 0, fontSize: 22, fontWeight: 800 }}>Discover communities</Box>
-									<Box role="group" aria-label="Category" sx={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+								<Box
+									sx={{
+										display: 'flex',
+										alignItems: 'center',
+										justifyContent: 'space-between',
+										gap: '16px',
+										flexWrap: 'wrap',
+									}}
+								>
+									<Box component="h2" sx={{ m: 0, fontSize: 22, fontWeight: 800 }}>
+										Discover communities
+									</Box>
+									<Box
+										role="group"
+										aria-label="Category"
+										sx={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}
+									>
 										{[ALL, ...categories].map((c) => (
-											<Chip key={c} label={c} on={c === cat} onClick={() => { setCat(c); setPage(1) }} />
+											<Chip
+												key={c}
+												label={c}
+												on={c === cat}
+												onClick={() => {
+													setCat(c)
+													setPage(1)
+												}}
+											/>
 										))}
 									</Box>
 								</Box>
-								<Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '14px' }}>
+								<Box
+									sx={{
+										display: 'grid',
+										gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+										gap: '14px',
+									}}
+								>
 									{list.map((g) => {
 										const { tone, icon } = topicStyle(g.category || g.name)
 										const [bg, ink] = TONES[tone]
 										return (
-											<Box key={g.id} sx={{ ...cardSx, ...hoverCardSx, p: '20px', borderRadius: '18px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+											<Box
+												key={g.id}
+												sx={{
+													...cardSx,
+													...hoverCardSx,
+													p: '20px',
+													borderRadius: '18px',
+													display: 'flex',
+													flexDirection: 'column',
+													gap: '12px',
+												}}
+											>
 												<Box sx={{ display: 'flex', alignItems: 'flex-start', gap: '14px' }}>
-													<Box sx={{ flexShrink: 0, width: 52, height: 52, borderRadius: '14px', bgcolor: bg, color: ink, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+													<Box
+														sx={{
+															flexShrink: 0,
+															width: 52,
+															height: 52,
+															borderRadius: '14px',
+															bgcolor: bg,
+															color: ink,
+															display: 'flex',
+															alignItems: 'center',
+															justifyContent: 'center',
+														}}
+													>
 														<Svg name={icon} size={26} />
 													</Box>
-													<Box sx={{ flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '3px' }}>
-														<Box component="b" sx={{ fontSize: 17, lineHeight: '23px' }}>{g.name}</Box>
-														{g.description && <Box sx={{ fontSize: 14, lineHeight: '20px', color: DESK.muted }}>{g.description}</Box>}
+													<Box
+														sx={{
+															flexGrow: 1,
+															minWidth: 0,
+															display: 'flex',
+															flexDirection: 'column',
+															gap: '3px',
+														}}
+													>
+														<Box component="b" sx={{ fontSize: 17, lineHeight: '23px' }}>
+															{g.name}
+														</Box>
+														{g.description && (
+															<Box
+																sx={{
+																	fontSize: 14,
+																	lineHeight: '20px',
+																	color: DESK.muted,
+																}}
+															>
+																{g.description}
+															</Box>
+														)}
 													</Box>
 												</Box>
 												<Box sx={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-													<Box sx={{ flexGrow: 1, display: 'flex', alignItems: 'center', gap: '6px', fontSize: 13, color: DESK.muted }}>
-														<Box sx={{ display: 'flex', color: DESK.success }}><Svg name="check" size={15} /></Box>
+													<Box
+														sx={{
+															flexGrow: 1,
+															display: 'flex',
+															alignItems: 'center',
+															gap: '6px',
+															fontSize: 13,
+															color: DESK.muted,
+														}}
+													>
+														<Box sx={{ display: 'flex', color: DESK.success }}>
+															<Svg name="check" size={15} />
+														</Box>
 														Doctor moderated · {members(g.member_count)}
 													</Box>
-													<DeskButton label={g.is_joined ? 'Joined' : 'Join'} kind={g.is_joined ? 'secondary' : 'primary'} size="md" fullWidth={false} disabled={joinBusy} onClick={() => void toggleJoin(g.id, !!g.is_joined, (j) => setJoined(g.id, j))} />
+													<DeskButton
+														label={g.is_joined ? 'Joined' : 'Join'}
+														kind={g.is_joined ? 'secondary' : 'primary'}
+														size="md"
+														fullWidth={false}
+														disabled={joinBusy}
+														onClick={() =>
+															void toggleJoin(g.id, !!g.is_joined, (j) =>
+																setJoined(g.id, j)
+															)
+														}
+													/>
 												</Box>
 											</Box>
 										)
 									})}
 								</Box>
-								{list.length === 0 && <EmptyBox title={needle ? `No communities match “${needle}”` : 'No communities yet'} text="Try a condition like diabetes or BP." />}
-									<Pager page={page} pages={pages} onChange={setPage} />
+								{list.length === 0 && (
+									<EmptyBox
+										title={needle ? `No communities match “${needle}”` : 'No communities yet'}
+										text="Try a condition like diabetes or BP."
+									/>
+								)}
+								<Pager page={page} pages={pages} onChange={setPage} />
 							</Box>
 						</>
 					)}
 				</Box>
 
-				<Box component="aside" sx={{ position: 'sticky', top: 88, display: 'flex', flexDirection: 'column', gap: '16px' }}>
+				<Box
+					component="aside"
+					sx={{ position: 'sticky', top: 88, display: 'flex', flexDirection: 'column', gap: '16px' }}
+				>
 					<SideCard title="How communities work">
-						<Box component="ul" sx={{ m: 0, pl: '18px', display: 'flex', flexDirection: 'column', gap: '8px', fontSize: 14, lineHeight: '20px', color: DESK.inkSoft }}>
+						<Box
+							component="ul"
+							sx={{
+								m: 0,
+								pl: '18px',
+								display: 'flex',
+								flexDirection: 'column',
+								gap: '8px',
+								fontSize: 14,
+								lineHeight: '20px',
+								color: DESK.inkSoft,
+							}}
+						>
 							<li>Posts are visible to members only.</li>
 							<li>A verified doctor moderates every group and answers questions.</li>
 							<li>Advice here doesn’t replace a consultation.</li>
 						</Box>
 					</SideCard>
-					<Box component={RouterLink} to={ROUTES.PUBLIC.HEALTH_QUESTIONS} sx={{ ...cardSx, ...hoverCardSx, p: '20px 22px', color: DESK.ink, textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '12px', ...focusSx }}>
+					<Box
+						component={RouterLink}
+						to={ROUTES.PUBLIC.HEALTH_QUESTIONS}
+						sx={{
+							...cardSx,
+							...hoverCardSx,
+							p: '20px 22px',
+							color: DESK.ink,
+							textDecoration: 'none',
+							display: 'flex',
+							alignItems: 'center',
+							gap: '12px',
+							...focusSx,
+						}}
+					>
 						<Box sx={{ flexGrow: 1, display: 'flex', flexDirection: 'column' }}>
-							<Box component="b" sx={{ fontSize: 15 }}>Need a private answer?</Box>
+							<Box component="b" sx={{ fontSize: 15 }}>
+								Need a private answer?
+							</Box>
 							<Box sx={{ fontSize: 13, color: DESK.muted }}>Ask a doctor, free</Box>
 						</Box>
-						<Box sx={{ display: 'flex', color: DESK.primary }}><Svg name="chevron" size={18} /></Box>
+						<Box sx={{ display: 'flex', color: DESK.primary }}>
+							<Svg name="chevron" size={18} />
+						</Box>
 					</Box>
 				</Box>
 			</Column>

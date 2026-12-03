@@ -28,10 +28,12 @@ export const BLOOD_GROUP_OPTIONS = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 
 	value: v,
 	label: v,
 }))
-export const ALLERGY_OPTIONS = ['Penicillin', 'Sulfa drugs', 'Peanuts', 'Dust', 'Latex', 'Shellfish', 'Pollen'].map((v) => ({
-	value: v,
-	label: v,
-}))
+export const ALLERGY_OPTIONS = ['Penicillin', 'Sulfa drugs', 'Peanuts', 'Dust', 'Latex', 'Shellfish', 'Pollen'].map(
+	(v) => ({
+		value: v,
+		label: v,
+	})
+)
 export const CONDITION_OPTIONS = [
 	'Diabetes',
 	'High BP',
@@ -50,7 +52,11 @@ export const withCurrent = (options: { value: string; label: string }[], current
 
 export const relationLabel = (value?: string | null) => {
 	const key = (value || '').toUpperCase()
-	return FAMILY_RELATION_OPTIONS.find((o) => o.value === key)?.label ?? LEGACY_RELATION_LABELS[key] ?? (value || 'Family')
+	return (
+		FAMILY_RELATION_OPTIONS.find((o) => o.value === key)?.label ??
+		LEGACY_RELATION_LABELS[key] ??
+		(value || 'Family')
+	)
 }
 
 export const numberOrUndefined = (value: string) => {
@@ -82,7 +88,8 @@ export const validateBasics = (v: BasicValues): BasicErrors => {
 }
 
 export const toApiDate = (displayDate: string) => dayjs(displayDate, DATE_FORMAT).format(API_DATE_FORMAT)
-export const fromApiDate = (apiDate?: string | null) => (apiDate ? dayjs(apiDate, API_DATE_FORMAT).format(DATE_FORMAT) : '')
+export const fromApiDate = (apiDate?: string | null) =>
+	apiDate ? dayjs(apiDate, API_DATE_FORMAT).format(DATE_FORMAT) : ''
 
 export const messageOf = (error: unknown, fallback: string) =>
 	(error as { response?: { data?: { message?: string } } })?.response?.data?.message || fallback

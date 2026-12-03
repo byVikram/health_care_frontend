@@ -74,14 +74,14 @@ export default function ChatInput({ onSend, disabled }: ChatInputProps) {
 						width: 46,
 						height: 46,
 						borderRadius: '50%',
-						bgcolor: (text.trim() && !disabled) ? 'primary.main' : '#e0e7ef', // Lighter grey/blue when inactive
-						color: (text.trim() && !disabled) ? 'primary.contrastText' : 'text.secondary',
-						boxShadow: (text.trim() && !disabled) ? '0 4px 10px rgba(43, 111, 113, 0.2)' : 'none',
+						bgcolor: text.trim() && !disabled ? 'primary.main' : '#e0e7ef', // Lighter grey/blue when inactive
+						color: text.trim() && !disabled ? 'primary.contrastText' : 'text.secondary',
+						boxShadow: text.trim() && !disabled ? '0 4px 10px rgba(43, 111, 113, 0.2)' : 'none',
 						transition: 'all 0.2s ease',
 						flexShrink: 0,
 						'&:hover': {
-							bgcolor: (text.trim() && !disabled) ? 'primary.dark' : '#e0e7ef',
-							transform: (text.trim() && !disabled) ? 'scale(1.05)' : 'none',
+							bgcolor: text.trim() && !disabled ? 'primary.dark' : '#e0e7ef',
+							transform: text.trim() && !disabled ? 'scale(1.05)' : 'none',
 						},
 						'&:active': {
 							transform: 'scale(0.95)',

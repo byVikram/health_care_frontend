@@ -77,7 +77,11 @@ export function EmergencyContactCard({ data, onChange }: BodyBloodCardsProps) {
 	const [form, setForm] = useState<ContactForm | null>(null)
 
 	const start = (index: number | null) =>
-		setForm({ index, draft: index === null ? { name: '', relation: '', phone: '', is_primary: false } : contacts[index], tried: false })
+		setForm({
+			index,
+			draft: index === null ? { name: '', relation: '', phone: '', is_primary: false } : contacts[index],
+			tried: false,
+		})
 
 	const problems = (c: EmergencyContact) => ({
 		name: c.name.trim() ? '' : 'Enter the contact name',
@@ -91,7 +95,12 @@ export function EmergencyContactCard({ data, onChange }: BodyBloodCardsProps) {
 			setForm({ ...form, tried: true })
 			return
 		}
-		const item = { ...form.draft, name: form.draft.name.trim(), relation: form.draft.relation.trim(), phone: form.draft.phone.trim() }
+		const item = {
+			...form.draft,
+			name: form.draft.name.trim(),
+			relation: form.draft.relation.trim(),
+			phone: form.draft.phone.trim(),
+		}
 		const list = [...contacts]
 		if (form.index === null) list.push({ ...item, is_primary: list.length === 0 })
 		else list[form.index] = item
@@ -112,14 +121,32 @@ export function EmergencyContactCard({ data, onChange }: BodyBloodCardsProps) {
 	return (
 		<FormSection
 			title="Emergency contacts"
-			action={<DeskButton label="Add" kind="secondary" size="md" icon={PROFILE_ICONS.plus} fullWidth={false} onClick={() => start(null)} />}
+			action={
+				<DeskButton
+					label="Add"
+					kind="secondary"
+					size="md"
+					icon={PROFILE_ICONS.plus}
+					fullWidth={false}
+					onClick={() => start(null)}
+				/>
+			}
 		>
-			{contacts.length === 0 && !form ? <Box sx={{ fontSize: 13, color: DESK.muted }}>No contacts added yet.</Box> : null}
+			{contacts.length === 0 && !form ? (
+				<Box sx={{ fontSize: 13, color: DESK.muted }}>No contacts added yet.</Box>
+			) : null}
 
 			{contacts.map((c, i) => (
 				<Box
 					key={`${c.name}-${i}`}
-					sx={{ display: 'flex', alignItems: 'center', gap: '12px', p: '12px 14px', border: `1px solid ${DESK.line}`, borderRadius: '12px' }}
+					sx={{
+						display: 'flex',
+						alignItems: 'center',
+						gap: '12px',
+						p: '12px 14px',
+						border: `1px solid ${DESK.line}`,
+						borderRadius: '12px',
+					}}
 				>
 					<Box sx={{ flexGrow: 1, minWidth: 0 }}>
 						<Box sx={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
@@ -133,12 +160,26 @@ export function EmergencyContactCard({ data, onChange }: BodyBloodCardsProps) {
 						</Box>
 					</Box>
 					<IconAction icon={PROFILE_ICONS.edit} label={`Edit ${c.name}`} onClick={() => start(i)} />
-					<IconAction icon={PROFILE_ICONS.trash} label={`Remove ${c.name}`} danger onClick={() => remove(i)} />
+					<IconAction
+						icon={PROFILE_ICONS.trash}
+						label={`Remove ${c.name}`}
+						danger
+						onClick={() => remove(i)}
+					/>
 				</Box>
 			))}
 
 			{form ? (
-				<Box sx={{ display: 'flex', flexDirection: 'column', gap: '14px', p: '14px', border: `1px dashed ${DESK.line}`, borderRadius: '12px' }}>
+				<Box
+					sx={{
+						display: 'flex',
+						flexDirection: 'column',
+						gap: '14px',
+						p: '14px',
+						border: `1px dashed ${DESK.line}`,
+						borderRadius: '12px',
+					}}
+				>
 					<FieldGrid>
 						<FieldCell>
 							<AppInput
@@ -157,7 +198,9 @@ export function EmergencyContactCard({ data, onChange }: BodyBloodCardsProps) {
 								value={form.draft.relation}
 								placeholder="e.g. Brother"
 								slotProps={{ htmlInput: { maxLength: 50 } }}
-								onChange={(e) => setForm({ ...form, draft: { ...form.draft, relation: e.target.value } })}
+								onChange={(e) =>
+									setForm({ ...form, draft: { ...form.draft, relation: e.target.value } })
+								}
 							/>
 						</FieldCell>
 						<FieldCell>
@@ -174,8 +217,20 @@ export function EmergencyContactCard({ data, onChange }: BodyBloodCardsProps) {
 						</FieldCell>
 					</FieldGrid>
 					<Box sx={{ display: 'flex', gap: '8px' }}>
-						<DeskButton label={form.index === null ? 'Add' : 'Save'} kind="primary" size="md" fullWidth={false} onClick={submit} />
-						<DeskButton label="Cancel" kind="secondary" size="md" fullWidth={false} onClick={() => setForm(null)} />
+						<DeskButton
+							label={form.index === null ? 'Add' : 'Save'}
+							kind="primary"
+							size="md"
+							fullWidth={false}
+							onClick={submit}
+						/>
+						<DeskButton
+							label="Cancel"
+							kind="secondary"
+							size="md"
+							fullWidth={false}
+							onClick={() => setForm(null)}
+						/>
 					</Box>
 				</Box>
 			) : null}

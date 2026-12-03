@@ -62,9 +62,12 @@ export const setAppointmentCheckIn = async (
 	appointmentId: string,
 	checkedIn: boolean
 ): Promise<AppointmentStatusUpdateResponse> => {
-	const res = await ApiService.post<AppointmentStatusUpdateResponse>(API_ENDPOINTS.APPOINTMENTS.CHECK_IN(appointmentId), {
-		checked_in: checkedIn,
-	})
+	const res = await ApiService.post<AppointmentStatusUpdateResponse>(
+		API_ENDPOINTS.APPOINTMENTS.CHECK_IN(appointmentId),
+		{
+			checked_in: checkedIn,
+		}
+	)
 	return res.data
 }
 

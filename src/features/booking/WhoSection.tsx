@@ -38,7 +38,19 @@ export default function WhoSection({ title, sub, patients, loading, selectedKey,
 
 	return (
 		<CartSection step={1} title={title} sub={sub}>
-			<Box role="radiogroup" aria-label={title} sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(2, minmax(0, 1fr))', sm: 'repeat(3, minmax(0, 1fr))', md: 'repeat(5, minmax(0, 1fr))' }, gap: '12px' }}>
+			<Box
+				role="radiogroup"
+				aria-label={title}
+				sx={{
+					display: 'grid',
+					gridTemplateColumns: {
+						xs: 'repeat(2, minmax(0, 1fr))',
+						sm: 'repeat(3, minmax(0, 1fr))',
+						md: 'repeat(5, minmax(0, 1fr))',
+					},
+					gap: '12px',
+				}}
+			>
 				{patients.map((p, index) => {
 					const on = bookingPatientKey(p) === selectedKey
 					const tint = TINTS[index % TINTS.length]
@@ -62,11 +74,33 @@ export default function WhoSection({ title, sub, patients, loading, selectedKey,
 								textAlign: 'center',
 							}}
 						>
-							<Avatar src={p.avatar} alt="" sx={{ width: 48, height: 48, bgcolor: tint.bg, color: tint.ink, fontSize: 16, fontWeight: 800 }}>
+							<Avatar
+								src={p.avatar}
+								alt=""
+								sx={{
+									width: 48,
+									height: 48,
+									bgcolor: tint.bg,
+									color: tint.ink,
+									fontSize: 16,
+									fontWeight: 800,
+								}}
+							>
 								{initials(p.name)}
 							</Avatar>
-							<Box component="span" sx={{ display: 'flex', flexDirection: 'column', minWidth: 0, maxWidth: '100%' }}>
-								<Box component="b" sx={{ fontSize: 14, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+							<Box
+								component="span"
+								sx={{ display: 'flex', flexDirection: 'column', minWidth: 0, maxWidth: '100%' }}
+							>
+								<Box
+									component="b"
+									sx={{
+										fontSize: 14,
+										overflow: 'hidden',
+										textOverflow: 'ellipsis',
+										whiteSpace: 'nowrap',
+									}}
+								>
 									{p.name}
 								</Box>
 								<Box component="span" sx={{ fontSize: 12, color: DESK.muted }}>

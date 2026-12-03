@@ -64,7 +64,15 @@ const relativeTime = (iso: string) => {
 
 function SectionCaption({ children }: { children: string }) {
 	return (
-		<Box sx={{ fontSize: 11, fontWeight: 800, letterSpacing: '0.06em', color: DESK.muted, textTransform: 'uppercase' }}>
+		<Box
+			sx={{
+				fontSize: 11,
+				fontWeight: 800,
+				letterSpacing: '0.06em',
+				color: DESK.muted,
+				textTransform: 'uppercase',
+			}}
+		>
 			{children}
 		</Box>
 	)
@@ -179,7 +187,10 @@ export default function SessionsTab() {
 						flexShrink: 0,
 					}}
 				>
-					<DeskIcon d={session.device_type === 'mobile' || isMobile ? PROFILE_ICONS.mobile : PROFILE_ICONS.device} size={20} />
+					<DeskIcon
+						d={session.device_type === 'mobile' || isMobile ? PROFILE_ICONS.mobile : PROFILE_ICONS.device}
+						size={20}
+					/>
 				</Box>
 				<Box sx={{ flexGrow: 1, minWidth: 0 }}>
 					<Box sx={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
@@ -193,13 +204,21 @@ export default function SessionsTab() {
 							{session.ip_address}
 						</Box>
 						{' · Last active: '}
-						{new Date(session.last_active_at).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}
+						{new Date(session.last_active_at).toLocaleString([], {
+							dateStyle: 'medium',
+							timeStyle: 'short',
+						})}
 					</Box>
 				</Box>
 				{session.is_current ? (
 					<StatusPill tone="ok" label="Active now" />
 				) : (
-					<DeskButton label="Log out" kind="danger" size="sm" onClick={() => setAsk({ kind: 'one', session })} />
+					<DeskButton
+						label="Log out"
+						kind="danger"
+						size="sm"
+						onClick={() => setAsk({ kind: 'one', session })}
+					/>
 				)}
 			</Box>
 		)
@@ -216,23 +235,45 @@ export default function SessionsTab() {
 					<Box sx={{ gridColumn: 'span 2' }}>
 						<Box
 							role="alert"
-							sx={{ display: 'flex', flexDirection: 'column', gap: '10px', p: '16px 18px', borderRadius: '12px', bgcolor: DESK.warningSoft, border: `1px solid ${DESK.warningLine}` }}
+							sx={{
+								display: 'flex',
+								flexDirection: 'column',
+								gap: '10px',
+								p: '16px 18px',
+								borderRadius: '12px',
+								bgcolor: DESK.warningSoft,
+								border: `1px solid ${DESK.warningLine}`,
+							}}
 						>
 							<Box>
 								<Box component="b" sx={{ display: 'block', fontSize: 15, color: DESK.warning }}>
 									New login on your account
 								</Box>
 								<Box sx={{ fontSize: 13 }}>
-									{[parseDeviceName(flaggedSession.device_name).label, flaggedSession.ip_address].filter(Boolean).join(' · ')}
+									{[parseDeviceName(flaggedSession.device_name).label, flaggedSession.ip_address]
+										.filter(Boolean)
+										.join(' · ')}
 								</Box>
-								<Box sx={{ fontSize: 13, color: DESK.muted }}>{relativeTime(flaggedSession.login_at)}</Box>
+								<Box sx={{ fontSize: 13, color: DESK.muted }}>
+									{relativeTime(flaggedSession.login_at)}
+								</Box>
 							</Box>
 							<Box component="b" sx={{ fontSize: 13 }}>
 								Was this you?
 							</Box>
 							<Box sx={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-								<DeskButton label="No, log it out" kind="secondary" disabled={busyId === flaggedSession.id} onClick={() => void notMe(flaggedSession)} />
-								<DeskButton label="Yes, it was me" kind="primary" loading={busyId === flaggedSession.id} onClick={() => void wasMe(flaggedSession)} />
+								<DeskButton
+									label="No, log it out"
+									kind="secondary"
+									disabled={busyId === flaggedSession.id}
+									onClick={() => void notMe(flaggedSession)}
+								/>
+								<DeskButton
+									label="Yes, it was me"
+									kind="primary"
+									loading={busyId === flaggedSession.id}
+									onClick={() => void wasMe(flaggedSession)}
+								/>
 							</Box>
 						</Box>
 					</Box>
@@ -276,12 +317,18 @@ export default function SessionsTab() {
 								{others.length > 0 ? (
 									others.map(renderRow)
 								) : (
-									<Box sx={{ fontSize: 13, color: DESK.muted, py: '12px' }}>You’re only logged in on this device</Box>
+									<Box sx={{ fontSize: 13, color: DESK.muted, py: '12px' }}>
+										You’re only logged in on this device
+									</Box>
 								)}
 							</Box>
 							{others.length > 0 ? (
 								<Box>
-									<DeskButton label="Log out of all other devices" kind="danger" onClick={() => setAsk({ kind: 'all' })} />
+									<DeskButton
+										label="Log out of all other devices"
+										kind="danger"
+										onClick={() => setAsk({ kind: 'all' })}
+									/>
 								</Box>
 							) : null}
 						</>
@@ -293,14 +340,19 @@ export default function SessionsTab() {
 						<Box component="b" sx={{ display: 'block', fontSize: 14 }}>
 							Don’t recognise a device?
 						</Box>
-						Log it out now. If someone else knows your OTP, contact support. Logging out never cancels bookings.
+						Log it out now. If someone else knows your OTP, contact support. Logging out never cancels
+						bookings.
 					</Notice>
 				</Box>
 			</ProfileGrid>
 
 			<DeskDialog
 				open={ask !== null}
-				title={ask?.kind === 'one' ? `Log out ${parseDeviceName(ask.session.device_name).label}?` : 'Log out of all other devices?'}
+				title={
+					ask?.kind === 'one'
+						? `Log out ${parseDeviceName(ask.session.device_name).label}?`
+						: 'Log out of all other devices?'
+				}
 				body={
 					ask?.kind === 'all'
 						? 'Every device except this one will need an OTP to log in again. Bookings are not affected.'

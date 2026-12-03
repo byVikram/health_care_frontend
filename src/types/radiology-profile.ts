@@ -12,7 +12,6 @@ export interface RadiologyProfileProfessional {
 	imagingModalities: string[]
 	yearsOfExperience: string
 	currentHospital: string
-	
 
 	certifications: string[]
 	memberships: string[]
