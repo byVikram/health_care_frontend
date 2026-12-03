@@ -4,6 +4,7 @@
 // them is a filter the search endpoint takes (appointment_mode, available_today, fee_range, min_experience, gender), so the list
 // the server returns is already filtered.
 import { Box } from '@mui/material'
+import { customScrollbar } from '../../../../styles/commonStyles'
 import { DESK } from '../../../../styles/deskTokens'
 import { BOOKING_CARD } from '../../../booking/bookingStyles'
 import type { FilterState } from '../doctorSearchFilters'
@@ -103,7 +104,17 @@ export default function SearchFilters({ filters, onChange, onClear, hasFilters }
 		<Box
 			component="aside"
 			aria-label="Filters"
-			sx={{ ...BOOKING_CARD, width: { xs: '100%', lg: 306 }, boxSizing: 'border-box', p: '8px 22px 12px' }}
+			sx={{
+				...BOOKING_CARD,
+				width: { xs: '100%', lg: 306 },
+				boxSizing: 'border-box',
+				p: '8px 22px 12px',
+				// Sticky on desktop: the card is capped to the space under the navbar and scrolls inside itself.
+				maxHeight: { lg: 'calc(100vh - 104px)' },
+				overflowY: { lg: 'auto' },
+				overscrollBehavior: 'contain',
+				...customScrollbar,
+			}}
 		>
 			<Box sx={{ display: 'flex', alignItems: 'center', py: '14px' }}>
 				<Box component="b" sx={{ flexGrow: 1, fontSize: 18 }}>

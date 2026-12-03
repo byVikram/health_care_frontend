@@ -1,15 +1,20 @@
 // src/components/ChatBot/ChatMessage.tsx
+//
+// One turn of the Care AI chat (mobile design). The user's message is a teal bubble (square bottom-right corner). Care AI's
+// turn is the "Care AI" label, then the blocks the reply has: text bubble, urgent card, lists, doctors, caution, buttons,
+// quick-reply chips and the answer footer ("Why this answer?", thumbs, share).
 import React, { useState } from 'react'
-import { Box, Typography, IconButton, TextField, Button, Chip, Avatar } from '@mui/material'
-import ThumbUpIcon from '@mui/icons-material/ThumbUp'
-import ThumbDownIcon from '@mui/icons-material/ThumbDown'
-import ThumbUpOutlinedIcon from '@mui/icons-material/ThumbUpOutlined'
-import ThumbDownOutlinedIcon from '@mui/icons-material/ThumbDownOutlined'
-import { ChatResponse, SourceReference } from '../../types/chatbot'
+import { Box, Button, ButtonBase, IconButton, Typography } from '@mui/material'
 import { marked } from 'marked'
 import { useNavigate } from 'react-router-dom'
-import { buildS3Url } from '../../utils/s3'
+import { toast } from 'react-toastify'
+import type { ChatResponse, DoctorSuggestion, SourceReference } from '../../types/chatbot'
+import { ROUTES } from '../../constants/routes'
 import { sanitizeHtml } from '../../utils/sanitize'
+import { DESK } from '../../styles/deskTokens'
+import CareAiAvatar from './CareAiAvatar'
+import { CARE_AI, CARE_AI_ICONS, INK, PRIMARY, type StarterId } from './chatTheme'
+import PathIcon from './PathIcon'
 
 export interface Message {
 	id: string
@@ -20,591 +25,432 @@ export interface Message {
 	structured_payload?: ChatResponse
 	is_helpful?: boolean
 	feedback_comments?: string
+	/** A scripted Care AI prompt (the welcome starters): quick-reply chips, answered by the backend like typed text. */
+	chips?: string[]
+	chipKind?: StarterId
+	/** The chip already chosen on this turn; the others lock. */
+	picked?: string
 }
 
 interface ChatMessageProps {
 	message: Message
 	onFeedbackSubmit?: (messageId: string, isHelpful: boolean, comments?: string) => void
+	onChip?: (message: Message, chip: string) => void
 }
 
-export default function ChatMessage({ message, onFeedbackSubmit }: ChatMessageProps) {
-	const isBot = message.sender === 'bot'
-	const navigate = useNavigate()
+const cardSx = {
+	borderRadius: '14px',
+	bgcolor: '#fff',
+	border: `1px solid ${CARE_AI.cardBorder}`,
+	overflow: 'hidden',
+} as const
+
+const bubbleSx = {
+	alignSelf: 'flex-start',
+	py: 1.25,
+	px: 1.75,
+	borderRadius: '6px 18px 18px 18px',
+	border: `1px solid ${CARE_AI.cardBorder}`,
+	bgcolor: '#fff',
+	boxShadow: '0 2px 8px rgba(18, 55, 62, 0.06)',
+	fontSize: 15,
+	lineHeight: '23px',
+	color: INK,
+	wordBreak: 'break-word',
+	'& p': { m: 0, mb: 1.25 },
+	'& p:last-child': { mb: 0 },
+	'& ul, & ol': { pl: 2.5, mt: 0.5, mb: 1.25 },
+	'& li': { mb: 0.5 },
+	'& h1, & h2, & h3, & h4': { fontSize: 15, fontWeight: 800, m: '12px 0 4px' },
+	'& code': { fontFamily: 'monospace', bgcolor: CARE_AI.softSurface, px: 0.5, borderRadius: '4px', fontSize: '0.9em' },
+} as const
+
+function BulletsCard({ title, bullets }: { title: string; bullets: string[] }) {
+	return (
+		<Box sx={{ ...cardSx, py: 1.5, px: 1.75, display: 'flex', flexDirection: 'column', gap: 1 }}>
+			<Typography sx={{ fontSize: 14, lineHeight: '20px', fontWeight: 800, color: INK }}>{title}</Typography>
+			{bullets.map((bullet) => (
+				<Box key={bullet} sx={{ display: 'flex', gap: 1.25 }}>
+					<Box sx={{ flexShrink: 0, mt: '7px', width: 6, height: 6, borderRadius: '50%', bgcolor: PRIMARY }} />
+					<Typography sx={{ flex: 1, fontSize: 14, lineHeight: '20px', color: CARE_AI.bullet }}>{bullet}</Typography>
+				</Box>
+			))}
+		</Box>
+	)
+}
+
+function UrgentCard() {
+	return (
+		<Box
+			role="alert"
+			sx={{ ...cardSx, border: `1px solid ${CARE_AI.urgentBorder}`, bgcolor: DESK.dangerSoft, p: 1.75, display: 'flex', gap: 1.25 }}
+		>
+			<Box sx={{ color: DESK.danger, mt: '1px' }}>
+				<PathIcon d={CARE_AI_ICONS.warning} size={20} color={DESK.danger} />
+			</Box>
+			<Box>
+				<Typography sx={{ fontSize: 15, lineHeight: '20px', fontWeight: 800, color: DESK.danger }}>
+					This needs urgent care
+				</Typography>
+				<Typography sx={{ mt: 0.5, fontSize: 13, lineHeight: '19px', color: CARE_AI.urgentBody }}>
+					Call an ambulance or go to the nearest emergency room now. Don’t drive yourself, and don’t wait for symptoms
+					to settle.
+				</Typography>
+			</Box>
+		</Box>
+	)
+}
+
+function NoteCallout({ text }: { text: string }) {
+	return (
+		<Box
+			role="alert"
+			sx={{ py: 1.25, px: 1.5, borderRadius: '12px', display: 'flex', gap: 1, bgcolor: '#FBEFD5' }}
+		>
+			<Box sx={{ mt: '1px' }}>
+				<PathIcon d={CARE_AI_ICONS.info} size={16} strokeWidth={2.2} color={DESK.warning} />
+			</Box>
+			<Typography sx={{ flex: 1, fontSize: 13, lineHeight: '19px', color: CARE_AI.noteText }}>{text}</Typography>
+		</Box>
+	)
+}
+
+const initials = (name: string) => name.replace(/^Dr\.?\s*/i, '').trim().slice(0, 2).toUpperCase()
+
+function DoctorRows({ doctors, onOpen }: { doctors: DoctorSuggestion[]; onOpen: (id: string) => void }) {
+	return (
+		<Box sx={cardSx}>
+			{doctors.map((doc, index) => {
+				const speciality = doc.speciality?.[0]
+				const years = doc.experience_years ? `${doc.experience_years} yrs` : ''
+				const meta = [speciality, years].filter(Boolean).join(' · ')
+				const place = doc.hospital_name || doc.location || ''
+				const detail = [doc.fees ? `₹${doc.fees}` : '', place].filter(Boolean).join(' · ')
+				const slot = doc.earliest_slot?.trim()
+				return (
+					<ButtonBase
+						key={doc.id ?? `${doc.name}-${index}`}
+						disabled={!doc.id}
+						onClick={() => doc.id && onOpen(doc.id)}
+						aria-label={`${doc.name}. ${meta}`}
+						sx={{
+							width: '100%',
+							py: 1.5,
+							px: 1.75,
+							display: 'flex',
+							alignItems: 'center',
+							justifyContent: 'flex-start',
+							gap: 1.5,
+							textAlign: 'left',
+							borderBottom: index < doctors.length - 1 ? `1px solid ${CARE_AI.rowDivider}` : 0,
+							'&:hover': { bgcolor: CARE_AI.softSurface },
+						}}
+					>
+						<Box
+							sx={{
+								width: 44,
+								height: 44,
+								borderRadius: '50%',
+								flexShrink: 0,
+								bgcolor: DESK.primarySoft,
+								color: PRIMARY,
+								fontSize: 14,
+								fontWeight: 800,
+								display: 'flex',
+								alignItems: 'center',
+								justifyContent: 'center',
+							}}
+						>
+							{initials(doc.name)}
+						</Box>
+						<Box sx={{ flex: 1, minWidth: 0 }}>
+							<Typography noWrap sx={{ fontSize: 15, lineHeight: '20px', fontWeight: 800, color: INK }}>
+								{doc.name}
+							</Typography>
+							{meta && (
+								<Typography noWrap sx={{ fontSize: 12, lineHeight: '16px', color: CARE_AI.body }}>
+									{meta}
+								</Typography>
+							)}
+							{detail && (
+								<Typography noWrap sx={{ fontSize: 12, lineHeight: '16px', color: CARE_AI.body }}>
+									{detail}
+								</Typography>
+							)}
+							{slot && (
+								<Typography sx={{ fontSize: 12, lineHeight: '16px', fontWeight: 700, color: PRIMARY }}>
+									{/no slots/i.test(slot) ? slot : `Next slot: ${slot}`}
+								</Typography>
+							)}
+						</Box>
+					</ButtonBase>
+				)
+			})}
+		</Box>
+	)
+}
+
+function sourceLine(sources: SourceReference[], confidence?: string) {
+	if (confidence) return `${confidence} confidence`
+	if (sources.length) return `Based on ${sources.length} ${sources.length === 1 ? 'source' : 'sources'}`
+	return 'General guidance · not a diagnosis'
+}
+
+function AnswerFooter({
+	message,
+	onFeedbackSubmit,
+}: {
+	message: Message
+	onFeedbackSubmit?: ChatMessageProps['onFeedbackSubmit']
+}) {
+	const [whyOpen, setWhyOpen] = useState(false)
 	const [feedbackGiven, setFeedbackGiven] = useState<boolean | null>(message.is_helpful ?? null)
 	const [showCommentInput, setShowCommentInput] = useState(false)
 	const [comments, setComments] = useState('')
+	const sources = message.sources ?? []
+	const source = sourceLine(sources, message.structured_payload?.confidence_category)
+	const reasons = sources.map((s) => s.title).filter(Boolean)
 
 	const handleFeedback = (isHelpful: boolean) => {
 		setFeedbackGiven(isHelpful)
-		if (!isHelpful) {
-			setShowCommentInput(true)
-		} else {
-			if (onFeedbackSubmit) {
-				onFeedbackSubmit(message.id, true)
-			}
-		}
+		if (isHelpful) onFeedbackSubmit?.(message.id, true)
+		else setShowCommentInput(true)
 	}
 
 	const handleCommentSubmit = () => {
-		if (onFeedbackSubmit) {
-			onFeedbackSubmit(message.id, false, comments)
-		}
+		onFeedbackSubmit?.(message.id, false, comments)
 		setShowCommentInput(false)
 	}
 
+	const handleShare = async () => {
+		try {
+			await navigator.clipboard.writeText(message.text)
+			toast.success('Answer copied')
+		} catch {
+			toast.error('Could not copy the answer')
+		}
+	}
+
+	const thumbSx = (active: boolean, activeBg: string) => ({
+		width: 34,
+		height: 34,
+		bgcolor: active ? activeBg : 'transparent',
+		color: CARE_AI.caption,
+	})
+
 	return (
-		<Box
-			sx={{
-				display: 'flex',
-				flexDirection: 'column',
-				alignItems: isBot ? 'flex-start' : 'flex-end',
-				mb: 2.5,
-				width: '100%',
-			}}
-		>
-			<Box
-				sx={{
-					display: 'flex',
-					flexDirection: isBot ? 'row' : 'row-reverse',
-					alignItems: 'flex-end',
-					gap: 1,
-					width: '100%',
-				}}
-			>
-				{/* Bubble */}
-				<Box
-					sx={{
-						maxWidth: '85%',
-						bgcolor: isBot ? '#f0f4f6' : 'primary.main',
-						color: isBot ? 'text.primary' : 'primary.contrastText',
-						borderRadius: isBot ? '16px 16px 16px 4px' : '16px 16px 4px 16px',
-						py: 1.5,
-						px: 2.25,
-						boxShadow: isBot ? 'none' : '0 4px 12px rgba(43, 111, 113, 0.15)',
-					}}
+		<Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.75 }}>
+			<Box sx={{ display: 'flex', alignItems: 'center', gap: 0.25 }}>
+				<ButtonBase
+					onClick={() => setWhyOpen((open) => !open)}
+					aria-expanded={whyOpen}
+					sx={{ flex: 1, minWidth: 0, height: 34, justifyContent: 'flex-start', gap: 0.5, borderRadius: '8px' }}
 				>
-					{isBot ? (
-						<Box
-							sx={{
-								fontSize: '13.5px',
-								lineHeight: 1.5,
-								fontWeight: 500,
-								wordBreak: 'break-word',
-								'& p': { mt: 0, mb: 1.5 },
-								'& p:last-child': { mb: 0 },
-								'& ul, & ol': { pl: 2.5, mt: 0.5, mb: 1.5 },
-								'& li': { mb: 0.5 },
-								'& h1, & h2, & h3, & h4, & h5, & h6': {
-									fontWeight: 700,
-									mt: 1.75,
-									mb: 0.75,
-									color: 'text.primary',
-									lineHeight: 1.3,
-								},
-								'& h3': { fontSize: '1.1rem' },
-								'& code': {
-									fontFamily: 'monospace',
-									bgcolor: 'rgba(0, 0, 0, 0.05)',
-									color: '#c7254e',
-									px: 0.5,
-									py: 0.2,
-									borderRadius: '4px',
-									fontSize: '0.9em',
-								},
-							}}
-							dangerouslySetInnerHTML={{ __html: sanitizeHtml(marked.parse(message.text) as string) }}
-						/>
-					) : (
-						<Typography
-							variant="body1"
-							sx={{
-								fontSize: '13.5px',
-								lineHeight: 1.5,
-								fontWeight: 500,
-								whiteSpace: 'pre-line',
-								wordBreak: 'break-word',
-							}}
-						>
-							{message.text}
-						</Typography>
-					)}
-
-					{/* Structured Medical Payload Section */}
-					{isBot && message.structured_payload && (
-						<Box sx={{ mt: 2, display: 'flex', flexDirection: 'column', gap: 1.75 }}>
-							{/* Possible Conditions Bullets Section */}
-							{message.structured_payload.possible_conditions &&
-								message.structured_payload.possible_conditions.length > 0 && (
-									<Box sx={{ mt: 0.5 }}>
-										<Typography
-											variant="subtitle2"
-											sx={{
-												fontWeight: 700,
-												fontSize: '12px',
-												color: 'text.primary',
-												display: 'flex',
-												alignItems: 'center',
-												mb: 0.75,
-											}}
-										>
-											Possible Conditions:
-										</Typography>
-										<Box component="ul" sx={{ pl: 2.5, m: 0 }}>
-											{message.structured_payload.possible_conditions.map((cond, i) => (
-												<Box
-													key={i}
-													component="li"
-													sx={{
-														fontSize: '11.5px',
-														lineHeight: 1.4,
-														color: 'text.secondary',
-														mb: 0.5,
-													}}
-												>
-													{cond}
-												</Box>
-											))}
-										</Box>
-									</Box>
-								)}
-
-							{/* Home Remedies Section */}
-							{message.structured_payload.home_remedies &&
-								message.structured_payload.home_remedies.length > 0 && (
-									<Box>
-										<Typography
-											variant="subtitle2"
-											sx={{
-												fontWeight: 700,
-												fontSize: '12px',
-												color: 'text.primary',
-												mb: 0.75,
-											}}
-										>
-											Home Remedies:
-										</Typography>
-										<Box component="ul" sx={{ pl: 2.5, m: 0 }}>
-											{message.structured_payload.home_remedies.map((remedy, i) => (
-												<Box
-													key={i}
-													component="li"
-													sx={{
-														fontSize: '11.5px',
-														lineHeight: 1.4,
-														color: 'text.secondary',
-														mb: 0.5,
-													}}
-												>
-													{remedy}
-												</Box>
-											))}
-										</Box>
-									</Box>
-								)}
-
-							{/* Recommended Specialty Badge / Info */}
-							{message.structured_payload.recommended_speciality && (
-								<Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, mt: 0.5 }}>
-									<Chip
-										label={`Recommended Specialty: ${message.structured_payload.recommended_speciality}`}
-										size="small"
-										variant="filled"
-										sx={{
-											fontSize: '10px',
-											height: '20px',
-											fontWeight: 700,
-											bgcolor: 'primary.light',
-											color: 'primary.contrastText',
-										}}
-									/>
-								</Box>
-							)}
-						</Box>
-					)}
-				</Box>
+					<Typography noWrap sx={{ fontSize: 12, lineHeight: '16px', fontWeight: 700, color: DESK.muted }}>
+						Why this answer?
+					</Typography>
+					<Box sx={{ display: 'flex', transform: whyOpen ? 'rotate(180deg)' : 'none', transition: 'transform .15s' }}>
+						<PathIcon d={CARE_AI_ICONS.chevronDown} size={14} strokeWidth={2.4} color={DESK.muted} />
+					</Box>
+				</ButtonBase>
+				<IconButton
+					aria-label="Helpful"
+					disabled={feedbackGiven !== null}
+					onClick={() => handleFeedback(true)}
+					sx={{ ...thumbSx(feedbackGiven === true, DESK.primarySoft), '&.Mui-disabled': { color: feedbackGiven === true ? PRIMARY : CARE_AI.caption } }}
+				>
+					<PathIcon d={CARE_AI_ICONS.thumbUp} size={16} color={feedbackGiven === true ? PRIMARY : CARE_AI.caption} />
+				</IconButton>
+				<IconButton
+					aria-label="Not helpful"
+					disabled={feedbackGiven !== null}
+					onClick={() => handleFeedback(false)}
+					sx={{ ...thumbSx(feedbackGiven === false, DESK.dangerSoft), '&.Mui-disabled': { color: feedbackGiven === false ? DESK.danger : CARE_AI.caption } }}
+				>
+					<PathIcon d={CARE_AI_ICONS.thumbDown} size={16} color={feedbackGiven === false ? DESK.danger : CARE_AI.caption} />
+				</IconButton>
+				<IconButton aria-label="Copy answer" onClick={handleShare} sx={thumbSx(false, 'transparent')}>
+					<PathIcon d={CARE_AI_ICONS.share} size={16} color={CARE_AI.caption} />
+				</IconButton>
 			</Box>
 
-			{/* Recommended Doctors */}
-			{isBot &&
-				message.structured_payload?.nearby_doctors &&
-				message.structured_payload.nearby_doctors.length > 0 && (
-					<Box
-						sx={{
-							mt: 1.5,
-							pl: 0,
-							pr: 2,
-							width: '100%',
-							display: 'flex',
-							flexDirection: 'column',
-							gap: 1.25,
-						}}
-					>
-						<Typography
-							variant="subtitle2"
-							sx={{ fontWeight: 700, fontSize: '11.5px', color: 'text.secondary' }}
-						>
-							Recommended Doctors:
-						</Typography>
-						<Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.25 }}>
-							{message.structured_payload.nearby_doctors.map((doc, idx) => {
-								const avatarUrl = buildS3Url(doc.avatar_s3_key)
-								return (
-									<Box
-										key={idx}
-										onClick={() => {
-											if (doc.id) {
-												navigate(`/doctors/${doc.id}`)
-											}
-										}}
-										sx={{
-											bgcolor: 'background.paper',
-											border: '1px solid',
-											borderColor: 'divider',
-											borderRadius: '12px',
-											p: 1.75,
-											display: 'flex',
-											gap: 1.5,
-											cursor: doc.id ? 'pointer' : 'default',
-											boxShadow: '0 2px 6px rgba(0, 0, 0, 0.02)',
-											transition: 'all 0.2s ease-in-out',
-											'&:hover': doc.id
-												? {
-														borderColor: 'primary.main',
-														boxShadow: '0 4px 12px rgba(43, 111, 113, 0.08)',
-														transform: 'translateY(-1px)',
-													}
-												: {},
-										}}
-									>
-										<Avatar
-											src={avatarUrl || undefined}
-											alt={doc.name}
-											sx={{
-												width: 52,
-												height: 52,
-												bgcolor: 'primary.light',
-												fontWeight: 700,
-												fontSize: '15px',
-											}}
-										>
-											{doc.name.replace('Dr. ', '').substring(0, 2).toUpperCase()}
-										</Avatar>
-
-										<Box sx={{ flex: 1, minWidth: 0 }}>
-											<Box
-												sx={{
-													display: 'flex',
-													alignItems: 'center',
-													justifyContent: 'space-between',
-													gap: 1,
-												}}
-											>
-												<Typography
-													variant="subtitle2"
-													noWrap
-													sx={{ fontWeight: 700, fontSize: '13px', color: 'text.primary' }}
-												>
-													{doc.name}
-												</Typography>
-												{doc.rating != null && (
-													<Box sx={{ display: 'flex', alignItems: 'center', gap: 0.25 }}>
-														<Typography
-															sx={{
-																fontSize: '11px',
-																fontWeight: 700,
-																color: 'warning.main',
-															}}
-														>
-															★
-														</Typography>
-														<Typography
-															sx={{
-																fontSize: '11px',
-																fontWeight: 700,
-																color: 'text.secondary',
-															}}
-														>
-															{doc.rating}
-														</Typography>
-													</Box>
-												)}
-											</Box>
-
-											<Typography
-												variant="body2"
-												sx={{
-													color: 'text.secondary',
-													fontSize: '11px',
-													mt: 0.25,
-													fontWeight: 500,
-												}}
-											>
-												{doc.speciality.join(', ')}
-												{doc.experience_years ? ` • ${doc.experience_years} Years Exp` : ''}
-											</Typography>
-
-											{doc.hospitals && doc.hospitals.length > 0 ? (
-												<Box
-													sx={{
-														mt: 1,
-														display: 'flex',
-														flexDirection: 'column',
-														gap: 1,
-														borderTop: '1px dashed',
-														borderColor: 'divider',
-														pt: 1,
-													}}
-												>
-													{doc.hospitals.map((hosp, hIdx) => (
-														<Box key={hIdx} sx={{ pl: 0.5 }}>
-															<Typography
-																variant="body2"
-																sx={{
-																	color: 'text.primary',
-																	fontSize: '11.5px',
-																	fontWeight: 600,
-																	display: 'flex',
-																	alignItems: 'center',
-																	gap: 0.5,
-																}}
-															>
-																🏥 {hosp.name}{' '}
-																{hosp.distance ? `(${hosp.distance})` : ''}
-															</Typography>
-															<Typography
-																variant="body2"
-																sx={{
-																	color: 'text.secondary',
-																	fontSize: '11px',
-																	pl: 2,
-																}}
-															>
-																📍 {hosp.address}
-															</Typography>
-															{hosp.earliest_slot && (
-																<Typography
-																	variant="body2"
-																	sx={{
-																		color: 'success.main',
-																		fontSize: '10.5px',
-																		fontWeight: 600,
-																		pl: 2,
-																		mt: 0.25,
-																	}}
-																>
-																	📅 Next slot: {hosp.earliest_slot}
-																</Typography>
-															)}
-															<Typography
-																variant="body2"
-																sx={{
-																	color: 'primary.main',
-																	fontSize: '10.5px',
-																	fontWeight: 600,
-																	pl: 2,
-																	mt: 0.25,
-																}}
-															>
-																Fees: ₹{hosp.fees} ({hosp.consultation_mode})
-															</Typography>
-														</Box>
-													))}
-												</Box>
-											) : (
-												<>
-													{doc.hospital_name && (
-														<Typography
-															variant="body2"
-															sx={{
-																color: 'text.secondary',
-																fontSize: '11px',
-																display: 'flex',
-																alignItems: 'center',
-																gap: 0.5,
-																mt: 0.25,
-															}}
-														>
-															🏥 {doc.hospital_name}
-														</Typography>
-													)}
-
-													<Typography
-														variant="body2"
-														sx={{
-															color: 'text.secondary',
-															fontSize: '11px',
-															display: 'flex',
-															alignItems: 'center',
-															gap: 0.5,
-															mt: 0.25,
-														}}
-													>
-														📍 {doc.location} {doc.distance ? `(${doc.distance})` : ''}
-													</Typography>
-
-													{doc.earliest_slot && (
-														<Typography
-															variant="body2"
-															sx={{
-																color: 'success.main',
-																fontSize: '11px',
-																fontWeight: 600,
-																display: 'flex',
-																alignItems: 'center',
-																gap: 0.5,
-																mt: 0.5,
-															}}
-														>
-															📅 Next available slot: {doc.earliest_slot}
-														</Typography>
-													)}
-												</>
-											)}
-
-											<Box
-												sx={{
-													display: 'flex',
-													alignItems: 'center',
-													justifyContent: 'space-between',
-													mt: 1.25,
-												}}
-											>
-												{!doc.hospitals || doc.hospitals.length === 0 ? (
-													<Typography
-														variant="subtitle2"
-														sx={{
-															color: 'primary.main',
-															fontSize: '11.5px',
-															fontWeight: 700,
-														}}
-													>
-														Fees: ₹{doc.fees}
-													</Typography>
-												) : (
-													<Box />
-												)}
-												<Box sx={{ display: 'flex', gap: 0.75 }}>
-													{(!doc.hospitals || doc.hospitals.length === 0) && (
-														<Chip
-															label={doc.consultation_mode}
-															size="small"
-															sx={{
-																fontSize: '10px',
-																height: '18px',
-																textTransform: 'capitalize',
-															}}
-														/>
-													)}
-													{doc.id && (
-														<Button
-															size="small"
-															variant="contained"
-															sx={{
-																fontSize: '10px',
-																height: '18px',
-																py: 0,
-																px: 1,
-																minWidth: 'auto',
-																textTransform: 'none',
-																fontWeight: 600,
-															}}
-														>
-															Book Appointment
-														</Button>
-													)}
-												</Box>
-											</Box>
-										</Box>
-									</Box>
-								)
-							})}
+			{whyOpen && (
+				<Box sx={{ py: 1.25, px: 1.5, borderRadius: '12px', bgcolor: CARE_AI.softSurface, display: 'flex', flexDirection: 'column', gap: 0.75 }}>
+					<Typography sx={{ fontSize: 12, lineHeight: '16px', fontWeight: 800, color: INK }}>{source}</Typography>
+					{sources.map((src, i) => (
+						<Box key={`${src.chunk_id ?? i}`} sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+							<PathIcon d={CARE_AI_ICONS.file} size={14} color={PRIMARY} />
+							{src.url ? (
+								<Box
+									component="a"
+									href={src.url}
+									target="_blank"
+									rel="noopener noreferrer"
+									sx={{ fontSize: 12, lineHeight: '17px', color: CARE_AI.body }}
+								>
+									{reasons[i]}
+								</Box>
+							) : (
+								<Typography sx={{ fontSize: 12, lineHeight: '17px', color: CARE_AI.body }}>{reasons[i]}</Typography>
+							)}
 						</Box>
+					))}
+					<Typography sx={{ fontSize: 11, lineHeight: '15px', color: DESK.muted }}>
+						Care AI doesn’t diagnose or change prescriptions.
+					</Typography>
+				</Box>
+			)}
+
+			{showCommentInput && (
+				<Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
+					<Box
+						component="input"
+						value={comments}
+						onChange={(e: React.ChangeEvent<HTMLInputElement>) => setComments(e.target.value)}
+						placeholder="What could be better?"
+						aria-label="Feedback comments"
+						sx={{
+							flex: 1,
+							height: 36,
+							px: 1.5,
+							fontSize: 13,
+							fontFamily: 'inherit',
+							color: INK,
+							borderRadius: '12px',
+							border: `1px solid ${CARE_AI.composerBorder}`,
+							outline: 0,
+							'&:focus': { borderColor: PRIMARY },
+						}}
+					/>
+					<Button
+						onClick={handleCommentSubmit}
+						variant="contained"
+						disableElevation
+						sx={{ height: 36, borderRadius: '12px', textTransform: 'none', fontWeight: 800 }}
+					>
+						Send
+					</Button>
+				</Box>
+			)}
+		</Box>
+	)
+}
+
+export default function ChatMessage({ message, onFeedbackSubmit, onChip }: ChatMessageProps) {
+	const navigate = useNavigate()
+
+	if (message.sender === 'user') {
+		return (
+			<Box
+				sx={{
+					alignSelf: 'flex-end',
+					maxWidth: '78%',
+					py: 1.25,
+					px: 1.75,
+					borderRadius: '18px 18px 6px 18px',
+					bgcolor: PRIMARY,
+					color: '#fff',
+					fontSize: 15,
+					lineHeight: '21px',
+					whiteSpace: 'pre-line',
+					wordBreak: 'break-word',
+				}}
+			>
+				{message.text}
+			</Box>
+		)
+	}
+
+	const payload = message.structured_payload
+	const severity = (payload?.severity ?? '').toLowerCase()
+	const emergency = severity === 'emergency'
+	const urgent = emergency || severity === 'urgent'
+	const doctors = (payload?.nearby_doctors ?? []).slice(0, 3)
+	const speciality = payload?.recommended_speciality?.trim() || undefined
+	const conditions = payload?.possible_conditions?.filter(Boolean) ?? []
+	const remedies = payload?.home_remedies?.filter(Boolean) ?? []
+	const showChips = !!message.chips?.length
+
+	const openDoctor = (id: string) => navigate(ROUTES.DOCTORS.DETAIL.replace(':id', id))
+	const seeDoctors = () =>
+		navigate(speciality ? `${ROUTES.DOCTORS.SEARCH}?search=${encodeURIComponent(speciality)}` : ROUTES.DOCTORS.SEARCH)
+
+	return (
+		<Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.25 }}>
+			<Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+				<CareAiAvatar size={22} ring={2} iconSize={12} />
+				<Typography sx={{ fontSize: 12, lineHeight: '16px', fontWeight: 800, color: PRIMARY }}>Care AI</Typography>
+			</Box>
+			<Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.25, pl: '30px', minWidth: 0 }}>
+				{message.text && (
+					<Box
+						sx={bubbleSx}
+						dangerouslySetInnerHTML={{ __html: sanitizeHtml(marked.parse(message.text) as string) }}
+					/>
+				)}
+				{emergency && <UrgentCard />}
+				{conditions.length > 0 && <BulletsCard title="What it could be" bullets={conditions} />}
+				{remedies.length > 0 && <BulletsCard title="What you can do at home" bullets={remedies} />}
+				{doctors.length > 0 && <DoctorRows doctors={doctors} onOpen={openDoctor} />}
+				{urgent && !emergency && <NoteCallout text="Please see a doctor today. If it gets worse, don’t wait." />}
+				{(doctors.length > 0 && speciality) || payload?.doctor_needed || urgent ? (
+					<Box>
+						<Button
+							onClick={seeDoctors}
+							variant={doctors.length > 0 && speciality ? 'outlined' : 'contained'}
+							disableElevation
+							sx={{
+								height: 40,
+								px: 3,
+								borderRadius: '10px',
+								textTransform: 'none',
+								fontSize: 14,
+								lineHeight: '20px',
+								fontWeight: 700,
+								...(doctors.length > 0 && speciality
+									? { border: `1px solid ${CARE_AI.chipBorder}`, color: PRIMARY, bgcolor: '#fff', '&:hover': { border: `1px solid ${CARE_AI.chipBorder}`, bgcolor: CARE_AI.softSurface } }
+									: {}),
+							}}
+						>
+							{speciality ? `See all ${speciality} doctors` : 'Talk to a doctor'}
+						</Button>
+					</Box>
+				) : null}
+				{showChips && (
+					<Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }} role="group" aria-label="Quick replies">
+						{message.chips!.map((chip) => {
+							const picked = message.picked === chip
+							const locked = !!message.picked && !picked
+							return (
+								<ButtonBase
+									key={chip}
+									disabled={!!message.picked}
+									onClick={() => onChip?.(message, chip)}
+									sx={{
+										minHeight: 38,
+										py: 0.75,
+										px: 1.75,
+										borderRadius: '19px',
+										fontSize: 14,
+										lineHeight: '20px',
+										fontWeight: 700,
+										textAlign: 'left',
+										border: `1.5px solid ${picked ? PRIMARY : CARE_AI.chipBorder}`,
+										bgcolor: picked ? PRIMARY : '#fff',
+										color: picked ? '#fff' : PRIMARY,
+										opacity: locked ? 0.45 : 1,
+										'&:hover': { bgcolor: picked ? PRIMARY : DESK.primarySoft },
+										'&.Mui-disabled': { pointerEvents: 'none' },
+									}}
+								>
+									{chip}
+								</ButtonBase>
+							)
+						})}
 					</Box>
 				)}
-
-			{/* Source References */}
-			{isBot && message.sources && message.sources.length > 0 && (
-				<Box sx={{ mt: 1.5, pl: 0, pr: 2, width: '100%' }}>
-					<Typography
-						variant="subtitle2"
-						sx={{ fontWeight: 700, fontSize: '11.5px', color: 'text.secondary' }}
-					>
-						Sources:
-					</Typography>
-					<Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5, mt: 0.5 }}>
-						{message.sources.map((src, idx) => (
-							<Chip
-								key={idx}
-								label={src.title}
-								size="small"
-								component="a"
-								href={src.url || '#'}
-								target="_blank"
-								clickable
-								sx={{ fontSize: '10px', height: '20px' }}
-							/>
-						))}
-					</Box>
-				</Box>
-			)}
-
-			{/* Helpful / Feedback Section */}
-			{isBot && (
-				<Box sx={{ display: 'flex', flexDirection: 'column', pl: 0, pr: 2, mt: 1.5, width: '100%' }}>
-					<Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25 }}>
-						<Typography variant="caption" sx={{ color: 'text.secondary', fontSize: '11px' }}>
-							Was this helpful?
-						</Typography>
-						<IconButton
-							size="small"
-							onClick={() => handleFeedback(true)}
-							disabled={feedbackGiven !== null}
-							sx={{ p: 0.25 }}
-						>
-							{feedbackGiven === true ? (
-								<ThumbUpIcon sx={{ fontSize: 14, color: 'primary.main' }} />
-							) : (
-								<ThumbUpOutlinedIcon sx={{ fontSize: 14 }} />
-							)}
-						</IconButton>
-						<IconButton
-							size="small"
-							onClick={() => handleFeedback(false)}
-							disabled={feedbackGiven !== null}
-							sx={{ p: 0.25 }}
-						>
-							{feedbackGiven === false ? (
-								<ThumbDownIcon sx={{ fontSize: 14, color: 'error.main' }} />
-							) : (
-								<ThumbDownOutlinedIcon sx={{ fontSize: 14 }} />
-							)}
-						</IconButton>
-					</Box>
-
-					{showCommentInput && (
-						<Box sx={{ display: 'flex', gap: 1, mt: 1, alignItems: 'center', width: '100%' }}>
-							<TextField
-								size="small"
-								placeholder="Add comments..."
-								value={comments}
-								onChange={(e) => setComments(e.target.value)}
-								sx={{
-									flex: 1,
-									'& .MuiInputBase-input': { fontSize: '11.5px', p: 0.85 },
-								}}
-							/>
-							<Button
-								size="small"
-								variant="contained"
-								onClick={handleCommentSubmit}
-								sx={{ fontSize: '11px', py: 0.6, minWidth: '40px' }}
-							>
-								Send
-							</Button>
-						</Box>
-					)}
-				</Box>
-			)}
+				{payload && <AnswerFooter message={message} onFeedbackSubmit={onFeedbackSubmit} />}
+			</Box>
 		</Box>
 	)
 }
