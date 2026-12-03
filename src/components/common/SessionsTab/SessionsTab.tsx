@@ -36,10 +36,11 @@ function parseDeviceName(ua: string) {
 	const isMobile = /Mobile|Android|iP(hone|od|ad)/i.test(ua)
 	let os = 'Unknown OS'
 	if (/Windows NT/i.test(ua)) os = 'Windows'
+	// iPhone / iPad user agents also contain "Mac OS X", so iOS is tested first
+	else if (/iOS|iPhone|iPad|iPod/i.test(ua)) os = 'iOS'
 	else if (/Mac OS X/i.test(ua)) os = 'macOS'
 	else if (/Android/i.test(ua)) os = 'Android'
 	else if (/Linux/i.test(ua)) os = 'Linux'
-	else if (/iOS|iPhone|iPad/i.test(ua)) os = 'iOS'
 
 	let browser = 'Unknown Browser'
 	if (/Chrome/i.test(ua) && !/Edg/i.test(ua)) browser = 'Chrome'
@@ -52,12 +53,12 @@ function parseDeviceName(ua: string) {
 
 /** "2 hours ago", "Just now", "3 days ago". */
 const relativeTime = (iso: string) => {
-	const minutes = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000))
+	const minutes = Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 60000))
 	if (minutes < 1) return 'Just now'
 	if (minutes < 60) return `${minutes} minute${minutes === 1 ? '' : 's'} ago`
-	const hours = Math.round(minutes / 60)
+	const hours = Math.floor(minutes / 60)
 	if (hours < 24) return `${hours} hour${hours === 1 ? '' : 's'} ago`
-	const days = Math.round(hours / 24)
+	const days = Math.floor(hours / 24)
 	return `${days} day${days === 1 ? '' : 's'} ago`
 }
 
@@ -80,23 +81,23 @@ export default function SessionsTab() {
 	// after "No, log it out" the alert is replaced by a short status
 	const [secured, setSecured] = useState(false)
 
+	// the skeleton shows on the first load only; a refresh after an action updates the list in place
 	const fetchSessions = async () => {
 		try {
-			setLoading(true)
 			const res = await ApiService.get<{ success: boolean; data: Session[] }>(API_ENDPOINTS.AUTH.SESSIONS)
 			if (res.data?.success) {
 				setSessions(res.data.data)
 			}
 		} catch (err) {
+			// ApiService already toasts the server's message
 			console.error('Failed to fetch sessions', err)
-			toast.error('Failed to load sessions')
 		} finally {
 			setLoading(false)
 		}
 	}
 
 	useEffect(() => {
-		fetchSessions()
+		void fetchSessions()
 	}, [])
 
 	const logOutOne = async (session: Session) => {
@@ -119,7 +120,6 @@ export default function SessionsTab() {
 			}
 		} catch (err) {
 			console.error('Failed to log out', err)
-			toast.error("Couldn't update your sessions. Please try again.")
 		} finally {
 			setAsking(false)
 			setAsk(null)
@@ -133,7 +133,6 @@ export default function SessionsTab() {
 			setSecured(true)
 		} catch (err) {
 			console.error('Failed to log out the device', err)
-			toast.error("Couldn't update your sessions. Please try again.")
 		} finally {
 			setBusyId(null)
 		}
@@ -147,7 +146,6 @@ export default function SessionsTab() {
 			await fetchSessions()
 		} catch (err) {
 			console.error('Failed to confirm the login', err)
-			toast.error("Couldn't update your sessions. Please try again.")
 		} finally {
 			setBusyId(null)
 		}
@@ -214,11 +212,11 @@ export default function SessionsTab() {
 	return (
 		<>
 			<ProfileGrid>
-				{flaggedSession && !secured ? (
+				{flaggedSession ? (
 					<Box sx={{ gridColumn: 'span 2' }}>
 						<Box
 							role="alert"
-							sx={{ display: 'flex', flexDirection: 'column', gap: '10px', p: '16px 18px', borderRadius: '12px', bgcolor: DESK.warningSoft, border: '1px solid #F3DDB4' }}
+							sx={{ display: 'flex', flexDirection: 'column', gap: '10px', p: '16px 18px', borderRadius: '12px', bgcolor: DESK.warningSoft, border: `1px solid ${DESK.warningLine}` }}
 						>
 							<Box>
 								<Box component="b" sx={{ display: 'block', fontSize: 15, color: DESK.warning }}>
@@ -239,7 +237,7 @@ export default function SessionsTab() {
 						</Box>
 					</Box>
 				) : null}
-				{secured ? (
+				{secured && !flaggedSession ? (
 					<Box sx={{ gridColumn: 'span 2' }}>
 						<Notice>
 							<Box component="b" sx={{ display: 'block', fontSize: 14 }}>

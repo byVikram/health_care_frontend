@@ -496,7 +496,6 @@ export default function DoctorAvailabilityTab({
 					{activeView === 'hours' && hospitalHours && (
 						<AvailabilityGlance
 							clinics={hospitals.map((h) => ({ id: h.id, name: h.name, hours: hospitalHours.find((x) => x.hospitalId === h.id) }))}
-							selectedId={selectedHospitalId}
 						/>
 					)}
 					{activeView === 'special' && (

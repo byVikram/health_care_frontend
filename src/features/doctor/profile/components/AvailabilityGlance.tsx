@@ -33,7 +33,8 @@ const hourMinute = (minutes: number) => {
 	const m = minutes % 60
 	return m ? `${h}:${String(m).padStart(2, '0')}` : String(h)
 }
-const meridiem = (minutes: number) => (Math.floor(minutes / 60) >= 12 ? 'PM' : 'AM')
+// 24:00 (a block ending at midnight) is 12 AM
+const meridiem = (minutes: number) => (Math.floor(minutes / 60) % 24 >= 12 ? 'PM' : 'AM')
 
 /** "9–10 AM", "11 AM–12 PM": the first meridiem is shown only when it differs from the second. */
 const rangeLabel = (start: number, end: number) =>
@@ -60,7 +61,6 @@ interface Block {
 
 interface AvailabilityGlanceProps {
 	clinics: { id: string; name: string; hours?: DoctorHospitalHours }[]
-	selectedId?: string
 }
 
 export default function AvailabilityGlance({ clinics }: AvailabilityGlanceProps) {
