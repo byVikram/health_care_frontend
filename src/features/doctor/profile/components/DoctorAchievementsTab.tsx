@@ -51,10 +51,25 @@ interface CategoryMeta {
 const CATEGORIES: CategoryMeta[] = [
 	{ value: 'Award', label: 'Award', icon: <EmojiEventsOutlinedIcon sx={{ fontSize: 18 }} />, color: '#B4532A' },
 	{ value: 'Research', label: 'Research', icon: <ScienceOutlinedIcon sx={{ fontSize: 18 }} />, color: '#2B6F71' },
-	{ value: 'Publication', label: 'Publication', icon: <ArticleOutlinedIcon sx={{ fontSize: 18 }} />, color: '#6A4BB5' },
+	{
+		value: 'Publication',
+		label: 'Publication',
+		icon: <ArticleOutlinedIcon sx={{ fontSize: 18 }} />,
+		color: '#6A4BB5',
+	},
 	{ value: 'Conference', label: 'Conference', icon: <GroupsOutlinedIcon sx={{ fontSize: 18 }} />, color: '#2463A8' },
-	{ value: 'Certification', label: 'Certification', icon: <WorkspacePremiumOutlinedIcon sx={{ fontSize: 18 }} />, color: '#1E7A4E' },
-	{ value: 'Recognition', label: 'Recognition', icon: <MilitaryTechOutlinedIcon sx={{ fontSize: 18 }} />, color: '#8A5300' },
+	{
+		value: 'Certification',
+		label: 'Certification',
+		icon: <WorkspacePremiumOutlinedIcon sx={{ fontSize: 18 }} />,
+		color: '#1E7A4E',
+	},
+	{
+		value: 'Recognition',
+		label: 'Recognition',
+		icon: <MilitaryTechOutlinedIcon sx={{ fontSize: 18 }} />,
+		color: '#8A5300',
+	},
 ]
 
 const getCategoryMeta = (type: string): CategoryMeta => CATEGORIES.find((c) => c.value === type) ?? CATEGORIES[0]
@@ -171,7 +186,9 @@ export default function DoctorAchievementsTab({ formMode, onFormModeChange }: Do
 			description: item.description ?? '',
 			is_public: item.is_public,
 			documentFile: null,
-			documentName: item.document_s3_key ? item.document_s3_key.split('?')[0].split('/').pop() ?? 'Document' : null,
+			documentName: item.document_s3_key
+				? (item.document_s3_key.split('?')[0].split('/').pop() ?? 'Document')
+				: null,
 			documentUrl: item.document_s3_key ?? null,
 		})
 		setFormErrors({})
@@ -326,7 +343,8 @@ export default function DoctorAchievementsTab({ formMode, onFormModeChange }: Do
 											key={cat.value}
 											onClick={() => {
 												setForm((prev) => ({ ...prev, achievement_type: cat.value }))
-												if (formErrors.achievement_type) setFormErrors((prev) => ({ ...prev, achievement_type: undefined }))
+												if (formErrors.achievement_type)
+													setFormErrors((prev) => ({ ...prev, achievement_type: undefined }))
 											}}
 											aria-pressed={selected}
 											sx={{
@@ -349,11 +367,19 @@ export default function DoctorAchievementsTab({ formMode, onFormModeChange }: Do
 								})}
 							</Box>
 							{formErrors.achievement_type && (
-								<Box sx={{ fontSize: 12, color: DESK.danger, mt: '6px' }}>{formErrors.achievement_type}</Box>
+								<Box sx={{ fontSize: 12, color: DESK.danger, mt: '6px' }}>
+									{formErrors.achievement_type}
+								</Box>
 							)}
 						</Box>
 
-						<Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'repeat(2, minmax(0, 1fr))' }, gap: '18px 24px' }}>
+						<Box
+							sx={{
+								display: 'grid',
+								gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'repeat(2, minmax(0, 1fr))' },
+								gap: '18px 24px',
+							}}
+						>
 							<Box>
 								<AppDatePicker
 									label="Date awarded"
@@ -387,7 +413,11 @@ export default function DoctorAchievementsTab({ formMode, onFormModeChange }: Do
 					</Box>
 				</ProfileCard>
 
-				<ProfileCard title="Verification document" sub="Optional · our team checks it in 1–2 working days." span={1}>
+				<ProfileCard
+					title="Verification document"
+					sub="Optional · our team checks it in 1–2 working days."
+					span={1}
+				>
 					<input
 						ref={fileInputRef}
 						type="file"
@@ -427,8 +457,19 @@ export default function DoctorAchievementsTab({ formMode, onFormModeChange }: Do
 						>
 							<DeskIcon d={PROFILE_ICONS.file} size={18} />
 						</Box>
-						<Box sx={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-							<Box sx={{ fontSize: 13, fontWeight: 700, wordBreak: 'break-all' }}>{form.documentName ?? 'No file chosen'}</Box>
+						<Box
+							sx={{
+								flex: 1,
+								minWidth: 0,
+								display: 'flex',
+								alignItems: 'center',
+								gap: '8px',
+								flexWrap: 'wrap',
+							}}
+						>
+							<Box sx={{ fontSize: 13, fontWeight: 700, wordBreak: 'break-all' }}>
+								{form.documentName ?? 'No file chosen'}
+							</Box>
 							{form.documentName ? (
 								<StatusPill tone="wait" label="In review" />
 							) : (
@@ -436,7 +477,14 @@ export default function DoctorAchievementsTab({ formMode, onFormModeChange }: Do
 							)}
 						</Box>
 						<ViewDocumentButton file={form.documentFile} url={form.documentUrl} />
-						{form.documentName && <IconAction icon={PROFILE_ICONS.trash} label="Remove file" danger onClick={handleRemoveFile} />}
+						{form.documentName && (
+							<IconAction
+								icon={PROFILE_ICONS.trash}
+								label="Remove file"
+								danger
+								onClick={handleRemoveFile}
+							/>
+						)}
 						<IconAction
 							icon={form.documentName ? PROFILE_ICONS.edit : PROFILE_ICONS.upload}
 							label={form.documentName ? 'Replace document' : 'Upload document'}
@@ -452,7 +500,9 @@ export default function DoctorAchievementsTab({ formMode, onFormModeChange }: Do
 					<Box sx={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
 						<Box sx={{ flex: 1 }}>
 							<Box sx={{ fontSize: 14, fontWeight: 700 }}>Show on public profile</Box>
-							<Box sx={{ fontSize: 12, color: DESK.muted }}>Visible to patients on your public profile</Box>
+							<Box sx={{ fontSize: 12, color: DESK.muted }}>
+								Visible to patients on your public profile
+							</Box>
 						</Box>
 						<AppSwitch
 							checked={form.is_public}
@@ -462,13 +512,26 @@ export default function DoctorAchievementsTab({ formMode, onFormModeChange }: Do
 				</ProfileCard>
 
 				<ProfileCard>
-					<Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', flexWrap: 'wrap' }}>
+					<Box
+						sx={{
+							display: 'flex',
+							alignItems: 'center',
+							justifyContent: 'space-between',
+							gap: '12px',
+							flexWrap: 'wrap',
+						}}
+					>
 						<Box component="span" sx={{ fontSize: 13, color: DESK.muted }}>
 							Fields marked * are required
 						</Box>
 						<Box sx={{ display: 'flex', gap: '8px' }}>
 							<DeskButton label="Cancel" kind="secondary" onClick={closeForm} />
-							<DeskButton label="Save achievement" kind="primary" loading={saving} onClick={() => void handleSave()} />
+							<DeskButton
+								label="Save achievement"
+								kind="primary"
+								loading={saving}
+								onClick={() => void handleSave()}
+							/>
 						</Box>
 					</Box>
 				</ProfileCard>
@@ -483,19 +546,36 @@ export default function DoctorAchievementsTab({ formMode, onFormModeChange }: Do
 	return (
 		<>
 			<ProfileGrid>
-				<Box sx={{ gridColumn: 'span 2', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', flexWrap: 'wrap' }}>
+				<Box
+					sx={{
+						gridColumn: 'span 2',
+						display: 'flex',
+						alignItems: 'center',
+						justifyContent: 'space-between',
+						gap: '12px',
+						flexWrap: 'wrap',
+					}}
+				>
 					<Box component="span" sx={{ fontSize: 13, color: DESK.muted }}>
 						{achievements.length === 0
 							? 'Nothing added yet'
 							: `${achievements.length} ${achievements.length === 1 ? 'achievement' : 'achievements'} · ${publicCount} shown on your public profile`}
 					</Box>
-					<DeskButton label="Add achievement" kind="primary" icon={DESK_ICONS.plus} fullWidth={false} onClick={openAdd} />
+					<DeskButton
+						label="Add achievement"
+						kind="primary"
+						icon={DESK_ICONS.plus}
+						fullWidth={false}
+						onClick={openAdd}
+					/>
 				</Box>
 
 				{sortedAchievements.map((item) => {
 					const meta = getCategoryMeta(item.achievement_type)
 					const date = item.achievement_date ? dayjs(item.achievement_date, 'YYYY-MM-DD') : null
-					const subLine = [item.organization, date?.isValid() ? date.format('DD/MM/YYYY') : null].filter(Boolean).join(' · ')
+					const subLine = [item.organization, date?.isValid() ? date.format('DD/MM/YYYY') : null]
+						.filter(Boolean)
+						.join(' · ')
 					return (
 						<ProfileCard key={item.id} span={1}>
 							<Box sx={{ display: 'flex', gap: '12px', alignItems: 'flex-start' }}>
@@ -515,10 +595,20 @@ export default function DoctorAchievementsTab({ formMode, onFormModeChange }: Do
 									{meta.icon}
 								</Box>
 								<Box sx={{ flex: 1, minWidth: 0 }}>
-									<Box sx={{ fontSize: 11, fontWeight: 800, letterSpacing: '0.06em', textTransform: 'uppercase', color: meta.color }}>
+									<Box
+										sx={{
+											fontSize: 11,
+											fontWeight: 800,
+											letterSpacing: '0.06em',
+											textTransform: 'uppercase',
+											color: meta.color,
+										}}
+									>
 										{item.achievement_type}
 									</Box>
-									<Box sx={{ fontSize: 16, fontWeight: 800, overflowWrap: 'anywhere' }}>{item.title}</Box>
+									<Box sx={{ fontSize: 16, fontWeight: 800, overflowWrap: 'anywhere' }}>
+										{item.title}
+									</Box>
 									{subLine && <Box sx={{ fontSize: 13, color: DESK.muted }}>{subLine}</Box>}
 								</Box>
 							</Box>
@@ -536,13 +626,38 @@ export default function DoctorAchievementsTab({ formMode, onFormModeChange }: Do
 									{item.description}
 								</Box>
 							)}
-							<Box sx={{ display: 'flex', alignItems: 'center', gap: '8px', pt: '14px', mt: 'auto', borderTop: `1px solid ${DESK.lineSoft}` }}>
+							<Box
+								sx={{
+									display: 'flex',
+									alignItems: 'center',
+									gap: '8px',
+									pt: '14px',
+									mt: 'auto',
+									borderTop: `1px solid ${DESK.lineSoft}`,
+								}}
+							>
 								<Box sx={{ flex: 1, display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
-									<StatusPill tone={item.is_public ? 'ok' : 'done'} label={item.is_public ? 'Public' : 'Only you'} />
-									{item.document_s3_key ? <StatusPill tone="wait" label="In review" /> : <StatusPill tone="done" label="No document" />}
+									<StatusPill
+										tone={item.is_public ? 'ok' : 'done'}
+										label={item.is_public ? 'Public' : 'Only you'}
+									/>
+									{item.document_s3_key ? (
+										<StatusPill tone="wait" label="In review" />
+									) : (
+										<StatusPill tone="done" label="No document" />
+									)}
 								</Box>
-								<IconAction icon={PROFILE_ICONS.edit} label="Edit achievement" onClick={() => openEdit(item)} />
-								<IconAction icon={PROFILE_ICONS.trash} label="Remove achievement" danger onClick={() => setRemoving(item)} />
+								<IconAction
+									icon={PROFILE_ICONS.edit}
+									label="Edit achievement"
+									onClick={() => openEdit(item)}
+								/>
+								<IconAction
+									icon={PROFILE_ICONS.trash}
+									label="Remove achievement"
+									danger
+									onClick={() => setRemoving(item)}
+								/>
 							</Box>
 						</ProfileCard>
 					)

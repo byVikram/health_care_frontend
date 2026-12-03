@@ -110,7 +110,7 @@ export default function ChatMessage({ message, onFeedbackSubmit }: ChatMessagePr
 									py: 0.2,
 									borderRadius: '4px',
 									fontSize: '0.9em',
-								}
+								},
 							}}
 							dangerouslySetInnerHTML={{ __html: sanitizeHtml(marked.parse(message.text) as string) }}
 						/>
@@ -132,58 +132,75 @@ export default function ChatMessage({ message, onFeedbackSubmit }: ChatMessagePr
 					{/* Structured Medical Payload Section */}
 					{isBot && message.structured_payload && (
 						<Box sx={{ mt: 2, display: 'flex', flexDirection: 'column', gap: 1.75 }}>
-
-
-
 							{/* Possible Conditions Bullets Section */}
-							{message.structured_payload.possible_conditions && message.structured_payload.possible_conditions.length > 0 && (
-								<Box sx={{ mt: 0.5 }}>
-									<Typography
-										variant="subtitle2"
-										sx={{
-											fontWeight: 700,
-											fontSize: '12px',
-											color: 'text.primary',
-											display: 'flex',
-											alignItems: 'center',
-											mb: 0.75,
-										}}
-									>
-										Possible Conditions:
-									</Typography>
-									<Box component="ul" sx={{ pl: 2.5, m: 0 }}>
-										{message.structured_payload.possible_conditions.map((cond, i) => (
-											<Box key={i} component="li" sx={{ fontSize: '11.5px', lineHeight: 1.4, color: 'text.secondary', mb: 0.5 }}>
-												{cond}
-											</Box>
-										))}
+							{message.structured_payload.possible_conditions &&
+								message.structured_payload.possible_conditions.length > 0 && (
+									<Box sx={{ mt: 0.5 }}>
+										<Typography
+											variant="subtitle2"
+											sx={{
+												fontWeight: 700,
+												fontSize: '12px',
+												color: 'text.primary',
+												display: 'flex',
+												alignItems: 'center',
+												mb: 0.75,
+											}}
+										>
+											Possible Conditions:
+										</Typography>
+										<Box component="ul" sx={{ pl: 2.5, m: 0 }}>
+											{message.structured_payload.possible_conditions.map((cond, i) => (
+												<Box
+													key={i}
+													component="li"
+													sx={{
+														fontSize: '11.5px',
+														lineHeight: 1.4,
+														color: 'text.secondary',
+														mb: 0.5,
+													}}
+												>
+													{cond}
+												</Box>
+											))}
+										</Box>
 									</Box>
-								</Box>
-							)}
+								)}
 
 							{/* Home Remedies Section */}
-							{message.structured_payload.home_remedies && message.structured_payload.home_remedies.length > 0 && (
-								<Box>
-									<Typography
-										variant="subtitle2"
-										sx={{
-											fontWeight: 700,
-											fontSize: '12px',
-											color: 'text.primary',
-											mb: 0.75,
-										}}
-									>
-										Home Remedies:
-									</Typography>
-									<Box component="ul" sx={{ pl: 2.5, m: 0 }}>
-										{message.structured_payload.home_remedies.map((remedy, i) => (
-											<Box key={i} component="li" sx={{ fontSize: '11.5px', lineHeight: 1.4, color: 'text.secondary', mb: 0.5 }}>
-												{remedy}
-											</Box>
-										))}
+							{message.structured_payload.home_remedies &&
+								message.structured_payload.home_remedies.length > 0 && (
+									<Box>
+										<Typography
+											variant="subtitle2"
+											sx={{
+												fontWeight: 700,
+												fontSize: '12px',
+												color: 'text.primary',
+												mb: 0.75,
+											}}
+										>
+											Home Remedies:
+										</Typography>
+										<Box component="ul" sx={{ pl: 2.5, m: 0 }}>
+											{message.structured_payload.home_remedies.map((remedy, i) => (
+												<Box
+													key={i}
+													component="li"
+													sx={{
+														fontSize: '11.5px',
+														lineHeight: 1.4,
+														color: 'text.secondary',
+														mb: 0.5,
+													}}
+												>
+													{remedy}
+												</Box>
+											))}
+										</Box>
 									</Box>
-								</Box>
-							)}
+								)}
 
 							{/* Recommended Specialty Badge / Info */}
 							{message.structured_payload.recommended_speciality && (
@@ -202,170 +219,316 @@ export default function ChatMessage({ message, onFeedbackSubmit }: ChatMessagePr
 									/>
 								</Box>
 							)}
-
-
 						</Box>
 					)}
 				</Box>
 			</Box>
 
 			{/* Recommended Doctors */}
-			{isBot && message.structured_payload?.nearby_doctors && message.structured_payload.nearby_doctors.length > 0 && (
-				<Box sx={{ mt: 1.5, pl: 0, pr: 2, width: '100%', display: 'flex', flexDirection: 'column', gap: 1.25 }}>
-					<Typography variant="subtitle2" sx={{ fontWeight: 700, fontSize: '11.5px', color: 'text.secondary' }}>
-						Recommended Doctors:
-					</Typography>
-					<Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.25 }}>
-						{message.structured_payload.nearby_doctors.map((doc, idx) => {
-							const avatarUrl = buildS3Url(doc.avatar_s3_key);
-							return (
-								<Box
-									key={idx}
-									onClick={() => {
-										if (doc.id) {
-											navigate(`/doctors/${doc.id}`);
-										}
-									}}
-									sx={{
-										bgcolor: 'background.paper',
-										border: '1px solid',
-										borderColor: 'divider',
-										borderRadius: '12px',
-										p: 1.75,
-										display: 'flex',
-										gap: 1.5,
-										cursor: doc.id ? 'pointer' : 'default',
-										boxShadow: '0 2px 6px rgba(0, 0, 0, 0.02)',
-										transition: 'all 0.2s ease-in-out',
-										'&:hover': doc.id ? {
-											borderColor: 'primary.main',
-											boxShadow: '0 4px 12px rgba(43, 111, 113, 0.08)',
-											transform: 'translateY(-1px)',
-										} : {},
-									}}
-								>
-									<Avatar
-										src={avatarUrl || undefined}
-										alt={doc.name}
+			{isBot &&
+				message.structured_payload?.nearby_doctors &&
+				message.structured_payload.nearby_doctors.length > 0 && (
+					<Box
+						sx={{
+							mt: 1.5,
+							pl: 0,
+							pr: 2,
+							width: '100%',
+							display: 'flex',
+							flexDirection: 'column',
+							gap: 1.25,
+						}}
+					>
+						<Typography
+							variant="subtitle2"
+							sx={{ fontWeight: 700, fontSize: '11.5px', color: 'text.secondary' }}
+						>
+							Recommended Doctors:
+						</Typography>
+						<Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.25 }}>
+							{message.structured_payload.nearby_doctors.map((doc, idx) => {
+								const avatarUrl = buildS3Url(doc.avatar_s3_key)
+								return (
+									<Box
+										key={idx}
+										onClick={() => {
+											if (doc.id) {
+												navigate(`/doctors/${doc.id}`)
+											}
+										}}
 										sx={{
-											width: 52,
-											height: 52,
-											bgcolor: 'primary.light',
-											fontWeight: 700,
-											fontSize: '15px'
+											bgcolor: 'background.paper',
+											border: '1px solid',
+											borderColor: 'divider',
+											borderRadius: '12px',
+											p: 1.75,
+											display: 'flex',
+											gap: 1.5,
+											cursor: doc.id ? 'pointer' : 'default',
+											boxShadow: '0 2px 6px rgba(0, 0, 0, 0.02)',
+											transition: 'all 0.2s ease-in-out',
+											'&:hover': doc.id
+												? {
+														borderColor: 'primary.main',
+														boxShadow: '0 4px 12px rgba(43, 111, 113, 0.08)',
+														transform: 'translateY(-1px)',
+													}
+												: {},
 										}}
 									>
-										{doc.name.replace('Dr. ', '').substring(0, 2).toUpperCase()}
-									</Avatar>
+										<Avatar
+											src={avatarUrl || undefined}
+											alt={doc.name}
+											sx={{
+												width: 52,
+												height: 52,
+												bgcolor: 'primary.light',
+												fontWeight: 700,
+												fontSize: '15px',
+											}}
+										>
+											{doc.name.replace('Dr. ', '').substring(0, 2).toUpperCase()}
+										</Avatar>
 
-									<Box sx={{ flex: 1, minWidth: 0 }}>
-										<Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1 }}>
-											<Typography variant="subtitle2" noWrap sx={{ fontWeight: 700, fontSize: '13px', color: 'text.primary' }}>
-												{doc.name}
-											</Typography>
-											{doc.rating != null && (
-												<Box sx={{ display: 'flex', alignItems: 'center', gap: 0.25 }}>
-													<Typography sx={{ fontSize: '11px', fontWeight: 700, color: 'warning.main' }}>★</Typography>
-													<Typography sx={{ fontSize: '11px', fontWeight: 700, color: 'text.secondary' }}>
-														{doc.rating}
-													</Typography>
-												</Box>
-											)}
-										</Box>
-
-										<Typography variant="body2" sx={{ color: 'text.secondary', fontSize: '11px', mt: 0.25, fontWeight: 500 }}>
-											{doc.speciality.join(', ')}
-											{doc.experience_years ? ` • ${doc.experience_years} Years Exp` : ''}
-										</Typography>
-
-										{doc.hospitals && doc.hospitals.length > 0 ? (
-											<Box sx={{ mt: 1, display: 'flex', flexDirection: 'column', gap: 1, borderTop: '1px dashed', borderColor: 'divider', pt: 1 }}>
-												{doc.hospitals.map((hosp, hIdx) => (
-													<Box key={hIdx} sx={{ pl: 0.5 }}>
-														<Typography variant="body2" sx={{ color: 'text.primary', fontSize: '11.5px', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 0.5 }}>
-															🏥 {hosp.name} {hosp.distance ? `(${hosp.distance})` : ''}
+										<Box sx={{ flex: 1, minWidth: 0 }}>
+											<Box
+												sx={{
+													display: 'flex',
+													alignItems: 'center',
+													justifyContent: 'space-between',
+													gap: 1,
+												}}
+											>
+												<Typography
+													variant="subtitle2"
+													noWrap
+													sx={{ fontWeight: 700, fontSize: '13px', color: 'text.primary' }}
+												>
+													{doc.name}
+												</Typography>
+												{doc.rating != null && (
+													<Box sx={{ display: 'flex', alignItems: 'center', gap: 0.25 }}>
+														<Typography
+															sx={{
+																fontSize: '11px',
+																fontWeight: 700,
+																color: 'warning.main',
+															}}
+														>
+															★
 														</Typography>
-														<Typography variant="body2" sx={{ color: 'text.secondary', fontSize: '11px', pl: 2 }}>
-															📍 {hosp.address}
-														</Typography>
-														{hosp.earliest_slot && (
-															<Typography variant="body2" sx={{ color: 'success.main', fontSize: '10.5px', fontWeight: 600, pl: 2, mt: 0.25 }}>
-																📅 Next slot: {hosp.earliest_slot}
-															</Typography>
-														)}
-														<Typography variant="body2" sx={{ color: 'primary.main', fontSize: '10.5px', fontWeight: 600, pl: 2, mt: 0.25 }}>
-															Fees: ₹{hosp.fees} ({hosp.consultation_mode})
+														<Typography
+															sx={{
+																fontSize: '11px',
+																fontWeight: 700,
+																color: 'text.secondary',
+															}}
+														>
+															{doc.rating}
 														</Typography>
 													</Box>
-												))}
+												)}
 											</Box>
-										) : (
-											<>
-												{doc.hospital_name && (
-													<Typography variant="body2" sx={{ color: 'text.secondary', fontSize: '11px', display: 'flex', alignItems: 'center', gap: 0.5, mt: 0.25 }}>
-														🏥 {doc.hospital_name}
-													</Typography>
-												)}
 
-												<Typography variant="body2" sx={{ color: 'text.secondary', fontSize: '11px', display: 'flex', alignItems: 'center', gap: 0.5, mt: 0.25 }}>
-													📍 {doc.location} {doc.distance ? `(${doc.distance})` : ''}
-												</Typography>
+											<Typography
+												variant="body2"
+												sx={{
+													color: 'text.secondary',
+													fontSize: '11px',
+													mt: 0.25,
+													fontWeight: 500,
+												}}
+											>
+												{doc.speciality.join(', ')}
+												{doc.experience_years ? ` • ${doc.experience_years} Years Exp` : ''}
+											</Typography>
 
-												{doc.earliest_slot && (
-													<Typography variant="body2" sx={{ color: 'success.main', fontSize: '11px', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 0.5, mt: 0.5 }}>
-														📅 Next available slot: {doc.earliest_slot}
-													</Typography>
-												)}
-											</>
-										)}
-
-										<Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mt: 1.25 }}>
-											{!doc.hospitals || doc.hospitals.length === 0 ? (
-												<Typography variant="subtitle2" sx={{ color: 'primary.main', fontSize: '11.5px', fontWeight: 700 }}>
-													Fees: ₹{doc.fees}
-												</Typography>
+											{doc.hospitals && doc.hospitals.length > 0 ? (
+												<Box
+													sx={{
+														mt: 1,
+														display: 'flex',
+														flexDirection: 'column',
+														gap: 1,
+														borderTop: '1px dashed',
+														borderColor: 'divider',
+														pt: 1,
+													}}
+												>
+													{doc.hospitals.map((hosp, hIdx) => (
+														<Box key={hIdx} sx={{ pl: 0.5 }}>
+															<Typography
+																variant="body2"
+																sx={{
+																	color: 'text.primary',
+																	fontSize: '11.5px',
+																	fontWeight: 600,
+																	display: 'flex',
+																	alignItems: 'center',
+																	gap: 0.5,
+																}}
+															>
+																🏥 {hosp.name}{' '}
+																{hosp.distance ? `(${hosp.distance})` : ''}
+															</Typography>
+															<Typography
+																variant="body2"
+																sx={{
+																	color: 'text.secondary',
+																	fontSize: '11px',
+																	pl: 2,
+																}}
+															>
+																📍 {hosp.address}
+															</Typography>
+															{hosp.earliest_slot && (
+																<Typography
+																	variant="body2"
+																	sx={{
+																		color: 'success.main',
+																		fontSize: '10.5px',
+																		fontWeight: 600,
+																		pl: 2,
+																		mt: 0.25,
+																	}}
+																>
+																	📅 Next slot: {hosp.earliest_slot}
+																</Typography>
+															)}
+															<Typography
+																variant="body2"
+																sx={{
+																	color: 'primary.main',
+																	fontSize: '10.5px',
+																	fontWeight: 600,
+																	pl: 2,
+																	mt: 0.25,
+																}}
+															>
+																Fees: ₹{hosp.fees} ({hosp.consultation_mode})
+															</Typography>
+														</Box>
+													))}
+												</Box>
 											) : (
-												<Box />
-											)}
-											<Box sx={{ display: 'flex', gap: 0.75 }}>
-												{(!doc.hospitals || doc.hospitals.length === 0) && (
-													<Chip
-														label={doc.consultation_mode}
-														size="small"
-														sx={{ fontSize: '10px', height: '18px', textTransform: 'capitalize' }}
-													/>
-												)}
-												{doc.id && (
-													<Button
-														size="small"
-														variant="contained"
+												<>
+													{doc.hospital_name && (
+														<Typography
+															variant="body2"
+															sx={{
+																color: 'text.secondary',
+																fontSize: '11px',
+																display: 'flex',
+																alignItems: 'center',
+																gap: 0.5,
+																mt: 0.25,
+															}}
+														>
+															🏥 {doc.hospital_name}
+														</Typography>
+													)}
+
+													<Typography
+														variant="body2"
 														sx={{
-															fontSize: '10px',
-															height: '18px',
-															py: 0,
-															px: 1,
-															minWidth: 'auto',
-															textTransform: 'none',
-															fontWeight: 600
+															color: 'text.secondary',
+															fontSize: '11px',
+															display: 'flex',
+															alignItems: 'center',
+															gap: 0.5,
+															mt: 0.25,
 														}}
 													>
-														Book Appointment
-													</Button>
+														📍 {doc.location} {doc.distance ? `(${doc.distance})` : ''}
+													</Typography>
+
+													{doc.earliest_slot && (
+														<Typography
+															variant="body2"
+															sx={{
+																color: 'success.main',
+																fontSize: '11px',
+																fontWeight: 600,
+																display: 'flex',
+																alignItems: 'center',
+																gap: 0.5,
+																mt: 0.5,
+															}}
+														>
+															📅 Next available slot: {doc.earliest_slot}
+														</Typography>
+													)}
+												</>
+											)}
+
+											<Box
+												sx={{
+													display: 'flex',
+													alignItems: 'center',
+													justifyContent: 'space-between',
+													mt: 1.25,
+												}}
+											>
+												{!doc.hospitals || doc.hospitals.length === 0 ? (
+													<Typography
+														variant="subtitle2"
+														sx={{
+															color: 'primary.main',
+															fontSize: '11.5px',
+															fontWeight: 700,
+														}}
+													>
+														Fees: ₹{doc.fees}
+													</Typography>
+												) : (
+													<Box />
 												)}
+												<Box sx={{ display: 'flex', gap: 0.75 }}>
+													{(!doc.hospitals || doc.hospitals.length === 0) && (
+														<Chip
+															label={doc.consultation_mode}
+															size="small"
+															sx={{
+																fontSize: '10px',
+																height: '18px',
+																textTransform: 'capitalize',
+															}}
+														/>
+													)}
+													{doc.id && (
+														<Button
+															size="small"
+															variant="contained"
+															sx={{
+																fontSize: '10px',
+																height: '18px',
+																py: 0,
+																px: 1,
+																minWidth: 'auto',
+																textTransform: 'none',
+																fontWeight: 600,
+															}}
+														>
+															Book Appointment
+														</Button>
+													)}
+												</Box>
 											</Box>
 										</Box>
 									</Box>
-								</Box>
-							);
-						})}
+								)
+							})}
+						</Box>
 					</Box>
-				</Box>
-			)}
+				)}
 
 			{/* Source References */}
 			{isBot && message.sources && message.sources.length > 0 && (
 				<Box sx={{ mt: 1.5, pl: 0, pr: 2, width: '100%' }}>
-					<Typography variant="subtitle2" sx={{ fontWeight: 700, fontSize: '11.5px', color: 'text.secondary' }}>
+					<Typography
+						variant="subtitle2"
+						sx={{ fontWeight: 700, fontSize: '11.5px', color: 'text.secondary' }}
+					>
 						Sources:
 					</Typography>
 					<Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5, mt: 0.5 }}>
@@ -392,14 +555,24 @@ export default function ChatMessage({ message, onFeedbackSubmit }: ChatMessagePr
 						<Typography variant="caption" sx={{ color: 'text.secondary', fontSize: '11px' }}>
 							Was this helpful?
 						</Typography>
-						<IconButton size="small" onClick={() => handleFeedback(true)} disabled={feedbackGiven !== null} sx={{ p: 0.25 }}>
+						<IconButton
+							size="small"
+							onClick={() => handleFeedback(true)}
+							disabled={feedbackGiven !== null}
+							sx={{ p: 0.25 }}
+						>
 							{feedbackGiven === true ? (
 								<ThumbUpIcon sx={{ fontSize: 14, color: 'primary.main' }} />
 							) : (
 								<ThumbUpOutlinedIcon sx={{ fontSize: 14 }} />
 							)}
 						</IconButton>
-						<IconButton size="small" onClick={() => handleFeedback(false)} disabled={feedbackGiven !== null} sx={{ p: 0.25 }}>
+						<IconButton
+							size="small"
+							onClick={() => handleFeedback(false)}
+							disabled={feedbackGiven !== null}
+							sx={{ p: 0.25 }}
+						>
 							{feedbackGiven === false ? (
 								<ThumbDownIcon sx={{ fontSize: 14, color: 'error.main' }} />
 							) : (
@@ -420,7 +593,12 @@ export default function ChatMessage({ message, onFeedbackSubmit }: ChatMessagePr
 									'& .MuiInputBase-input': { fontSize: '11.5px', p: 0.85 },
 								}}
 							/>
-							<Button size="small" variant="contained" onClick={handleCommentSubmit} sx={{ fontSize: '11px', py: 0.6, minWidth: '40px' }}>
+							<Button
+								size="small"
+								variant="contained"
+								onClick={handleCommentSubmit}
+								sx={{ fontSize: '11px', py: 0.6, minWidth: '40px' }}
+							>
 								Send
 							</Button>
 						</Box>
@@ -430,5 +608,3 @@ export default function ChatMessage({ message, onFeedbackSubmit }: ChatMessagePr
 		</Box>
 	)
 }
-
-

@@ -41,13 +41,7 @@ interface Props {
  * Opened after Doctor 1 selects a favourite doctor.
  * Allows entering optional notes before submitting the referral.
  */
-export default function ReferralNotesDialog({
-	open,
-	onClose,
-	appointmentId,
-	doctor,
-	onSuccess,
-}: Props) {
+export default function ReferralNotesDialog({ open, onClose, appointmentId, doctor, onSuccess }: Props) {
 	const [notes, setNotes] = useState('')
 	const [submitting, setSubmitting] = useState(false)
 
@@ -179,7 +173,11 @@ export default function ReferralNotesDialog({
 						},
 					}}
 				/>
-				<Typography variant="caption" color="text.disabled" sx={{ display: 'block', textAlign: 'right', mt: 0.5 }}>
+				<Typography
+					variant="caption"
+					color="text.disabled"
+					sx={{ display: 'block', textAlign: 'right', mt: 0.5 }}
+				>
 					{notes.length}/{MAX_NOTES_LENGTH}
 				</Typography>
 			</DialogContent>

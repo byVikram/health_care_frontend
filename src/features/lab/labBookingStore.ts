@@ -133,7 +133,6 @@ const store = createSessionStore<LabBookingState>({
 	},
 })
 
-
 const CLEARED_PICK = { lab: null, slot: null, lineAmounts: {}, quoteTotal: null } as const
 
 export const labBooking = {
@@ -143,16 +142,16 @@ export const labBooking = {
 			(patch.cart !== undefined && patch.cart !== store.get().cart) ||
 			(patch.addressId !== undefined && patch.addressId !== store.get().addressId) ||
 			(patch.where !== undefined && patch.where !== store.get().where)
-		store.replace({ ...store.get(), ...(invalidates ? CLEARED_PICK : {}), ...patch })
+		store.replace({ ...store.get(), ...(invalidates ? CLEARED_PICK : {}), ...patch })
 	},
 	/** Back to an empty cart and no pick. */
 	reset() {
-		store.replace(initial())
+		store.replace(initial())
 	},
 	/** New booking: clear everything except who the tests are for and where. */
 	startOver() {
 		const { patientKey, patientName, patientRelation, addressId, addressTag, addressLine } = store.get()
-		store.replace({ ...initial(), patientKey, patientName, patientRelation, addressId, addressTag, addressLine })
+		store.replace({ ...initial(), patientKey, patientName, patientRelation, addressId, addressTag, addressLine })
 	},
 	addItem(id: string) {
 		if (store.get().cart.includes(id)) return
@@ -170,7 +169,6 @@ export const labBooking = {
 		else labBooking.addItem(id)
 	},
 }
-
 
 export function useLabBooking() {
 	return store.useStore()

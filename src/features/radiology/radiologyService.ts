@@ -111,14 +111,12 @@ export const getMyRadiologyProfile = async (): Promise<RadiologyDetailsApiRespon
 }
 
 /** PATCH /api/radiology/profile — update profile personal / details settings */
-export const updateMyRadiologyProfile = async (
-	payload: {
-		owner_name?: string
-		alternate_mobile?: string | null
-		whatsapp_number?: string | null
-		logo_s3_key?: string | null
-	}
-): Promise<RadiologyUpdateResponse> => {
+export const updateMyRadiologyProfile = async (payload: {
+	owner_name?: string
+	alternate_mobile?: string | null
+	whatsapp_number?: string | null
+	logo_s3_key?: string | null
+}): Promise<RadiologyUpdateResponse> => {
 	const res = await ApiService.patch<RadiologyUpdateResponse>(API_ENDPOINTS.RADIOLOGY_PROFILE.UPDATE, payload)
 	return res.data
 }
@@ -294,10 +292,7 @@ export interface ReportResponse {
 /** GET /api/radiology/bookings — fetch booking queue for this diagnostic center */
 export const getRadiologyBookings = async (status?: string): Promise<BookingsResponse> => {
 	const params = status ? { status } : {}
-	const res = await ApiService.getWithParams<BookingsResponse>(
-		API_ENDPOINTS.RADIOLOGY_PROFILE.BOOKINGS,
-		params
-	)
+	const res = await ApiService.getWithParams<BookingsResponse>(API_ENDPOINTS.RADIOLOGY_PROFILE.BOOKINGS, params)
 	return res.data
 }
 
@@ -329,14 +324,8 @@ export const verifyRadiologyPrescription = async (bookingId: string): Promise<Ra
 }
 
 /** POST /api/radiology/bookings/:id/report — upload clinical scan report and complete booking */
-export const uploadRadiologyReport = async (
-	bookingId: string,
-	payload: ReportPayload
-): Promise<ReportResponse> => {
-	const res = await ApiService.post<ReportResponse>(
-		API_ENDPOINTS.RADIOLOGY_PROFILE.UPLOAD_REPORT(bookingId),
-		payload
-	)
+export const uploadRadiologyReport = async (bookingId: string, payload: ReportPayload): Promise<ReportResponse> => {
+	const res = await ApiService.post<ReportResponse>(API_ENDPOINTS.RADIOLOGY_PROFILE.UPLOAD_REPORT(bookingId), payload)
 	return res.data
 }
 
@@ -362,7 +351,6 @@ export interface RadiologySearchResponse {
 // 	scan_type_id?: number
 // 	city?: string
 
-
 export const searchRadiologyCenters = async (params: {
 	scan_type_id?: number
 	city?: string
@@ -372,12 +360,9 @@ export const searchRadiologyCenters = async (params: {
 	max_price?: number
 	radiology_id?: string
 }): Promise<RadiologySearchResponse> => {
-	const res = await ApiService.getWithParams<RadiologySearchResponse>(
-		API_ENDPOINTS.RADIOLOGY_PROFILE.SEARCH,
-		params
-	)
+	const res = await ApiService.getWithParams<RadiologySearchResponse>(API_ENDPOINTS.RADIOLOGY_PROFILE.SEARCH, params)
 
-    return res.data
+	return res.data
 }
 
 export interface RadiologyBookingCreatePayload {
@@ -390,13 +375,8 @@ export interface RadiologyBookingCreatePayload {
 	notes?: string
 }
 
-export const createRadiologyBooking = async (
-	payload: RadiologyBookingCreatePayload
-): Promise<BookingResponse> => {
-	const res = await ApiService.post<BookingResponse>(
-		API_ENDPOINTS.RADIOLOGY_PROFILE.BOOKINGS,
-		payload
-	)
+export const createRadiologyBooking = async (payload: RadiologyBookingCreatePayload): Promise<BookingResponse> => {
+	const res = await ApiService.post<BookingResponse>(API_ENDPOINTS.RADIOLOGY_PROFILE.BOOKINGS, payload)
 	return res.data
 }
 

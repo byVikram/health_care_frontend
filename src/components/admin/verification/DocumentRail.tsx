@@ -1,12 +1,6 @@
 // src/components/admin/verification/DocumentRail.tsx
 import React from 'react'
-import {
-	Box,
-	Typography,
-	Stack,
-	LinearProgress,
-	Chip,
-} from '@mui/material'
+import { Box, Typography, Stack, LinearProgress, Chip } from '@mui/material'
 import DescriptionIcon from '@mui/icons-material/Description'
 import CheckCircleIcon from '@mui/icons-material/CheckCircle'
 import WarningIcon from '@mui/icons-material/Warning'
@@ -17,13 +11,7 @@ import ReplayIcon from '@mui/icons-material/Replay'
 
 import { buildS3Url } from '../../../utils/s3'
 
-export type DocumentStatus =
-	| 'not_reviewed'
-	| 'under_review'
-	| 'verified'
-	| 'flagged'
-	| 'rejected'
-	| 'requires_reupload'
+export type DocumentStatus = 'not_reviewed' | 'under_review' | 'verified' | 'flagged' | 'rejected' | 'requires_reupload'
 
 export interface VerificationDocumentItem {
 	id: string | null
@@ -90,11 +78,7 @@ const STATUS_CONFIG: Record<
 	},
 }
 
-export default function DocumentRail({
-	documents,
-	selectedIndex,
-	onSelectDocument,
-}: DocumentRailProps) {
+export default function DocumentRail({ documents, selectedIndex, onSelectDocument }: DocumentRailProps) {
 	const completedCount = documents.filter(
 		(d) => d.status === 'verified' || d.status === 'rejected' || d.status === 'requires_reupload'
 	).length
@@ -105,7 +89,12 @@ export default function DocumentRail({
 			{/* Review Progress Banner */}
 			<Box sx={{ mb: 1.75 }}>
 				<Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 0.75 }}>
-					<Typography variant="caption" fontWeight={800} color="#0f172a" sx={{ textTransform: 'uppercase', letterSpacing: '0.04em', fontSize: '11px' }}>
+					<Typography
+						variant="caption"
+						fontWeight={800}
+						color="#0f172a"
+						sx={{ textTransform: 'uppercase', letterSpacing: '0.04em', fontSize: '11px' }}
+					>
 						Review Progress
 					</Typography>
 					<Typography variant="caption" fontWeight={800} color="#0d9488" sx={{ fontSize: '11.5px' }}>
@@ -133,7 +122,10 @@ export default function DocumentRail({
 					const s3Url = buildS3Url(doc.url)
 					const cleanPath = s3Url ? s3Url.split('?')[0].split('#')[0] : ''
 					const isPdf = Boolean(cleanPath && /\.pdf$/i.test(cleanPath))
-					const isImage = !isPdf || /\.(png|jpe?g|webp|gif|svg|bmp|avif)$/i.test(cleanPath) || s3Url?.startsWith('data:image/')
+					const isImage =
+						!isPdf ||
+						/\.(png|jpe?g|webp|gif|svg|bmp|avif)$/i.test(cleanPath) ||
+						s3Url?.startsWith('data:image/')
 
 					return (
 						<Box
@@ -199,7 +191,13 @@ export default function DocumentRail({
 									>
 										{doc.name}
 									</Typography>
-									<Typography variant="caption" color="text.secondary" noWrap display="block" sx={{ fontSize: '10.5px', mt: 0.25 }}>
+									<Typography
+										variant="caption"
+										color="text.secondary"
+										noWrap
+										display="block"
+										sx={{ fontSize: '10.5px', mt: 0.25 }}
+									>
 										TYPE: {doc.type.toUpperCase()}
 									</Typography>
 

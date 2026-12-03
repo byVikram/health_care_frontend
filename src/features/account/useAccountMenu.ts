@@ -5,12 +5,7 @@
 // menu edit shows without a reload, and what is on screen is kept while a read is in flight.
 import { useEffect, useState } from 'react'
 import { DEFAULT_ROWS } from './accountMenuItems'
-import {
-	getNavigationRows,
-	getPatientSummary,
-	type NavigationRow,
-	type PatientSummary,
-} from './accountMenuService'
+import { getNavigationRows, getPatientSummary, type NavigationRow, type PatientSummary } from './accountMenuService'
 
 export function useAccountMenu(open: boolean, role: string) {
 	const [rows, setRows] = useState<NavigationRow[]>(DEFAULT_ROWS[role] ?? [])

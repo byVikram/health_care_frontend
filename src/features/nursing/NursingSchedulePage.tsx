@@ -43,7 +43,20 @@ export default function NursingSchedulePage() {
 	}, [care.key])
 	const { policy } = useNursingConfig()
 	const restriction = useBookingRestriction()
-	const { booking, patients, patientsLoading, patient, patientPublicId, addresses, addressesLoading, addressError, address, selectPatient, selectAddress, saveAddress } = useBookingPeople()
+	const {
+		booking,
+		patients,
+		patientsLoading,
+		patient,
+		patientPublicId,
+		addresses,
+		addressesLoading,
+		addressError,
+		address,
+		selectPatient,
+		selectAddress,
+		saveAddress,
+	} = useBookingPeople()
 	const [addressOpen, setAddressOpen] = useState(false)
 	const [addressDeclined, setAddressDeclined] = useState(false)
 	const [busy, setBusy] = useState(false)
@@ -58,12 +71,14 @@ export default function NursingSchedulePage() {
 	// Forget a time that has gone by.
 	useEffect(() => {
 		const s = nursingBooking.get()
-		const gone = (date: string, time: string | null | undefined) => !!time && slotTooSoon(date, minutesOf(time), policy.assignLeadMinutes)
+		const gone = (date: string, time: string | null | undefined) =>
+			!!time && slotTooSoon(date, minutesOf(time), policy.assignLeadMinutes)
 		if (s.sameTime) {
 			if (s.time && s.dates.some((d) => gone(d, s.time))) nursingBooking.set({ time: null })
 		} else {
 			const keep = Object.fromEntries(Object.entries(s.timesByDate).filter(([d, t]) => !gone(d, t)))
-			if (Object.keys(keep).length !== Object.keys(s.timesByDate).length) nursingBooking.set({ timesByDate: keep })
+			if (Object.keys(keep).length !== Object.keys(s.timesByDate).length)
+				nursingBooking.set({ timesByDate: keep })
 		}
 	}, [policy.assignLeadMinutes, tick])
 
@@ -131,7 +146,12 @@ export default function NursingSchedulePage() {
 				} catch (e) {
 					// one live request at a time: say so and stay here, instead of jumping to the older request (it may already have a nurse)
 					if (nursingErrorCode(e) === 'ACTIVE_TASK_EXISTS') {
-						toast.info(nursingErrorMessage(e, 'You already have a request in progress. Finish or cancel it from My bookings before booking another.'))
+						toast.info(
+							nursingErrorMessage(
+								e,
+								'You already have a request in progress. Finish or cancel it from My bookings before booking another.'
+							)
+						)
 						return
 					}
 					throw e
@@ -149,7 +169,20 @@ export default function NursingSchedulePage() {
 	}
 
 	const backLink = (
-		<Box component={Link} to={carePath(care.key, 'home')} sx={{ width: 160, fontSize: 14, fontWeight: 800, textDecoration: 'none', color: DESK.primary, display: 'flex', alignItems: 'center', gap: '6px' }}>
+		<Box
+			component={Link}
+			to={carePath(care.key, 'home')}
+			sx={{
+				width: 160,
+				fontSize: 14,
+				fontWeight: 800,
+				textDecoration: 'none',
+				color: DESK.primary,
+				display: 'flex',
+				alignItems: 'center',
+				gap: '6px',
+			}}
+		>
 			<DeskIcon d={DESK_ICONS.chevronLeft} size={16} strokeWidth={2.4} />
 			Continue browsing
 		</Box>
@@ -158,10 +191,18 @@ export default function NursingSchedulePage() {
 	if (booking.items.length === 0) {
 		return (
 			<PatientPageShell>
-				<Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-					{backLink}
-				</Box>
-				<Box sx={{ ...BOOKING_CARD, p: '56px 24px', textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '10px' }}>
+				<Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>{backLink}</Box>
+				<Box
+					sx={{
+						...BOOKING_CARD,
+						p: '56px 24px',
+						textAlign: 'center',
+						display: 'flex',
+						flexDirection: 'column',
+						alignItems: 'center',
+						gap: '10px',
+					}}
+				>
 					<Box component="b" sx={{ fontSize: 20 }}>
 						Your booking is empty
 					</Box>
@@ -169,7 +210,11 @@ export default function NursingSchedulePage() {
 						Add a service or a care package to book a {care.noun} visit.
 					</Box>
 					<Box sx={{ mt: '6px', width: 200 }}>
-						<DeskButton label="Browse services" kind="primary" onClick={() => navigate(carePath(care.key, 'home'))} />
+						<DeskButton
+							label="Browse services"
+							kind="primary"
+							onClick={() => navigate(carePath(care.key, 'home'))}
+						/>
 					</Box>
 				</Box>
 			</PatientPageShell>
@@ -178,17 +223,39 @@ export default function NursingSchedulePage() {
 
 	return (
 		<PatientPageShell>
-			<Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-				{backLink}
-			</Box>
+			<Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>{backLink}</Box>
 			{restriction.restricted ? (
-				<Box role="alert" sx={{ p: '12px 14px', borderRadius: '12px', bgcolor: DESK.dangerSoft, color: DESK.danger, fontSize: 14, fontWeight: 600 }}>
+				<Box
+					role="alert"
+					sx={{
+						p: '12px 14px',
+						borderRadius: '12px',
+						bgcolor: DESK.dangerSoft,
+						color: DESK.danger,
+						fontSize: 14,
+						fontWeight: 600,
+					}}
+				>
 					{restriction.message || 'Booking is paused for now because of missed visits.'}
 				</Box>
 			) : null}
-			<Box sx={{ display: 'flex', flexDirection: { xs: 'column', lg: 'row' }, gap: '24px', alignItems: { xs: 'stretch', lg: 'flex-start' } }}>
+			<Box
+				sx={{
+					display: 'flex',
+					flexDirection: { xs: 'column', lg: 'row' },
+					gap: '24px',
+					alignItems: { xs: 'stretch', lg: 'flex-start' },
+				}}
+			>
 				<Box sx={{ flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '18px' }}>
-					<WhoSection title="Who is this visit for?" sub={`The ${care.noun} is told who to look after.`} patients={patients} loading={patientsLoading} selectedKey={patient ? bookingPatientKey(patient) : booking.patientKey} onSelect={selectPatient} />
+					<WhoSection
+						title="Who is this visit for?"
+						sub={`The ${care.noun} is told who to look after.`}
+						patients={patients}
+						loading={patientsLoading}
+						selectedKey={patient ? bookingPatientKey(patient) : booking.patientKey}
+						onSelect={selectPatient}
+					/>
 					<NursingWhereSection
 						addresses={addresses}
 						loading={addressesLoading}
@@ -207,13 +274,17 @@ export default function NursingSchedulePage() {
 						time={booking.time}
 						onTime={(time) => nursingBooking.set({ time })}
 						timesByDate={booking.timesByDate}
-						onDayTime={(date, time) => nursingBooking.set({ timesByDate: { ...booking.timesByDate, [date]: time } })}
+						onDayTime={(date, time) =>
+							nursingBooking.set({ timesByDate: { ...booking.timesByDate, [date]: time } })
+						}
 						leadMinutes={policy.assignLeadMinutes}
 						visitMinutes={visitMinutes(booking.items)}
 					/>
 				</Box>
 				<NursingSummary
-					forWho={patient ? `${patient.name}${patient.isSelf ? ' (you)' : ` · ${patient.relationship}`}` : null}
+					forWho={
+						patient ? `${patient.name}${patient.isSelf ? ' (you)' : ` · ${patient.relationship}`}` : null
+					}
 					where={address ? `${address.label} · ${address.city || address.address_line}` : null}
 					when={when}
 					whenMissing={booking.dates.length === 0 ? 'Pick a day' : 'Pick a time'}
@@ -226,23 +297,54 @@ export default function NursingSchedulePage() {
 					busy={busy}
 					onContinue={() => void confirm()}
 					addMoreTo={carePath(care.key, 'home')}
-					note={{ label: `Note for the ${care.noun}`, value: booking.note, max: MAX_NOTE_LENGTH, onChange: (note) => nursingBooking.set({ note }) }}
+					note={{
+						label: `Note for the ${care.noun}`,
+						value: booking.note,
+						max: MAX_NOTE_LENGTH,
+						onChange: (note) => nursingBooking.set({ note }),
+					}}
 					footer={
-						<Box sx={{ p: '12px 14px', borderRadius: '12px', bgcolor: DESK.primarySoft, fontSize: 13, lineHeight: '19px', color: DESK.ink, display: 'flex', flexDirection: 'column', gap: '4px' }}>
+						<Box
+							sx={{
+								p: '12px 14px',
+								borderRadius: '12px',
+								bgcolor: DESK.primarySoft,
+								fontSize: 13,
+								lineHeight: '19px',
+								color: DESK.ink,
+								display: 'flex',
+								flexDirection: 'column',
+								gap: '4px',
+							}}
+						>
 							<span>
 								<b>Nothing is charged now.</b> You pay the {care.noun} after the visit.
 							</span>
 							{isNow ? null : (
 								<>
-									<span>A {care.noun} is assigned {leadText(policy.assignLeadMinutes)} before each visit.</span>
-									<span>Free cancellation up to {leadText(policy.cancelCutoffMinutes)} before each visit.</span>
+									<span>
+										A {care.noun} is assigned {leadText(policy.assignLeadMinutes)} before each
+										visit.
+									</span>
+									<span>
+										Free cancellation up to {leadText(policy.cancelCutoffMinutes)} before each
+										visit.
+									</span>
 								</>
 							)}
 						</Box>
 					}
 				/>
 			</Box>
-			{addressOpen || askForAddress ? <AddressDialog sub={`The ${care.noun} visits this address.`} hint={addresses[0]} isFirst={addresses.length === 0} onSave={saveAddress} onClose={closeAddress} /> : null}
+			{addressOpen || askForAddress ? (
+				<AddressDialog
+					sub={`The ${care.noun} visits this address.`}
+					hint={addresses[0]}
+					isFirst={addresses.length === 0}
+					onSave={saveAddress}
+					onClose={closeAddress}
+				/>
+			) : null}
 		</PatientPageShell>
 	)
 }

@@ -71,8 +71,18 @@ function ReplyNode({
 					sx={{
 						fontSize: '0.55rem',
 						height: 14,
-						bgcolor: reply.user_role === 'doctor' ? '#ccfbf1' : reply.user_role === 'admin' ? '#fee2e2' : '#f1f5f9',
-						color: reply.user_role === 'doctor' ? '#0f766e' : reply.user_role === 'admin' ? '#991b1b' : '#475569',
+						bgcolor:
+							reply.user_role === 'doctor'
+								? '#ccfbf1'
+								: reply.user_role === 'admin'
+									? '#fee2e2'
+									: '#f1f5f9',
+						color:
+							reply.user_role === 'doctor'
+								? '#0f766e'
+								: reply.user_role === 'admin'
+									? '#991b1b'
+									: '#475569',
 						fontWeight: 700,
 					}}
 				/>
@@ -80,14 +90,18 @@ function ReplyNode({
 					â€¢ {new Date(reply.created_at).toLocaleDateString()}
 				</Typography>
 			</Box>
-			<Typography sx={{ fontSize: '0.85rem', color: '#475569', lineHeight: 1.5 }}>
-				{reply.content}
-			</Typography>
+			<Typography sx={{ fontSize: '0.85rem', color: '#475569', lineHeight: 1.5 }}>{reply.content}</Typography>
 			{canReply && (
 				<Box sx={{ mt: 0.5 }}>
 					<Typography
 						onClick={() => setShowReplyBox(!showReplyBox)}
-						sx={{ fontSize: '0.75rem', color: '#0c7c7c', cursor: 'pointer', fontWeight: 600, '&:hover': { textDecoration: 'underline' } }}
+						sx={{
+							fontSize: '0.75rem',
+							color: '#0c7c7c',
+							cursor: 'pointer',
+							fontWeight: 600,
+							'&:hover': { textDecoration: 'underline' },
+						}}
 					>
 						Reply
 					</Typography>
@@ -108,7 +122,12 @@ function ReplyNode({
 						variant="contained"
 						size="small"
 						onClick={handleSend}
-						sx={{ bgcolor: '#0c7c7c', textTransform: 'none', borderRadius: '6px', '&:hover': { bgcolor: '#0b6c6c' } }}
+						sx={{
+							bgcolor: '#0c7c7c',
+							textTransform: 'none',
+							borderRadius: '6px',
+							'&:hover': { bgcolor: '#0b6c6c' },
+						}}
 					>
 						Send
 					</Button>
@@ -150,7 +169,6 @@ function QuestionListCard({
 				'&:hover': { bgcolor: '#f2fafa' },
 			}}
 		>
-
 			<Box sx={{ flex: 1, minWidth: 0 }}>
 				<Typography
 					sx={{
@@ -322,14 +340,21 @@ function QuestionDetailPanel({
 					<Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 1, mt: 1 }}>
 						<Typography sx={{ fontSize: '11px', color: 'text.secondary' }}>
 							Public answer. Don't diagnose or give doses.{' '}
-							{answerReady ? `${answerLength} characters` : `Min ${MIN_ANSWER_LENGTH} characters (${answerLength})`}
+							{answerReady
+								? `${answerLength} characters`
+								: `Min ${MIN_ANSWER_LENGTH} characters (${answerLength})`}
 						</Typography>
 						<Button
 							variant="contained"
 							size="small"
 							disabled={!answerReady || posting}
 							onClick={handleAnswerSubmit}
-							sx={{ bgcolor: '#0c7c7c', textTransform: 'none', borderRadius: '6px', '&:hover': { bgcolor: '#0b6c6c' } }}
+							sx={{
+								bgcolor: '#0c7c7c',
+								textTransform: 'none',
+								borderRadius: '6px',
+								'&:hover': { bgcolor: '#0b6c6c' },
+							}}
 						>
 							{posting ? 'Posting...' : 'Post answer'}
 						</Button>
@@ -340,8 +365,8 @@ function QuestionDetailPanel({
 			{awaitingVerification && (
 				<Box sx={{ mb: 2, p: 1.5, bgcolor: '#fffbeb', border: '1px solid #fef3c7', borderRadius: '10px' }}>
 					<Typography sx={{ fontSize: '12px', color: '#92400e', lineHeight: 1.6 }}>
-						<strong>Answering isn't open yet.</strong> Patients read these as expert answers, so you can answer
-						questions once an admin has verified your profile.
+						<strong>Answering isn't open yet.</strong> Patients read these as expert answers, so you can
+						answer questions once an admin has verified your profile.
 					</Typography>
 				</Box>
 			)}
@@ -426,7 +451,9 @@ function QuestionDetailPanel({
 											}}
 										>
 											<ChatBubbleOutlineIcon sx={{ fontSize: 14, color: 'text.secondary' }} />
-											<Typography sx={{ fontSize: '12px', color: 'text.secondary' }}>Reply</Typography>
+											<Typography sx={{ fontSize: '12px', color: 'text.secondary' }}>
+												Reply
+											</Typography>
 										</Box>
 									)}
 								</Box>
@@ -439,13 +466,20 @@ function QuestionDetailPanel({
 											value={replyInputText}
 											onChange={(e) => setReplyInputText(e.target.value)}
 											placeholder="Write your follow-up reply..."
-											sx={{ '& .MuiOutlinedInput-root': { fontSize: '0.8rem', borderRadius: '6px' } }}
+											sx={{
+												'& .MuiOutlinedInput-root': { fontSize: '0.8rem', borderRadius: '6px' },
+											}}
 										/>
 										<Button
 											variant="contained"
 											size="small"
 											onClick={() => handleRootReplySubmit(ans.id)}
-											sx={{ bgcolor: '#0c7c7c', textTransform: 'none', borderRadius: '6px', '&:hover': { bgcolor: '#0b6c6c' } }}
+											sx={{
+												bgcolor: '#0c7c7c',
+												textTransform: 'none',
+												borderRadius: '6px',
+												'&:hover': { bgcolor: '#0b6c6c' },
+											}}
 										>
 											Send
 										</Button>
@@ -453,14 +487,17 @@ function QuestionDetailPanel({
 								)}
 
 								{/* Render replies list */}
-								{ans.replies && ans.replies.map((reply) => (
-									<ReplyNode
-										key={reply.id}
-										reply={reply}
-										onReplySubmit={(parentId, text) => handleChildReplySubmit(ans.id, parentId, text)}
-										canReply={canReply}
-									/>
-								))}
+								{ans.replies &&
+									ans.replies.map((reply) => (
+										<ReplyNode
+											key={reply.id}
+											reply={reply}
+											onReplySubmit={(parentId, text) =>
+												handleChildReplySubmit(ans.id, parentId, text)
+											}
+											canReply={canReply}
+										/>
+									))}
 							</Box>
 
 							{idx < q.answers.length - 1 && <Divider sx={{ borderColor: '#f1f5f9' }} />}
@@ -489,29 +526,32 @@ export default function PatientHealthQuestionsSection({ isPortalPage = false }: 
 	const [search, setSearch] = useState('')
 	const [selectedId, setSelectedId] = useState<string | null>(null)
 
-	const loadQuestions = useCallback(async (query = '') => {
-		setLoading(true)
-		try {
-			// Limit to 6 on homepage, otherwise load 30
-			const limitCount = isPortalPage ? 30 : 6
-			const res = await listHealthQuestions(query, 1, limitCount)
-			setQuestions(res.data)
+	const loadQuestions = useCallback(
+		async (query = '') => {
+			setLoading(true)
+			try {
+				// Limit to 6 on homepage, otherwise load 30
+				const limitCount = isPortalPage ? 30 : 6
+				const res = await listHealthQuestions(query, 1, limitCount)
+				setQuestions(res.data)
 
-			if (res.data.length > 0) {
-				// Resolve pre-selection
-				const paramId = searchParams.get('selectedId')
-				if (paramId && res.data.some((q) => q.id === paramId)) {
-					setSelectedId(paramId)
-				} else {
-					setSelectedId(res.data[0].id)
+				if (res.data.length > 0) {
+					// Resolve pre-selection
+					const paramId = searchParams.get('selectedId')
+					if (paramId && res.data.some((q) => q.id === paramId)) {
+						setSelectedId(paramId)
+					} else {
+						setSelectedId(res.data[0].id)
+					}
 				}
+			} catch (err) {
+				console.error('Error loading health questions:', err)
+			} finally {
+				setLoading(false)
 			}
-		} catch (err) {
-			console.error('Error loading health questions:', err)
-		} finally {
-			setLoading(false)
-		}
-	}, [isPortalPage, searchParams])
+		},
+		[isPortalPage, searchParams]
+	)
 
 	useEffect(() => {
 		loadQuestions(search)
@@ -589,7 +629,9 @@ export default function PatientHealthQuestionsSection({ isPortalPage = false }: 
 				>
 					<HealthAndSafetyIcon sx={{ color: '#d97706' }} />
 					<Typography variant="body2" color="#92400e" fontWeight={500}>
-						<strong>Disclaimer:</strong> Answers provided by medical experts are for educational and informational purposes only. They do not constitute professional advice, treatment, or clinical diagnosis.
+						<strong>Disclaimer:</strong> Answers provided by medical experts are for educational and
+						informational purposes only. They do not constitute professional advice, treatment, or clinical
+						diagnosis.
 					</Typography>
 				</Box>
 
@@ -641,7 +683,10 @@ export default function PatientHealthQuestionsSection({ isPortalPage = false }: 
 										),
 										endAdornment: (
 											<InputAdornment position="end">
-												<VoiceMicButton onResult={(text) => handleSearchChange(text)} iconSize={16} />
+												<VoiceMicButton
+													onResult={(text) => handleSearchChange(text)}
+													iconSize={16}
+												/>
 											</InputAdornment>
 										),
 									}}
@@ -663,14 +708,25 @@ export default function PatientHealthQuestionsSection({ isPortalPage = false }: 
 											isSelected={q.id === selectedId}
 											onClick={() => setSelectedId(q.id)}
 										/>
-										{idx < questions.length - 1 && <Divider sx={{ mx: 1.5, borderColor: '#f1f5f9' }} />}
+										{idx < questions.length - 1 && (
+											<Divider sx={{ mx: 1.5, borderColor: '#f1f5f9' }} />
+										)}
 									</Box>
 								))}
 							</Box>
 						</Box>
 
 						{/* RIGHT DETAIL PANEL */}
-						<Box sx={{ flex: 1, p: 3, overflowY: 'auto', display: 'flex', flexDirection: 'column', ...customScrollbar }}>
+						<Box
+							sx={{
+								flex: 1,
+								p: 3,
+								overflowY: 'auto',
+								display: 'flex',
+								flexDirection: 'column',
+								...customScrollbar,
+							}}
+						>
 							{selectedQuestion ? (
 								<QuestionDetailPanel
 									key={selectedQuestion.id}
@@ -706,7 +762,10 @@ export default function PatientHealthQuestionsSection({ isPortalPage = false }: 
 				}}
 			>
 				<Grid size={{ xs: 12, md: 8 }}>
-					<Typography variant="h3" sx={{ fontWeight: 800, lineHeight: 1.3, fontSize: '1.5rem', color: '#0f172a' }}>
+					<Typography
+						variant="h3"
+						sx={{ fontWeight: 800, lineHeight: 1.3, fontSize: '1.5rem', color: '#0f172a' }}
+					>
 						Health expert answers to your health questions
 					</Typography>
 				</Grid>
@@ -715,7 +774,15 @@ export default function PatientHealthQuestionsSection({ isPortalPage = false }: 
 						fullWidth
 						variant="outlined"
 						onClick={() => navigate('/health-questions')}
-						sx={{ mt: { xs: 2, md: 0 }, textTransform: 'none', borderRadius: '30px', py: 1.2, color: '#0c7c7c', borderColor: '#0c7c7c', '&:hover': { borderColor: '#0f766e', bgcolor: 'rgba(12, 124, 124, 0.04)' } }}
+						sx={{
+							mt: { xs: 2, md: 0 },
+							textTransform: 'none',
+							borderRadius: '30px',
+							py: 1.2,
+							color: '#0c7c7c',
+							borderColor: '#0c7c7c',
+							'&:hover': { borderColor: '#0f766e', bgcolor: 'rgba(12, 124, 124, 0.04)' },
+						}}
 					>
 						View All
 					</Button>
@@ -748,7 +815,9 @@ export default function PatientHealthQuestionsSection({ isPortalPage = false }: 
 										},
 									}}
 								>
-									<CardContent sx={{ p: 3, display: 'flex', flexDirection: 'column', height: '100%' }}>
+									<CardContent
+										sx={{ p: 3, display: 'flex', flexDirection: 'column', height: '100%' }}
+									>
 										<Box sx={{ display: 'flex', gap: 1, mb: 1.5, alignItems: 'center' }}>
 											<Chip
 												label={q.tag}
@@ -760,17 +829,41 @@ export default function PatientHealthQuestionsSection({ isPortalPage = false }: 
 											</Typography>
 										</Box>
 
-										<Typography variant="body1" fontWeight={700} color="#0f172a" sx={{ mb: 1.5, fontSize: '0.95rem' }}>
+										<Typography
+											variant="body1"
+											fontWeight={700}
+											color="#0f172a"
+											sx={{ mb: 1.5, fontSize: '0.95rem' }}
+										>
 											{q.question}
 										</Typography>
 
-										<Typography variant="body2" color="text.secondary" sx={{ mb: 2, display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden', lineHeight: 1.6, flexGrow: 1 }}>
+										<Typography
+											variant="body2"
+											color="text.secondary"
+											sx={{
+												mb: 2,
+												display: '-webkit-box',
+												WebkitLineClamp: 3,
+												WebkitBoxOrient: 'vertical',
+												overflow: 'hidden',
+												lineHeight: 1.6,
+												flexGrow: 1,
+											}}
+										>
 											{q.short_description}
 										</Typography>
 
 										<Divider sx={{ my: 1.5, borderColor: '#f1f5f9' }} />
 
-										<Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mt: 'auto' }}>
+										<Box
+											sx={{
+												display: 'flex',
+												justifyContent: 'space-between',
+												alignItems: 'center',
+												mt: 'auto',
+											}}
+										>
 											<Typography variant="caption" fontWeight={600} color="#0c7c7c">
 												{q.answers.length} Doctors Answered
 											</Typography>
@@ -789,13 +882,27 @@ export default function PatientHealthQuestionsSection({ isPortalPage = false }: 
 							<Button
 								variant="contained"
 								onClick={() => navigate('/health-questions')}
-								sx={{ bgcolor: '#0c7c7c', textTransform: 'none', px: 4, py: 1.2, borderRadius: 2, fontWeight: 700, '&:hover': { bgcolor: '#0f766e' } }}
+								sx={{
+									bgcolor: '#0c7c7c',
+									textTransform: 'none',
+									px: 4,
+									py: 1.2,
+									borderRadius: 2,
+									fontWeight: 700,
+									'&:hover': { bgcolor: '#0f766e' },
+								}}
 							>
 								Ask a Free Question
 							</Button>
 						)}
-						<Typography variant="caption" color="text.secondary" align="center" sx={{ maxWidth: '600px', px: 2 }}>
-							Medical advice disclaimer: Information on this site is not a substitute for professional medical care. Consult a physician for specific health problems.
+						<Typography
+							variant="caption"
+							color="text.secondary"
+							align="center"
+							sx={{ maxWidth: '600px', px: 2 }}
+						>
+							Medical advice disclaimer: Information on this site is not a substitute for professional
+							medical care. Consult a physician for specific health problems.
 						</Typography>
 					</Box>
 				</>

@@ -11,9 +11,9 @@ import { type UserRole, onboardingData } from '../../data/onboardingData'
 // The roles that register through the app. A role not listed here has no intro slides (it goes straight to the form).
 function labelToUserRole(label: string): UserRole | undefined {
 	const map: Record<string, UserRole> = {
-		patient:    'PATIENT',
-		doctor:     'DOCTOR',
-		ancillary:  'ANCILLARY', // the healthcare provider; the kind of provider goes separately as `specialty_id`
+		patient: 'PATIENT',
+		doctor: 'DOCTOR',
+		ancillary: 'ANCILLARY', // the healthcare provider; the kind of provider goes separately as `specialty_id`
 	}
 	return map[label.trim().toLowerCase()]
 }
@@ -91,9 +91,7 @@ export default function RegisterPage() {
 			{step === 'otp' && (
 				<OtpForm onVerify={() => setStep('success')} contactNumber={contactNumber} onEdit={handleOtpEdit} />
 			)}
-			{step === 'success' && (
-				<OtpVerified role={selectedRoleLabel} />
-			)}
+			{step === 'success' && <OtpVerified role={selectedRoleLabel} />}
 		</Box>
 	)
 }

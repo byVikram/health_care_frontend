@@ -3,13 +3,7 @@ import React, { useState } from 'react'
 import FloatingChatButton from './FloatingChatButton'
 import ChatWindow from './ChatWindow'
 import { Message } from './ChatMessage'
-import {
-	createSession,
-	listSessions,
-	getSession,
-	sendMessage,
-	logFeedback
-} from '../../services/chatbotService'
+import { createSession, listSessions, getSession, sendMessage, logFeedback } from '../../services/chatbotService'
 import { ChatSessionResponse } from '../../types/chatbot'
 
 export default function ChatBot() {
@@ -245,9 +239,7 @@ export default function ChatBot() {
 			// Update local state to reflect log success
 			setMessages((prev) =>
 				prev.map((msg) =>
-					msg.id === messageId
-						? { ...msg, is_helpful: isHelpful, feedback_comments: comments }
-						: msg
+					msg.id === messageId ? { ...msg, is_helpful: isHelpful, feedback_comments: comments } : msg
 				)
 			)
 		} catch (err) {

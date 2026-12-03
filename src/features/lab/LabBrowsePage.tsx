@@ -70,11 +70,19 @@ export default function LabBrowsePage() {
 	}
 
 	const visiblePackages = useMemo(
-		() => sortItems(packages.filter((i) => matchesConcerns(i, chosen)), sort),
+		() =>
+			sortItems(
+				packages.filter((i) => matchesConcerns(i, chosen)),
+				sort
+			),
 		[packages, chosen, sort]
 	)
 	const visibleTests = useMemo(
-		() => sortItems(tests.filter((i) => matchesConcerns(i, chosen)), sort),
+		() =>
+			sortItems(
+				tests.filter((i) => matchesConcerns(i, chosen)),
+				sort
+			),
 		[tests, chosen, sort]
 	)
 	const showPackages = type !== 'tests' && visiblePackages.length > 0
@@ -107,7 +115,8 @@ export default function LabBrowsePage() {
 		setChosen([])
 	}
 
-	const toggleConcern = (id: string) => setChosen((cur) => (cur.includes(id) ? cur.filter((c) => c !== id) : [...cur, id]))
+	const toggleConcern = (id: string) =>
+		setChosen((cur) => (cur.includes(id) ? cur.filter((c) => c !== id) : [...cur, id]))
 
 	const typeCounts: Record<LabTypeId, string> = {
 		all: loading ? '' : `${packages.length + tests.length}${hasMore ? '+' : ''}`,
@@ -119,7 +128,14 @@ export default function LabBrowsePage() {
 
 	return (
 		<PatientPageShell hero={<LabBrowseHero search={search} onSearch={setSearch} />}>
-			<Box sx={{ display: 'flex', flexDirection: { xs: 'column', lg: 'row' }, gap: '24px', alignItems: { xs: 'stretch', lg: 'flex-start' } }}>
+			<Box
+				sx={{
+					display: 'flex',
+					flexDirection: { xs: 'column', lg: 'row' },
+					gap: '24px',
+					alignItems: { xs: 'stretch', lg: 'flex-start' },
+				}}
+			>
 				<LabFilters
 					type={type}
 					onType={setType}
@@ -130,9 +146,15 @@ export default function LabBrowsePage() {
 					hasFilters={hasFilters}
 					onClear={clearAll}
 				/>
-				<Box component="section" sx={{ flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '22px' }}>
+				<Box
+					component="section"
+					sx={{ flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '22px' }}
+				>
 					<Box sx={{ display: 'flex', alignItems: 'center', gap: '12px', justifyContent: 'flex-end' }}>
-						<Box component="label" sx={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: 14, color: DESK.muted }}>
+						<Box
+							component="label"
+							sx={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: 14, color: DESK.muted }}
+						>
 							Sort by
 							<Box
 								component="select"
@@ -192,14 +214,32 @@ export default function LabBrowsePage() {
 					{unserviceable ? (
 						<Box
 							role="status"
-							sx={{ p: '12px 14px', borderRadius: '12px', bgcolor: DESK.warningSoft, color: DESK.warning, fontSize: 14, lineHeight: '20px' }}
+							sx={{
+								p: '12px 14px',
+								borderRadius: '12px',
+								bgcolor: DESK.warningSoft,
+								color: DESK.warning,
+								fontSize: 14,
+								lineHeight: '20px',
+							}}
 						>
-							No lab serves {coverage?.pincode} yet. Choose another address on the next step to see what is available there.
+							No lab serves {coverage?.pincode} yet. Choose another address on the next step to see what
+							is available there.
 						</Box>
 					) : null}
 
 					{error ? (
-						<Box sx={{ ...BOOKING_CARD, p: '32px 24px', textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '10px' }}>
+						<Box
+							sx={{
+								...BOOKING_CARD,
+								p: '32px 24px',
+								textAlign: 'center',
+								display: 'flex',
+								flexDirection: 'column',
+								alignItems: 'center',
+								gap: '10px',
+							}}
+						>
 							<Box component="b" sx={{ fontSize: 18 }}>
 								We could not load the tests
 							</Box>
@@ -258,7 +298,13 @@ export default function LabBrowsePage() {
 											Single tests
 										</Box>
 									</Box>
-									<Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: '14px' }}>
+									<Box
+										sx={{
+											display: 'grid',
+											gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' },
+											gap: '14px',
+										}}
+									>
 										{visibleTests.map((item) => (
 											<LabTestCard
 												key={item.id}
@@ -271,7 +317,12 @@ export default function LabBrowsePage() {
 									</Box>
 									{hasMore ? (
 										<Box sx={{ alignSelf: 'center', width: 220 }}>
-											<DeskButton label="Show more tests" kind="secondary" onClick={() => void loadMore()} loading={loadingMore} />
+											<DeskButton
+												label="Show more tests"
+												kind="secondary"
+												onClick={() => void loadMore()}
+												loading={loadingMore}
+											/>
 										</Box>
 									) : null}
 								</Box>
@@ -297,7 +348,11 @@ export default function LabBrowsePage() {
 										Try another word, or clear your filters.
 									</Box>
 									<Box sx={{ mt: '6px', width: 220 }}>
-										<DeskButton label="Clear search & filters" kind="secondary" onClick={clearAll} />
+										<DeskButton
+											label="Clear search & filters"
+											kind="secondary"
+											onClick={clearAll}
+										/>
 									</Box>
 								</Box>
 							) : null}

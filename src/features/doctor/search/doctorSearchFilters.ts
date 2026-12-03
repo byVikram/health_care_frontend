@@ -53,7 +53,11 @@ export const filtersToUrl = (filters: FilterState, next: URLSearchParams) => {
 export const filtersToParams = (filters: FilterState): DoctorSearchParams => ({
 	speciality_id: filters.speciality || undefined,
 	appointment_mode:
-		filters.consultationType === 'clinic' ? 'clinic_visit' : filters.consultationType === 'video' ? 'video_call' : undefined,
+		filters.consultationType === 'clinic'
+			? 'clinic_visit'
+			: filters.consultationType === 'video'
+				? 'video_call'
+				: undefined,
 	available_when: filters.available || undefined,
 	fee_range: filters.feeBands.length ? filters.feeBands.join(',') : undefined,
 	min_experience: filters.minExperience || undefined,
@@ -105,7 +109,11 @@ export const shownFee = (d: DoctorSearchItem, mode: FilterState['consultationTyp
  * The doctors in the chosen order. The server already orders by relevance, and by distance for "Nearest first" (before paging);
  * the other orders sort the doctors of the page on screen, as the mobile app does with the doctors it has loaded.
  */
-export function sortDoctors(doctors: DoctorSearchItem[], sort: SortKey, mode: FilterState['consultationType']): DoctorSearchItem[] {
+export function sortDoctors(
+	doctors: DoctorSearchItem[],
+	sort: SortKey,
+	mode: FilterState['consultationType']
+): DoctorSearchItem[] {
 	switch (sort) {
 		case 'soon':
 			return [...doctors].sort((a, b) => Number(!!b.available_today) - Number(!!a.available_today))

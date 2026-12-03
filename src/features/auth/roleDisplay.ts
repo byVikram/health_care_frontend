@@ -15,4 +15,5 @@ export const PROVIDER_KINDS = [
 export const isProviderRole = (label: string): boolean => label.trim().toLowerCase() === 'ancillary'
 
 /** "Nurse", ... for a specialty key; undefined for anything else. */
-export const providerKindLabel = (key?: string): string | undefined => PROVIDER_KINDS.find((kind) => kind.key === key)?.label
+export const providerKindLabel = (key?: string): string | undefined =>
+	PROVIDER_KINDS.find((kind) => kind.key === key)?.label

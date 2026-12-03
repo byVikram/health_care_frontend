@@ -18,18 +18,31 @@ interface RadiologySearchFiltersProps {
 
 // ── Body-part config (UI-only, not wired to backend) ─────────────────────────
 const BODY_PARTS_BY_MODALITY: Record<string, string[]> = {
-	mri:        ['Brain', 'Spine', 'Knee', 'Shoulder', 'Neck', 'Hip', 'Wrist', 'Pelvis', 'Abdomen', 'Others'],
-	ct:         ['Brain', 'Spine', 'Abdomen', 'Chest', 'Pelvis', 'Neck', 'Others'],
-	xray:       ['Chest', 'Wrist', 'Knee', 'Leg', 'Shoulder', 'Hip', 'Others'],
+	mri: ['Brain', 'Spine', 'Knee', 'Shoulder', 'Neck', 'Hip', 'Wrist', 'Pelvis', 'Abdomen', 'Others'],
+	ct: ['Brain', 'Spine', 'Abdomen', 'Chest', 'Pelvis', 'Neck', 'Others'],
+	xray: ['Chest', 'Wrist', 'Knee', 'Leg', 'Shoulder', 'Hip', 'Others'],
 	ultrasound: ['Abdomen', 'Pelvis', 'Neck', 'Shoulder', 'Others'],
 }
-const ALL_BODY_PARTS = ['Brain', 'Spine', 'Knee', 'Shoulder', 'Pelvis', 'Leg', 'Wrist', 'Hip', 'Neck', 'Abdomen', 'Chest', 'Others']
+const ALL_BODY_PARTS = [
+	'Brain',
+	'Spine',
+	'Knee',
+	'Shoulder',
+	'Pelvis',
+	'Leg',
+	'Wrist',
+	'Hip',
+	'Neck',
+	'Abdomen',
+	'Chest',
+	'Others',
+]
 
 function modalityFromScanName(name: string): string {
 	const lower = name.toLowerCase()
-	if (lower.includes('mri'))                                  return 'mri'
-	if (lower.includes('ct'))                                   return 'ct'
-	if (lower.includes('x-ray') || lower.includes('xray'))     return 'xray'
+	if (lower.includes('mri')) return 'mri'
+	if (lower.includes('ct')) return 'ct'
+	if (lower.includes('x-ray') || lower.includes('xray')) return 'xray'
 	if (lower.includes('ultrasound') || lower.includes('sono')) return 'ultrasound'
 	return 'other'
 }
@@ -157,8 +170,12 @@ export default function RadiologySearchFilters({ filters, onChange, onClear }: R
 					sx={{ color: 'primary.main' }}
 				/>
 				<Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-					<Typography variant="caption" sx={{ color: 'text.secondary' }}>{'₹500'}</Typography>
-					<Typography variant="caption" sx={{ color: 'text.secondary' }}>{'₹10,000'}</Typography>
+					<Typography variant="caption" sx={{ color: 'text.secondary' }}>
+						{'₹500'}
+					</Typography>
+					<Typography variant="caption" sx={{ color: 'text.secondary' }}>
+						{'₹10,000'}
+					</Typography>
 				</Box>
 			</Box>
 		</Box>

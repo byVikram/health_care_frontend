@@ -86,14 +86,32 @@ export default function DoctorSearchCard({ doctor }: DoctorSearchCardProps) {
 
 				{/* Clinic + Distance row */}
 				<Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 2 }}>
-					<Box sx={{ display: 'flex', alignItems: 'center', gap: 0.4, maxWidth: doctor.distance !== undefined ? '65%' : '100%' }}>
+					<Box
+						sx={{
+							display: 'flex',
+							alignItems: 'center',
+							gap: 0.4,
+							maxWidth: doctor.distance !== undefined ? '65%' : '100%',
+						}}
+					>
 						<LocationOnIcon sx={{ fontSize: 13, color: 'primary.main', flexShrink: 0 }} />
-						<Typography variant="caption" sx={{ color: 'text.secondary', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+						<Typography
+							variant="caption"
+							sx={{
+								color: 'text.secondary',
+								overflow: 'hidden',
+								textOverflow: 'ellipsis',
+								whiteSpace: 'nowrap',
+							}}
+						>
 							{clinicName}
 						</Typography>
 					</Box>
 					{doctor.distance !== undefined && (
-						<Typography variant="caption" sx={{ color: 'primary.main', fontWeight: 600, fontSize: '11px', flexShrink: 0 }}>
+						<Typography
+							variant="caption"
+							sx={{ color: 'primary.main', fontWeight: 600, fontSize: '11px', flexShrink: 0 }}
+						>
 							{doctor.distance} km away
 						</Typography>
 					)}

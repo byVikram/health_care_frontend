@@ -191,7 +191,11 @@ export default function AddAdminModal({ open, onClose, onSuccess }: AddAdminModa
 								edge="end"
 								tabIndex={-1}
 							>
-								{showPassword ? <VisibilityOffIcon fontSize="small" /> : <VisibilityIcon fontSize="small" />}
+								{showPassword ? (
+									<VisibilityOffIcon fontSize="small" />
+								) : (
+									<VisibilityIcon fontSize="small" />
+								)}
 							</IconButton>
 						}
 					/>

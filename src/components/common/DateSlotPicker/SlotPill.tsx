@@ -31,13 +31,18 @@ export default function SlotPill({ label, selected = false, disabled = false, on
 				borderRadius: '8px',
 				cursor: disabled ? 'default' : 'pointer',
 				transition: 'all 0.15s',
-				'&:hover': disabled ? {} : { borderColor: 'primary.main', bgcolor: selected ? 'primary.main' : 'rgba(43,111,113,0.06)' },
+				'&:hover': disabled
+					? {}
+					: { borderColor: 'primary.main', bgcolor: selected ? 'primary.main' : 'rgba(43,111,113,0.06)' },
 				'&:focus-visible': { outline: '2px solid', outlineColor: 'primary.main', outlineOffset: 2 },
 			}}
 		>
 			<Typography
 				variant="body1"
-				sx={{ fontWeight: selected ? 600 : 400, color: selected ? '#fff' : disabled ? 'text.disabled' : 'text.primary' }}
+				sx={{
+					fontWeight: selected ? 600 : 400,
+					color: selected ? '#fff' : disabled ? 'text.disabled' : 'text.primary',
+				}}
 			>
 				{label}
 			</Typography>

@@ -191,7 +191,14 @@ export default function AdminAuditsPage() {
 				<Chip
 					label={row.action}
 					size="small"
-					sx={{ bgcolor: '#0f172a', color: '#2dd4bf', fontWeight: 700, fontSize: '0.68rem', borderRadius: '6px', height: 22 }}
+					sx={{
+						bgcolor: '#0f172a',
+						color: '#2dd4bf',
+						fontWeight: 700,
+						fontSize: '0.68rem',
+						borderRadius: '6px',
+						height: 22,
+					}}
 				/>
 			),
 		},
@@ -199,14 +206,27 @@ export default function AdminAuditsPage() {
 			field: 'target_table',
 			label: 'Target Resource',
 			render: (_: unknown, row: OperationalLogItem) => (
-				<Typography variant="caption" sx={{ fontFamily: 'monospace', color: '#475569', bgcolor: '#f8fafc', px: 1, py: 0.5, borderRadius: 1, border: '1px solid #e2e8f0' }}>
+				<Typography
+					variant="caption"
+					sx={{
+						fontFamily: 'monospace',
+						color: '#475569',
+						bgcolor: '#f8fafc',
+						px: 1,
+						py: 0.5,
+						borderRadius: 1,
+						border: '1px solid #e2e8f0',
+					}}
+				>
 					{row.target_table || '—'}
 				</Typography>
 			),
 		},
 	]
 	// Event, outcome, fields changed and "about whom" only appear once the filters ask for more than the admins' changes
-	const auditColumns = auditFiltersAreDefault(filters) ? baseAuditColumns : [...baseAuditColumns, ...auditExtraColumns]
+	const auditColumns = auditFiltersAreDefault(filters)
+		? baseAuditColumns
+		: [...baseAuditColumns, ...auditExtraColumns]
 
 	const chatbotColumns: Column<ChatbotSessionLogItem>[] = [
 		{
@@ -221,7 +241,11 @@ export default function AdminAuditsPage() {
 						<Typography variant="subtitle2" fontWeight={700} color="#0f172a" noWrap>
 							{row.title || 'Chatbot Session'}
 						</Typography>
-						<Typography variant="caption" color="text.secondary" sx={{ fontFamily: 'monospace', fontSize: 11 }}>
+						<Typography
+							variant="caption"
+							color="text.secondary"
+							sx={{ fontFamily: 'monospace', fontSize: 11 }}
+						>
 							{row.session_id}
 						</Typography>
 					</Box>
@@ -244,7 +268,14 @@ export default function AdminAuditsPage() {
 				<Chip
 					label={`${row.messages?.length || 0} msgs`}
 					size="small"
-					sx={{ bgcolor: '#f1f5f9', color: '#0f172a', fontWeight: 700, fontSize: '0.68rem', borderRadius: '6px', height: 22 }}
+					sx={{
+						bgcolor: '#f1f5f9',
+						color: '#0f172a',
+						fontWeight: 700,
+						fontSize: '0.68rem',
+						borderRadius: '6px',
+						height: 22,
+					}}
 				/>
 			),
 		},
@@ -286,7 +317,12 @@ export default function AdminAuditsPage() {
 					<Tooltip title="Refresh logs">
 						<IconButton
 							onClick={refresh}
-							sx={{ border: '1px solid #e2e8f0', borderRadius: 1.5, color: '#64748b', '&:hover': { color: '#0f172a' } }}
+							sx={{
+								border: '1px solid #e2e8f0',
+								borderRadius: 1.5,
+								color: '#64748b',
+								'&:hover': { color: '#0f172a' },
+							}}
 						>
 							<RefreshIcon fontSize="small" />
 						</IconButton>
@@ -367,7 +403,14 @@ export default function AdminAuditsPage() {
 
 			{activeTab === 'trail' && (
 				<>
-					<Stack direction="row" spacing={1.5} useFlexGap flexWrap="wrap" alignItems="flex-end" sx={{ mb: 2.5 }}>
+					<Stack
+						direction="row"
+						spacing={1.5}
+						useFlexGap
+						flexWrap="wrap"
+						alignItems="flex-end"
+						sx={{ mb: 2.5 }}
+					>
 						<AuditSubjectFields
 							kind={trailKind}
 							id={trailId}
@@ -390,8 +433,8 @@ export default function AdminAuditsPage() {
 					)}
 					{!trailQuery ? (
 						<Typography variant="body2" sx={{ color: '#64748b' }}>
-							Enter an account id or a patient profile id to see everything recorded about that person, newest first. Rows
-							show who did it by role and id only, never a name, an email or a value.
+							Enter an account id or a patient profile id to see everything recorded about that person,
+							newest first. Rows show who did it by role and id only, never a name, an email or a value.
 						</Typography>
 					) : (
 						<AppTable
@@ -422,7 +465,11 @@ export default function AdminAuditsPage() {
 						</Typography>
 					</Stack>
 				) : (
-					<AppTable columns={chatbotColumns} rows={chatbotLogs} emptyMessage="No chatbot session logs recorded." />
+					<AppTable
+						columns={chatbotColumns}
+						rows={chatbotLogs}
+						emptyMessage="No chatbot session logs recorded."
+					/>
 				))}
 		</Box>
 	)

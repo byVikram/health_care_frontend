@@ -167,7 +167,11 @@ const ApiService = {
 		return axiosInstance.get<T>(url, config)
 	},
 
-	getWithParams<T = unknown>(url: string, params: Record<string, unknown>, config?: ApiRequestConfig): Promise<AxiosResponse<T>> {
+	getWithParams<T = unknown>(
+		url: string,
+		params: Record<string, unknown>,
+		config?: ApiRequestConfig
+	): Promise<AxiosResponse<T>> {
 		return axiosInstance.get<T>(url, { params, ...config })
 	},
 

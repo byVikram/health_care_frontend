@@ -61,7 +61,12 @@ const TOOLBAR_ACTIONS = [
 	{ icon: <MicNoneOutlinedIcon fontSize="small" />, label: 'Voice' },
 ]
 
-export default function ConsultationNotes({ doctor, onTextChange, locked = false, submittedText }: ConsultationNotesProps) {
+export default function ConsultationNotes({
+	doctor,
+	onTextChange,
+	locked = false,
+	submittedText,
+}: ConsultationNotesProps) {
 	const canvasRef = useRef<HTMLCanvasElement | null>(null)
 	const contextRef = useRef<CanvasRenderingContext2D | null>(null)
 	const isDrawingRef = useRef(false)
@@ -251,7 +256,10 @@ export default function ConsultationNotes({ doctor, onTextChange, locked = false
 		}
 
 		// 2. START speech recognition only after permission is granted
-		const win = window as Window & { SpeechRecognition?: new () => ISpeechRecognition; webkitSpeechRecognition?: new () => ISpeechRecognition }
+		const win = window as Window & {
+			SpeechRecognition?: new () => ISpeechRecognition
+			webkitSpeechRecognition?: new () => ISpeechRecognition
+		}
 		const SpeechRecognitionAPI = win.SpeechRecognition ?? win.webkitSpeechRecognition
 		if (!SpeechRecognitionAPI) {
 			alert('Speech Recognition is not supported. Use Chrome on desktop.')
@@ -299,7 +307,11 @@ export default function ConsultationNotes({ doctor, onTextChange, locked = false
 			// Chrome stops after silence even with continuous=true.
 			// Restart automatically UNLESS the user manually clicked stop.
 			if (!manualStopRef.current) {
-				try { recognition.start() } catch { /* restart failed silently */ }
+				try {
+					recognition.start()
+				} catch {
+					/* restart failed silently */
+				}
 			} else {
 				setIsListening(false)
 			}
@@ -308,7 +320,6 @@ export default function ConsultationNotes({ doctor, onTextChange, locked = false
 		recognition.start()
 		setIsListening(true)
 	}
-
 
 	return (
 		<Box
@@ -355,7 +366,9 @@ export default function ConsultationNotes({ doctor, onTextChange, locked = false
 			<Divider />
 
 			{locked && (
-				<Typography sx={{ px: 2.5, py: 0.75, fontSize: '12px', color: 'text.secondary', bgcolor: 'action.hover' }}>
+				<Typography
+					sx={{ px: 2.5, py: 0.75, fontSize: '12px', color: 'text.secondary', bgcolor: 'action.hover' }}
+				>
 					Notes submitted: they can no longer be edited.
 				</Typography>
 			)}
@@ -376,27 +389,27 @@ export default function ConsultationNotes({ doctor, onTextChange, locked = false
 					<Tooltip key={i} title={action.label} placement="top">
 						{/* a span, so the tooltip still works on a disabled button (submitted notes lock Undo / Redo / Voice) */}
 						<span>
-						<IconButton
-							size="small"
-							disabled={locked && ['Undo', 'Redo', 'Voice'].includes(action.label)}
-							onClick={
-								action.label === 'Undo'
-									? handleUndo
-									: action.label === 'Redo'
-										? handleRedo
-										: action.label === 'Voice'
-											? handleVoiceRecording
-											: undefined
-							}
-							sx={{
-								color: action.label === 'Voice' && isListening ? 'error.main' : 'text.secondary',
-								borderRadius: '6px',
-								'&:hover': { bgcolor: 'rgba(43,111,113,0.08)', color: 'primary.main' },
-								'&:focus': { outline: 'none' },
-							}}
-						>
-							{action.icon}
-						</IconButton>
+							<IconButton
+								size="small"
+								disabled={locked && ['Undo', 'Redo', 'Voice'].includes(action.label)}
+								onClick={
+									action.label === 'Undo'
+										? handleUndo
+										: action.label === 'Redo'
+											? handleRedo
+											: action.label === 'Voice'
+												? handleVoiceRecording
+												: undefined
+								}
+								sx={{
+									color: action.label === 'Voice' && isListening ? 'error.main' : 'text.secondary',
+									borderRadius: '6px',
+									'&:hover': { bgcolor: 'rgba(43,111,113,0.08)', color: 'primary.main' },
+									'&:focus': { outline: 'none' },
+								}}
+							>
+								{action.icon}
+							</IconButton>
 						</span>
 					</Tooltip>
 				))}

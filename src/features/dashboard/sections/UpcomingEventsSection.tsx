@@ -132,13 +132,9 @@ export default function UpcomingEventsSection({ variant = 'row' }: UpcommingEven
 				{events.map((event) => {
 					const dateStr = formatDate(event.event_date)
 					const timeStr = `${formatTime(event.event_time)} - ${formatTime(event.end_time)}`
-					
+
 					return (
-						<Grid
-							key={event.id}
-							size={{ xs: 12, sm: 6, md: 4 }}
-							sx={{ display: 'flex' }}
-						>
+						<Grid key={event.id} size={{ xs: 12, sm: 6, md: 4 }} sx={{ display: 'flex' }}>
 							<Box
 								sx={{
 									display: 'flex',
@@ -150,9 +146,10 @@ export default function UpcomingEventsSection({ variant = 'row' }: UpcommingEven
 									border: '1px solid #e2e8f0',
 									boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.05), 0 2px 4px -2px rgb(0 0 0 / 0.05)',
 									transition: 'transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out',
-									'&:hover': { 
+									'&:hover': {
 										transform: 'translateY(-4px)',
-										boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.05), 0 4px 6px -4px rgb(0 0 0 / 0.05)'
+										boxShadow:
+											'0 10px 15px -3px rgb(0 0 0 / 0.05), 0 4px 6px -4px rgb(0 0 0 / 0.05)',
 									},
 								}}
 							>
@@ -186,8 +183,12 @@ export default function UpcomingEventsSection({ variant = 'row' }: UpcommingEven
 								</Box>
 
 								<Box sx={{ p: 2.5, display: 'flex', flexDirection: 'column', flex: 1 }}>
-
-									<Typography variant="h6" fontWeight={700} color="#0f172a" sx={{ mb: 2, fontSize: '1.1rem', lineHeight: 1.3 }}>
+									<Typography
+										variant="h6"
+										fontWeight={700}
+										color="#0f172a"
+										sx={{ mb: 2, fontSize: '1.1rem', lineHeight: 1.3 }}
+									>
 										{event.title}
 									</Typography>
 
@@ -205,23 +206,25 @@ export default function UpcomingEventsSection({ variant = 'row' }: UpcommingEven
 											<LocationOnOutlinedIcon sx={{ fontSize: 18, color: '#64748b', mt: 0.2 }} />
 											<Box>
 												<Typography variant="body2" color="#334155" fontWeight={500}>
-													{event.location_type === 'online' ? 'Online' : (event.location || 'Location not provided')}
+													{event.location_type === 'online'
+														? 'Online'
+														: event.location || 'Location not provided'}
 												</Typography>
 											</Box>
 										</Stack>
 									</Stack>
 
-									<Typography 
-										variant="body2" 
+									<Typography
+										variant="body2"
 										color="text.secondary"
-										sx={{ 
-											mb: 3, 
+										sx={{
+											mb: 3,
 											display: '-webkit-box',
 											WebkitLineClamp: 2,
 											WebkitBoxOrient: 'vertical',
 											overflow: 'hidden',
 											textOverflow: 'ellipsis',
-											flex: 1
+											flex: 1,
 										}}
 									>
 										{event.description}
@@ -236,7 +239,11 @@ export default function UpcomingEventsSection({ variant = 'row' }: UpcommingEven
 												if (link) window.open(link, '_blank', 'noopener,noreferrer')
 											}}
 											disabled={!safeUrl(event.registration_link)}
-											sx={{ bgcolor: '#0d9488', '&:hover': { bgcolor: '#0f766e' }, borderRadius: 2 }}
+											sx={{
+												bgcolor: '#0d9488',
+												'&:hover': { bgcolor: '#0f766e' },
+												borderRadius: 2,
+											}}
 										/>
 										<AppButton
 											label="View Details"

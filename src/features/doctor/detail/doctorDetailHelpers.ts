@@ -47,7 +47,9 @@ export function daysLabel(days: string[] | undefined): string {
 	const idx = [...new Set((days ?? []).map(weekIndex).filter((i) => i >= 0))].sort((a, b) => a - b)
 	if (idx.length === 0) return ''
 	const run = idx.every((n, i) => i === 0 || n === idx[i - 1] + 1)
-	return run && idx.length >= 3 ? `${SHORT[idx[0]]} – ${SHORT[idx[idx.length - 1]]}` : idx.map((i) => SHORT[i]).join(', ')
+	return run && idx.length >= 3
+		? `${SHORT[idx[0]]} – ${SHORT[idx[idx.length - 1]]}`
+		: idx.map((i) => SHORT[i]).join(', ')
 }
 
 /** '17:30' as '5:30' (the slot grid says Morning / Afternoon / Evening, so no AM / PM). */

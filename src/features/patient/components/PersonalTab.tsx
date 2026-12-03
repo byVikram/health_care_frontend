@@ -5,7 +5,13 @@ import { toast } from 'react-toastify'
 import AppInput from '../../../components/common/Input/AppInput'
 import AppDatePicker from '../../../components/common/DatePicker/AppDatePicker'
 import AppSelect from '../../../components/common/Select/AppSelect'
-import ProfileCard, { ProfileGrid, FieldGrid, FieldCell, SaveBar, FormSection } from '../../../components/common/ProfileShell/ProfileCard'
+import ProfileCard, {
+	ProfileGrid,
+	FieldGrid,
+	FieldCell,
+	SaveBar,
+	FormSection,
+} from '../../../components/common/ProfileShell/ProfileCard'
 import { DESK } from '../../../styles/deskTokens'
 import type { PatientPersonal } from '../../../types/patient'
 import { validatePersonal } from '../personalValidation'
@@ -39,7 +45,17 @@ const MARITAL_STATUS_OPTIONS = opts('Single', 'Married', 'Divorced', 'Widowed', 
 const canonical = (options: { value: string }[], value: string) =>
 	options.find((o) => o.value.toLowerCase() === (value || '').toLowerCase())?.value ?? value ?? ''
 
-export default function PersonalTab({ data, onChange, handleSave, member = false, relation = '', onRelationChange, relationDirty = false, onDelete, showErrors = false }: PersonalTabProps) {
+export default function PersonalTab({
+	data,
+	onChange,
+	handleSave,
+	member = false,
+	relation = '',
+	onRelationChange,
+	relationDirty = false,
+	onDelete,
+	showErrors = false,
+}: PersonalTabProps) {
 	const [saving, setSaving] = useState(false)
 	const [saved, setSaved] = useState(data)
 
@@ -116,12 +132,19 @@ export default function PersonalTab({ data, onChange, handleSave, member = false
 								onChange={(val) => onChange({ date_of_birth: val ?? '' })}
 								sx={
 									errors.date_of_birth
-										? { '& .MuiPickersOutlinedInput-notchedOutline, & .MuiOutlinedInput-notchedOutline': { borderColor: 'error.main' } }
+										? {
+												'& .MuiPickersOutlinedInput-notchedOutline, & .MuiOutlinedInput-notchedOutline':
+													{ borderColor: 'error.main' },
+											}
 										: undefined
 								}
 							/>
 							{errors.date_of_birth && (
-								<Typography variant="caption" color="error" sx={{ display: 'block', mt: '3px', mx: '14px' }}>
+								<Typography
+									variant="caption"
+									color="error"
+									sx={{ display: 'block', mt: '3px', mx: '14px' }}
+								>
 									{errors.date_of_birth}
 								</Typography>
 							)}
@@ -131,7 +154,10 @@ export default function PersonalTab({ data, onChange, handleSave, member = false
 								<AppSelect
 									label="Marital status"
 									value={canonical(MARITAL_STATUS_OPTIONS, data.marital_status)}
-									options={withCurrent(MARITAL_STATUS_OPTIONS, canonical(MARITAL_STATUS_OPTIONS, data.marital_status))}
+									options={withCurrent(
+										MARITAL_STATUS_OPTIONS,
+										canonical(MARITAL_STATUS_OPTIONS, data.marital_status)
+									)}
 									placeholder="Select marital status"
 									onChange={(e) => onChange({ marital_status: e.target.value as string })}
 								/>
@@ -140,10 +166,7 @@ export default function PersonalTab({ data, onChange, handleSave, member = false
 					</FieldGrid>
 				</FormSection>
 
-				<FormSection
-					title="Contact"
-					badge={data.contact_verified ? 'Verified' : undefined}
-				>
+				<FormSection title="Contact" badge={data.contact_verified ? 'Verified' : undefined}>
 					<FieldGrid>
 						<FieldCell>
 							{member ? (
@@ -180,7 +203,9 @@ export default function PersonalTab({ data, onChange, handleSave, member = false
 							</FieldCell>
 						)}
 					</FieldGrid>
-					{!member && <Box sx={{ fontSize: 13, color: DESK.muted }}>Changing your mobile number needs a new OTP.</Box>}
+					{!member && (
+						<Box sx={{ fontSize: 13, color: DESK.muted }}>Changing your mobile number needs a new OTP.</Box>
+					)}
 				</FormSection>
 				<SaveBar
 					bare

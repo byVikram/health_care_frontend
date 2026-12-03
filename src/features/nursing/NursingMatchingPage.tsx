@@ -40,7 +40,12 @@ export default function NursingMatchingPage() {
 	const { requestId } = useParams()
 	const navigate = useNavigate()
 	const care = useCareService()
-	const { order, loading, error, reconnecting, heardAt } = useNursingOrder(requestId, { live: true, pollMs: 2000, pollWithSocketMs: 6000, stopWhenDone: false })
+	const { order, loading, error, reconnecting, heardAt } = useNursingOrder(requestId, {
+		live: true,
+		pollMs: 2000,
+		pollWithSocketMs: 6000,
+		stopWhenDone: false,
+	})
 
 	const [now, setNow] = useState(() => Date.now())
 	const [mountMs] = useState(() => Date.now())
@@ -67,7 +72,8 @@ export default function NursingMatchingPage() {
 		if (!order || heardAt < roundResetAt.current) return
 		const searching = order.searching_seconds
 		const sinceLast = order.since_last_search_seconds
-		if (typeof searching === 'number' && typeof sinceLast === 'number') setClock({ searching, sinceLast, at: heardAt })
+		if (typeof searching === 'number' && typeof sinceLast === 'number')
+			setClock({ searching, sinceLast, at: heardAt })
 		setTipState(tipOf(order))
 	}, [order, heardAt])
 
@@ -103,7 +109,8 @@ export default function NursingMatchingPage() {
 		setClock({ searching: searchingSeconds, sinceLast: 0, at: Date.now() })
 	}
 
-	const serviceName = order?.package?.name ?? order?.serviceName ?? order?.services?.map((s) => s.name).join(', ') ?? care.sentence
+	const serviceName =
+		order?.package?.name ?? order?.serviceName ?? order?.services?.map((s) => s.name).join(', ') ?? care.sentence
 	const patientName = order?.patientName ?? order?.patient?.name ?? 'You'
 	const addressText = order?.address?.street_address ?? ''
 	const baseTotal = order?.totalAmount ?? order?.totals?.total ?? null
@@ -141,7 +148,12 @@ export default function NursingMatchingPage() {
 			// the nurses are asked again with the tip (also the ones who declined): a new 5 minutes
 			startNewRound()
 		} catch (e) {
-			toast.error(nursingErrorMessage(e, `Couldn't add the tip. It may be too late: a ${care.noun} may have accepted already.`))
+			toast.error(
+				nursingErrorMessage(
+					e,
+					`Couldn't add the tip. It may be too late: a ${care.noun} may have accepted already.`
+				)
+			)
 		} finally {
 			setTipBusy(false)
 		}
@@ -179,7 +191,10 @@ export default function NursingMatchingPage() {
 				navigate(carePath(care.key, 'home'), { replace: true })
 				return
 			}
-			if (missing > 0) toast.info(`${missing === 1 ? 'One service is' : `${missing} services are`} not available now, so it was left out.`)
+			if (missing > 0)
+				toast.info(
+					`${missing === 1 ? 'One service is' : `${missing} services are`} not available now, so it was left out.`
+				)
 			nursingBooking.set({ mode: 'later' })
 			navigate(carePath(care.key, 'schedule'), { replace: true })
 		} catch {
@@ -198,7 +213,17 @@ export default function NursingMatchingPage() {
 	return (
 		<PatientPageShell maxWidth={900}>
 			{reconnecting ? (
-				<Box role="status" sx={{ p: '10px 14px', borderRadius: '12px', bgcolor: DESK.warningSoft, color: DESK.warning, fontSize: 13, fontWeight: 600 }}>
+				<Box
+					role="status"
+					sx={{
+						p: '10px 14px',
+						borderRadius: '12px',
+						bgcolor: DESK.warningSoft,
+						color: DESK.warning,
+						fontSize: 13,
+						fontWeight: 600,
+					}}
+				>
 					Reconnecting… we are having trouble reaching the server and will keep trying.
 				</Box>
 			) : null}
@@ -221,18 +246,42 @@ export default function NursingMatchingPage() {
 					INSTANT BOOKING
 				</Box>
 				{assigned ? (
-					<Box component="span" sx={{ display: 'flex', width: 64, height: 64, borderRadius: '9999px', bgcolor: DESK.success, alignItems: 'center', justifyContent: 'center' }}>
+					<Box
+						component="span"
+						sx={{
+							display: 'flex',
+							width: 64,
+							height: 64,
+							borderRadius: '9999px',
+							bgcolor: DESK.success,
+							alignItems: 'center',
+							justifyContent: 'center',
+						}}
+					>
 						<DeskIcon d={DESK_ICONS.check} size={30} strokeWidth={3} />
 					</Box>
 				) : (
-					<Box sx={{ position: 'relative', width: 64, height: 64, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+					<Box
+						sx={{
+							position: 'relative',
+							width: 64,
+							height: 64,
+							display: 'flex',
+							alignItems: 'center',
+							justifyContent: 'center',
+						}}
+					>
 						{noOneAccepted ? (
 							<Box component="span" sx={{ display: 'flex', color: DESK.mint }}>
 								<DeskIcon d={DESK_ICONS.clock} size={40} />
 							</Box>
 						) : (
 							<>
-								<CircularProgress size={64} thickness={2.4} sx={{ color: DESK.mint, position: 'absolute' }} />
+								<CircularProgress
+									size={64}
+									thickness={2.4}
+									sx={{ color: DESK.mint, position: 'absolute' }}
+								/>
 								<Box component="span" sx={{ display: 'flex' }}>
 									<DeskIcon d={DESK_ICONS.homeCare} size={28} />
 								</Box>
@@ -241,7 +290,11 @@ export default function NursingMatchingPage() {
 					</Box>
 				)}
 				<Box component="h1" sx={{ m: 0, fontSize: 28, lineHeight: '34px', fontWeight: 800 }}>
-					{assigned ? `A ${care.noun} is on the way` : noOneAccepted ? `No ${care.noun} has accepted yet` : `Finding a ${care.noun} near you`}
+					{assigned
+						? `A ${care.noun} is on the way`
+						: noOneAccepted
+							? `No ${care.noun} has accepted yet`
+							: `Finding a ${care.noun} near you`}
 				</Box>
 				<Box component="span" sx={{ fontSize: 15, color: DESK.mintText, maxWidth: 520 }}>
 					{assigned
@@ -264,20 +317,33 @@ export default function NursingMatchingPage() {
 				<Box component="b" sx={{ fontSize: 16 }}>
 					Your request
 				</Box>
-				<Box sx={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) auto minmax(0, 1fr)', gap: '12px 56px', fontSize: 14 }}>
+				<Box
+					sx={{
+						display: 'grid',
+						gridTemplateColumns: 'minmax(0, 1fr) auto minmax(0, 1fr)',
+						gap: '12px 56px',
+						fontSize: 14,
+					}}
+				>
 					<Box component="span" sx={{ display: 'flex', flexDirection: 'column' }}>
 						<Box component="span" sx={{ fontSize: 12, color: DESK.muted }}>
 							Service
 						</Box>
 						<b>{serviceName}</b>
 					</Box>
-					<Box component="span" sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center' }}>
+					<Box
+						component="span"
+						sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center' }}
+					>
 						<Box component="span" sx={{ fontSize: 12, color: DESK.muted }}>
 							For
 						</Box>
 						<b>{patientName}</b>
 					</Box>
-					<Box component="span" sx={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', textAlign: 'right' }}>
+					<Box
+						component="span"
+						sx={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', textAlign: 'right' }}
+					>
 						<Box component="span" sx={{ fontSize: 12, color: DESK.muted }}>
 							To pay after the visit
 						</Box>
@@ -290,7 +356,10 @@ export default function NursingMatchingPage() {
 					</Box>
 				</Box>
 				{addressText ? (
-					<Box component="span" sx={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: 13, color: DESK.muted }}>
+					<Box
+						component="span"
+						sx={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: 13, color: DESK.muted }}
+					>
 						<Box component="span" sx={{ display: 'flex', color: DESK.primary }}>
 							<DeskIcon d={DESK_ICONS.pin} size={16} />
 						</Box>
@@ -312,7 +381,8 @@ export default function NursingMatchingPage() {
 						) : null}
 					</Box>
 					<Box component="span" sx={{ fontSize: 13, color: DESK.muted }}>
-						The whole tip goes to the {care.noun}. A higher tip asks the nearby {care.nouns} again, including the ones who declined. The tip can be {inr(TIP_MAX)} at most and cannot be lowered.
+						The whole tip goes to the {care.noun}. A higher tip asks the nearby {care.nouns} again,
+						including the ones who declined. The tip can be {inr(TIP_MAX)} at most and cannot be lowered.
 					</Box>
 					{canRaise ? (
 						<>
@@ -347,7 +417,10 @@ export default function NursingMatchingPage() {
 										>
 											+{inr(v)}
 											{v === POPULAR_TIP ? (
-												<Box component="span" sx={{ ml: '6px', fontSize: 11, color: DESK.sand }}>
+												<Box
+													component="span"
+													sx={{ ml: '6px', fontSize: 11, color: DESK.sand }}
+												>
 													Popular
 												</Box>
 											) : null}
@@ -362,7 +435,18 @@ export default function NursingMatchingPage() {
 										setCustomOpen(true)
 										setPendingTip(0)
 									}}
-									sx={{ height: 44, px: '18px', borderRadius: '12px', border: `1.5px solid ${customOpen ? DESK.primary : DESK.lineChoice}`, bgcolor: customOpen ? DESK.primaryTint : DESK.raised, color: DESK.ink, fontFamily: 'inherit', fontSize: 14, fontWeight: 800, cursor: 'pointer' }}
+									sx={{
+										height: 44,
+										px: '18px',
+										borderRadius: '12px',
+										border: `1.5px solid ${customOpen ? DESK.primary : DESK.lineChoice}`,
+										bgcolor: customOpen ? DESK.primaryTint : DESK.raised,
+										color: DESK.ink,
+										fontFamily: 'inherit',
+										fontSize: 14,
+										fontWeight: 800,
+										cursor: 'pointer',
+									}}
 								>
 									Other amount
 								</Box>
@@ -382,7 +466,17 @@ export default function NursingMatchingPage() {
 											const add = Number(digits) || 0
 											setPendingTip(add > 0 && tip + add <= TIP_MAX ? tip + add : 0)
 										}}
-										sx={{ width: 180, height: 44, px: '14px', border: `1.5px solid ${DESK.lineStrong}`, borderRadius: '12px', fontFamily: 'inherit', fontSize: 14, outline: 0, '&:focus': { borderColor: DESK.primary } }}
+										sx={{
+											width: 180,
+											height: 44,
+											px: '14px',
+											border: `1.5px solid ${DESK.lineStrong}`,
+											borderRadius: '12px',
+											fontFamily: 'inherit',
+											fontSize: 14,
+											outline: 0,
+											'&:focus': { borderColor: DESK.primary },
+										}}
 									/>
 									{customTooHigh ? (
 										<Box component="span" sx={{ fontSize: 13, color: DESK.danger }}>
@@ -393,7 +487,12 @@ export default function NursingMatchingPage() {
 							) : null}
 							{pendingTip > tip ? (
 								<Box sx={{ width: 260 }}>
-									<DeskButton label={`Add ${inr(pendingTip - tip)} tip`} kind="primary" onClick={() => void confirmTip()} loading={tipBusy} />
+									<DeskButton
+										label={`Add ${inr(pendingTip - tip)} tip`}
+										kind="primary"
+										onClick={() => void confirmTip()}
+										loading={tipBusy}
+									/>
 								</Box>
 							) : null}
 						</>
@@ -409,11 +508,21 @@ export default function NursingMatchingPage() {
 				<Box sx={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
 					{canSearchAgain ? (
 						<Box sx={{ width: 220 }}>
-							<DeskButton label="Search again" kind="primary" onClick={() => void handleSearchAgain()} loading={searchingAgain} />
+							<DeskButton
+								label="Search again"
+								kind="primary"
+								onClick={() => void handleSearchAgain()}
+								loading={searchingAgain}
+							/>
 						</Box>
 					) : null}
 					<Box sx={{ width: 240 }}>
-						<DeskButton label="Schedule a visit instead" kind="secondary" onClick={() => void handleScheduleInstead()} loading={busy} />
+						<DeskButton
+							label="Schedule a visit instead"
+							kind="secondary"
+							onClick={() => void handleScheduleInstead()}
+							loading={busy}
+						/>
 					</Box>
 				</Box>
 			) : null}
@@ -424,7 +533,22 @@ export default function NursingMatchingPage() {
 				</Box>
 				{STEPS.map(([title, text], i) => (
 					<Box key={title} sx={{ display: 'flex', gap: '12px', alignItems: 'flex-start' }}>
-						<Box component="span" sx={{ width: 26, height: 26, flexShrink: 0, borderRadius: '9999px', bgcolor: DESK.primarySoft, color: DESK.primary, fontSize: 13, fontWeight: 800, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+						<Box
+							component="span"
+							sx={{
+								width: 26,
+								height: 26,
+								flexShrink: 0,
+								borderRadius: '9999px',
+								bgcolor: DESK.primarySoft,
+								color: DESK.primary,
+								fontSize: 13,
+								fontWeight: 800,
+								display: 'flex',
+								alignItems: 'center',
+								justifyContent: 'center',
+							}}
+						>
 							{i + 1}
 						</Box>
 						<Box component="span" sx={{ display: 'flex', flexDirection: 'column' }}>
@@ -439,13 +563,22 @@ export default function NursingMatchingPage() {
 
 			{!assigned && !endedByServer ? (
 				<Box sx={{ width: '100%', display: 'flex', justifyContent: 'center' }}>
-					<Box sx={{ width: 'min(480px, 100%)', '& > button': { width: '100%', height: 54, fontSize: 16, borderRadius: '12px' } }}>
+					<Box
+						sx={{
+							width: 'min(480px, 100%)',
+							'& > button': { width: '100%', height: 54, fontSize: 16, borderRadius: '12px' },
+						}}
+					>
 						<DeskButton label="Cancel request" kind="danger" onClick={() => setCancelOpen(true)} />
 					</Box>
 				</Box>
 			) : endedByServer ? (
 				<Box sx={{ alignSelf: 'center', width: 240 }}>
-					<DeskButton label={`Back to ${care.sentence.toLowerCase()}`} kind="secondary" onClick={() => navigate(carePath(care.key, 'home'))} />
+					<DeskButton
+						label={`Back to ${care.sentence.toLowerCase()}`}
+						kind="secondary"
+						onClick={() => navigate(carePath(care.key, 'home'))}
+					/>
 				</Box>
 			) : null}
 

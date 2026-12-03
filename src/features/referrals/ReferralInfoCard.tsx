@@ -49,7 +49,13 @@ export default function ReferralInfoCard({ referral }: Props) {
 		>
 			<Box sx={{ display: 'flex', alignItems: 'center', gap: 0.8, mb: 1.2 }}>
 				<CallMadeIcon sx={{ fontSize: 14, color: '#0c7c7c' }} />
-				<Typography fontSize={12} fontWeight={700} color="#0c7c7c" textTransform="uppercase" letterSpacing={0.5}>
+				<Typography
+					fontSize={12}
+					fontWeight={700}
+					color="#0c7c7c"
+					textTransform="uppercase"
+					letterSpacing={0.5}
+				>
 					Referral From
 				</Typography>
 			</Box>

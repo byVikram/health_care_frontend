@@ -33,7 +33,8 @@ const hourMinute = (minutes: number) => {
 	const m = minutes % 60
 	return m ? `${h}:${String(m).padStart(2, '0')}` : String(h)
 }
-const meridiem = (minutes: number) => (Math.floor(minutes / 60) >= 12 ? 'PM' : 'AM')
+// 24:00 (a block ending at midnight) is 12 AM
+const meridiem = (minutes: number) => (Math.floor(minutes / 60) % 24 >= 12 ? 'PM' : 'AM')
 
 /** "9–10 AM", "11 AM–12 PM": the first meridiem is shown only when it differs from the second. */
 const rangeLabel = (start: number, end: number) =>
@@ -60,11 +61,14 @@ interface Block {
 
 interface AvailabilityGlanceProps {
 	clinics: { id: string; name: string; hours?: DoctorHospitalHours }[]
-	selectedId?: string
 }
 
 export default function AvailabilityGlance({ clinics }: AvailabilityGlanceProps) {
-	const places: Place[] = clinics.map((c, i) => ({ key: c.id, name: c.name, colour: CLINIC_COLOURS[i % CLINIC_COLOURS.length] }))
+	const places: Place[] = clinics.map((c, i) => ({
+		key: c.id,
+		name: c.name,
+		colour: CLINIC_COLOURS[i % CLINIC_COLOURS.length],
+	}))
 
 	/** Every clinic block of one weekday. */
 	const blocksOf = (day: number): Block[] => {
@@ -94,14 +98,28 @@ export default function AvailabilityGlance({ clinics }: AvailabilityGlanceProps)
 	const total = (
 		<Box
 			component="span"
-			sx={{ alignSelf: 'flex-start', p: '6px 12px', borderRadius: '8px', bgcolor: DESK.chip, fontSize: 12, fontWeight: 700, color: DESK.inkSoft, whiteSpace: 'nowrap' }}
+			sx={{
+				alignSelf: 'flex-start',
+				p: '6px 12px',
+				borderRadius: '8px',
+				bgcolor: DESK.chip,
+				fontSize: 12,
+				fontWeight: 700,
+				color: DESK.inkSoft,
+				whiteSpace: 'nowrap',
+			}}
 		>
 			{duration(totalMinutes)} a week · {shown.length} {shown.length === 1 ? 'place' : 'places'}
 		</Box>
 	)
 
 	return (
-		<ProfileCard title="Your week at a glance" sub="Every place together, day by day. Overlapping hours are flagged." span={2} action={total}>
+		<ProfileCard
+			title="Your week at a glance"
+			sub="Every place together, day by day. Overlapping hours are flagged."
+			span={2}
+			action={total}
+		>
 			<Box sx={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
 				{shown.map(({ place, minutes }) => (
 					<Box
@@ -117,7 +135,10 @@ export default function AvailabilityGlance({ clinics }: AvailabilityGlanceProps)
 							color: DESK.muted,
 						}}
 					>
-						<Box component="span" sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: place.colour }} />
+						<Box
+							component="span"
+							sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: place.colour }}
+						/>
 						<Box component="b" sx={{ color: DESK.ink }}>
 							{place.name}
 						</Box>
@@ -196,7 +217,15 @@ export default function AvailabilityGlance({ clinics }: AvailabilityGlanceProps)
 									})
 								)}
 							</Box>
-							<Box component="span" sx={{ flexShrink: 0, fontSize: 12, fontWeight: 800, color: blocks.length ? DESK.ink : DESK.faint }}>
+							<Box
+								component="span"
+								sx={{
+									flexShrink: 0,
+									fontSize: 12,
+									fontWeight: 800,
+									color: blocks.length ? DESK.ink : DESK.faint,
+								}}
+							>
 								{blocks.length ? duration(dayMinutes) : 'Day off'}
 							</Box>
 						</Box>

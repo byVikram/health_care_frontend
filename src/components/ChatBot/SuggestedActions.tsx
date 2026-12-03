@@ -6,12 +6,7 @@ interface SuggestedActionsProps {
 }
 
 export default function SuggestedActions({ onActionClick }: SuggestedActionsProps) {
-	const actions = [
-		'Find a Doctor',
-		'Book an Appointment',
-		'View Health Tips',
-		'Ask a Health Question',
-	]
+	const actions = ['Find a Doctor', 'Book an Appointment', 'View Health Tips', 'Ask a Health Question']
 
 	return (
 		<Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.25, width: '100%', px: 3.5, mb: 3 }}>

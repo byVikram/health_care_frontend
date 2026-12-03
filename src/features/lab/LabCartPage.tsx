@@ -65,7 +65,9 @@ export default function LabCartPage() {
 	const addressText = address ? addressLineOf(address) : ''
 	useEffect(() => {
 		labBooking.set({
-			...(patientKey && patientName ? { patientKey, patientName, patientRelation: patientRelation ?? 'Self' } : {}),
+			...(patientKey && patientName
+				? { patientKey, patientName, patientRelation: patientRelation ?? 'Self' }
+				: {}),
 			// until the addresses have loaded `address` is missing: keep what the store holds
 			...(addressId ? { addressId, addressTag: addressTag ?? '', addressLine: addressText } : {}),
 		})
@@ -113,7 +115,8 @@ export default function LabCartPage() {
 
 	const selectedLab = labs.find((l) => l.lab_id === labId)
 	const times = labId != null ? (slots.timesByLab[labId] ?? []) : []
-	const picked = booking.lab && booking.slot && booking.quoteTotal != null ? { lab: booking.lab, slot: booking.slot } : null
+	const picked =
+		booking.lab && booking.slot && booking.quoteTotal != null ? { lab: booking.lab, slot: booking.slot } : null
 	const selectedTime = booking.lab?.id === labId && booking.slot?.date === date ? booking.slot.time : null
 
 	const pickLab = (lab: ApiQuoteLab) => {
@@ -155,7 +158,11 @@ export default function LabCartPage() {
 	const { items, total: pickedTotal, mrp: pickedMrp } = totalsOf(booking)
 	const quoteLab = selectedLab ?? labs[0]
 	const estimate = picked ? pickedTotal : quoteLab ? Number(quoteLab.total) : items.reduce((n, i) => n + i.price, 0)
-	const estimateMrp = picked ? pickedMrp : quoteLab ? Number(quoteLab.total_mrp) : items.reduce((n, i) => n + i.mrp, 0)
+	const estimateMrp = picked
+		? pickedMrp
+		: quoteLab
+			? Number(quoteLab.total_mrp)
+			: items.reduce((n, i) => n + i.mrp, 0)
 
 	const lines: LabCartLine[] = items.map((item) => {
 		if (picked) return { item, price: item.price, mrp: item.mrp, fromPrice: false }
@@ -233,7 +240,16 @@ export default function LabCartPage() {
 		<Box
 			component={Link}
 			to={ROUTES.LAB.HOME}
-			sx={{ width: 160, fontSize: 14, fontWeight: 800, textDecoration: 'none', color: DESK.primary, display: 'flex', alignItems: 'center', gap: '6px' }}
+			sx={{
+				width: 160,
+				fontSize: 14,
+				fontWeight: 800,
+				textDecoration: 'none',
+				color: DESK.primary,
+				display: 'flex',
+				alignItems: 'center',
+				gap: '6px',
+			}}
 		>
 			<DeskIcon d={DESK_ICONS.chevronLeft} size={16} strokeWidth={2.4} />
 			Continue browsing
@@ -243,11 +259,17 @@ export default function LabCartPage() {
 	if (booking.cart.length === 0) {
 		return (
 			<PatientPageShell>
-				<Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-					{backLink}
-				</Box>
+				<Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>{backLink}</Box>
 				<Box
-					sx={{ ...BOOKING_CARD, p: '56px 24px', textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '10px' }}
+					sx={{
+						...BOOKING_CARD,
+						p: '56px 24px',
+						textAlign: 'center',
+						display: 'flex',
+						flexDirection: 'column',
+						alignItems: 'center',
+						gap: '10px',
+					}}
 				>
 					<Box component="b" sx={{ fontSize: 20 }}>
 						Your cart is empty
@@ -265,10 +287,15 @@ export default function LabCartPage() {
 
 	return (
 		<PatientPageShell>
-			<Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-				{backLink}
-			</Box>
-			<Box sx={{ display: 'flex', flexDirection: { xs: 'column', lg: 'row' }, gap: '24px', alignItems: { xs: 'stretch', lg: 'flex-start' } }}>
+			<Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>{backLink}</Box>
+			<Box
+				sx={{
+					display: 'flex',
+					flexDirection: { xs: 'column', lg: 'row' },
+					gap: '24px',
+					alignItems: { xs: 'stretch', lg: 'flex-start' },
+				}}
+			>
 				<Box sx={{ flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '18px' }}>
 					<WhoSection
 						title="Who is this test for?"
@@ -284,13 +311,22 @@ export default function LabCartPage() {
 						addresses={addresses}
 						addressesLoading={addressesLoading}
 						addressId={booking.addressId}
-						onAddress={(a) => labBooking.set({ addressId: a.id, addressTag: a.label, addressLine: addressLineOf(a) })}
+						onAddress={(a) =>
+							labBooking.set({ addressId: a.id, addressTag: a.label, addressLine: addressLineOf(a) })
+						}
 						onAddAddress={() => setAddressOpen(true)}
 						onUseCurrentLocation={() => void startLocating()}
 						locating={locating}
 						status={status}
 					>
-						<LabChoiceList labs={labs} labId={labId} onPick={pickLab} isHome={isHome} logos={slots.logos} distances={slots.distances} />
+						<LabChoiceList
+							labs={labs}
+							labId={labId}
+							onPick={pickLab}
+							isHome={isHome}
+							logos={slots.logos}
+							distances={slots.distances}
+						/>
 					</LabWhereSection>
 					<LabWhenSection
 						sub={whenSub}
@@ -309,8 +345,16 @@ export default function LabCartPage() {
 					<LabCartItems lines={lines} />
 				</Box>
 				<LabBookingSummary
-					forWho={patient ? `${patient.name}${patient.isSelf ? ' (you)' : ` · ${patient.relationship}`}` : null}
-					where={isHome ? (address ? `${address.label} · ${address.city || address.address_line}` : null) : (selectedLab?.lab_name ?? null)}
+					forWho={
+						patient ? `${patient.name}${patient.isSelf ? ' (you)' : ` · ${patient.relationship}`}` : null
+					}
+					where={
+						isHome
+							? address
+								? `${address.label} · ${address.city || address.address_line}`
+								: null
+							: (selectedLab?.lab_name ?? null)
+					}
 					when={picked ? `${longDate(picked.slot.date)} · ${timeLabel(picked.slot.time)}` : null}
 					isHome={isHome}
 					count={items.length}

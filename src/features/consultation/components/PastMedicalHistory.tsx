@@ -16,7 +16,9 @@ import {
 } from '../../patient/patientService'
 
 // One API per tab: the visits' history (prescription) and the laboratory reports.
-const HISTORY_FETCHERS: Partial<Record<PastMedicalHistoryCategory, (patientPublicId: string) => Promise<PastMedicalHistoryItem[]>>> = {
+const HISTORY_FETCHERS: Partial<
+	Record<PastMedicalHistoryCategory, (patientPublicId: string) => Promise<PastMedicalHistoryItem[]>>
+> = {
 	prescription: getPatientPrescriptionHistory,
 	laboratory: getPatientLaboratoryHistory,
 }
@@ -344,7 +346,11 @@ export default function PastMedicalHistory({ patientPublicId }: Props) {
 					filteredHistoryItems.map((item) =>
 						item.category === 'prescription' ? (
 							// Prescriptions and lab reports are the same card with a button that opens the file in a dialog, not inline.
-							<PrescriptionHistoryCard key={item.id} item={item} dateLabel={formatHistoryDate(item.date)} />
+							<PrescriptionHistoryCard
+								key={item.id}
+								item={item}
+								dateLabel={formatHistoryDate(item.date)}
+							/>
 						) : (
 							<LabHistoryCard key={item.id} item={item} dateLabel={formatHistoryDate(item.date)} />
 						)
