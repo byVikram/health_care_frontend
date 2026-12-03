@@ -2,7 +2,7 @@
 import React, { useState } from 'react'
 import FloatingChatButton from './FloatingChatButton'
 import ChatWindow from './ChatWindow'
-import { Message } from './ChatMessage'
+import type { Message } from './ChatMessage'
 import {
 	createSession,
 	listSessions,
@@ -10,7 +10,11 @@ import {
 	sendMessage,
 	logFeedback
 } from '../../services/chatbotService'
-import { ChatSessionResponse } from '../../types/chatbot'
+import type { ChatSessionResponse } from '../../types/chatbot'
+import { STARTER_PROMPTS, chipMessage, type Starter } from './chatTheme'
+
+/** How long "Care AI is typing" shows before a scripted starter prompt lands. */
+const TYPING_MS = 600
 
 export default function ChatBot() {
 	const [isOpen, setIsOpen] = useState(false)
@@ -239,7 +243,37 @@ export default function ChatBot() {
 		}
 	}
 
-	const handleFeedbackSubmit = async (messageId: string, isHelpful: boolean, comments?: string) => {
+	// A welcome starter: the user's row title, then Care AI's scripted prompt (same wording as the mobile app). Its chips
+	// go to the backend like typed text.
+	const handleStarter = (starter: Starter) => {
+		if (isLoading) return
+		const prompt = STARTER_PROMPTS[starter.id]
+		const now = Date.now()
+		setMessages((prev) => [...prev, { id: `${now}-user`, sender: 'user', text: starter.title, timestamp: new Date() }])
+		setIsLoading(true)
+		setTimeout(() => {
+			setMessages((prev) => [
+				...prev,
+				{
+					id: `${now}-scripted`,
+					sender: 'bot',
+					text: prompt.text,
+					timestamp: new Date(),
+					chips: prompt.chips,
+					chipKind: starter.id,
+				},
+			])
+			setIsLoading(false)
+		}, TYPING_MS)
+	}
+
+	const handleChip = (message: Message, chip: string) => {
+		if (isLoading || message.picked) return
+		setMessages((prev) => prev.map((m) => (m.id === message.id ? { ...m, picked: chip } : m)))
+		void handleSend(chipMessage(message.chipKind, chip))
+	}
+
+	const handleFeedbackSubmit =async (messageId: string, isHelpful: boolean, comments?: string) => {
 		try {
 			await logFeedback(messageId, isHelpful, comments)
 			// Update local state to reflect log success
@@ -267,6 +301,8 @@ export default function ChatBot() {
 				onClose={handleClose}
 				messages={messages}
 				onSend={handleSend}
+				onPickStarter={handleStarter}
+				onChip={handleChip}
 				isLoading={isLoading}
 				onFeedbackSubmit={handleFeedbackSubmit}
 				sessions={sessions}
