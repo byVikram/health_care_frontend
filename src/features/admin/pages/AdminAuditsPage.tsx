@@ -16,55 +16,150 @@ import {
 import CleaningServicesIcon from '@mui/icons-material/CleaningServices'
 import AssessmentIcon from '@mui/icons-material/Assessment'
 import SmartToyIcon from '@mui/icons-material/SmartToy'
+import PersonSearchIcon from '@mui/icons-material/PersonSearch'
 import RefreshIcon from '@mui/icons-material/Refresh'
 import { toast } from 'react-toastify'
 
 // import SectionCard from '../../../components/common/Card/SectionCard'
-import AppTable, { Column } from '../../../components/common/Table/AppTable'
+import AppTable from '../../../components/common/Table/AppTable'
+import type { Column } from '../../../components/common/Table/AppTable'
 import AppButton from '../../../components/common/Button/AppButton'
 import AdminPageHeader from '../../../components/admin/AdminPageHeader'
-import {
-	getOperationalLogs,
-	getChatbotSessionLogs,
-	clearChatbotSessionMemory,
-	OperationalLogItem,
-	ChatbotSessionLogItem,
-} from '../adminService'
+import { getOperationalLogs, getChatbotSessionLogs, clearChatbotSessionMemory } from '../adminService'
+import type { OperationalLogItem, OperationalLogListResult, ChatbotSessionLogItem } from '../adminService'
+import { AuditActorCell, AuditFilterBar, AuditSubjectFields } from '../components/AuditLogParts'
+import { auditExtraColumns, auditTrailColumns, auditWhenColumn } from '../components/auditLogColumns'
+import { DEFAULT_AUDIT_FILTERS, auditFilterParams, auditFiltersAreDefault } from '../components/auditLogFilters'
+import type { AuditFilters, AuditSubjectKind } from '../components/auditLogFilters'
 
 const getErrorMessage = (err: unknown, fallback: string) => (err instanceof Error ? err.message : fallback)
 
+type AuditTab = 'audits' | 'trail' | 'chatbot'
+
+const PAGE_SIZE_OPTIONS = [10, 20, 50]
+
+/** The server answers with a page (`items`, `total`) or, on an older backend, a bare list. */
+const readPage = (data: OperationalLogListResult | OperationalLogItem[]) => {
+	if (Array.isArray(data)) return { items: data, total: data.length }
+	return { items: data.items || [], total: data.total ?? (data.items || []).length }
+}
+
 export default function AdminAuditsPage() {
-	const [activeTab, setActiveTab] = useState<'audits' | 'chatbot'>('audits')
+	const [activeTab, setActiveTab] = useState<AuditTab>('audits')
 	const [loading, setLoading] = useState(true)
+	const [chatbotLoading, setChatbotLoading] = useState(true)
 	const [error, setError] = useState<string | null>(null)
 
+	// Operational Logs tab: the filters being edited, the ones applied, and the page
 	const [operationalLogs, setOperationalLogs] = useState<OperationalLogItem[]>([])
+	const [draftFilters, setDraftFilters] = useState<AuditFilters>(DEFAULT_AUDIT_FILTERS)
+	const [filters, setFilters] = useState<AuditFilters>(DEFAULT_AUDIT_FILTERS)
+	const [page, setPage] = useState(1)
+	const [pageSize, setPageSize] = useState(20)
+	const [auditTotal, setAuditTotal] = useState(0)
+
+	// Patient audit trail tab: everything recorded about one account or patient profile, newest first
+	const [trailKind, setTrailKind] = useState<AuditSubjectKind>('user')
+	const [trailId, setTrailId] = useState('')
+	const [trailQuery, setTrailQuery] = useState<{ kind: AuditSubjectKind; id: string } | null>(null)
+	const [trailRows, setTrailRows] = useState<OperationalLogItem[]>([])
+	const [trailPage, setTrailPage] = useState(1)
+	const [trailPageSize, setTrailPageSize] = useState(20)
+	const [trailTotal, setTrailTotal] = useState(0)
+	const [trailLoading, setTrailLoading] = useState(false)
+	const [trailError, setTrailError] = useState<string | null>(null)
+
 	const [chatbotLogs, setChatbotLogs] = useState<ChatbotSessionLogItem[]>([])
 	const [actionLoadingId, setActionLoadingId] = useState<string | null>(null)
 
-	const fetchLogs = useCallback(async () => {
+	const fetchAudits = useCallback(async () => {
 		setLoading(true)
 		setError(null)
 		try {
-			const [auditsRes, chatbotRes] = await Promise.all([
-				getOperationalLogs(),
-				getChatbotSessionLogs(),
-			])
-			if (auditsRes.success && auditsRes.data) {
-				const items = Array.isArray(auditsRes.data) ? auditsRes.data : auditsRes.data.items
-				setOperationalLogs(items || [])
+			const res = await getOperationalLogs({ page, pageSize, ...auditFilterParams(filters) })
+			if (res.success && res.data) {
+				const { items, total } = readPage(res.data)
+				setOperationalLogs(items)
+				setAuditTotal(total)
 			}
-			if (chatbotRes.success) setChatbotLogs(chatbotRes.data || [])
 		} catch (err: unknown) {
 			setError(getErrorMessage(err, 'Failed to fetch audit logs'))
 		} finally {
 			setLoading(false)
 		}
+	}, [filters, page, pageSize])
+
+	const fetchChatbot = useCallback(async () => {
+		setChatbotLoading(true)
+		try {
+			const chatbotRes = await getChatbotSessionLogs()
+			if (chatbotRes.success) setChatbotLogs(chatbotRes.data || [])
+		} catch (err: unknown) {
+			setError(getErrorMessage(err, 'Failed to fetch chatbot session logs'))
+		} finally {
+			setChatbotLoading(false)
+		}
 	}, [])
 
+	const fetchTrail = useCallback(async () => {
+		if (!trailQuery) return
+		setTrailLoading(true)
+		setTrailError(null)
+		try {
+			const res = await getOperationalLogs({
+				page: trailPage,
+				pageSize: trailPageSize,
+				// a subject filter switches the "admins' changes only" defaults off, so every kind of row about this person comes back
+				subjectUserId: trailQuery.kind === 'user' ? trailQuery.id : undefined,
+				subjectPatientId: trailQuery.kind === 'patient' ? trailQuery.id : undefined,
+			})
+			if (res.success && res.data) {
+				const { items, total } = readPage(res.data)
+				setTrailRows(items)
+				setTrailTotal(total)
+			}
+		} catch (err: unknown) {
+			setTrailError(getErrorMessage(err, 'Failed to fetch the audit trail'))
+		} finally {
+			setTrailLoading(false)
+		}
+	}, [trailQuery, trailPage, trailPageSize])
+
 	useEffect(() => {
-		fetchLogs()
-	}, [fetchLogs])
+		fetchAudits()
+	}, [fetchAudits])
+
+	useEffect(() => {
+		fetchChatbot()
+	}, [fetchChatbot])
+
+	useEffect(() => {
+		fetchTrail()
+	}, [fetchTrail])
+
+	const refresh = () => {
+		if (activeTab === 'audits') fetchAudits()
+		else if (activeTab === 'trail') fetchTrail()
+		else fetchChatbot()
+	}
+
+	const applyFilters = () => {
+		setPage(1)
+		setFilters(draftFilters)
+	}
+
+	const resetFilters = () => {
+		setPage(1)
+		setDraftFilters(DEFAULT_AUDIT_FILTERS)
+		setFilters(DEFAULT_AUDIT_FILTERS)
+	}
+
+	const searchTrail = () => {
+		const id = trailId.trim()
+		if (!id) return
+		setTrailPage(1)
+		setTrailQuery({ kind: trailKind, id })
+	}
 
 	const handleClearMemory = async (sessionId: string) => {
 		setActionLoadingId(sessionId)
@@ -72,7 +167,7 @@ export default function AdminAuditsPage() {
 			const res = await clearChatbotSessionMemory(sessionId)
 			if (res.success) {
 				toast.success(`Session memory for ${sessionId} cleared successfully.`)
-				fetchLogs()
+				fetchChatbot()
 			}
 		} catch (err: unknown) {
 			toast.error(getErrorMessage(err, 'Failed to clear session memory.'))
@@ -81,29 +176,13 @@ export default function AdminAuditsPage() {
 		}
 	}
 
-	const auditColumns: Column<OperationalLogItem>[] = [
-		{
-			field: 'created_at',
-			label: 'Timestamp',
-			render: (_: unknown, row: OperationalLogItem) => (
-				<Typography variant="body2" fontWeight={600} color="#0f172a">
-					{row.created_at ? new Date(row.created_at).toLocaleString('en-IN') : '—'}
-				</Typography>
-			),
-		},
+	const baseAuditColumns: Column<OperationalLogItem>[] = [
+		auditWhenColumn,
 		{
 			field: 'admin_user_id',
-			label: 'Admin User',
-			render: (_: unknown, row: OperationalLogItem) => (
-				<Stack direction="row" spacing={1} alignItems="center">
-					<Avatar sx={{ bgcolor: '#0f172a', color: '#ffffff', width: 28, height: 28, fontSize: 11, fontWeight: 800 }}>
-						A
-					</Avatar>
-					<Typography variant="subtitle2" fontWeight={700} color="#0f172a">
-						Admin #{row.admin_user_id}
-					</Typography>
-				</Stack>
-			),
+			// once other kinds of row can be listed (doctors, patients, the system) the column is no longer only admins
+			label: auditFiltersAreDefault(filters) ? 'Admin User' : 'Who',
+			render: (_: unknown, row: OperationalLogItem) => <AuditActorCell row={row} />,
 		},
 		{
 			field: 'action',
@@ -126,6 +205,8 @@ export default function AdminAuditsPage() {
 			),
 		},
 	]
+	// Event, outcome, fields changed and "about whom" only appear once the filters ask for more than the admins' changes
+	const auditColumns = auditFiltersAreDefault(filters) ? baseAuditColumns : [...baseAuditColumns, ...auditExtraColumns]
 
 	const chatbotColumns: Column<ChatbotSessionLogItem>[] = [
 		{
@@ -191,17 +272,20 @@ export default function AdminAuditsPage() {
 		},
 	]
 
+	const headerCount = activeTab === 'audits' ? auditTotal : activeTab === 'trail' ? trailTotal : chatbotLogs.length
+	const headerCountLabel = activeTab === 'chatbot' ? 'sessions' : activeTab === 'trail' ? 'events' : 'audit logs'
+
 	return (
 		<Box>
 			<AdminPageHeader
 				title="Audit Trail & Chatbot Logs"
-				subtitle="Inspect administrative operational audit logs and AI chatbot conversational session state memory."
-				count={activeTab === 'audits' ? operationalLogs.length : chatbotLogs.length}
-				countLabel={activeTab === 'audits' ? 'audit logs' : 'sessions'}
+				subtitle="Inspect administrative operational audit logs, everything recorded about a patient or account, and AI chatbot conversational session state memory."
+				count={headerCount}
+				countLabel={headerCountLabel}
 				actions={
 					<Tooltip title="Refresh logs">
 						<IconButton
-							onClick={fetchLogs}
+							onClick={refresh}
 							sx={{ border: '1px solid #e2e8f0', borderRadius: 1.5, color: '#64748b', '&:hover': { color: '#0f172a' } }}
 						>
 							<RefreshIcon fontSize="small" />
@@ -222,8 +306,14 @@ export default function AdminAuditsPage() {
 			>
 				<Tab
 					value="audits"
-					label={`Operational Logs (${operationalLogs.length})`}
+					label={`Operational Logs (${auditTotal})`}
 					icon={<AssessmentIcon sx={{ fontSize: 16 }} />}
+					iconPosition="start"
+				/>
+				<Tab
+					value="trail"
+					label="Patient audit trail"
+					icon={<PersonSearchIcon sx={{ fontSize: 16 }} />}
 					iconPosition="start"
 				/>
 				<Tab
@@ -240,18 +330,100 @@ export default function AdminAuditsPage() {
 				</Alert>
 			)}
 
-			{loading ? (
-				<Stack alignItems="center" justifyContent="center" sx={{ py: 8 }}>
-					<CircularProgress sx={{ color: '#0d9488' }} />
-					<Typography variant="body2" sx={{ color: '#64748b', mt: 2 }}>
-						Loading audit trails...
-					</Typography>
-				</Stack>
-			) : activeTab === 'audits' ? (
-				<AppTable columns={auditColumns} rows={operationalLogs} emptyMessage="No operational logs available." />
-			) : (
-				<AppTable columns={chatbotColumns} rows={chatbotLogs} emptyMessage="No chatbot session logs recorded." />
+			{activeTab === 'audits' && (
+				<>
+					<AuditFilterBar
+						value={draftFilters}
+						onChange={setDraftFilters}
+						onApply={applyFilters}
+						onReset={resetFilters}
+						disabled={loading}
+					/>
+					{loading ? (
+						<Stack alignItems="center" justifyContent="center" sx={{ py: 8 }}>
+							<CircularProgress sx={{ color: '#0d9488' }} />
+							<Typography variant="body2" sx={{ color: '#64748b', mt: 2 }}>
+								Loading audit trails...
+							</Typography>
+						</Stack>
+					) : (
+						<AppTable
+							columns={auditColumns}
+							rows={operationalLogs}
+							emptyMessage="No operational logs available."
+							page={page}
+							pageSize={pageSize}
+							totalRows={auditTotal}
+							pageSizeOptions={PAGE_SIZE_OPTIONS}
+							onPageChange={setPage}
+							onPageSizeChange={(size) => {
+								setPageSize(size)
+								setPage(1)
+							}}
+						/>
+					)}
+				</>
 			)}
+
+			{activeTab === 'trail' && (
+				<>
+					<Stack direction="row" spacing={1.5} useFlexGap flexWrap="wrap" alignItems="flex-end" sx={{ mb: 2.5 }}>
+						<AuditSubjectFields
+							kind={trailKind}
+							id={trailId}
+							onKindChange={setTrailKind}
+							onIdChange={setTrailId}
+							onEnter={searchTrail}
+							label="Patient or account id"
+						/>
+						<AppButton
+							label="Show trail"
+							onClick={searchTrail}
+							disabled={!trailId.trim() || trailLoading}
+							sx={{ textTransform: 'none', fontWeight: 600 }}
+						/>
+					</Stack>
+					{trailError && (
+						<Alert severity="error" sx={{ mb: 3, borderRadius: 2 }}>
+							{trailError}
+						</Alert>
+					)}
+					{!trailQuery ? (
+						<Typography variant="body2" sx={{ color: '#64748b' }}>
+							Enter an account id or a patient profile id to see everything recorded about that person, newest first. Rows
+							show who did it by role and id only, never a name, an email or a value.
+						</Typography>
+					) : (
+						<AppTable
+							columns={auditTrailColumns}
+							rows={trailRows}
+							loading={trailLoading}
+							emptyMessage="Nothing is recorded for this id."
+							page={trailPage}
+							pageSize={trailPageSize}
+							totalRows={trailTotal}
+							pageSizeOptions={PAGE_SIZE_OPTIONS}
+							onPageChange={setTrailPage}
+							onPageSizeChange={(size) => {
+								setTrailPageSize(size)
+								setTrailPage(1)
+							}}
+						/>
+					)}
+				</>
+			)}
+
+			{activeTab === 'chatbot' &&
+				(chatbotLoading ? (
+					<Stack alignItems="center" justifyContent="center" sx={{ py: 8 }}>
+						<CircularProgress sx={{ color: '#0d9488' }} />
+						<Typography variant="body2" sx={{ color: '#64748b', mt: 2 }}>
+							Loading chatbot sessions...
+						</Typography>
+					</Stack>
+				) : (
+					<AppTable columns={chatbotColumns} rows={chatbotLogs} emptyMessage="No chatbot session logs recorded." />
+				))}
 		</Box>
 	)
 }
