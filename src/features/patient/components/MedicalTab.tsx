@@ -13,6 +13,7 @@ import { FormSection, FieldGrid, FieldCell, SaveFooter, IconAction, Notice } fro
 import { PROFILE_ICONS } from '../../../components/common/ProfileShell/profileIcons'
 import { DESK } from '../../../styles/deskTokens'
 import { ALLERGY_OPTIONS, CONDITION_OPTIONS } from '../familyMemberForm'
+import { medicineNameError } from '../fieldRules'
 import type { Medication, PatientMedical } from '../../../types/patient'
 
 interface MedicalTabProps {
@@ -84,7 +85,7 @@ export default function MedicalTab({ data, onChange, handleSave, hideSaveBar = f
 
 	const submitMedicine = () => {
 		if (!medicine) return
-		if (!medicine.draft.name.trim()) {
+		if (medicineNameError(medicine.draft.name)) {
 			setMedicine({ ...medicine, tried: true })
 			return
 		}
@@ -192,8 +193,8 @@ export default function MedicalTab({ data, onChange, handleSave, hideSaveBar = f
 									label="Medicine name *"
 									value={medicine.draft.name}
 									placeholder="e.g. Metformin 500 mg"
-									error={medicine.tried && !medicine.draft.name.trim()}
-									helperText={medicine.tried && !medicine.draft.name.trim() ? 'Enter the medicine name' : undefined}
+									error={medicine.tried && Boolean(medicineNameError(medicine.draft.name))}
+									helperText={medicine.tried ? (medicineNameError(medicine.draft.name) ?? undefined) : undefined}
 									slotProps={{ htmlInput: { maxLength: 200 } }}
 									onChange={(e) => setMedicine({ ...medicine, draft: { ...medicine.draft, name: e.target.value } })}
 								/>

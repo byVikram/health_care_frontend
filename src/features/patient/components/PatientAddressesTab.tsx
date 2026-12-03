@@ -24,6 +24,7 @@ import { DESK } from '../../../styles/deskTokens'
 import { toast } from 'react-toastify'
 import { locate } from '../../../hooks/useCurrentLocation'
 import { getPatientAddresses, addPatientAddress, updatePatientAddress, deletePatientAddress, PatientAddressOut } from '../patientService'
+import { hasLetter } from '../fieldRules'
 import { isValidIndianMobile } from '../familyMemberForm'
 
 /** Which address screen is open: null = the list, `{}` = a new address, `{ id }` = editing that one. */
@@ -78,9 +79,12 @@ function AddressForm({ initial, isFirst, onSaved }: AddressFormProps) {
 	const problems: Partial<Record<'flat' | 'area' | 'city' | 'pincode' | 'contactName' | 'contactPhone' | 'customLabel', string>> = {}
 	if (!flat.trim()) problems.flat = 'Enter the flat / house number and building'
 	if (area.trim().length < 2) problems.area = 'Enter the street and area'
+	else if (!hasLetter(area)) problems.area = 'Enter a valid street and area'
 	if (city.trim().length < 2) problems.city = 'Enter the city'
+	else if (!hasLetter(city)) problems.city = 'Enter a valid city name'
 	if (!PINCODE_REGEX.test(pincode.trim())) problems.pincode = 'Enter a 6-digit PIN code'
 	if (contactName.trim().length < 2) problems.contactName = 'Who should the nurse ask for?'
+	else if (!hasLetter(contactName)) problems.contactName = 'Enter a valid contact name'
 	if (!isValidIndianMobile(contactPhone)) problems.contactPhone = 'Enter a valid 10-digit mobile number'
 	if (tag === 'Other' && !customLabel.trim()) problems.customLabel = 'Name this address, e.g. Parents’ home'
 	const errors = tried ? problems : {}
@@ -215,7 +219,7 @@ function AddressForm({ initial, isFirst, onSaved }: AddressFormProps) {
 									placeholder="6 digits"
 									error={Boolean(errors.pincode)}
 									helperText={errors.pincode}
-									onChange={(e) => setPincode(e.target.value)}
+									onChange={(e) => setPincode(e.target.value.replace(/\D/g, '').slice(0, 6))}
 								/>
 							</FieldCell>
 						</FieldGrid>
