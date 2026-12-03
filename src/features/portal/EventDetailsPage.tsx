@@ -116,7 +116,13 @@ export default function EventDetailsPage() {
 							sx={{ bgcolor: '#f1f5f9', color: '#475569', fontWeight: 600 }}
 						/>
 						<Chip
-							icon={isOnline ? <VideocamOutlinedIcon sx={{ fontSize: '16px !important' }} /> : <LocationOnOutlinedIcon sx={{ fontSize: '16px !important' }} />}
+							icon={
+								isOnline ? (
+									<VideocamOutlinedIcon sx={{ fontSize: '16px !important' }} />
+								) : (
+									<LocationOnOutlinedIcon sx={{ fontSize: '16px !important' }} />
+								)
+							}
 							label={isOnline ? 'Virtual Event' : 'In-Person Event'}
 							sx={{
 								bgcolor: isOnline ? '#dcfce7' : '#dbeafe',
@@ -130,9 +136,9 @@ export default function EventDetailsPage() {
 						{event.title}
 					</Typography>
 
-					<Stack 
-						direction={{ xs: 'column', md: 'row' }} 
-						spacing={{ xs: 3, md: 6 }} 
+					<Stack
+						direction={{ xs: 'column', md: 'row' }}
+						spacing={{ xs: 3, md: 6 }}
 						sx={{ p: 3, bgcolor: '#f8fafc', borderRadius: 2, mb: 5 }}
 					>
 						<Stack direction="row" spacing={2} alignItems="flex-start">
@@ -140,7 +146,13 @@ export default function EventDetailsPage() {
 								<CalendarTodayIcon sx={{ color: '#475569' }} />
 							</Box>
 							<Box>
-								<Typography variant="subtitle2" color="text.secondary" textTransform="uppercase" fontWeight={600} mb={0.5}>
+								<Typography
+									variant="subtitle2"
+									color="text.secondary"
+									textTransform="uppercase"
+									fontWeight={600}
+									mb={0.5}
+								>
 									Date & Time
 								</Typography>
 								<Typography variant="body1" fontWeight={600} color="#0f172a">
@@ -161,14 +173,20 @@ export default function EventDetailsPage() {
 								)}
 							</Box>
 							<Box>
-								<Typography variant="subtitle2" color="text.secondary" textTransform="uppercase" fontWeight={600} mb={0.5}>
+								<Typography
+									variant="subtitle2"
+									color="text.secondary"
+									textTransform="uppercase"
+									fontWeight={600}
+									mb={0.5}
+								>
 									{isOnline ? 'Platform' : 'Location'}
 								</Typography>
 								<Typography variant="body1" fontWeight={600} color="#0f172a">
 									{isOnline ? '💻 Online' : `📍 Offline`}
 								</Typography>
 								<Typography variant="body2" color="#475569" sx={{ maxWidth: 300 }}>
-									{isOnline ? platform : (event.location || 'Location TBA')}
+									{isOnline ? platform : event.location || 'Location TBA'}
 								</Typography>
 							</Box>
 						</Stack>
@@ -177,7 +195,7 @@ export default function EventDetailsPage() {
 					<Typography variant="h5" fontWeight={600} color="#0f172a" mb={2}>
 						About this event
 					</Typography>
-					
+
 					<Typography variant="body1" color="#334155" sx={{ whiteSpace: 'pre-line', lineHeight: 1.8, mb: 5 }}>
 						{event.description}
 					</Typography>
@@ -190,7 +208,14 @@ export default function EventDetailsPage() {
 								label="Register Now"
 								size="large"
 								onClick={() => window.open(event.registration_link, '_blank')}
-								sx={{ bgcolor: '#0d9488', '&:hover': { bgcolor: '#0f766e' }, borderRadius: 2, px: 6, py: 1.5, fontSize: '1.1rem' }}
+								sx={{
+									bgcolor: '#0d9488',
+									'&:hover': { bgcolor: '#0f766e' },
+									borderRadius: 2,
+									px: 6,
+									py: 1.5,
+									fontSize: '1.1rem',
+								}}
 							/>
 						) : !isOnline ? (
 							<Typography variant="body2" color="text.secondary" fontStyle="italic">

@@ -1,13 +1,13 @@
 // src/types/appointment.ts
 
 export interface AppointmentHistoryEntry {
-	action: string          // e.g. 'created' | 'rescheduled' | 'confirmed' | 'cancelled'
-	actor_type: string      // 'doctor' | 'patient' | 'system'
+	action: string // e.g. 'created' | 'rescheduled' | 'confirmed' | 'cancelled'
+	actor_type: string // 'doctor' | 'patient' | 'system'
 	// Backend may return a plain string OR a slot object {appointment_date, start_time, end_time}
 	old_value: unknown
 	new_value: unknown
 	reason: string | null
-	created_at: string      // ISO timestamp
+	created_at: string // ISO timestamp
 }
 
 export type AppointmentStatusValue = 'pending' | 'confirmed' | 'completed' | 'cancelled' | string
@@ -23,8 +23,8 @@ export interface AppointmentDoctor {
 	avatar_s3_key: string | undefined
 	degree?: string | null
 	speciality?: string | null // key returned by GET /api/appointments/{id}
-	specialty?: string          // legacy/alternate key kept for backward compatibility
-	specialization?: string     // alternate key some backends use
+	specialty?: string // legacy/alternate key kept for backward compatibility
+	specialization?: string // alternate key some backends use
 	experience_years?: number | null
 	languages?: string[] | null
 	about?: string | null

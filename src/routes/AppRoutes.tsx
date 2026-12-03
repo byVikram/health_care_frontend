@@ -47,7 +47,6 @@ import AllSymptomsPage from '../features/dashboard/AllSymptomsPage'
 import RadiologySearchPage from '../features/radiology/search/RadiologySearchPage'
 import FavouriteDoctorsPage from '../features/doctor/favourites/FavouriteDoctorsPage'
 
-
 // Admin Portal Components
 import AdminLoginPage from '../features/admin/auth/AdminLoginPage'
 import AdminLayout from '../components/layout/AdminLayout'
@@ -173,7 +172,6 @@ export default function AppRoutes() {
 				<Route path={ROUTES.PUBLIC.WELCOME} element={<WelcomePage />} />
 				<Route path={ROUTES.PUBLIC.WELCOME_DOCTOR} element={<WelcomePage role="doctor" />} />
 
-
 				<Route element={<PublicOrAuthenticatedLayout />}>
 					<Route path={ROUTES.ROOT} element={<HomeRoute />} />
 					<Route path={ROUTES.PUBLIC.HEALTH_QUESTIONS} element={<HealthQuestionsPage />} />
@@ -229,13 +227,11 @@ export default function AppRoutes() {
 				{/* Protected routes */}
 				<Route element={<ProtectedRoute isAuthenticated={isAuthenticated} />}>
 					<Route element={<AuthenticatedNavbarLayout />}>
-
 						<Route path={ROUTES.PAYMENT} element={<PaymentPage />} />
 						<Route path={ROUTES.APPOINTMENT_CONFIRMED} element={<AppointmentConfirmedPage />} />
 						<Route path={ROUTES.SPECIALITIES} element={<AllSpecialitiesPage />} />
 						<Route path={ROUTES.SYMPTOMS} element={<AllSymptomsPage />} />
 						<Route path={ROUTES.RADIOLOGY.SEARCH} element={<RadiologySearchPage />} />
-						
 					</Route>
 
 					<Route element={<SidebarProtectedLayout />} />
@@ -255,11 +251,46 @@ export default function AppRoutes() {
 						<Route path={ROUTES.NURSING.MATCHING} element={<NursingMatchingPage />} />
 						<Route path={ROUTES.NURSING.BOOKED} element={<NursingBookedPage />} />
 						<Route path={ROUTES.NURSING.ORDER} element={<NursingOrderPage />} />
-						<Route path={ROUTES.CARE.HOME} element={<CareRoute><NursingBrowsePage /></CareRoute>} />
-						<Route path={ROUTES.CARE.SCHEDULE} element={<CareRoute><NursingSchedulePage /></CareRoute>} />
-						<Route path={ROUTES.CARE.MATCHING} element={<CareRoute><NursingMatchingPage /></CareRoute>} />
-						<Route path={ROUTES.CARE.BOOKED} element={<CareRoute><NursingBookedPage /></CareRoute>} />
-						<Route path={ROUTES.CARE.ORDER} element={<CareRoute><NursingOrderPage /></CareRoute>} />
+						<Route
+							path={ROUTES.CARE.HOME}
+							element={
+								<CareRoute>
+									<NursingBrowsePage />
+								</CareRoute>
+							}
+						/>
+						<Route
+							path={ROUTES.CARE.SCHEDULE}
+							element={
+								<CareRoute>
+									<NursingSchedulePage />
+								</CareRoute>
+							}
+						/>
+						<Route
+							path={ROUTES.CARE.MATCHING}
+							element={
+								<CareRoute>
+									<NursingMatchingPage />
+								</CareRoute>
+							}
+						/>
+						<Route
+							path={ROUTES.CARE.BOOKED}
+							element={
+								<CareRoute>
+									<NursingBookedPage />
+								</CareRoute>
+							}
+						/>
+						<Route
+							path={ROUTES.CARE.ORDER}
+							element={
+								<CareRoute>
+									<NursingOrderPage />
+								</CareRoute>
+							}
+						/>
 						<Route path={ROUTES.SCHEDULE} element={<SchedulePage />} />
 						<Route path={ROUTES.PORTAL.APPOINTMENT_DETAIL} element={<PatientAppointmentDetailPage />} />
 						<Route path={ROUTES.PORTAL.PROFILE} element={<ProfilePage />} />
@@ -269,19 +300,16 @@ export default function AppRoutes() {
 						<Route path={ROUTES.RADIOLOGY.BOOKINGS} element={<BookingsList />} />
 						<Route path={ROUTES.RADIOLOGY.BOOKING_DETAIL} element={<BookingDetailPage />} />
 						<Route path={ROUTES.PORTAL.FAVOURITES} element={<FavouriteDoctorsPage />} />
-						
+
 						{/* Doctor Events */}
 						<Route path={ROUTES.DOCTOR.EVENTS} element={<DoctorEventListPage />} />
 						<Route path={ROUTES.DOCTOR.EVENT_CREATE} element={<DoctorEventFormPage />} />
 						<Route path={ROUTES.DOCTOR.EVENT_EDIT} element={<DoctorEventFormPage />} />
-						
-						
+
 						<Route path={ROUTES.EVENTS.LIST} element={<EventsListPage />} />
 						<Route path={ROUTES.EVENTS.DETAIL} element={<EventDetailsPage />} />
 					</Route>
 				</Route>
-
-
 
 				<Route path="*" element={<NotFoundPage />} />
 			</Routes>

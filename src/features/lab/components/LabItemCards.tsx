@@ -134,7 +134,10 @@ function Fact({ icon, children }: { icon: string; children: string }) {
 function Price({ item, size }: { item: LabItem; size: number }) {
 	const off = offLabel(item)
 	return (
-		<Box component="span" sx={{ display: 'flex', flexDirection: 'column', alignItems: size > 20 ? 'flex-end' : 'flex-start' }}>
+		<Box
+			component="span"
+			sx={{ display: 'flex', flexDirection: 'column', alignItems: size > 20 ? 'flex-end' : 'flex-start' }}
+		>
 			<Box component="b" sx={{ fontSize: size }}>
 				{inr(item.price)}
 			</Box>
@@ -181,10 +184,24 @@ export function LabPackageCard({ item, added, onToggle, onOpen }: LabItemCardPro
 		>
 			<Panel item={item} variant="side" />
 			<Box sx={{ flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '8px' }}>
-				<Box component="span" sx={{ fontSize: 12, lineHeight: '16px', fontWeight: 800, letterSpacing: '0.06em', color: DESK.primary }}>
+				<Box
+					component="span"
+					sx={{
+						fontSize: 12,
+						lineHeight: '16px',
+						fontWeight: 800,
+						letterSpacing: '0.06em',
+						color: DESK.primary,
+					}}
+				>
 					HEALTH PACKAGE
 				</Box>
-				<Box component="button" type="button" onClick={() => onOpen(item)} sx={{ ...nameButtonSx, fontSize: 19, lineHeight: '25px' }}>
+				<Box
+					component="button"
+					type="button"
+					onClick={() => onOpen(item)}
+					sx={{ ...nameButtonSx, fontSize: 19, lineHeight: '25px' }}
+				>
 					{item.name}
 				</Box>
 				{concerns.length ? (
@@ -237,7 +254,16 @@ export function LabPackageCard({ item, added, onToggle, onOpen }: LabItemCardPro
 						component="button"
 						type="button"
 						onClick={() => onOpen(item)}
-						sx={{ p: 0, border: 0, bgcolor: 'transparent', color: DESK.primary, fontFamily: 'inherit', fontSize: 13, fontWeight: 800, cursor: 'pointer' }}
+						sx={{
+							p: 0,
+							border: 0,
+							bgcolor: 'transparent',
+							color: DESK.primary,
+							fontFamily: 'inherit',
+							fontSize: 13,
+							fontWeight: 800,
+							cursor: 'pointer',
+						}}
 					>
 						View details
 					</Box>
@@ -262,13 +288,27 @@ export function LabTestCard({ item, added, onToggle, onOpen }: LabItemCardProps)
 			}}
 		>
 			<Panel item={item} variant="top" />
-			<Box component="button" type="button" onClick={() => onOpen(item)} sx={{ ...nameButtonSx, fontSize: 16, lineHeight: '22px' }}>
+			<Box
+				component="button"
+				type="button"
+				onClick={() => onOpen(item)}
+				sx={{ ...nameButtonSx, fontSize: 16, lineHeight: '22px' }}
+			>
 				{item.name}
 			</Box>
 			<Box component="span" sx={{ fontSize: 13, lineHeight: '19px', color: DESK.muted }}>
 				{item.sample} · {item.report}
 			</Box>
-			<Box sx={{ mt: 'auto', pt: '12px', borderTop: `1px dashed ${DESK.lineStrong}`, display: 'flex', alignItems: 'center', gap: '8px' }}>
+			<Box
+				sx={{
+					mt: 'auto',
+					pt: '12px',
+					borderTop: `1px dashed ${DESK.lineStrong}`,
+					display: 'flex',
+					alignItems: 'center',
+					gap: '8px',
+				}}
+			>
 				<Box sx={{ flexGrow: 1 }}>
 					<Price item={item} size={18} />
 				</Box>
@@ -278,7 +318,16 @@ export function LabTestCard({ item, added, onToggle, onOpen }: LabItemCardProps)
 						component="button"
 						type="button"
 						onClick={() => onOpen(item)}
-						sx={{ p: 0, border: 0, bgcolor: 'transparent', color: DESK.primary, fontFamily: 'inherit', fontSize: 13, fontWeight: 800, cursor: 'pointer' }}
+						sx={{
+							p: 0,
+							border: 0,
+							bgcolor: 'transparent',
+							color: DESK.primary,
+							fontFamily: 'inherit',
+							fontSize: 13,
+							fontWeight: 800,
+							cursor: 'pointer',
+						}}
 					>
 						View details
 					</Box>

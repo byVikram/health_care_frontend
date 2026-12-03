@@ -1,13 +1,6 @@
 // src/features/appointments/components/AppointmentDetailsDrawer.tsx
 import { useEffect, useState } from 'react'
-import {
-	Box,
-	Typography,
-	Avatar,
-	Chip,
-	Divider,
-	Skeleton,
-} from '@mui/material'
+import { Box, Typography, Avatar, Chip, Divider, Skeleton } from '@mui/material'
 import {
 	CalendarToday,
 	AccessTime,
@@ -48,8 +41,11 @@ function formatDate(d: string | null | undefined): string {
 function formatDateTime(iso: string): string {
 	const d = new Date(iso)
 	if (isNaN(d.getTime())) return iso
-	return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) +
-		' · ' + d.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true })
+	return (
+		d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) +
+		' · ' +
+		d.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true })
+	)
 }
 
 function capitalise(s: string): string {
@@ -103,15 +99,7 @@ function HistoryActionIcon({ action }: { action: string }) {
 
 // ── Sub-components ─────────────────────────────────────────────────────────
 
-function InfoRow({
-	icon,
-	label,
-	value,
-}: {
-	icon: React.ReactNode
-	label: string
-	value: React.ReactNode
-}) {
+function InfoRow({ icon, label, value }: { icon: React.ReactNode; label: string; value: React.ReactNode }) {
 	return (
 		<Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.5, py: 0.6 }}>
 			<Box sx={{ mt: 0.2, color: 'text.secondary', flexShrink: 0 }}>{icon}</Box>
@@ -142,107 +130,117 @@ function HistoryTimeline({ entries }: { entries: AppointmentHistoryEntry[] }) {
 				const fromStr = formatSlotValue(entry.old_value)
 				const toStr = formatSlotValue(entry.new_value)
 				return (
-				<Box
-					key={idx}
-					sx={{
-						display: 'flex',
-						gap: 1.5,
-						position: 'relative',
-						pb: idx < entries.length - 1 ? 2 : 0,
-					}}
-				>
-					{/* Vertical line connector */}
-					{idx < entries.length - 1 && (
-						<Box
-							sx={{
-								position: 'absolute',
-								left: 7.5,
-								top: 20,
-								bottom: 0,
-								width: '1px',
-								bgcolor: 'divider',
-							}}
-						/>
-					)}
-
-					{/* Icon bubble */}
 					<Box
+						key={idx}
 						sx={{
-							width: 16,
-							height: 16,
-							mt: 0.2,
-							flexShrink: 0,
 							display: 'flex',
-							alignItems: 'center',
-							justifyContent: 'center',
-							zIndex: 1,
+							gap: 1.5,
+							position: 'relative',
+							pb: idx < entries.length - 1 ? 2 : 0,
 						}}
 					>
-						<HistoryActionIcon action={entry.action} />
-					</Box>
-
-					{/* Content */}
-					<Box sx={{ flex: 1, minWidth: 0 }}>
-						<Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
-							<Typography fontSize={13} fontWeight={600} color="text.primary">
-								{capitalise(entry.action)}
-							</Typography>
-							<Chip
-								label={capitalise(entry.actor_type)}
-								size="small"
-								sx={{
-									height: 18,
-									fontSize: 10,
-									fontWeight: 600,
-									bgcolor: entry.actor_type === 'doctor' ? '#e3f2fd' : '#fce4ec',
-									color: entry.actor_type === 'doctor' ? '#1565c0' : '#880e4f',
-									'& .MuiChip-label': { px: 1 },
-								}}
-							/>
-						</Box>
-
-						<Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.2 }}>
-							{formatDateTime(entry.created_at)}
-						</Typography>
-
-						{/* Skip From/To card for status-only changes (confirmed, cancelled) */}
-						{(fromStr || toStr) && entry.action.toLowerCase() !== 'confirmed' && entry.action.toLowerCase() !== 'cancelled' && (
+						{/* Vertical line connector */}
+						{idx < entries.length - 1 && (
 							<Box
 								sx={{
-									mt: 0.75,
-									p: 1,
-									bgcolor: 'action.hover',
-									borderRadius: '8px',
-									borderLeft: '3px solid',
-									borderColor: 'divider',
+									position: 'absolute',
+									left: 7.5,
+									top: 20,
+									bottom: 0,
+									width: '1px',
+									bgcolor: 'divider',
 								}}
-							>
-								{fromStr && (
-									<Box sx={{ display: 'flex', gap: 0.5, alignItems: 'flex-start' }}>
-										<FiberManualRecord sx={{ fontSize: 6, mt: 0.7, color: 'text.disabled', flexShrink: 0 }} />
-										<Typography variant="caption" color="text.secondary">
-											<strong>From:</strong> {fromStr}
-										</Typography>
-									</Box>
-								)}
-								{toStr && (
-									<Box sx={{ display: 'flex', gap: 0.5, alignItems: 'flex-start', mt: 0.3 }}>
-										<FiberManualRecord sx={{ fontSize: 6, mt: 0.7, color: 'text.disabled', flexShrink: 0 }} />
-										<Typography variant="caption" color="text.secondary">
-											<strong>To:</strong> {toStr}
-										</Typography>
-									</Box>
-								)}
-							</Box>
+							/>
 						)}
 
-						{entry.reason && (
-							<Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.5, fontStyle: 'italic' }}>
-								Reason: {entry.reason}
+						{/* Icon bubble */}
+						<Box
+							sx={{
+								width: 16,
+								height: 16,
+								mt: 0.2,
+								flexShrink: 0,
+								display: 'flex',
+								alignItems: 'center',
+								justifyContent: 'center',
+								zIndex: 1,
+							}}
+						>
+							<HistoryActionIcon action={entry.action} />
+						</Box>
+
+						{/* Content */}
+						<Box sx={{ flex: 1, minWidth: 0 }}>
+							<Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
+								<Typography fontSize={13} fontWeight={600} color="text.primary">
+									{capitalise(entry.action)}
+								</Typography>
+								<Chip
+									label={capitalise(entry.actor_type)}
+									size="small"
+									sx={{
+										height: 18,
+										fontSize: 10,
+										fontWeight: 600,
+										bgcolor: entry.actor_type === 'doctor' ? '#e3f2fd' : '#fce4ec',
+										color: entry.actor_type === 'doctor' ? '#1565c0' : '#880e4f',
+										'& .MuiChip-label': { px: 1 },
+									}}
+								/>
+							</Box>
+
+							<Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.2 }}>
+								{formatDateTime(entry.created_at)}
 							</Typography>
-						)}
+
+							{/* Skip From/To card for status-only changes (confirmed, cancelled) */}
+							{(fromStr || toStr) &&
+								entry.action.toLowerCase() !== 'confirmed' &&
+								entry.action.toLowerCase() !== 'cancelled' && (
+									<Box
+										sx={{
+											mt: 0.75,
+											p: 1,
+											bgcolor: 'action.hover',
+											borderRadius: '8px',
+											borderLeft: '3px solid',
+											borderColor: 'divider',
+										}}
+									>
+										{fromStr && (
+											<Box sx={{ display: 'flex', gap: 0.5, alignItems: 'flex-start' }}>
+												<FiberManualRecord
+													sx={{ fontSize: 6, mt: 0.7, color: 'text.disabled', flexShrink: 0 }}
+												/>
+												<Typography variant="caption" color="text.secondary">
+													<strong>From:</strong> {fromStr}
+												</Typography>
+											</Box>
+										)}
+										{toStr && (
+											<Box sx={{ display: 'flex', gap: 0.5, alignItems: 'flex-start', mt: 0.3 }}>
+												<FiberManualRecord
+													sx={{ fontSize: 6, mt: 0.7, color: 'text.disabled', flexShrink: 0 }}
+												/>
+												<Typography variant="caption" color="text.secondary">
+													<strong>To:</strong> {toStr}
+												</Typography>
+											</Box>
+										)}
+									</Box>
+								)}
+
+							{entry.reason && (
+								<Typography
+									variant="caption"
+									color="text.secondary"
+									sx={{ display: 'block', mt: 0.5, fontStyle: 'italic' }}
+								>
+									Reason: {entry.reason}
+								</Typography>
+							)}
+						</Box>
 					</Box>
-				</Box>
 				)
 			})}
 		</Box>
@@ -324,12 +322,11 @@ export default function AppointmentDetailsDrawer({ open, onClose, appointmentId 
 		}
 	}, [open, appointmentId])
 
-	const rawStatus =
-		appt
-			? typeof appt.status === 'string'
-				? appt.status
-				: (appt.status as { label: string }).label
-			: ''
+	const rawStatus = appt
+		? typeof appt.status === 'string'
+			? appt.status
+			: (appt.status as { label: string }).label
+		: ''
 
 	const bookingLabel = appt?.booking_id || appt?.public_id || '—'
 
@@ -408,9 +405,7 @@ export default function AppointmentDetailsDrawer({ open, onClose, appointmentId 
 						<InfoRow
 							icon={<AccessTime sx={{ fontSize: 16 }} />}
 							label="Time"
-							value={
-								`${formatTime(appt.start_time)}${appt.end_time ? ' – ' + formatTime(appt.end_time) : ''}`
-							}
+							value={`${formatTime(appt.start_time)}${appt.end_time ? ' – ' + formatTime(appt.end_time) : ''}`}
 						/>
 						<InfoRow
 							icon={<LocalHospital sx={{ fontSize: 16 }} />}
@@ -425,7 +420,12 @@ export default function AppointmentDetailsDrawer({ open, onClose, appointmentId 
 									<>
 										{appt.hospital.name}
 										{appt.hospital.address && (
-											<Typography component="span" variant="caption" color="text.secondary" sx={{ display: 'block' }}>
+											<Typography
+												component="span"
+												variant="caption"
+												color="text.secondary"
+												sx={{ display: 'block' }}
+											>
 												{appt.hospital.address}
 											</Typography>
 										)}
@@ -433,7 +433,8 @@ export default function AppointmentDetailsDrawer({ open, onClose, appointmentId 
 											<Typography
 												component="a"
 												href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-													(appt.hospital.address ? appt.hospital.address + ', ' : '') + appt.hospital.name
+													(appt.hospital.address ? appt.hospital.address + ', ' : '') +
+														appt.hospital.name
 												)}`}
 												target="_blank"
 												rel="noopener noreferrer"

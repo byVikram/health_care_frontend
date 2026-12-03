@@ -21,7 +21,10 @@ interface LabChoiceListProps {
 
 function Tag({ label, bg, fg }: { label: string; bg: string; fg: string }) {
 	return (
-		<Box component="span" sx={{ p: '2px 8px', borderRadius: '6px', bgcolor: bg, color: fg, fontSize: 11, fontWeight: 800 }}>
+		<Box
+			component="span"
+			sx={{ p: '2px 8px', borderRadius: '6px', bgcolor: bg, color: fg, fontSize: 11, fontWeight: 800 }}
+		>
 			{label}
 		</Box>
 	)
@@ -49,19 +52,54 @@ export default function LabChoiceList({ labs, labId, onPick, isHome, logos, dist
 							role="radio"
 							aria-checked={on}
 							onClick={() => onPick(lab)}
-							sx={{ ...choiceSx(on), p: '14px', borderRadius: '12px', display: 'flex', alignItems: 'center', gap: '12px' }}
+							sx={{
+								...choiceSx(on),
+								p: '14px',
+								borderRadius: '12px',
+								display: 'flex',
+								alignItems: 'center',
+								gap: '12px',
+							}}
 						>
 							<LabLogo url={lab.logo_url ?? logos[lab.lab_id]} />
-							<Box component="span" sx={{ flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '4px', alignItems: 'flex-start' }}>
+							<Box
+								component="span"
+								sx={{
+									flexGrow: 1,
+									minWidth: 0,
+									display: 'flex',
+									flexDirection: 'column',
+									gap: '4px',
+									alignItems: 'flex-start',
+								}}
+							>
 								<Box component="b" sx={{ fontSize: 15 }}>
 									{lab.lab_name ?? 'Lab'}
 								</Box>
-								<Box component="span" sx={{ display: 'flex', flexWrap: 'wrap', gap: '6px', alignItems: 'center' }}>
-									{lab.tat_hours != null ? <Tag label={`Reports in ${lab.tat_hours} hrs`} bg={DESK_TONES.move.bg} fg={DESK_TONES.move.fg} /> : null}
-									{!isHome && km != null ? <Tag label={`${km.toFixed(1)} km away`} bg={DESK_TONES.done.bg} fg={DESK_TONES.done.fg} /> : null}
+								<Box
+									component="span"
+									sx={{ display: 'flex', flexWrap: 'wrap', gap: '6px', alignItems: 'center' }}
+								>
+									{lab.tat_hours != null ? (
+										<Tag
+											label={`Reports in ${lab.tat_hours} hrs`}
+											bg={DESK_TONES.move.bg}
+											fg={DESK_TONES.move.fg}
+										/>
+									) : null}
+									{!isHome && km != null ? (
+										<Tag
+											label={`${km.toFixed(1)} km away`}
+											bg={DESK_TONES.done.bg}
+											fg={DESK_TONES.done.fg}
+										/>
+									) : null}
 								</Box>
 							</Box>
-							<Box component="span" sx={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}>
+							<Box
+								component="span"
+								sx={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}
+							>
 								<Box component="b" sx={{ fontSize: 16 }}>
 									{inr(total)}
 								</Box>

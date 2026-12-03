@@ -64,7 +64,10 @@ export default function NursingBrowsePage() {
 
 	// A "Care for" group narrows the procedures to it; packages are not grouped, so they are left out while one is chosen.
 	const visiblePackages = useMemo(() => (categoryId ? [] : packages), [packages, categoryId])
-	const visibleProcedures = useMemo(() => (categoryId ? procedures.filter((p) => p.categoryId === categoryId) : procedures), [procedures, categoryId])
+	const visibleProcedures = useMemo(
+		() => (categoryId ? procedures.filter((p) => p.categoryId === categoryId) : procedures),
+		[procedures, categoryId]
+	)
 	const showPackages = type !== 'procedures' && visiblePackages.length > 0
 	const showProcedures = type !== 'packages' && visibleProcedures.length > 0
 	const shown = (showPackages ? visiblePackages.length : 0) + (showProcedures ? visibleProcedures.length : 0)
@@ -103,7 +106,14 @@ export default function NursingBrowsePage() {
 
 	return (
 		<PatientPageShell hero={<NursingBrowseHero search={search} onSearch={setSearch} />}>
-			<Box sx={{ display: 'flex', flexDirection: { xs: 'column', lg: 'row' }, gap: '24px', alignItems: { xs: 'stretch', lg: 'flex-start' } }}>
+			<Box
+				sx={{
+					display: 'flex',
+					flexDirection: { xs: 'column', lg: 'row' },
+					gap: '24px',
+					alignItems: { xs: 'stretch', lg: 'flex-start' },
+				}}
+			>
 				<NursingFilters
 					type={type}
 					onType={setType}
@@ -115,9 +125,22 @@ export default function NursingBrowsePage() {
 					hasFilters={hasFilters}
 					onClear={clearAll}
 				/>
-				<Box component="section" sx={{ flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '22px' }}>
+				<Box
+					component="section"
+					sx={{ flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '22px' }}
+				>
 					{error ? (
-						<Box sx={{ ...BOOKING_CARD, p: '32px 24px', textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '10px' }}>
+						<Box
+							sx={{
+								...BOOKING_CARD,
+								p: '32px 24px',
+								textAlign: 'center',
+								display: 'flex',
+								flexDirection: 'column',
+								alignItems: 'center',
+								gap: '10px',
+							}}
+						>
 							<Box component="b" sx={{ fontSize: 18 }}>
 								We could not load the services
 							</Box>
@@ -141,7 +164,14 @@ export default function NursingBrowsePage() {
 					{!loading && !error ? (
 						<>
 							{unfiltered && type === 'all' ? (
-								<NursingPromoCards packages={packages} procedures={procedures} cart={cart} helpline={care.hasHelpline ? helpline : null} onOpen={setOpened} onToggle={toggleItem} />
+								<NursingPromoCards
+									packages={packages}
+									procedures={procedures}
+									cart={cart}
+									helpline={care.hasHelpline ? helpline : null}
+									onOpen={setOpened}
+									onToggle={toggleItem}
+								/>
 							) : null}
 
 							{showPackages ? (
@@ -152,7 +182,13 @@ export default function NursingBrowsePage() {
 										</Box>
 									</Box>
 									{visiblePackages.map((item) => (
-										<NursingPackageCard key={item.id} item={item} added={cart.includes(item.id)} onToggle={toggleItem} onOpen={setOpened} />
+										<NursingPackageCard
+											key={item.id}
+											item={item}
+											added={cart.includes(item.id)}
+											onToggle={toggleItem}
+											onOpen={setOpened}
+										/>
 									))}
 								</Box>
 							) : null}
@@ -164,16 +200,39 @@ export default function NursingBrowsePage() {
 											{care.servicesTitle}
 										</Box>
 									</Box>
-									<Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: '14px' }}>
+									<Box
+										sx={{
+											display: 'grid',
+											gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' },
+											gap: '14px',
+										}}
+									>
 										{visibleProcedures.map((item) => (
-											<NursingProcedureCard key={item.id} item={item} added={cart.includes(item.id)} onToggle={toggleItem} onOpen={setOpened} />
+											<NursingProcedureCard
+												key={item.id}
+												item={item}
+												added={cart.includes(item.id)}
+												onToggle={toggleItem}
+												onOpen={setOpened}
+											/>
 										))}
 									</Box>
 								</Box>
 							) : null}
 
 							{shown === 0 ? (
-								<Box sx={{ ...BOOKING_CARD, borderStyle: 'dashed', p: '48px 24px', textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px' }}>
+								<Box
+									sx={{
+										...BOOKING_CARD,
+										borderStyle: 'dashed',
+										p: '48px 24px',
+										textAlign: 'center',
+										display: 'flex',
+										flexDirection: 'column',
+										alignItems: 'center',
+										gap: '8px',
+									}}
+								>
 									<Box component="b" sx={{ fontSize: 18 }}>
 										No services match
 									</Box>
@@ -181,7 +240,11 @@ export default function NursingBrowsePage() {
 										{care.emptySearchHint}
 									</Box>
 									<Box sx={{ mt: '6px', width: 220 }}>
-										<DeskButton label="Clear search & filters" kind="secondary" onClick={clearAll} />
+										<DeskButton
+											label="Clear search & filters"
+											kind="secondary"
+											onClick={clearAll}
+										/>
 									</Box>
 								</Box>
 							) : null}
@@ -191,7 +254,12 @@ export default function NursingBrowsePage() {
 				<NursingBrowseCart onContinue={goBook} />
 			</Box>
 
-			<NursingDetailsDrawer item={opened} added={!!opened && cart.includes(opened.id)} onToggle={toggleItem} onClose={() => setOpened(undefined)} />
+			<NursingDetailsDrawer
+				item={opened}
+				added={!!opened && cart.includes(opened.id)}
+				onToggle={toggleItem}
+				onClose={() => setOpened(undefined)}
+			/>
 
 			<ConfirmModal
 				open={!!replacing}

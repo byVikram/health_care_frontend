@@ -4,7 +4,7 @@ import ArrowBackIcon from '@mui/icons-material/ArrowBack'
 import { useState, useEffect, useRef } from 'react'
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined'
 import { verifyOtp, sendOtp } from '../authService'
-import { setAuth, } from '../../../hooks/useAuth'
+import { setAuth } from '../../../hooks/useAuth'
 import { getLookupData } from '../authService'
 
 interface OtpFormProps {
@@ -181,7 +181,9 @@ export default function OtpForm({
 			{otp.map((digit, i) => (
 				<input
 					key={i}
-					ref={(el) => { inputRefs.current[i] = el }}
+					ref={(el) => {
+						inputRefs.current[i] = el
+					}}
 					maxLength={1}
 					value={digit}
 					onChange={(e) => handleOtpChange(i, e.target.value)}
@@ -229,7 +231,14 @@ export default function OtpForm({
 					</Typography>
 				)}
 			</Box>
-			<Typography sx={{ fontSize: '13px', color: isDark ? '#2dd4bf' : '#0d9488', cursor: 'pointer', marginBottom: '24px' }}>
+			<Typography
+				sx={{
+					fontSize: '13px',
+					color: isDark ? '#2dd4bf' : '#0d9488',
+					cursor: 'pointer',
+					marginBottom: '24px',
+				}}
+			>
 				Get OTP on call
 			</Typography>
 		</>
@@ -238,7 +247,15 @@ export default function OtpForm({
 	// -- Modal mode ------------------------------------------------------------
 	if (mode === 'modal') {
 		return (
-			<Box sx={{ width: '100%', bgcolor: isDark ? '#1e293b' : 'transparent', borderRadius: isDark ? 3 : 0, p: isDark ? 3 : 0, boxSizing: 'border-box' }}>
+			<Box
+				sx={{
+					width: '100%',
+					bgcolor: isDark ? '#1e293b' : 'transparent',
+					borderRadius: isDark ? 3 : 0,
+					p: isDark ? 3 : 0,
+					boxSizing: 'border-box',
+				}}
+			>
 				<Typography variant="h5" sx={{ mb: 1, color: textPrimaryColor }}>
 					OTP Verification
 				</Typography>
@@ -277,17 +294,27 @@ export default function OtpForm({
 					padding: '40px',
 				}}
 			>
-				<Box sx={{ display: 'flex', alignItems: 'center', gap: '16px', alignSelf: 'center', marginLeft: '30px' }}>
+				<Box
+					sx={{ display: 'flex', alignItems: 'center', gap: '16px', alignSelf: 'center', marginLeft: '30px' }}
+				>
 					<img src="/src/assets/logo.png" alt="Whisper AI" style={{ width: '80px' }} />
 					<Box>
-						<Typography sx={{ color: 'white', fontWeight: 'bold', fontSize: '30px' }}>Whisper ai.</Typography>
+						<Typography sx={{ color: 'white', fontWeight: 'bold', fontSize: '30px' }}>
+							Whisper ai.
+						</Typography>
 						<Typography sx={{ color: 'white', fontSize: '12px' }}>Smart Care. Simple Access</Typography>
 					</Box>
 				</Box>
 				<img
 					src="/src/assets/Banner/banner.png"
 					alt="Doctor"
-					style={{ width: '70%', height: '60%', objectFit: 'contain', marginLeft: '40px', marginBottom: '30px' }}
+					style={{
+						width: '70%',
+						height: '60%',
+						objectFit: 'contain',
+						marginLeft: '40px',
+						marginBottom: '30px',
+					}}
 				/>
 				<Typography sx={{ color: 'white', fontSize: '12px' }}>
 					&copy; {new Date().getFullYear()} Whisper ai. All rights reserved.
@@ -295,11 +322,24 @@ export default function OtpForm({
 			</Box>
 
 			{/* Right Side */}
-			<Box sx={{ width: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: '#fff' }}>
+			<Box
+				sx={{
+					width: '50%',
+					display: 'flex',
+					alignItems: 'center',
+					justifyContent: 'center',
+					backgroundColor: '#fff',
+				}}
+			>
 				<Box sx={{ width: '380px' }}>
 					<Box sx={{ display: 'flex', alignItems: 'center', gap: 1, marginBottom: '8px' }}>
 						{onBack && (
-							<IconButton onClick={onBack} aria-label="Go back and change number" edge="start" sx={{ color: '#2B6F71' }}>
+							<IconButton
+								onClick={onBack}
+								aria-label="Go back and change number"
+								edge="start"
+								sx={{ color: '#2B6F71' }}
+							>
 								<ArrowBackIcon />
 							</IconButton>
 						)}
@@ -334,7 +374,9 @@ export default function OtpForm({
 					</Box>
 					{otpBoxes}
 					{error && <Typography sx={{ color: 'error.main', fontSize: '12px', mb: 1 }}>{error}</Typography>}
-					{apiError && <Typography sx={{ color: 'error.main', fontSize: '12px', mb: 1 }}>{apiError}</Typography>}
+					{apiError && (
+						<Typography sx={{ color: 'error.main', fontSize: '12px', mb: 1 }}>{apiError}</Typography>
+					)}
 					{resendSection}
 					<Button
 						onClick={handleVerify}

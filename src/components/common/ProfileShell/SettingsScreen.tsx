@@ -22,7 +22,9 @@ import { LANGUAGE_CHOICES, SETTINGS_CONFIG } from '../../../features/account/set
 export default function SettingsScreen({ role }: { role: 'patient' | 'doctor' }) {
 	const config = SETTINGS_CONFIG[role]
 	const navigate = useNavigate()
-	const [toggles, setToggles] = useState<Record<string, boolean>>(() => Object.fromEntries(config.toggles.map((t) => [t.key, t.defaultOn])))
+	const [toggles, setToggles] = useState<Record<string, boolean>>(() =>
+		Object.fromEntries(config.toggles.map((t) => [t.key, t.defaultOn]))
+	)
 	const [language, setLanguage] = useState(LANGUAGE_CHOICES[0])
 	const [confirmDelete, setConfirmDelete] = useState(false)
 	const [deleting, setDeleting] = useState(false)
@@ -46,9 +48,24 @@ export default function SettingsScreen({ role }: { role: 'patient' | 'doctor' })
 	const comingSoon = () => toast.info('Coming soon')
 
 	const helpRows = [
-		{ icon: PROFILE_ICONS.lock, title: 'Privacy & data sharing', subtitle: config.privacySubtitle, onClick: comingSoon },
-		{ icon: PROFILE_ICONS.help, title: 'Help & support', subtitle: 'FAQs, chat with Karolahealth', onClick: comingSoon },
-		{ icon: PROFILE_ICONS.file, title: 'Terms & privacy policy', subtitle: 'Read our policies', onClick: () => navigate(ROUTES.PUBLIC.TERMS) },
+		{
+			icon: PROFILE_ICONS.lock,
+			title: 'Privacy & data sharing',
+			subtitle: config.privacySubtitle,
+			onClick: comingSoon,
+		},
+		{
+			icon: PROFILE_ICONS.help,
+			title: 'Help & support',
+			subtitle: 'FAQs, chat with Karolahealth',
+			onClick: comingSoon,
+		},
+		{
+			icon: PROFILE_ICONS.file,
+			title: 'Terms & privacy policy',
+			subtitle: 'Read our policies',
+			onClick: () => navigate(ROUTES.PUBLIC.TERMS),
+		},
 	]
 
 	return (
@@ -68,7 +85,13 @@ export default function SettingsScreen({ role }: { role: 'patient' | 'doctor' })
 						{config.toggles.map((t, i) => (
 							<Box
 								key={t.key}
-								sx={{ display: 'flex', alignItems: 'center', gap: '16px', py: '12px', borderTop: i === 0 ? 'none' : `1px solid ${DESK.lineSoft}` }}
+								sx={{
+									display: 'flex',
+									alignItems: 'center',
+									gap: '16px',
+									py: '12px',
+									borderTop: i === 0 ? 'none' : `1px solid ${DESK.lineSoft}`,
+								}}
 							>
 								<Box sx={{ flex: 1, minWidth: 0 }}>
 									<Box component="b" sx={{ display: 'block', fontSize: 14 }}>
@@ -91,7 +114,19 @@ export default function SettingsScreen({ role }: { role: 'patient' | 'doctor' })
 				<Box sx={{ display: 'flex', flexDirection: 'column', gap: '18px', minWidth: 0 }}>
 					<ProfileCard title="Preferences" span={1}>
 						<Box sx={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-							<Box sx={{ width: 36, height: 36, borderRadius: '10px', bgcolor: DESK.infoSoft, color: DESK.info, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+							<Box
+								sx={{
+									width: 36,
+									height: 36,
+									borderRadius: '10px',
+									bgcolor: DESK.infoSoft,
+									color: DESK.info,
+									display: 'flex',
+									alignItems: 'center',
+									justifyContent: 'center',
+									flexShrink: 0,
+								}}
+							>
 								<DeskIcon d={PROFILE_ICONS.ext} size={18} />
 							</Box>
 							<Box component="b" sx={{ flex: 1, fontSize: 14, whiteSpace: 'nowrap' }}>

@@ -19,18 +19,18 @@ import TherapeuticIcon from '../../../assets/quick-services/therapeutic.png'
 // Row 1: Pharmacy, Radiology, Ancillary, Allied
 // Row 2: Ambulance, Blood Bank, ICU, Emergency, Therapeutic
 const ROW_1 = [
-	{ id: 1, title: 'Pharmacy',   image: PharmacyIcon },
-	{ id: 2, title: 'Radiology',  image: RadiologyIcon },
-	{ id: 3, title: 'Ancillary',  image: AncilaryIcon },
-	{ id: 5, title: 'Allied',     image: AlliedIcon },
+	{ id: 1, title: 'Pharmacy', image: PharmacyIcon },
+	{ id: 2, title: 'Radiology', image: RadiologyIcon },
+	{ id: 3, title: 'Ancillary', image: AncilaryIcon },
+	{ id: 5, title: 'Allied', image: AlliedIcon },
 ]
 
 const ROW_2 = [
-	{ id: 6,  title: 'Ambulance',    image: AmbulanceIcon },
-	{ id: 7,  title: 'Blood Bank',   image: BloodBankIcon },
-	{ id: 8,  title: 'ICU',          image: IcuIcon },
-	{ id: 9,  title: 'Emergency',    image: EmergencyIcon },
-	{ id: 10, title: 'Therapeutic',  image: TherapeuticIcon },
+	{ id: 6, title: 'Ambulance', image: AmbulanceIcon },
+	{ id: 7, title: 'Blood Bank', image: BloodBankIcon },
+	{ id: 8, title: 'ICU', image: IcuIcon },
+	{ id: 9, title: 'Emergency', image: EmergencyIcon },
+	{ id: 10, title: 'Therapeutic', image: TherapeuticIcon },
 ]
 
 interface ServiceItem {
@@ -119,22 +119,10 @@ export default function QuickServicesSection() {
 			</Grid>
 
 			{/* Modals */}
-			<ScanTypeSelectorModal
-				open={scanPickerOpen}
-				onClose={() => setScanPickerOpen(false)}
-			/>
-			<AncillarySelectorModal
-				open={ancillaryPickerOpen}
-				onClose={() => setAncillaryPickerOpen(false)}
-			/>
-			<AlliedSelectorModal
-				open={alliedPickerOpen}
-				onClose={() => setAlliedPickerOpen(false)}
-			/>
-			<TherapeuticSelectorModal
-				open={therapeuticPickerOpen}
-				onClose={() => setTherapeuticPickerOpen(false)}
-			/>
+			<ScanTypeSelectorModal open={scanPickerOpen} onClose={() => setScanPickerOpen(false)} />
+			<AncillarySelectorModal open={ancillaryPickerOpen} onClose={() => setAncillaryPickerOpen(false)} />
+			<AlliedSelectorModal open={alliedPickerOpen} onClose={() => setAlliedPickerOpen(false)} />
+			<TherapeuticSelectorModal open={therapeuticPickerOpen} onClose={() => setTherapeuticPickerOpen(false)} />
 		</Box>
 	)
 }

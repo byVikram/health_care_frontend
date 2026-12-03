@@ -29,7 +29,12 @@ export const minutesOf = (value: string): number => Number(value.slice(0, 2)) * 
  * A slot is too soon when it starts less than `leadMinutes` after now, in Mumbai time to the second: at 11:45 the 12:00 and 12:30 slots
  * are too soon and 1 PM is the first that can be picked.
  */
-export const slotTooSoon = (iso: string, startMinutes: number, leadMinutes: number, now: Date = new Date()): boolean => {
+export const slotTooSoon = (
+	iso: string,
+	startMinutes: number,
+	leadMinutes: number,
+	now: Date = new Date()
+): boolean => {
 	const today = istTodayIso(now)
 	// a day that has already passed in India is always too soon (a browser behind India can still show it as today)
 	if (iso < today) return true
@@ -44,7 +49,10 @@ export const SLOT_GROUPS: SlotGroup[] = [
 	{ label: 'Morning', fromHour: 7, toHour: 11 },
 	{ label: 'Afternoon', fromHour: 12, toHour: 16 },
 	{ label: 'Evening', fromHour: 17, toHour: 21 },
-].map((g) => ({ label: g.label, slots: Array.from({ length: g.toHour - g.fromHour + 1 }, (_, i) => hhmm((g.fromHour + i) * 60)) }))
+].map((g) => ({
+	label: g.label,
+	slots: Array.from({ length: g.toHour - g.fromHour + 1 }, (_, i) => hhmm((g.fromHour + i) * 60)),
+}))
 
 /** "7 PM" / "7:30 PM" (the chip label). */
 export const chipTime = (value: string): string => timeLabel(value).replace(':00', '')

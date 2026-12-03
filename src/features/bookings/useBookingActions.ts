@@ -33,7 +33,8 @@ export interface PanelAction {
 }
 
 /** The home-care service of a booking when the web has a booking flow for it (nursing, physiotherapy, rehab, home care, medical equipment), else null. */
-export const careKeyOfBooking = (item: BookingItem) => (item.category === 'ancillary' ? careKeyOf(item.service?.key) : null)
+export const careKeyOfBooking = (item: BookingItem) =>
+	item.category === 'ancillary' ? careKeyOf(item.service?.key) : null
 export const isNursing = (item: BookingItem) => careKeyOfBooking(item) !== null
 
 export const CANCEL_REASONS = [
@@ -57,7 +58,8 @@ export function useBookingActions(onChanged: () => void) {
 	const openDetail = (item: BookingItem) => {
 		if (item.category === 'pharmacy') toast.info(MEDICINES_SOON)
 		else if (item.category === 'lab') navigate(ROUTES.LAB.ORDER.replace(':orderId', item.target.id))
-		else if (careKeyOfBooking(item)) navigate(carePath(careKeyOfBooking(item) as CareServiceKey, 'order', item.target.id))
+		else if (careKeyOfBooking(item))
+			navigate(carePath(careKeyOfBooking(item) as CareServiceKey, 'order', item.target.id))
 		else navigate(ROUTES.PORTAL.APPOINTMENT_DETAIL.replace(':appointmentId', item.target.id))
 	}
 
@@ -100,9 +102,11 @@ export function useBookingActions(onChanged: () => void) {
 	/** One of the server's own buttons, mapped to what it does on the web. */
 	const serverAction = (item: BookingItem, action: BookingAction, kind: DeskButtonKind): PanelAction => {
 		if (action.key === 'book_again') {
-			if (item.category === 'pharmacy') return { key: action.key, label: action.label, kind, run: () => toast.info(MEDICINES_SOON) }
+			if (item.category === 'pharmacy')
+				return { key: action.key, label: action.label, kind, run: () => toast.info(MEDICINES_SOON) }
 			const careKey = careKeyOfBooking(item)
-			const to = item.category === 'lab' ? ROUTES.LAB.HOME : careKey ? carePath(careKey, 'home') : ROUTES.DOCTORS.SEARCH
+			const to =
+				item.category === 'lab' ? ROUTES.LAB.HOME : careKey ? carePath(careKey, 'home') : ROUTES.DOCTORS.SEARCH
 			return { key: action.key, label: action.label, kind, run: () => navigate(to) }
 		}
 		if (action.key === 'view_report' && item.category === 'lab') {
@@ -153,7 +157,12 @@ export function useBookingActions(onChanged: () => void) {
 			if (item.actions.secondary) out.push(serverAction(item, item.actions.secondary, 'secondary'))
 			// a lab or nursing booking always has its order page to open
 			if ((item.category === 'lab' || isNursing(item)) && out.length === 0) {
-				out.push({ key: 'view', label: item.category === 'lab' ? 'View order' : 'View booking', kind: 'primary', run: () => openDetail(item) })
+				out.push({
+					key: 'view',
+					label: item.category === 'lab' ? 'View order' : 'View booking',
+					kind: 'primary',
+					run: () => openDetail(item),
+				})
 			}
 			return out
 		}

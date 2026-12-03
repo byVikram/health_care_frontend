@@ -51,7 +51,17 @@ export default function DoctorNavBar({ onProfileClick, onHospitalChange, avatarS
 		>
 			{/* Left: Logo only */}
 			<Box sx={{ display: 'flex', alignItems: 'center' }}>
-			<Typography onClick={() => navigate('/portal')} sx={{ color: '#fff', fontWeight: 700, fontStyle: 'italic', fontSize: '18px', cursor: 'pointer', '&:hover': { opacity: 0.85 } }}>
+				<Typography
+					onClick={() => navigate('/portal')}
+					sx={{
+						color: '#fff',
+						fontWeight: 700,
+						fontStyle: 'italic',
+						fontSize: '18px',
+						cursor: 'pointer',
+						'&:hover': { opacity: 0.85 },
+					}}
+				>
 					Whisper ai
 				</Typography>
 			</Box>
@@ -85,7 +95,15 @@ export default function DoctorNavBar({ onProfileClick, onHospitalChange, avatarS
 								</Typography>
 							</Box>
 							{hospitals.length > 1 && (
-								<Box sx={{ bgcolor: 'rgba(255,255,255,0.2)', borderRadius: '10px', px: 0.8, py: 0.2, ml: 0.5 }}>
+								<Box
+									sx={{
+										bgcolor: 'rgba(255,255,255,0.2)',
+										borderRadius: '10px',
+										px: 0.8,
+										py: 0.2,
+										ml: 0.5,
+									}}
+								>
 									<Typography sx={{ color: '#fff', fontSize: '11px', fontWeight: 600 }}>
 										+{hospitals.length - 1}
 									</Typography>
@@ -187,9 +205,6 @@ export default function DoctorNavBar({ onProfileClick, onHospitalChange, avatarS
 					</Box>
 				)}
 
-
-
-
 				<IconButton sx={{ color: '#fff', '&:hover': { bgcolor: 'rgba(255,255,255,0.1)' } }}>
 					<CalendarTodayOutlinedIcon sx={{ fontSize: 22 }} />
 				</IconButton>
@@ -201,8 +216,14 @@ export default function DoctorNavBar({ onProfileClick, onHospitalChange, avatarS
 				{/* Profile */}
 				<Box
 					sx={{
-						display: 'flex', alignItems: 'center', gap: 0.5, cursor: 'pointer',
-						borderRadius: '20px', px: 0.5, py: 0.25, transition: 'background 0.15s',
+						display: 'flex',
+						alignItems: 'center',
+						gap: 0.5,
+						cursor: 'pointer',
+						borderRadius: '20px',
+						px: 0.5,
+						py: 0.25,
+						transition: 'background 0.15s',
 						'&:hover': { bgcolor: 'rgba(255,255,255,0.1)' },
 					}}
 					onClick={onProfileClick}
@@ -216,9 +237,14 @@ export default function DoctorNavBar({ onProfileClick, onHospitalChange, avatarS
 						</Avatar>
 						<Box
 							sx={{
-								position: 'absolute', bottom: 1, right: 1,
-								width: 9, height: 9, borderRadius: '50%',
-								bgcolor: '#4caf50', border: '1.5px solid #0c7c7c',
+								position: 'absolute',
+								bottom: 1,
+								right: 1,
+								width: 9,
+								height: 9,
+								borderRadius: '50%',
+								bgcolor: '#4caf50',
+								border: '1.5px solid #0c7c7c',
 							}}
 						/>
 					</Box>

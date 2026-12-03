@@ -46,7 +46,17 @@ const iconButtonSx = {
 
 function Stat({ label, value }: { label: string; value: string }) {
 	return (
-		<Box sx={{ minWidth: 140, p: '14px 18px', borderRadius: '12px', bgcolor: DESK.page, display: 'flex', flexDirection: 'column', gap: '2px' }}>
+		<Box
+			sx={{
+				minWidth: 140,
+				p: '14px 18px',
+				borderRadius: '12px',
+				bgcolor: DESK.page,
+				display: 'flex',
+				flexDirection: 'column',
+				gap: '2px',
+			}}
+		>
 			<Box component="span" sx={{ fontSize: 13, color: DESK.muted }}>
 				{label}
 			</Box>
@@ -119,18 +129,49 @@ export default function DoctorProfileCard({ doctor }: DoctorProfileCardProps) {
 
 	return (
 		<>
-			<Box component="section" sx={{ ...BOOKING_CARD, p: '28px', display: 'flex', flexDirection: 'column', gap: '22px' }}>
+			<Box
+				component="section"
+				sx={{ ...BOOKING_CARD, p: '28px', display: 'flex', flexDirection: 'column', gap: '22px' }}
+			>
 				<Box sx={{ display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, gap: '26px' }}>
-					<AvatarTile src={avatar} alt={doctor.name} initials={initialsOf(doctor.name)} size={140} radius={20} bg={DESK.lilacSoft} ink={DESK.lilac} />
+					<AvatarTile
+						src={avatar}
+						alt={doctor.name}
+						initials={initialsOf(doctor.name)}
+						size={140}
+						radius={20}
+						bg={DESK.lilacSoft}
+						ink={DESK.lilac}
+					/>
 					<Box sx={{ flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '8px' }}>
 						<Box sx={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
-							<Box component="h1" sx={{ m: 0, fontSize: 32, lineHeight: '38px', fontWeight: 800, letterSpacing: '-0.01em' }}>
+							<Box
+								component="h1"
+								sx={{
+									m: 0,
+									fontSize: 32,
+									lineHeight: '38px',
+									fontWeight: 800,
+									letterSpacing: '-0.01em',
+								}}
+							>
 								{doctor.name}
 							</Box>
 							{doctor.is_verified ? (
 								<Box
 									component="span"
-									sx={{ height: 26, px: '10px', borderRadius: '9999px', bgcolor: DESK.successSoft, color: DESK.success, fontSize: 13, fontWeight: 800, display: 'flex', alignItems: 'center', gap: '4px' }}
+									sx={{
+										height: 26,
+										px: '10px',
+										borderRadius: '9999px',
+										bgcolor: DESK.successSoft,
+										color: DESK.success,
+										fontSize: 13,
+										fontWeight: 800,
+										display: 'flex',
+										alignItems: 'center',
+										gap: '4px',
+									}}
 								>
 									<DeskIcon d={DESK_ICONS.check} size={13} strokeWidth={2.8} />
 									Verified
@@ -146,12 +187,22 @@ export default function DoctorProfileCard({ doctor }: DoctorProfileCardProps) {
 											onClick={() => void handleFavourite()}
 											sx={{ ...iconButtonSx, color: isFavourited ? DESK.danger : DESK.muted }}
 										>
-											{isFavourited ? <FavoriteIcon sx={{ fontSize: 20 }} /> : <FavoriteBorderIcon sx={{ fontSize: 20 }} />}
+											{isFavourited ? (
+												<FavoriteIcon sx={{ fontSize: 20 }} />
+											) : (
+												<FavoriteBorderIcon sx={{ fontSize: 20 }} />
+											)}
 										</Box>
 									</Tooltip>
 								)}
 								<Tooltip title="Copy profile link">
-									<Box component="button" type="button" aria-label="Copy profile link" onClick={() => void handleShare()} sx={iconButtonSx}>
+									<Box
+										component="button"
+										type="button"
+										aria-label="Copy profile link"
+										onClick={() => void handleShare()}
+										sx={iconButtonSx}
+									>
 										<ShareIcon sx={{ fontSize: 19 }} />
 									</Box>
 								</Tooltip>
@@ -173,17 +224,55 @@ export default function DoctorProfileCard({ doctor }: DoctorProfileCardProps) {
 						{offersClinic || offersVideo || languages.length ? (
 							<Box sx={{ mt: '4px', display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
 								{offersClinic ? (
-									<Box component="span" sx={{ height: 26, px: '10px', borderRadius: '9999px', bgcolor: DESK.primarySoft, color: DESK.primary, fontSize: 12, fontWeight: 800, display: 'flex', alignItems: 'center' }}>
+									<Box
+										component="span"
+										sx={{
+											height: 26,
+											px: '10px',
+											borderRadius: '9999px',
+											bgcolor: DESK.primarySoft,
+											color: DESK.primary,
+											fontSize: 12,
+											fontWeight: 800,
+											display: 'flex',
+											alignItems: 'center',
+										}}
+									>
 										Clinic visit
 									</Box>
 								) : null}
 								{offersVideo ? (
-									<Box component="span" sx={{ height: 26, px: '10px', borderRadius: '9999px', bgcolor: DESK.infoSoft, color: DESK.info, fontSize: 12, fontWeight: 800, display: 'flex', alignItems: 'center' }}>
+									<Box
+										component="span"
+										sx={{
+											height: 26,
+											px: '10px',
+											borderRadius: '9999px',
+											bgcolor: DESK.infoSoft,
+											color: DESK.info,
+											fontSize: 12,
+											fontWeight: 800,
+											display: 'flex',
+											alignItems: 'center',
+										}}
+									>
 										Video consult
 									</Box>
 								) : null}
 								{languages.length ? (
-									<Box component="span" sx={{ height: 26, px: '10px', borderRadius: '9999px', border: `1px solid ${DESK.lineStrong}`, fontSize: 12, fontWeight: 800, display: 'flex', alignItems: 'center' }}>
+									<Box
+										component="span"
+										sx={{
+											height: 26,
+											px: '10px',
+											borderRadius: '9999px',
+											border: `1px solid ${DESK.lineStrong}`,
+											fontSize: 12,
+											fontWeight: 800,
+											display: 'flex',
+											alignItems: 'center',
+										}}
+									>
 										{languages.join(' · ')}
 									</Box>
 								) : null}

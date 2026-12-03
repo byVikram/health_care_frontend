@@ -11,7 +11,8 @@ import ProfileCard, {
 	ProfileGrid,
 	FieldGrid,
 	FieldCell,
-	SaveBar, FormSection,
+	SaveBar,
+	FormSection,
 	IconAction,
 } from '../../../../components/common/ProfileShell/ProfileCard'
 import { PROFILE_ICONS, RAIL_TONES } from '../../../../components/common/ProfileShell/profileIcons'
@@ -168,7 +169,12 @@ function UploadBox({
 	)
 }
 
-export default function DoctorProfessionalTab({ data, onChange, onSaveSuccess, additional }: DoctorProfessionalTabProps) {
+export default function DoctorProfessionalTab({
+	data,
+	onChange,
+	onSaveSuccess,
+	additional,
+}: DoctorProfessionalTabProps) {
 	const [isSaving, setIsSaving] = useState(false)
 	const [saved, setSaved] = useState(data)
 	const [savedAdditional, setSavedAdditional] = useState(additional?.data)
@@ -434,7 +440,9 @@ export default function DoctorProfessionalTab({ data, onChange, onSaveSuccess, a
 								label="Registration number *"
 								value={data.registrationNumber}
 								placeholder="Enter registration number"
-								helperText={registrationVerified ? 'Verified · changes go through a separate check.' : undefined}
+								helperText={
+									registrationVerified ? 'Verified · changes go through a separate check.' : undefined
+								}
 								onChange={(e) => onChange({ registrationNumber: e.target.value })}
 							/>
 						</FieldCell>
@@ -449,7 +457,9 @@ export default function DoctorProfessionalTab({ data, onChange, onSaveSuccess, a
 						</FieldCell>
 						<FieldCell full>
 							<Box sx={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-								<Box sx={{ fontSize: 13, fontWeight: 700 }}>Registration certificate (state council / NMC)</Box>
+								<Box sx={{ fontSize: 13, fontWeight: 700 }}>
+									Registration certificate (state council / NMC)
+								</Box>
 								<UploadBox
 									label="Not uploaded"
 									fileAsLabel
@@ -457,7 +467,9 @@ export default function DoctorProfessionalTab({ data, onChange, onSaveSuccess, a
 									fileName={data.registrationProof}
 									file={data.registrationFile}
 									status={server.registration_status}
-									onChange={(file) => onChange({ registrationProof: file.name, registrationFile: file })}
+									onChange={(file) =>
+										onChange({ registrationProof: file.name, registrationFile: file })
+									}
 								/>
 							</Box>
 						</FieldCell>
@@ -469,7 +481,11 @@ export default function DoctorProfessionalTab({ data, onChange, onSaveSuccess, a
 						label="Bio"
 						value={data.about}
 						placeholder="e.g. I treat heart failure and high BP, and focus on preventive care."
-						helperText={data.about ? undefined : 'No bio yet. Patients are more likely to book doctors who add 2–3 lines.'}
+						helperText={
+							data.about
+								? undefined
+								: 'No bio yet. Patients are more likely to book doctors who add 2–3 lines.'
+						}
 						multiline
 						rows={4}
 						onChange={(e) => onChange({ about: e.target.value })}
@@ -513,14 +529,26 @@ export default function DoctorProfessionalTab({ data, onChange, onSaveSuccess, a
 					) : (
 						<Box sx={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
 							{degrees.map((deg, index) => {
-								const title = [deg.degree ? deg.degree.toUpperCase() : 'New qualification', deg.specialization]
+								const title = [
+									deg.degree ? deg.degree.toUpperCase() : 'New qualification',
+									deg.specialization,
+								]
 									.filter(Boolean)
 									.join(', ')
-								const detail = [labelOf(COLLEGE_OPTIONS, deg.college), deg.yearOfPassing].filter(Boolean).join(' · ')
+								const detail = [labelOf(COLLEGE_OPTIONS, deg.college), deg.yearOfPassing]
+									.filter(Boolean)
+									.join(' · ')
 								return (
 									<Box
 										key={deg.id ?? index}
-										sx={{ border: `1px solid ${DESK.line}`, borderRadius: '12px', p: '12px 14px', display: 'flex', flexDirection: 'column', gap: '16px' }}
+										sx={{
+											border: `1px solid ${DESK.line}`,
+											borderRadius: '12px',
+											p: '12px 14px',
+											display: 'flex',
+											flexDirection: 'column',
+											gap: '16px',
+										}}
 									>
 										<Box sx={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
 											<Box
@@ -539,10 +567,22 @@ export default function DoctorProfessionalTab({ data, onChange, onSaveSuccess, a
 												<DeskIcon d={PROFILE_ICONS.grad} size={18} />
 											</Box>
 											<Box sx={{ flex: 1, minWidth: 0 }}>
-												<Box sx={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+												<Box
+													sx={{
+														display: 'flex',
+														alignItems: 'center',
+														gap: '8px',
+														flexWrap: 'wrap',
+													}}
+												>
 													<Box sx={{ fontSize: 14, fontWeight: 800 }}>{title}</Box>
 													{deg.qualificationProof ? (
-														<ReviewPill status={server.degrees?.find((d) => d.id === deg.id)?.certificate_status ?? 'pending'} />
+														<ReviewPill
+															status={
+																server.degrees?.find((d) => d.id === deg.id)
+																	?.certificate_status ?? 'pending'
+															}
+														/>
 													) : (
 														<StatusPill tone="wait" label="Certificate needed" />
 													)}
@@ -563,7 +603,6 @@ export default function DoctorProfessionalTab({ data, onChange, onSaveSuccess, a
 												/>
 											)}
 										</Box>
-
 									</Box>
 								)
 							})}
@@ -571,7 +610,10 @@ export default function DoctorProfessionalTab({ data, onChange, onSaveSuccess, a
 					)}
 				</FormSection>
 
-				<FormSection title="Documents" sub="Upload at least one government ID. Our team checks each upload, usually within 1–2 working days.">
+				<FormSection
+					title="Documents"
+					sub="Upload at least one government ID. Our team checks each upload, usually within 1–2 working days."
+				>
 					{!serverLoaded ? (
 						<ProfileRowsSkeleton rows={2} />
 					) : idTypes.length === 0 ? (
@@ -583,7 +625,10 @@ export default function DoctorProfessionalTab({ data, onChange, onSaveSuccess, a
 								value={activeIdType}
 								options={idTypes.map((t) => ({
 									value: t.code,
-									label: storedIds.some((d) => d.type === t.code) || idFiles[t.code] ? `${t.label} (added)` : t.label,
+									label:
+										storedIds.some((d) => d.type === t.code) || idFiles[t.code]
+											? `${t.label} (added)`
+											: t.label,
 								}))}
 								onChange={(e) => setIdType(e.target.value as string)}
 							/>
@@ -594,7 +639,9 @@ export default function DoctorProfessionalTab({ data, onChange, onSaveSuccess, a
 									fileName={activePicked ? activePicked.name : (activeStored?.url ?? undefined)}
 									file={activePicked}
 									status={activePicked ? 'pending' : activeStored?.status}
-									description={activePicked || activeStored?.url ? undefined : 'Image or PDF, up to 10 MB.'}
+									description={
+										activePicked || activeStored?.url ? undefined : 'Image or PDF, up to 10 MB.'
+									}
 									onChange={(file) => setIdFiles((prev) => ({ ...prev, [activeId.code]: file }))}
 								/>
 							)}
@@ -623,7 +670,9 @@ export default function DoctorProfessionalTab({ data, onChange, onSaveSuccess, a
 										label="Degree *"
 										value={editingDeg.degree || ''}
 										options={DEGREE_OPTIONS}
-										onChange={(e) => handleDegreeFieldChange(editing.index, { degree: e.target.value as string })}
+										onChange={(e) =>
+											handleDegreeFieldChange(editing.index, { degree: e.target.value as string })
+										}
 									/>
 								</FieldCell>
 								<FieldCell>
@@ -631,7 +680,9 @@ export default function DoctorProfessionalTab({ data, onChange, onSaveSuccess, a
 										label="Specialization / field (optional)"
 										value={editingDeg.specialization || ''}
 										placeholder="e.g. Cardiology, Pediatrics"
-										onChange={(e) => handleDegreeFieldChange(editing.index, { specialization: e.target.value })}
+										onChange={(e) =>
+											handleDegreeFieldChange(editing.index, { specialization: e.target.value })
+										}
 									/>
 								</FieldCell>
 								<FieldCell>
@@ -640,7 +691,11 @@ export default function DoctorProfessionalTab({ data, onChange, onSaveSuccess, a
 										value={editingDeg.college || ''}
 										options={COLLEGE_OPTIONS}
 										placeholder="Select college or university"
-										onChange={(e) => handleDegreeFieldChange(editing.index, { college: e.target.value as string })}
+										onChange={(e) =>
+											handleDegreeFieldChange(editing.index, {
+												college: e.target.value as string,
+											})
+										}
 									/>
 								</FieldCell>
 								<FieldCell>
@@ -648,7 +703,9 @@ export default function DoctorProfessionalTab({ data, onChange, onSaveSuccess, a
 										label="Year of passing *"
 										value={editingDeg.yearOfPassing || ''}
 										placeholder="YYYY"
-										onChange={(e) => handleDegreeFieldChange(editing.index, { yearOfPassing: e.target.value })}
+										onChange={(e) =>
+											handleDegreeFieldChange(editing.index, { yearOfPassing: e.target.value })
+										}
 									/>
 								</FieldCell>
 								<FieldCell full>

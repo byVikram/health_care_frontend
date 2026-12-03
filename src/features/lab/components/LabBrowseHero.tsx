@@ -57,7 +57,10 @@ export default function LabBrowseHero({ search, onSearch }: LabBrowseHeroProps) 
 						>
 							Home
 						</Box>{' '}
-						/ <Box component="span" sx={{ color: '#FFFFFF' }}>Lab tests</Box>
+						/{' '}
+						<Box component="span" sx={{ color: '#FFFFFF' }}>
+							Lab tests
+						</Box>
 					</Box>
 					<Box
 						component="h1"
@@ -65,7 +68,10 @@ export default function LabBrowseHero({ search, onSearch }: LabBrowseHeroProps) 
 					>
 						Lab tests &amp; health packages
 					</Box>
-					<Box component="span" sx={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: 15, color: DESK.mintText }}>
+					<Box
+						component="span"
+						sx={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: 15, color: DESK.mintText }}
+					>
 						<Box component="span" sx={{ display: 'flex', color: DESK.mint }}>
 							<DeskIcon d={TRUCK} size={18} />
 						</Box>

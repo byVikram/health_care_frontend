@@ -16,7 +16,13 @@ import { labBooking, useLabBooking } from './labBookingStore'
 import { commaDate, inr, plural } from '../booking/bookingFormat'
 import PatientPageShell from '../../components/layout/PatientPageShell'
 
-const capsSx = { fontSize: 12, lineHeight: '16px', fontWeight: 800, letterSpacing: '0.06em', color: DESK.primary } as const
+const capsSx = {
+	fontSize: 12,
+	lineHeight: '16px',
+	fontWeight: 800,
+	letterSpacing: '0.06em',
+	color: DESK.primary,
+} as const
 
 function Fact({ label, title, sub, last = false }: { label: string; title: string; sub: string; last?: boolean }) {
 	return (
@@ -45,7 +51,17 @@ function Fact({ label, title, sub, last = false }: { label: string; title: strin
 
 function NextStep({ n, title, sub, tone }: { n: number; title: string; sub: string; tone: 'amber' | 'teal' }) {
 	return (
-		<Box sx={{ flex: 1, p: '16px', borderRadius: '14px', bgcolor: DESK.page, display: 'flex', flexDirection: 'column', gap: '6px' }}>
+		<Box
+			sx={{
+				flex: 1,
+				p: '16px',
+				borderRadius: '14px',
+				bgcolor: DESK.page,
+				display: 'flex',
+				flexDirection: 'column',
+				gap: '6px',
+			}}
+		>
 			<Box
 				component="span"
 				sx={{
@@ -195,7 +211,11 @@ export default function LabBookedPage() {
 			>
 				<Fact label="WHEN" title={time} sub={date} />
 				<Fact label="WHERE" title={where} sub={order.addressSub} />
-				<Fact label="TESTS" title={plural(order.items.length, 'lab test', 'lab tests')} sub={names.join(', ')} />
+				<Fact
+					label="TESTS"
+					title={plural(order.items.length, 'lab test', 'lab tests')}
+					sub={names.join(', ')}
+				/>
 				<Fact label="ORDER ID" title={order.id} sub={`For ${order.patientName}`} last />
 			</Box>
 
@@ -223,7 +243,12 @@ export default function LabBookedPage() {
 							sub="No food for 10–12 hours before your slot. Water is fine."
 						/>
 					) : (
-						<NextStep n={1} tone="amber" title="Check the preparation" sub="Some tests need fasting. The lab will tell you if yours does before your slot." />
+						<NextStep
+							n={1}
+							tone="amber"
+							title="Check the preparation"
+							sub="Some tests need fasting. The lab will tell you if yours does before your slot."
+						/>
 					)}
 					<NextStep
 						n={2}
@@ -235,7 +260,12 @@ export default function LabBookedPage() {
 								: 'Reach 10 minutes early and show your booking at the front desk.'
 						}
 					/>
-					<NextStep n={3} tone="teal" title="Reports online" sub={`We’ll notify you when results are ready, ${tat}.`} />
+					<NextStep
+						n={3}
+						tone="teal"
+						title="Reports online"
+						sub={`We’ll notify you when results are ready, ${tat}.`}
+					/>
 				</Box>
 			</Box>
 
@@ -256,7 +286,9 @@ export default function LabBookedPage() {
 						{inr(order.total)} to pay {isHome ? 'at collection' : 'at the lab'}
 					</Box>
 					<Box component="span" sx={{ fontSize: 12, color: DESK.muted }}>
-						{isHome ? 'Cash or UPI when we visit. Nothing was charged online.' : 'Cash, card or UPI at the front desk. Nothing was charged online.'}
+						{isHome
+							? 'Cash or UPI when we visit. Nothing was charged online.'
+							: 'Cash, card or UPI at the front desk. Nothing was charged online.'}
 					</Box>
 				</Box>
 				{savings > 0 ? (
@@ -266,12 +298,28 @@ export default function LabBookedPage() {
 				) : null}
 			</Box>
 
-			<Box sx={{ display: 'flex', justifyContent: 'center', gap: '12px', '& button, & a': { height: 44, fontSize: 15 } }}>
+			<Box
+				sx={{
+					display: 'flex',
+					justifyContent: 'center',
+					gap: '12px',
+					'& button, & a': { height: 44, fontSize: 15 },
+				}}
+			>
 				<Box sx={{ minWidth: 170 }}>
-					<DeskButton label="Back to lab tests" kind="secondary" onClick={() => startFresh(ROUTES.LAB.HOME)} />
+					<DeskButton
+						label="Back to lab tests"
+						kind="secondary"
+						onClick={() => startFresh(ROUTES.LAB.HOME)}
+					/>
 				</Box>
 				<Box sx={{ minWidth: 170 }}>
-					<DeskButton label="Add to calendar" kind="secondary" icon={DESK_ICONS.calendar} onClick={addToCalendar} />
+					<DeskButton
+						label="Add to calendar"
+						kind="secondary"
+						icon={DESK_ICONS.calendar}
+						onClick={addToCalendar}
+					/>
 				</Box>
 				<Box sx={{ minWidth: 150 }}>
 					<DeskButton

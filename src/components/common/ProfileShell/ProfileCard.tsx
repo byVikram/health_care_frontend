@@ -33,7 +33,18 @@ interface ProfileCardProps {
 	children?: ReactNode
 }
 
-export default function ProfileCard({ title, sub, badge, action, span = 2, tone = 'default', accent = false, joinTabs = false, onClick, children }: ProfileCardProps) {
+export default function ProfileCard({
+	title,
+	sub,
+	badge,
+	action,
+	span = 2,
+	tone = 'default',
+	accent = false,
+	joinTabs = false,
+	onClick,
+	children,
+}: ProfileCardProps) {
 	return (
 		<Box
 			component="section"
@@ -56,7 +67,8 @@ export default function ProfileCard({ title, sub, badge, action, span = 2, tone 
 				gridColumn: { xs: 'span 2', md: `span ${span}` },
 				minWidth: 0,
 				bgcolor: tone === 'dashed' ? DESK.primaryTint : DESK.raised,
-				border: tone === 'dashed' ? `1.5px dashed ${DESK.field}` : `1px solid ${accent ? DESK.primary : DESK.line}`,
+				border:
+					tone === 'dashed' ? `1.5px dashed ${DESK.field}` : `1px solid ${accent ? DESK.primary : DESK.line}`,
 				borderRadius: '16px',
 				...(joinTabs ? { borderTopLeftRadius: 0 } : {}),
 				p: '24px',
@@ -75,7 +87,10 @@ export default function ProfileCard({ title, sub, badge, action, span = 2, tone 
 							{badge ? <StatusPill tone="ok" label={badge} /> : null}
 						</Box>
 						{sub ? (
-							<Box component="p" sx={{ m: '3px 0 0', fontSize: 13, lineHeight: '18px', color: DESK.muted }}>
+							<Box
+								component="p"
+								sx={{ m: '3px 0 0', fontSize: 13, lineHeight: '18px', color: DESK.muted }}
+							>
 								{sub}
 							</Box>
 						) : null}
@@ -89,7 +104,19 @@ export default function ProfileCard({ title, sub, badge, action, span = 2, tone 
 }
 
 /** A titled group inside one card: the screen is ONE card, split into groups by a line and a small heading. */
-export function FormSection({ title, sub, badge, action, children }: { title: string; sub?: string; badge?: string; action?: ReactNode; children?: ReactNode }) {
+export function FormSection({
+	title,
+	sub,
+	badge,
+	action,
+	children,
+}: {
+	title: string
+	sub?: string
+	badge?: string
+	action?: ReactNode
+	children?: ReactNode
+}) {
 	return (
 		<Box
 			component="section"
@@ -126,7 +153,14 @@ export function FormSection({ title, sub, badge, action, children }: { title: st
 /** The two-column grid the cards sit in. */
 export function ProfileGrid({ children }: { children: ReactNode }) {
 	return (
-		<Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'repeat(2, minmax(0, 1fr))' }, gap: '18px', alignItems: 'stretch' }}>
+		<Box
+			sx={{
+				display: 'grid',
+				gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'repeat(2, minmax(0, 1fr))' },
+				gap: '18px',
+				alignItems: 'stretch',
+			}}
+		>
 			{children}
 		</Box>
 	)
@@ -134,7 +168,17 @@ export function ProfileGrid({ children }: { children: ReactNode }) {
 
 /** Fields in a card's two-column form grid; wrap each in FieldCell (`full` takes the whole row). */
 export function FieldGrid({ children }: { children: ReactNode }) {
-	return <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'repeat(2, minmax(0, 1fr))' }, gap: '18px 24px' }}>{children}</Box>
+	return (
+		<Box
+			sx={{
+				display: 'grid',
+				gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'repeat(2, minmax(0, 1fr))' },
+				gap: '18px 24px',
+			}}
+		>
+			{children}
+		</Box>
+	)
 }
 
 export function FieldCell({ full, children }: { full?: boolean; children: ReactNode }) {
@@ -142,14 +186,45 @@ export function FieldCell({ full, children }: { full?: boolean; children: ReactN
 }
 
 /** "No changes" / "Save" at the bottom of an editable card. */
-export function SaveBar({ dirty, saving, onSave, onDiscard, label = 'Save', bare = false, discardLabel = 'Discard', discardKind = 'secondary' }: { bare?: boolean; dirty: boolean; saving?: boolean; onSave: () => void; onDiscard?: () => void; label?: string; /** The text and look of the button next to Save (a screen of an existing item offers "Delete"). */ discardLabel?: string; discardKind?: 'secondary' | 'danger' }) {
+export function SaveBar({
+	dirty,
+	saving,
+	onSave,
+	onDiscard,
+	label = 'Save',
+	bare = false,
+	discardLabel = 'Discard',
+	discardKind = 'secondary',
+}: {
+	bare?: boolean
+	dirty: boolean
+	saving?: boolean
+	onSave: () => void
+	onDiscard?: () => void
+	label?: string
+	/** The text and look of the button next to Save (a screen of an existing item offers "Delete"). */ discardLabel?: string
+	discardKind?: 'secondary' | 'danger'
+}) {
 	return (
-		<Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', ...(bare ? {} : { pt: '16px', borderTop: `1px solid ${DESK.lineSoft}` }) }}>
-			<Box component="span" sx={{ fontSize: 13, color: dirty ? DESK.warning : DESK.muted, fontWeight: dirty ? 700 : 500 }}>
+		<Box
+			sx={{
+				display: 'flex',
+				alignItems: 'center',
+				justifyContent: 'space-between',
+				gap: '12px',
+				...(bare ? {} : { pt: '16px', borderTop: `1px solid ${DESK.lineSoft}` }),
+			}}
+		>
+			<Box
+				component="span"
+				sx={{ fontSize: 13, color: dirty ? DESK.warning : DESK.muted, fontWeight: dirty ? 700 : 500 }}
+			>
 				{dirty ? 'Unsaved changes' : 'No changes'}
 			</Box>
 			<Box sx={{ display: 'flex', gap: '8px' }}>
-				{onDiscard && (dirty || discardKind === 'danger') ? <DeskButton label={discardLabel} kind={discardKind} onClick={onDiscard} /> : null}
+				{onDiscard && (dirty || discardKind === 'danger') ? (
+					<DeskButton label={discardLabel} kind={discardKind} onClick={onDiscard} />
+				) : null}
 				<DeskButton label={label} kind="primary" disabled={!dirty} loading={saving} onClick={onSave} />
 			</Box>
 		</Box>
@@ -157,7 +232,13 @@ export function SaveBar({ dirty, saving, onSave, onDiscard, label = 'Save', bare
 }
 
 /** One save for a whole screen: a slim card at the bottom ("No changes" / "Save"), instead of a save in every card. */
-export function SaveFooter(props: { dirty: boolean; saving?: boolean; onSave: () => void; onDiscard?: () => void; label?: string }) {
+export function SaveFooter(props: {
+	dirty: boolean
+	saving?: boolean
+	onSave: () => void
+	onDiscard?: () => void
+	label?: string
+}) {
 	return (
 		<Box
 			sx={{
@@ -200,7 +281,9 @@ export function PhotoCard({
 				<Box sx={{ flexGrow: 1, minWidth: 0 }}>
 					<Box sx={{ fontSize: 18, fontWeight: 800 }}>{name || '—'}</Box>
 					{sub ? <Box sx={{ fontSize: 13, color: DESK.muted }}>{sub}</Box> : null}
-					{required && !avatar ? <Box sx={{ fontSize: 12, color: DESK.danger, mt: '2px' }}>Profile photo required</Box> : null}
+					{required && !avatar ? (
+						<Box sx={{ fontSize: 12, color: DESK.danger, mt: '2px' }}>Profile photo required</Box>
+					) : null}
 				</Box>
 				{onPick ? (
 					<Box
@@ -235,17 +318,35 @@ export function PhotoCard({
 							}}
 						/>
 						{/* no photo yet: add (plus); a photo is there: change (the pencil) */}
-						{avatar ? <DeskIcon d={EDIT_SOLID} filled size={18} /> : <DeskIcon d={PROFILE_ICONS.plus} size={18} strokeWidth={2.4} />}
+						{avatar ? (
+							<DeskIcon d={EDIT_SOLID} filled size={18} />
+						) : (
+							<DeskIcon d={PROFILE_ICONS.plus} size={18} strokeWidth={2.4} />
+						)}
 					</Box>
 				) : null}
-				{onRemove && avatar ? <IconAction icon={PROFILE_ICONS.trash} label="Remove photo" danger onClick={onRemove} /> : null}
+				{onRemove && avatar ? (
+					<IconAction icon={PROFILE_ICONS.trash} label="Remove photo" danger onClick={onRemove} />
+				) : null}
 			</Box>
 		</ProfileCard>
 	)
 }
 
 /** The small icon buttons at the end of a list row (edit, delete). */
-export function IconAction({ icon, label, danger, onClick, disabled }: { icon: string; label: string; danger?: boolean; onClick: () => void; disabled?: boolean }) {
+export function IconAction({
+	icon,
+	label,
+	danger,
+	onClick,
+	disabled,
+}: {
+	icon: string
+	label: string
+	danger?: boolean
+	onClick: () => void
+	disabled?: boolean
+}) {
 	return (
 		<Box
 			component="button"
@@ -279,7 +380,15 @@ export function IconAction({ icon, label, danger, onClick, disabled }: { icon: s
 }
 
 /** A tinted info strip ("Shared with your care team only..."); `wait` is the amber one. */
-export function Notice({ tone = 'info', children, action }: { tone?: 'info' | 'wait'; children: ReactNode; action?: ReactNode }) {
+export function Notice({
+	tone = 'info',
+	children,
+	action,
+}: {
+	tone?: 'info' | 'wait'
+	children: ReactNode
+	action?: ReactNode
+}) {
 	const wait = tone === 'wait'
 	return (
 		<Box
@@ -308,7 +417,10 @@ export function InfoLine({ label, value, danger }: { label: string; value: React
 			<Box component="span" sx={{ width: 84, flexShrink: 0, color: DESK.muted }}>
 				{label}
 			</Box>
-			<Box component="span" sx={{ fontWeight: 700, color: danger ? DESK.danger : DESK.ink, minWidth: 0, overflowWrap: 'anywhere' }}>
+			<Box
+				component="span"
+				sx={{ fontWeight: 700, color: danger ? DESK.danger : DESK.ink, minWidth: 0, overflowWrap: 'anywhere' }}
+			>
 				{value}
 			</Box>
 		</Box>
@@ -316,7 +428,17 @@ export function InfoLine({ label, value, danger }: { label: string; value: React
 }
 
 /** The dashed "Add ..." tile at the end of a grid of cards (a family member, an address, a clinic). */
-export function AddTile({ label, sub, onClick, minHeight = 120 }: { label: string; sub?: string; onClick: () => void; minHeight?: number }) {
+export function AddTile({
+	label,
+	sub,
+	onClick,
+	minHeight = 120,
+}: {
+	label: string
+	sub?: string
+	onClick: () => void
+	minHeight?: number
+}) {
 	return (
 		<Box
 			component="button"
@@ -343,7 +465,18 @@ export function AddTile({ label, sub, onClick, minHeight = 120 }: { label: strin
 				'&:hover': { bgcolor: DESK.primarySoft },
 			}}
 		>
-			<Box sx={{ width: 36, height: 36, borderRadius: '9999px', border: `1px solid ${DESK.lineStrong}`, bgcolor: DESK.raised, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+			<Box
+				sx={{
+					width: 36,
+					height: 36,
+					borderRadius: '9999px',
+					border: `1px solid ${DESK.lineStrong}`,
+					bgcolor: DESK.raised,
+					display: 'flex',
+					alignItems: 'center',
+					justifyContent: 'center',
+				}}
+			>
 				<DeskIcon d={PROFILE_ICONS.plus} size={18} />
 			</Box>
 			<Box component="b" sx={{ fontSize: 15, color: DESK.primary }}>

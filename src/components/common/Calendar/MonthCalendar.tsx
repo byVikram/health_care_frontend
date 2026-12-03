@@ -96,7 +96,11 @@ export default function MonthCalendar({
 			</Box>
 			<Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: '2px', textAlign: 'center' }}>
 				{WEEKDAYS.map((weekday, index) => (
-					<Box key={index} component="span" sx={{ fontSize: 11, fontWeight: 700, color: DESK.faint, py: '4px' }}>
+					<Box
+						key={index}
+						component="span"
+						sx={{ fontSize: 11, fontWeight: 700, color: DESK.faint, py: '4px' }}
+					>
 						{weekday}
 					</Box>
 				))}
@@ -142,7 +146,13 @@ export default function MonthCalendar({
 									ml: '-2px',
 									borderRadius: '9999px',
 									bgcolor:
-										mark === 'none' ? 'transparent' : chosen ? '#FFFFFF' : mark === 'past' ? DESK.fainter : DESK.primary,
+										mark === 'none'
+											? 'transparent'
+											: chosen
+												? '#FFFFFF'
+												: mark === 'past'
+													? DESK.fainter
+													: DESK.primary,
 								}}
 							/>
 						</Box>

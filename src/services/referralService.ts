@@ -41,9 +41,7 @@ export const getNotifications = async (unread_only = false): Promise<AppNotifica
 	return res.data.data
 }
 
-export const markNotificationRead = async (
-	id: string
-): Promise<AppNotification> => {
+export const markNotificationRead = async (id: string): Promise<AppNotification> => {
 	const res = await ApiService.patch<{ success: boolean; message: string; data: AppNotification }>(
 		API_ENDPOINTS.NOTIFICATIONS.MARK_READ(id),
 		{ is_read: true }

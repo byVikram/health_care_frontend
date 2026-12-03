@@ -117,14 +117,14 @@ export default function NavbarLayout({ children, showFooter = false }: NavbarLay
 				{role === USER_ROLES.PATIENT ? (
 					<AppNavBar
 						onProfileClick={() => {
-								setDropdownOpen((prev) => !prev)
+							setDropdownOpen((prev) => !prev)
 						}}
 						avatarSrc={profileAccount.avatar || undefined}
 					/>
 				) : (
 					<DoctorNavBar
 						onProfileClick={() => {
-								setDropdownOpen((prev) => !prev)
+							setDropdownOpen((prev) => !prev)
 						}}
 						onHospitalChange={handleHospitalChange}
 						avatarSrc={buildS3Url(user?.avatar) || undefined}
@@ -138,7 +138,11 @@ export default function NavbarLayout({ children, showFooter = false }: NavbarLay
 					account={{ name: profileAccount.name, avatar: profileAccount.avatar }}
 					familyMembers={familyMembers}
 					onOpenMember={(memberId) => {
-						navigate(memberId ? `${ROUTES.PORTAL.PROFILE}?tab=family&member=${memberId}` : `${ROUTES.PORTAL.PROFILE}?tab=family&new=1`)
+						navigate(
+							memberId
+								? `${ROUTES.PORTAL.PROFILE}?tab=family&member=${memberId}`
+								: `${ROUTES.PORTAL.PROFILE}?tab=family&new=1`
+						)
 					}}
 					onClose={handleCloseAll}
 					topOffset={NAVBAR_HEIGHT}

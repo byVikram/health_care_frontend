@@ -70,7 +70,13 @@ export default function VerificationActionBar({
 					<Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 1 }}>
 						<Stack direction="row" spacing={0.75} alignItems="center" sx={{ minWidth: 0 }}>
 							<DescriptionIcon sx={{ fontSize: 16, color: '#0d9488' }} />
-							<Typography variant="subtitle2" fontWeight={800} color="#0f172a" noWrap sx={{ fontSize: '12.5px' }}>
+							<Typography
+								variant="subtitle2"
+								fontWeight={800}
+								color="#0f172a"
+								noWrap
+								sx={{ fontSize: '12.5px' }}
+							>
 								{activeDocument.name}
 							</Typography>
 						</Stack>
@@ -90,8 +96,20 @@ export default function VerificationActionBar({
 								height: 18,
 								fontSize: '0.6rem',
 								fontWeight: 800,
-								bgcolor: isApproved ? '#f0fdf4' : isReupload ? '#faf5ff' : isRejected ? '#fff1f2' : '#f1f5f9',
-								color: isApproved ? '#16a34a' : isReupload ? '#9333ea' : isRejected ? '#dc2626' : '#64748b',
+								bgcolor: isApproved
+									? '#f0fdf4'
+									: isReupload
+										? '#faf5ff'
+										: isRejected
+											? '#fff1f2'
+											: '#f1f5f9',
+								color: isApproved
+									? '#16a34a'
+									: isReupload
+										? '#9333ea'
+										: isRejected
+											? '#dc2626'
+											: '#64748b',
 								border: `1px solid ${isApproved ? '#bbf7d0' : isReupload ? '#e9d5ff' : isRejected ? '#fecaca' : '#cbd5e1'}`,
 								flexShrink: 0,
 								borderRadius: '4px',
@@ -99,7 +117,13 @@ export default function VerificationActionBar({
 						/>
 					</Stack>
 
-					<Typography variant="caption" color="text.secondary" fontWeight={700} display="block" sx={{ mb: 0.75, textTransform: 'uppercase', letterSpacing: '0.04em', fontSize: '9.5px' }}>
+					<Typography
+						variant="caption"
+						color="text.secondary"
+						fontWeight={700}
+						display="block"
+						sx={{ mb: 0.75, textTransform: 'uppercase', letterSpacing: '0.04em', fontSize: '9.5px' }}
+					>
 						Active Document Action:
 					</Typography>
 
@@ -187,7 +211,13 @@ export default function VerificationActionBar({
 			)}
 
 			{/* Global Applicant Level Verdict Actions */}
-			<Typography variant="caption" fontWeight={800} color="#475569" display="block" sx={{ mb: 0.75, textTransform: 'uppercase', fontSize: '10.5px' }}>
+			<Typography
+				variant="caption"
+				fontWeight={800}
+				color="#475569"
+				display="block"
+				sx={{ mb: 0.75, textTransform: 'uppercase', fontSize: '10.5px' }}
+			>
 				Final Application Verdict
 			</Typography>
 
@@ -242,7 +272,8 @@ export default function VerificationActionBar({
 				</DialogTitle>
 				<DialogContent>
 					<Typography variant="body2" color="text.secondary" paragraph sx={{ fontSize: '13px' }}>
-						You are attempting to complete verification, but there are unreviewed or flagged items remaining:
+						You are attempting to complete verification, but there are unreviewed or flagged items
+						remaining:
 					</Typography>
 
 					{unreviewedCount > 0 && (
@@ -258,7 +289,12 @@ export default function VerificationActionBar({
 					)}
 				</DialogContent>
 				<DialogActions sx={{ p: 1.5 }}>
-					<AppButton variant="outlined" onClick={() => setGuardOpen(false)} label="Go Back & Review" size="small" />
+					<AppButton
+						variant="outlined"
+						onClick={() => setGuardOpen(false)}
+						label="Go Back & Review"
+						size="small"
+					/>
 					<AppButton
 						variant="contained"
 						color="success"

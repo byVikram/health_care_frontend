@@ -79,7 +79,13 @@ function Check({ on, label, onChange }: { on: boolean; label: string; onChange: 
 			component="label"
 			sx={{ height: 34, display: 'flex', alignItems: 'center', gap: '10px', fontSize: 14, cursor: 'pointer' }}
 		>
-			<Box component="input" type="checkbox" checked={on} onChange={onChange} sx={{ width: 18, height: 18, m: 0, accentColor: DESK.primary }} />
+			<Box
+				component="input"
+				type="checkbox"
+				checked={on}
+				onChange={onChange}
+				sx={{ width: 18, height: 18, m: 0, accentColor: DESK.primary }}
+			/>
 			{label}
 		</Box>
 	)
@@ -89,7 +95,9 @@ export default function SearchFilters({ filters, onChange, onClear, hasFilters }
 	const toggleFee = (id: string) =>
 		onChange({
 			...filters,
-			feeBands: filters.feeBands.includes(id) ? filters.feeBands.filter((b) => b !== id) : [...filters.feeBands, id],
+			feeBands: filters.feeBands.includes(id)
+				? filters.feeBands.filter((b) => b !== id)
+				: [...filters.feeBands, id],
 		})
 
 	return (
@@ -117,7 +125,16 @@ export default function SearchFilters({ filters, onChange, onClear, hasFilters }
 						component="button"
 						type="button"
 						onClick={onClear}
-						sx={{ border: 0, p: 0, bgcolor: 'transparent', color: DESK.primary, fontFamily: 'inherit', fontSize: 14, fontWeight: 800, cursor: 'pointer' }}
+						sx={{
+							border: 0,
+							p: 0,
+							bgcolor: 'transparent',
+							color: DESK.primary,
+							fontFamily: 'inherit',
+							fontSize: 14,
+							fontWeight: 800,
+							cursor: 'pointer',
+						}}
 					>
 						Clear all
 					</Box>
@@ -128,9 +145,18 @@ export default function SearchFilters({ filters, onChange, onClear, hasFilters }
 				<Box component="legend" sx={legendSx}>
 					Consult type
 				</Box>
-				<Box role="radiogroup" aria-label="Consult type" sx={{ display: 'flex', gap: '8px', '& > button': { flex: 1, px: 0 } }}>
+				<Box
+					role="radiogroup"
+					aria-label="Consult type"
+					sx={{ display: 'flex', gap: '8px', '& > button': { flex: 1, px: 0 } }}
+				>
 					{CONSULT_TYPES.map((type) => (
-						<Pill key={type.id} on={filters.consultationType === type.id} label={type.label} onClick={() => onChange({ ...filters, consultationType: type.id })} />
+						<Pill
+							key={type.id}
+							on={filters.consultationType === type.id}
+							label={type.label}
+							onClick={() => onChange({ ...filters, consultationType: type.id })}
+						/>
 					))}
 				</Box>
 			</Box>
@@ -145,7 +171,9 @@ export default function SearchFilters({ filters, onChange, onClear, hasFilters }
 							key={option.id}
 							on={filters.available === option.id}
 							label={option.label}
-							onClick={() => onChange({ ...filters, available: filters.available === option.id ? '' : option.id })}
+							onClick={() =>
+								onChange({ ...filters, available: filters.available === option.id ? '' : option.id })
+							}
 						/>
 					))}
 				</Box>
@@ -156,7 +184,12 @@ export default function SearchFilters({ filters, onChange, onClear, hasFilters }
 					Consultation fee
 				</Box>
 				{FEE_BANDS.map((band) => (
-					<Check key={band.id} on={filters.feeBands.includes(band.id)} label={band.label} onChange={() => toggleFee(band.id)} />
+					<Check
+						key={band.id}
+						on={filters.feeBands.includes(band.id)}
+						label={band.label}
+						onChange={() => toggleFee(band.id)}
+					/>
 				))}
 			</Box>
 
@@ -169,7 +202,9 @@ export default function SearchFilters({ filters, onChange, onClear, hasFilters }
 						key={e.id}
 						on={filters.minExperience === e.id}
 						label={e.label}
-						onChange={() => onChange({ ...filters, minExperience: filters.minExperience === e.id ? 0 : e.id })}
+						onChange={() =>
+							onChange({ ...filters, minExperience: filters.minExperience === e.id ? 0 : e.id })
+						}
 					/>
 				))}
 			</Box>

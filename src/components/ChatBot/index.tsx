@@ -279,9 +279,7 @@ export default function ChatBot() {
 			// Update local state to reflect log success
 			setMessages((prev) =>
 				prev.map((msg) =>
-					msg.id === messageId
-						? { ...msg, is_helpful: isHelpful, feedback_comments: comments }
-						: msg
+					msg.id === messageId ? { ...msg, is_helpful: isHelpful, feedback_comments: comments } : msg
 				)
 			)
 		} catch (err) {

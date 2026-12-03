@@ -11,6 +11,7 @@ import DeskDialog from './DeskDialog'
 import { DESK } from '../../../styles/deskTokens'
 import type { BookingAddress } from '../../../features/booking/useBookingAddresses'
 import type { PatientAddressCreate } from '../../../features/patient/patientService'
+import { hasLetter } from '../../../features/patient/fieldRules'
 
 const LABELS = ['Home', 'Work', 'Other'].map((value) => ({ value, label: value }))
 
@@ -43,6 +44,10 @@ export default function AddressDialog({ sub, foundText, hint, isFirst, coords, o
 	const save = async () => {
 		if (!line.trim() || !city.trim() || !state.trim()) {
 			setError('Add the street, city and state.')
+			return
+		}
+		if (!hasLetter(city) || !hasLetter(state)) {
+			setError('Enter a valid city and state name.')
 			return
 		}
 		if (!/^\d{6}$/.test(pincode)) {
@@ -81,15 +86,34 @@ export default function AddressDialog({ sub, foundText, hint, isFirst, coords, o
 			onOk={() => void save()}
 		>
 			{coords ? (
-				<Box sx={{ p: '10px 12px', borderRadius: '10px', bgcolor: DESK.primarySoft, color: DESK.primary, fontSize: 13, fontWeight: 700 }}>
+				<Box
+					sx={{
+						p: '10px 12px',
+						borderRadius: '10px',
+						bgcolor: DESK.primarySoft,
+						color: DESK.primary,
+						fontSize: 13,
+						fontWeight: 700,
+					}}
+				>
 					{foundText ?? 'We found your location. Add the street and PIN code.'}
 				</Box>
 			) : null}
 			<Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
 				<Box sx={{ gridColumn: '1 / -1' }}>
-					<AppInput label="Flat / house, street" value={line} onChange={(e) => setLine(e.target.value)} placeholder="e.g. 14, 2nd Cross" />
+					<AppInput
+						label="Flat / house, street"
+						value={line}
+						onChange={(e) => setLine(e.target.value)}
+						placeholder="e.g. 14, 2nd Cross"
+					/>
 				</Box>
-				<AppInput label="Area (optional)" value={area} onChange={(e) => setArea(e.target.value)} placeholder="e.g. Indiranagar" />
+				<AppInput
+					label="Area (optional)"
+					value={area}
+					onChange={(e) => setArea(e.target.value)}
+					placeholder="e.g. Indiranagar"
+				/>
 				<AppInput label="City" value={city} onChange={(e) => setCity(e.target.value)} />
 				<AppInput label="State" value={state} onChange={(e) => setState(e.target.value)} />
 				<AppInput

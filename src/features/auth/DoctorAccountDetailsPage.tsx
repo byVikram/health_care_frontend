@@ -11,10 +11,10 @@ import { getSpecialities } from '../doctor/doctorService'
 import { ROUTES } from '../../constants/routes'
 
 const LOCATIONS = [
-	{ value: 'kr_market',   label: 'Bengaluru, KR Market' },
+	{ value: 'kr_market', label: 'Bengaluru, KR Market' },
 	{ value: 'koramangala', label: 'Bengaluru, Koramangala' },
-	{ value: 'whitefield',  label: 'Bengaluru, Whitefield' },
-	{ value: 'jayanagar',   label: 'Bengaluru, Jayanagar' },
+	{ value: 'whitefield', label: 'Bengaluru, Whitefield' },
+	{ value: 'jayanagar', label: 'Bengaluru, Jayanagar' },
 	{ value: 'indiranagar', label: 'Bengaluru, Indiranagar' },
 ]
 
@@ -43,11 +43,14 @@ export default function DoctorAccountDetailsPage() {
 
 	const handleContinue = () => {
 		const stored = JSON.parse(localStorage.getItem('selected_role') ?? '{}')
-		localStorage.setItem('selected_role', JSON.stringify({
-			...stored,
-			location,
-			specialization_id: specialization,
-		}))
+		localStorage.setItem(
+			'selected_role',
+			JSON.stringify({
+				...stored,
+				location,
+				specialization_id: specialization,
+			})
+		)
 		localStorage.setItem('show_profile_prompt', 'true')
 		navigate(ROUTES.PORTAL.HOME)
 	}
@@ -67,7 +70,12 @@ export default function DoctorAccountDetailsPage() {
 		>
 			{/* Logo */}
 			<Box sx={{ display: 'flex', alignItems: 'center', gap: '12px', mb: '38px' }}>
-				<Box component="img" src={logoImg} alt="Whisper AI" sx={{ width: 56, height: 56, objectFit: 'contain' }} />
+				<Box
+					component="img"
+					src={logoImg}
+					alt="Whisper AI"
+					sx={{ width: 56, height: 56, objectFit: 'contain' }}
+				/>
 				<Box>
 					<Typography sx={{ color: '#0d9488', fontWeight: '500', fontSize: '28px', lineHeight: 1.2 }}>
 						Whisper ai.
@@ -91,7 +99,10 @@ export default function DoctorAccountDetailsPage() {
 						{/* Location */}
 						<Box>
 							<Typography sx={{ fontSize: '13px', fontWeight: 600, color: '#444', mb: 1 }}>
-								Location<Box component="span" sx={{ color: 'error.main', ml: 0.3 }}>*</Box>
+								Location
+								<Box component="span" sx={{ color: 'error.main', ml: 0.3 }}>
+									*
+								</Box>
 							</Typography>
 							<AppSelect
 								placeholder="Select your location"
@@ -109,7 +120,10 @@ export default function DoctorAccountDetailsPage() {
 						{/* Specialization */}
 						<Box>
 							<Typography sx={{ fontSize: '13px', fontWeight: 600, color: '#444', mb: 1 }}>
-								Speciality<Box component="span" sx={{ color: 'error.main', ml: 0.3 }}>*</Box>
+								Speciality
+								<Box component="span" sx={{ color: 'error.main', ml: 0.3 }}>
+									*
+								</Box>
 							</Typography>
 							<AppSelect
 								placeholder="Select specialization"

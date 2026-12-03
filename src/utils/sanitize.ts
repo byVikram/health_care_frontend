@@ -45,7 +45,19 @@ export const sanitizeHtml = (html: string): string => {
 	ensureHooks()
 	return DOMPurify.sanitize(html, {
 		USE_PROFILES: { html: true },
-		FORBID_TAGS: ['style', 'form', 'input', 'button', 'textarea', 'select', 'iframe', 'object', 'embed', 'svg', 'math'],
+		FORBID_TAGS: [
+			'style',
+			'form',
+			'input',
+			'button',
+			'textarea',
+			'select',
+			'iframe',
+			'object',
+			'embed',
+			'svg',
+			'math',
+		],
 		FORBID_ATTR: ['style'],
 		ALLOWED_URI_REGEXP: /^(?:https?:|mailto:)/i,
 	})

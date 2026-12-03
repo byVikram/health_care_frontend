@@ -81,7 +81,14 @@ export default function LabWhereSection({
 		>
 			{/* in a row, so it is as wide as its two options (the section stacks its children full-width) */}
 			<Box sx={{ display: 'flex' }}>
-				<AppSegmentedToggle variant="pill" fullWidth={false} equalWidth value={where} onChange={onWhere} options={OPTIONS} />
+				<AppSegmentedToggle
+					variant="pill"
+					fullWidth={false}
+					equalWidth
+					value={where}
+					onChange={onWhere}
+					options={OPTIONS}
+				/>
 			</Box>
 
 			<Box sx={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
@@ -112,7 +119,11 @@ export default function LabWhereSection({
 					<Box
 						role="radiogroup"
 						aria-label="Address"
-						sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))' }, gap: '10px' }}
+						sx={{
+							display: 'grid',
+							gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))' },
+							gap: '10px',
+						}}
 					>
 						{addresses.map((a) => {
 							const on = a.id === addressId

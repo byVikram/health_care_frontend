@@ -85,7 +85,7 @@ export const API_ENDPOINTS = {
 		APPOINTMENTS_HOSPITALS: '/api/patients/appointments/hospitals',
 		/** GET: the signed-in patient's header data: name, display id (KH-...), photo, profile completion %, family count. */
 		SUMMARY: '/api/patients/me/summary',
-		/** GET ?when=upcoming|past&category=all|doctor|ancillary|lab|pharmacy&page&limit: the combined bookings list (the app's Bookings tab). */
+		/** GET ?category=all|doctor|ancillary|lab|pharmacy&page&limit: the combined bookings list (the app's Bookings tab). */
 		BOOKINGS: '/api/patients/me/bookings',
 	},
 	/** Lab tests (LabStack through our backend): the catalogue, live availability / slots / quote and the patient's orders. */
@@ -113,7 +113,8 @@ export const API_ENDPOINTS = {
 		SEARCH_AGAIN: (id: string) => `/api/ancillary/patient/requests/${id}/search-again`,
 		CANCEL: (id: string) => `/api/ancillary/patient/requests/${id}/cancel`,
 		CANCEL_VISITS: (id: string) => `/api/ancillary/patient/requests/${id}/visits/cancel`,
-		RESCHEDULE_VISIT: (id: string, visitId: string) => `/api/ancillary/patient/requests/${id}/visits/${visitId}/reschedule`,
+		RESCHEDULE_VISIT: (id: string, visitId: string) =>
+			`/api/ancillary/patient/requests/${id}/visits/${visitId}/reschedule`,
 		BOOKING_RESTRICTION: '/api/ancillary/patient/booking-restriction',
 		REVIEWS: '/api/ancillary/reviews',
 		REVIEW_BY_BOOKING: (id: string) => `/api/ancillary/reviews/booking/${id}`,
@@ -256,7 +257,8 @@ export const API_ENDPOINTS = {
 		ANCILLARY_SPECIALTIES: '/api/admin/ancillary/specialties',
 		ANCILLARY_CATEGORIES: '/api/admin/ancillary/categories',
 		ANCILLARY_CATEGORY_DETAIL: (categoryId: string) => `/api/admin/ancillary/categories/${categoryId}`,
-		ANCILLARY_CATEGORY_PROCEDURES: (categoryId: string) => `/api/admin/ancillary/categories/${categoryId}/procedures`,
+		ANCILLARY_CATEGORY_PROCEDURES: (categoryId: string) =>
+			`/api/admin/ancillary/categories/${categoryId}/procedures`,
 		ANCILLARY_PROCEDURE_DETAIL: (procedureId: string) => `/api/admin/ancillary/procedures/${procedureId}`,
 	},
 	EVENTS: {

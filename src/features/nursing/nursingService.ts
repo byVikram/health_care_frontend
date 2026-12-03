@@ -87,7 +87,8 @@ const mapProcedure = (raw: Raw): NursingItem => {
 		about,
 		includes: toList(raw.includes).length ? toList(raw.includes) : toList(raw.whatsIncluded ?? raw.whats_included),
 		prepSteps: toList(raw.prep_steps ?? raw.prepSteps),
-		categoryId: raw.categoryId != null ? String(raw.categoryId) : raw.category_id != null ? String(raw.category_id) : null,
+		categoryId:
+			raw.categoryId != null ? String(raw.categoryId) : raw.category_id != null ? String(raw.category_id) : null,
 		categoryName: text(raw.categoryName ?? raw.category_name),
 		visitsCount: null,
 		validityDays: null,
@@ -124,7 +125,11 @@ export async function fetchCatalogue(serviceKey: string, search?: string): Promi
 	const params: Record<string, string> = { specialty_id: serviceKey }
 	const term = (search ?? '').trim().slice(0, 100).trim()
 	if (term) params.search = term
-	const res = await ApiService.getWithParams<Envelope<{ services?: Raw[]; packages?: Raw[] }>>(API_ENDPOINTS.ANCILLARY.CATALOG, params, { suppressErrorToast: true })
+	const res = await ApiService.getWithParams<Envelope<{ services?: Raw[]; packages?: Raw[] }>>(
+		API_ENDPOINTS.ANCILLARY.CATALOG,
+		params,
+		{ suppressErrorToast: true }
+	)
 	const data = res.data?.data ?? {}
 	return {
 		procedures: Array.isArray(data.services) ? data.services.map(mapProcedure) : [],
@@ -153,14 +158,21 @@ export async function fetchCategories(serviceKey: string): Promise<NursingCatego
 }
 
 /** GET /packages/{id}: the package with its procedures (the drawer's "What's included" when the package lists none itself). */
-export async function fetchPackageDetail(id: string): Promise<{ item: NursingItem; procedures: { id: string; label: string }[] } | null> {
+export async function fetchPackageDetail(
+	id: string
+): Promise<{ item: NursingItem; procedures: { id: string; label: string }[] } | null> {
 	try {
-		const res = await ApiService.get<Envelope<Raw & { procedures?: Raw[] }>>(API_ENDPOINTS.ANCILLARY.PACKAGE_DETAIL(id), {
-			suppressErrorToast: true,
-		})
+		const res = await ApiService.get<Envelope<Raw & { procedures?: Raw[] }>>(
+			API_ENDPOINTS.ANCILLARY.PACKAGE_DETAIL(id),
+			{
+				suppressErrorToast: true,
+			}
+		)
 		const raw = res.data?.data
 		if (!raw) return null
-		const procedures = Array.isArray(raw.procedures) ? raw.procedures.map((p) => ({ id: String(p.id ?? ''), label: text(p.label) })) : []
+		const procedures = Array.isArray(raw.procedures)
+			? raw.procedures.map((p) => ({ id: String(p.id ?? ''), label: text(p.label) }))
+			: []
 		return { item: mapPackage(raw), procedures }
 	} catch {
 		return null
@@ -181,7 +193,10 @@ export type NursingConfig = { policy: VisitPolicy; helpline: string | null }
 export async function fetchConfig(): Promise<NursingConfig | null> {
 	try {
 		const res = await ApiService.get<
-			Envelope<{ home_care_visit_policy?: { assign_lead_minutes?: number; cancel_cutoff_minutes?: number }; nursing_helpline_number?: string | null }>
+			Envelope<{
+				home_care_visit_policy?: { assign_lead_minutes?: number; cancel_cutoff_minutes?: number }
+				nursing_helpline_number?: string | null
+			}>
 		>(API_ENDPOINTS.LOOKUP.APP_CONFIG, { suppressErrorToast: true })
 		const data = res.data?.data
 		const policy = data?.home_care_visit_policy
@@ -200,9 +215,12 @@ export async function fetchConfig(): Promise<NursingConfig | null> {
 /** GET /patient/booking-restriction: a patient paused after missed visits cannot book (403 BOOKING_RESTRICTED). */
 export async function fetchBookingRestriction(): Promise<{ restricted: boolean; message: string }> {
 	try {
-		const res = await ApiService.get<Envelope<{ restricted?: boolean; message?: string }>>(API_ENDPOINTS.ANCILLARY.BOOKING_RESTRICTION, {
-			suppressErrorToast: true,
-		})
+		const res = await ApiService.get<Envelope<{ restricted?: boolean; message?: string }>>(
+			API_ENDPOINTS.ANCILLARY.BOOKING_RESTRICTION,
+			{
+				suppressErrorToast: true,
+			}
+		)
 		return { restricted: Boolean(res.data?.data?.restricted), message: text(res.data?.data?.message) }
 	} catch {
 		return { restricted: false, message: '' }
@@ -316,9 +334,24 @@ export const isScheduled = (order: Pick<NursingOrder, 'bookingType' | 'booking_t
 	String(order?.bookingType ?? order?.booking_type ?? '').toUpperCase() === 'SCHEDULED'
 
 /** Statuses once a nurse took the request. */
-export const ASSIGNED_STATUSES = new Set(['ASSIGNED', 'NURSE_ASSIGNED', 'EN_ROUTE', 'ARRIVED', 'IN_PROGRESS', 'VERIFICATION_PENDING', 'COMPLETED', 'NO_SHOW'])
+export const ASSIGNED_STATUSES = new Set([
+	'ASSIGNED',
+	'NURSE_ASSIGNED',
+	'EN_ROUTE',
+	'ARRIVED',
+	'IN_PROGRESS',
+	'VERIFICATION_PENDING',
+	'COMPLETED',
+	'NO_SHOW',
+])
 /** Ended without a nurse (or cancelled): nothing is charged. */
-export const ENDED_STATUSES = new Set(['CANCELLED', 'CANCELLED_BY_PATIENT', 'CANCELLED_BY_PROVIDER', 'EXPIRED', 'FAILED'])
+export const ENDED_STATUSES = new Set([
+	'CANCELLED',
+	'CANCELLED_BY_PATIENT',
+	'CANCELLED_BY_PROVIDER',
+	'EXPIRED',
+	'FAILED',
+])
 /** "Finding a nurse" is over on the server's side without anyone accepting. */
 export const NO_MATCH_PATTERN = /EXPIRED|FAILED|NO_PROVIDER|UNASSIGNED/
 
@@ -364,7 +397,11 @@ export type CreateScheduledInput = {
 
 /** POST /requests/scheduled: no nurse is chosen, the server assigns one per visit. Returns the order. */
 export async function createScheduledOrder(input: CreateScheduledInput): Promise<NursingOrder> {
-	const body: Record<string, unknown> = { visits: input.visits, address: input.address, payment_method: PAY_AFTER_VISIT }
+	const body: Record<string, unknown> = {
+		visits: input.visits,
+		address: input.address,
+		payment_method: PAY_AFTER_VISIT,
+	}
 	if ('packageId' in input.selection) body.package_id = input.selection.packageId
 	else body.procedure_ids = input.selection.procedureIds
 	if (input.patientPublicId) body.patient_public_id = input.patientPublicId
@@ -396,17 +433,20 @@ export async function createInstantRequest(input: CreateInstantInput): Promise<s
 	else body.serviceTypeIds = input.selection.procedureIds
 	if (input.patientPublicId) body.patientPublicId = input.patientPublicId
 	if (input.note?.trim()) body.careInstructions = input.note.trim().slice(0, 500)
-	const res = await ApiService.post<Envelope<{ requestId?: string; publicBookingId?: string }>>(API_ENDPOINTS.ANCILLARY.REQUESTS, body, quiet)
+	const res = await ApiService.post<Envelope<{ requestId?: string; publicBookingId?: string }>>(
+		API_ENDPOINTS.ANCILLARY.REQUESTS,
+		body,
+		quiet
+	)
 	return String(res.data.data.requestId ?? res.data.data.publicBookingId ?? '')
 }
 
 /** GET /patient/requests/active: the patient's open instant request, or null. */
 export async function fetchActiveRequestId(): Promise<string | null> {
 	try {
-		const res = await ApiService.get<Envelope<{ activeRequest?: { requestId?: string; publicBookingId?: string; id?: string } } | null>>(
-			API_ENDPOINTS.ANCILLARY.ACTIVE_REQUEST,
-			quiet
-		)
+		const res = await ApiService.get<
+			Envelope<{ activeRequest?: { requestId?: string; publicBookingId?: string; id?: string } } | null>
+		>(API_ENDPOINTS.ANCILLARY.ACTIVE_REQUEST, quiet)
 		const active = res.data?.data?.activeRequest
 		const id = active?.requestId ?? active?.publicBookingId ?? active?.id
 		return id ? String(id) : null
@@ -417,14 +457,20 @@ export async function fetchActiveRequestId(): Promise<string | null> {
 
 /** GET /patient/requests/{id}/status: the order, for both kinds. The structured address comes back as `address_detail` (the plain `address` is a string). */
 export async function fetchOrder(requestId: string): Promise<NursingOrder> {
-	const res = await ApiService.get<Envelope<NursingOrder & { address_detail?: NursingOrder['address'] }>>(API_ENDPOINTS.ANCILLARY.REQUEST_STATUS(requestId), quiet)
+	const res = await ApiService.get<Envelope<NursingOrder & { address_detail?: NursingOrder['address'] }>>(
+		API_ENDPOINTS.ANCILLARY.REQUEST_STATUS(requestId),
+		quiet
+	)
 	return normaliseOrder(res.data.data)
 }
 
 /** Order shape fixes shared by the status call and the websocket pushes. */
 export function normaliseOrder(data: NursingOrder & { address_detail?: NursingOrder['address'] }): NursingOrder {
 	const legacy = data.address as unknown
-	const address = typeof legacy === 'string' || legacy == null ? (data.address_detail ?? (typeof legacy === 'string' ? { street_address: legacy } : null)) : data.address
+	const address =
+		typeof legacy === 'string' || legacy == null
+			? (data.address_detail ?? (typeof legacy === 'string' ? { street_address: legacy } : null))
+			: data.address
 	return {
 		...data,
 		request_public_id: data.request_public_id ?? data.requestId ?? '',
@@ -440,12 +486,25 @@ export async function cancelOrder(requestId: string, reason?: string): Promise<v
 
 /** All of the chosen visits or none (409 CANCEL_WINDOW_CLOSED / VISIT_NOT_CANCELLABLE). Cancelling the last open visit cancels the order. */
 export async function cancelVisits(requestId: string, visitPublicIds: string[], reason?: string): Promise<void> {
-	await ApiService.post(API_ENDPOINTS.ANCILLARY.CANCEL_VISITS(requestId), { visit_public_ids: visitPublicIds, ...(reason ? { reason } : {}) }, quiet)
+	await ApiService.post(
+		API_ENDPOINTS.ANCILLARY.CANCEL_VISITS(requestId),
+		{ visit_public_ids: visitPublicIds, ...(reason ? { reason } : {}) },
+		quiet
+	)
 }
 
 /** Moves ONE visit (it keeps its length). 409 VISIT_NOT_RESCHEDULABLE / SLOT_UNAVAILABLE / DAY_TAKEN. */
-export async function rescheduleVisit(requestId: string, visitPublicId: string, date: string, startTime: string): Promise<void> {
-	await ApiService.post(API_ENDPOINTS.ANCILLARY.RESCHEDULE_VISIT(requestId, visitPublicId), { date, start_time: startTime }, quiet)
+export async function rescheduleVisit(
+	requestId: string,
+	visitPublicId: string,
+	date: string,
+	startTime: string
+): Promise<void> {
+	await ApiService.post(
+		API_ENDPOINTS.ANCILLARY.RESCHEDULE_VISIT(requestId, visitPublicId),
+		{ date, start_time: startTime },
+		quiet
+	)
 }
 
 /** Adds a tip or raises it (the new total, 1..100), only while nobody has accepted. A raise asks the nurses again. */
@@ -455,7 +514,11 @@ export async function setTip(requestId: string, amount: number): Promise<void> {
 
 /** Asks the nearby nurses again. 409 ALREADY_ASSIGNED / REQUEST_CLOSED, 429 SEARCH_AGAIN_TOO_SOON (about 30 s apart). */
 export async function searchAgain(requestId: string): Promise<{ notified: number; message: string }> {
-	const res = await ApiService.post<Envelope<{ notifiedProviders?: number }>>(API_ENDPOINTS.ANCILLARY.SEARCH_AGAIN(requestId), {}, quiet)
+	const res = await ApiService.post<Envelope<{ notifiedProviders?: number }>>(
+		API_ENDPOINTS.ANCILLARY.SEARCH_AGAIN(requestId),
+		{},
+		quiet
+	)
 	return { notified: Number(res.data?.data?.notifiedProviders) || 0, message: text(res.data?.message) }
 }
 
@@ -467,7 +530,10 @@ export type NursingReview = { id: string; rating: number; comment: string }
 
 export async function fetchReview(requestId: string): Promise<NursingReview | null> {
 	try {
-		const res = await ApiService.get<Envelope<{ id?: string | number; rating?: number; comment?: string } | null>>(API_ENDPOINTS.ANCILLARY.REVIEW_BY_BOOKING(requestId), quiet)
+		const res = await ApiService.get<Envelope<{ id?: string | number; rating?: number; comment?: string } | null>>(
+			API_ENDPOINTS.ANCILLARY.REVIEW_BY_BOOKING(requestId),
+			quiet
+		)
 		const r = res.data?.data
 		return r?.id ? { id: String(r.id), rating: Number(r.rating) || 0, comment: text(r.comment) } : null
 	} catch {
@@ -476,5 +542,9 @@ export async function fetchReview(requestId: string): Promise<NursingReview | nu
 }
 
 export async function submitReview(requestId: string, rating: number, comment: string): Promise<void> {
-	await ApiService.post(API_ENDPOINTS.ANCILLARY.REVIEWS, { booking_id: requestId, rating, comment: comment.trim() || undefined }, quiet)
+	await ApiService.post(
+		API_ENDPOINTS.ANCILLARY.REVIEWS,
+		{ booking_id: requestId, rating, comment: comment.trim() || undefined },
+		quiet
+	)
 }

@@ -60,7 +60,10 @@ export default function LabOrderTimeline({ steps }: { steps: ApiTimelineStep[] }
 								/>
 							</Box>
 							<Box component="span" sx={{ pr: '12px', display: 'flex', flexDirection: 'column' }}>
-								<Box component="b" sx={{ fontSize: 14, color: done || current ? DESK.ink : DESK.faint }}>
+								<Box
+									component="b"
+									sx={{ fontSize: 14, color: done || current ? DESK.ink : DESK.faint }}
+								>
 									{step.title}
 								</Box>
 								{sub ? (

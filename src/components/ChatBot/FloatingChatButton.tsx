@@ -42,13 +42,8 @@ export default function FloatingChatButton({ onClick, visible }: FloatingChatBut
 			const padding = 24
 			const buttonSize = SIZE
 			setPosition((prev) => {
-				const newX = prev.x > window.innerWidth / 2 
-					? window.innerWidth - buttonSize - padding 
-					: padding
-				const newY = Math.max(
-					padding, 
-					Math.min(prev.y, window.innerHeight - buttonSize - padding)
-				)
+				const newX = prev.x > window.innerWidth / 2 ? window.innerWidth - buttonSize - padding : padding
+				const newY = Math.max(padding, Math.min(prev.y, window.innerHeight - buttonSize - padding))
 				return { x: newX, y: newY }
 			})
 		}
@@ -98,9 +93,7 @@ export default function FloatingChatButton({ onClick, visible }: FloatingChatBut
 		const midPoint = window.innerWidth / 2
 		const currentCenterX = position.x + buttonSize / 2
 
-		const snapX = currentCenterX < midPoint 
-			? padding 
-			: window.innerWidth - buttonSize - padding
+		const snapX = currentCenterX < midPoint ? padding : window.innerWidth - buttonSize - padding
 
 		setPosition((prev) => ({
 			x: snapX,

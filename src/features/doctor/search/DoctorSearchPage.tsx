@@ -40,7 +40,10 @@ const DEFAULT_LOCATION = { latitude: 12.9716, longitude: 77.5946 }
 
 type Coordinates = { latitude: number; longitude: number }
 
-type Located = { coords: Coordinates; /** false: not found for now (timed out, unavailable), so ask again next time */ final: boolean }
+type Located = {
+	coords: Coordinates
+	/** false: not found for now (timed out, unavailable), so ask again next time */ final: boolean
+}
 
 /**
  * The user's position, or the default one. The page asks ONCE per visit (see `locationRef`): asking again for every page would make
@@ -49,11 +52,13 @@ type Located = { coords: Coordinates; /** false: not found for now (timed out, u
  * `final`: the page asks again on the next request, so allowing location later is picked up. A refusal (or no support) is final.
  */
 function resolveLocation(): Promise<Located> {
-	return getBrowserPosition({ enableHighAccuracy: true, timeout: 10000, maximumAge: 5 * 60 * 1000 }).then((here): Located => {
-		if (here.coords) return { coords: here.coords, final: true }
-		console.warn('Geolocation is unavailable or was refused, using default coordinates.')
-		return { coords: DEFAULT_LOCATION, final: here.unsupported || here.denied }
-	})
+	return getBrowserPosition({ enableHighAccuracy: true, timeout: 10000, maximumAge: 5 * 60 * 1000 }).then(
+		(here): Located => {
+			if (here.coords) return { coords: here.coords, final: true }
+			console.warn('Geolocation is unavailable or was refused, using default coordinates.')
+			return { coords: DEFAULT_LOCATION, final: here.unsupported || here.denied }
+		}
+	)
 }
 
 const linkSx = { color: DESK.primary, fontWeight: 700, textDecoration: 'none' } as const
@@ -196,7 +201,10 @@ export default function DoctorSearchPage() {
 		}
 	}, [filters, page, searchQuery, nearestFirst, isNearby, retryKey])
 
-	const sortedDoctors = useMemo(() => sortDoctors(doctors, sortBy, filters.consultationType), [doctors, sortBy, filters.consultationType])
+	const sortedDoctors = useMemo(
+		() => sortDoctors(doctors, sortBy, filters.consultationType),
+		[doctors, sortBy, filters.consultationType]
+	)
 
 	// The next batch is asked for when the marker under the list comes within 400 px of the screen. The observer is made again after
 	// every batch, because an observer only reports changes: on a tall screen the marker can still be in view once a batch was added.
@@ -241,7 +249,10 @@ export default function DoctorSearchPage() {
 	return (
 		<Box sx={{ bgcolor: DESK.page, color: DESK.ink, minHeight: 'calc(100vh - 64px)' }}>
 			{/* Hero: breadcrumb, title and the search box */}
-			<Box component="section" sx={{ background: `linear-gradient(180deg, ${DESK.primarySoft} 0%, ${DESK.page} 100%)` }}>
+			<Box
+				component="section"
+				sx={{ background: `linear-gradient(180deg, ${DESK.primarySoft} 0%, ${DESK.page} 100%)` }}
+			>
 				<Box
 					sx={{
 						maxWidth: 1240,
@@ -274,7 +285,10 @@ export default function DoctorSearchPage() {
 								<span>Find doctors</span>
 							)}
 						</Box>
-						<Box component="h1" sx={{ m: 0, fontSize: 38, lineHeight: '46px', fontWeight: 800, letterSpacing: '-0.02em' }}>
+						<Box
+							component="h1"
+							sx={{ m: 0, fontSize: 38, lineHeight: '46px', fontWeight: 800, letterSpacing: '-0.02em' }}
+						>
 							{title}
 						</Box>
 						<Box component="span" sx={{ fontSize: 16, color: DESK.muted }}>
@@ -337,7 +351,18 @@ export default function DoctorSearchPage() {
 						<Box
 							component="button"
 							type="submit"
-							sx={{ height: 46, px: '24px', border: 0, borderRadius: '12px', bgcolor: DESK.primary, color: '#FFFFFF', fontFamily: 'inherit', fontSize: 16, fontWeight: 800, cursor: 'pointer' }}
+							sx={{
+								height: 46,
+								px: '24px',
+								border: 0,
+								borderRadius: '12px',
+								bgcolor: DESK.primary,
+								color: '#FFFFFF',
+								fontFamily: 'inherit',
+								fontSize: 16,
+								fontWeight: 800,
+								cursor: 'pointer',
+							}}
 						>
 							Search
 						</Box>
@@ -359,13 +384,30 @@ export default function DoctorSearchPage() {
 					}}
 				>
 					{/* LEFT: Filters */}
-					<Box sx={{ position: { lg: 'sticky' }, top: { lg: 84 }, flexShrink: 0 }}> {/* 64px navbar + 20px gap */}
-						<SearchFilters filters={filters} hasFilters={hasFilters} onClear={clearFilters} onChange={(next) => restart(() => setFilters(next))} />
+					{/* top: 64px navbar + 20px gap */}
+					<Box sx={{ position: { lg: 'sticky' }, top: { lg: 84 }, flexShrink: 0 }}>
+						<SearchFilters
+							filters={filters}
+							hasFilters={hasFilters}
+							onClear={clearFilters}
+							onChange={(next) => restart(() => setFilters(next))}
+						/>
 					</Box>
 
 					{/* RIGHT: Results */}
-					<Box component="section" sx={{ flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '16px' }}>
-						<Box sx={{ display: 'flex', alignItems: 'center', gap: '12px', justifyContent: 'flex-end', flexWrap: 'wrap' }}>
+					<Box
+						component="section"
+						sx={{ flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '16px' }}
+					>
+						<Box
+							sx={{
+								display: 'flex',
+								alignItems: 'center',
+								gap: '12px',
+								justifyContent: 'flex-end',
+								flexWrap: 'wrap',
+							}}
+						>
 							{filters.speciality && specialityLabel ? (
 								<Box
 									component="button"
@@ -398,7 +440,15 @@ export default function DoctorSearchPage() {
 									<DeskIcon d={DESK_ICONS.close} size={13} strokeWidth={2.6} />
 								</Box>
 							) : null}
-							<Box sx={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: 15, color: DESK.muted }}>
+							<Box
+								sx={{
+									display: 'flex',
+									alignItems: 'center',
+									gap: '10px',
+									fontSize: 15,
+									color: DESK.muted,
+								}}
+							>
 								Sort by
 								<Box sx={{ width: 190 }}>
 									<AppSelect
@@ -413,11 +463,25 @@ export default function DoctorSearchPage() {
 						{loading ? (
 							<Box sx={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
 								{[0, 1, 2, 3].map((i) => (
-									<AppSkeleton key={i} height={190} sx={{ borderRadius: '18px', transform: 'none' }} />
+									<AppSkeleton
+										key={i}
+										height={190}
+										sx={{ borderRadius: '18px', transform: 'none' }}
+									/>
 								))}
 							</Box>
 						) : error ? (
-							<Box sx={{ ...BOOKING_CARD, p: '32px 24px', textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '10px' }}>
+							<Box
+								sx={{
+									...BOOKING_CARD,
+									p: '32px 24px',
+									textAlign: 'center',
+									display: 'flex',
+									flexDirection: 'column',
+									alignItems: 'center',
+									gap: '10px',
+								}}
+							>
 								<Box component="b" sx={{ fontSize: 18 }}>
 									We could not load the doctors
 								</Box>
@@ -425,14 +489,23 @@ export default function DoctorSearchPage() {
 									{error}
 								</Box>
 								<Box sx={{ width: 160 }}>
-									<DeskButton label="Try again" kind="primary" onClick={() => setRetryKey((k) => k + 1)} />
+									<DeskButton
+										label="Try again"
+										kind="primary"
+										onClick={() => setRetryKey((k) => k + 1)}
+									/>
 								</Box>
 							</Box>
 						) : doctors.length > 0 ? (
 							<>
 								<Box sx={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
 									{sortedDoctors.map((doctor, i) => (
-										<DoctorResultCard key={doctor.id} doctor={doctor} mode={filters.consultationType} index={i} />
+										<DoctorResultCard
+											key={doctor.id}
+											doctor={doctor}
+											mode={filters.consultationType}
+											index={i}
+										/>
 									))}
 								</Box>
 
@@ -441,24 +514,52 @@ export default function DoctorSearchPage() {
 								{loadingMore ? (
 									<Box sx={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
 										{[0, 1].map((i) => (
-											<AppSkeleton key={i} height={190} sx={{ borderRadius: '18px', transform: 'none' }} />
+											<AppSkeleton
+												key={i}
+												height={190}
+												sx={{ borderRadius: '18px', transform: 'none' }}
+											/>
 										))}
 									</Box>
 								) : null}
 
 								{loadMoreError ? (
-									<Box sx={{ textAlign: 'center', py: 2, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px' }}>
+									<Box
+										sx={{
+											textAlign: 'center',
+											py: 2,
+											display: 'flex',
+											flexDirection: 'column',
+											alignItems: 'center',
+											gap: '8px',
+										}}
+									>
 										<Box component="span" sx={{ fontSize: 14, color: DESK.danger }}>
 											Couldn't load more doctors.
 										</Box>
 										<Box sx={{ width: 160 }}>
-											<DeskButton label="Try again" kind="secondary" onClick={() => setRetryKey((k) => k + 1)} />
+											<DeskButton
+												label="Try again"
+												kind="secondary"
+												onClick={() => setRetryKey((k) => k + 1)}
+											/>
 										</Box>
 									</Box>
 								) : null}
 							</>
 						) : (
-							<Box sx={{ ...BOOKING_CARD, borderStyle: 'dashed', p: '48px 24px', textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px' }}>
+							<Box
+								sx={{
+									...BOOKING_CARD,
+									borderStyle: 'dashed',
+									p: '48px 24px',
+									textAlign: 'center',
+									display: 'flex',
+									flexDirection: 'column',
+									alignItems: 'center',
+									gap: '8px',
+								}}
+							>
 								<Box component="b" sx={{ fontSize: 18 }}>
 									No doctors found
 								</Box>

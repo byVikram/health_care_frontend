@@ -80,7 +80,7 @@ export default function RadiologySearchPage() {
 						setBookingOpen(true)
 					}
 				} catch (err) {
-					console.error("Failed to load preselected radiology center", err)
+					console.error('Failed to load preselected radiology center', err)
 				}
 			}
 			void fetchSingleRad()
@@ -189,7 +189,7 @@ export default function RadiologySearchPage() {
 					search: searchQuery.trim() || undefined,
 					scan_type_id: filters.scanTypeId ? Number(filters.scanTypeId) : undefined,
 					city: cityQuery.trim() || undefined,
-					 max_price: debouncedMaxPrice,
+					max_price: debouncedMaxPrice,
 				})
 
 				if (!active) return
@@ -238,7 +238,7 @@ export default function RadiologySearchPage() {
 	// Reset visible count when filters/search/sort change
 	useEffect(() => {
 		setPage(1)
-	}, [searchQuery, cityQuery, filters.scanTypeId,  debouncedMaxPrice, sortBy])
+	}, [searchQuery, cityQuery, filters.scanTypeId, debouncedMaxPrice, sortBy])
 
 	// ── Filter and Sort client-side ────────────────────────────────────────
 	const processedResults = useMemo(() => {
@@ -293,227 +293,224 @@ export default function RadiologySearchPage() {
 
 	return (
 		<>
-		<Box sx={{ bgcolor: 'background.default', minHeight: '100vh' }}>
-			{/* Back to scan type picker - only shown when arriving via the scan type popup */}
-			{filters.scanTypeId && (
-				<Box sx={{ bgcolor: 'background.paper', borderBottom: '1px solid', borderColor: 'divider' }}>
-					<Container maxWidth="lg" sx={{ py: 1.5 }}>
-						<Box
-							onClick={() => setScanPickerOpen(true)}
-							sx={{
-								display: 'flex',
-								alignItems: 'center',
-								gap: 1,
-								cursor: 'pointer',
-								color: 'primary.main',
-								fontWeight: 600,
-								fontSize: '14px',
-								width: 'fit-content',
-							}}
-						>
-							<ArrowBackIcon sx={{ fontSize: 18 }} />
-							Change scan type
-						</Box>
+			<Box sx={{ bgcolor: 'background.default', minHeight: '100vh' }}>
+				{/* Back to scan type picker - only shown when arriving via the scan type popup */}
+				{filters.scanTypeId && (
+					<Box sx={{ bgcolor: 'background.paper', borderBottom: '1px solid', borderColor: 'divider' }}>
+						<Container maxWidth="lg" sx={{ py: 1.5 }}>
+							<Box
+								onClick={() => setScanPickerOpen(true)}
+								sx={{
+									display: 'flex',
+									alignItems: 'center',
+									gap: 1,
+									cursor: 'pointer',
+									color: 'primary.main',
+									fontWeight: 600,
+									fontSize: '14px',
+									width: 'fit-content',
+								}}
+							>
+								<ArrowBackIcon sx={{ fontSize: 18 }} />
+								Change scan type
+							</Box>
+						</Container>
+					</Box>
+				)}
+				{/* Search & Location bar */}
+				<Box sx={{ bgcolor: 'background.paper', py: 3, borderBottom: '1px solid', borderColor: 'divider' }}>
+					<Container maxWidth="lg">
+						<Grid container spacing={2}>
+							<Grid size={{ xs: 12, sm: 8 }}>
+								<AppInput
+									fullWidth
+									placeholder="Search by diagnostic center or scan name..."
+									value={inputValue}
+									onChange={(e) => handleSearchChange(e.target.value)}
+									size="small"
+									startIcon={<SearchIcon sx={{ color: 'text.secondary', fontSize: 20 }} />}
+									enableVoiceSearch
+									onVoiceResult={(text) => {
+										setInputValue(text)
+										setSearchQuery(text)
+										setPage(1)
+									}}
+									sx={{
+										bgcolor: 'background.paper',
+										borderRadius: '10px',
+										'& .MuiOutlinedInput-root': { borderRadius: '10px' },
+									}}
+								/>
+							</Grid>
+							<Grid size={{ xs: 12, sm: 4 }}>
+								<AppInput
+									fullWidth
+									placeholder="Enter city..."
+									value={cityQuery}
+									onChange={(e) => setCityQuery(e.target.value)}
+									size="small"
+									startIcon={<TuneIcon sx={{ color: 'text.secondary', fontSize: 20 }} />}
+									sx={{
+										bgcolor: 'background.paper',
+										borderRadius: '10px',
+										'& .MuiOutlinedInput-root': { borderRadius: '10px' },
+									}}
+								/>
+							</Grid>
+						</Grid>
 					</Container>
 				</Box>
-			)}
-			{/* Search & Location bar */}
-			<Box sx={{ bgcolor: 'background.paper', py: 3, borderBottom: '1px solid', borderColor: 'divider' }}>
-				<Container maxWidth="lg">
-					<Grid container spacing={2}>
-						<Grid size={{ xs: 12, sm: 8 }}>
-							<AppInput
-								fullWidth
-								placeholder="Search by diagnostic center or scan name..."
-								value={inputValue}
-								onChange={(e) => handleSearchChange(e.target.value)}
-								size="small"
-								startIcon={<SearchIcon sx={{ color: 'text.secondary', fontSize: 20 }} />}
-								enableVoiceSearch
-								onVoiceResult={(text) => {
-									setInputValue(text)
-									setSearchQuery(text)
-									setPage(1)
-								}}
-								sx={{
-									bgcolor: 'background.paper',
-									borderRadius: '10px',
-									'& .MuiOutlinedInput-root': { borderRadius: '10px' },
-								}}
-							/>
-						</Grid>
-						<Grid size={{ xs: 12, sm: 4 }}>
-							<AppInput
-								fullWidth
-								placeholder="Enter city..."
-								value={cityQuery}
-								onChange={(e) => setCityQuery(e.target.value)}
-								size="small"
-								startIcon={<TuneIcon sx={{ color: 'text.secondary', fontSize: 20 }} />}
-								sx={{
-									bgcolor: 'background.paper',
-									borderRadius: '10px',
-									'& .MuiOutlinedInput-root': { borderRadius: '10px' },
-								}}
-							/>
-						</Grid>
-					</Grid>
-				</Container>
-			</Box>
 
-			<Container maxWidth="lg" sx={{ py: 4 }}>
-				<Grid container spacing={3}>
-					{/* LEFT: Filters */}
-					<Grid size={{ xs: 12, md: 3 }}>
-						<Box sx={{ position: { md: 'sticky' }, top: { md: 24 } }}>
-							<RadiologySearchFilters
-								filters={filters}
-								onChange={setFilters}
-								onClear={handleClearFilters}
-							/>
-						</Box>
-					</Grid>
-
-					{/* RIGHT: Results */}
-					<Grid size={{ xs: 12, md: 9 }}>
-						{/* Results header */}
-						<Box
-							sx={{
-								display: 'flex',
-								alignItems: 'center',
-								justifyContent: 'space-between',
-								mb: 2.5,
-								flexWrap: 'wrap',
-								gap: 2,
-							}}
-						>
-							<Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap' }}>
-								<Typography variant="h5" sx={{ fontWeight: 700 }}>
-									{total} Scan Centers Found
-								</Typography>
-								{filters.scanTypeId && activeScanTypeLabel && (
-									<Chip
-										label={activeScanTypeLabel}
-										size="small"
-										onDelete={() => setFilters((prev) => ({ ...prev, scanTypeId: '' }))}
-										sx={{
-											bgcolor: 'rgba(43,111,113,0.08)',
-											color: 'primary.main',
-											fontWeight: 600,
-										}}
-									/>
-								)}
-								{cityQuery.trim() && (
-									<Chip
-										label={`City: ${cityQuery}`}
-										size="small"
-										onDelete={() => setCityQuery('')}
-										sx={{
-											bgcolor: 'rgba(43,111,113,0.08)',
-											color: 'primary.main',
-											fontWeight: 600,
-										}}
-									/>
-								)}
-							</Box>
-
-							<Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-								<TuneIcon sx={{ fontSize: 18, color: 'text.secondary' }} />
-								<AppSelect
-									value={sortBy}
-									onChange={(e) => setSortBy(e.target.value as string)}
-									options={SORT_OPTIONS}
-									fullWidth={false}
-									sx={{ minWidth: 180 }}
+				<Container maxWidth="lg" sx={{ py: 4 }}>
+					<Grid container spacing={3}>
+						{/* LEFT: Filters */}
+						<Grid size={{ xs: 12, md: 3 }}>
+							<Box sx={{ position: { md: 'sticky' }, top: { md: 24 } }}>
+								<RadiologySearchFilters
+									filters={filters}
+									onChange={setFilters}
+									onClear={handleClearFilters}
 								/>
 							</Box>
-						</Box>
+						</Grid>
 
-						{/* Results Grid */}
-						{loading ? (
-							<Grid container spacing={3}>
-								{Array.from({ length: 6 }).map((_, i) => (
-									<Grid size={{ xs: 12, sm: 6, lg: 4 }} key={i}>
-										<Card sx={{ borderRadius: '12px', overflow: 'hidden' }}>
-											<AppSkeleton height={160} width="100%" />
-											<Box p={2}>
-												<AppSkeleton height={20} width="60%" sx={{ mb: 1 }} />
-												<AppSkeleton height={20} width="80%" sx={{ mb: 2 }} />
-												<AppSkeleton height={40} width="100%" sx={{ mb: 2 }} />
-												<AppSkeleton height={36} width="100%" />
-											</Box>
-										</Card>
-									</Grid>
-								))}
-							</Grid>
-						) : error ? (
-							<Box sx={{ py: 6, textAlign: 'center' }}>
-								<Typography sx={{ color: 'error.main' }}>{error}</Typography>
+						{/* RIGHT: Results */}
+						<Grid size={{ xs: 12, md: 9 }}>
+							{/* Results header */}
+							<Box
+								sx={{
+									display: 'flex',
+									alignItems: 'center',
+									justifyContent: 'space-between',
+									mb: 2.5,
+									flexWrap: 'wrap',
+									gap: 2,
+								}}
+							>
+								<Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap' }}>
+									<Typography variant="h5" sx={{ fontWeight: 700 }}>
+										{total} Scan Centers Found
+									</Typography>
+									{filters.scanTypeId && activeScanTypeLabel && (
+										<Chip
+											label={activeScanTypeLabel}
+											size="small"
+											onDelete={() => setFilters((prev) => ({ ...prev, scanTypeId: '' }))}
+											sx={{
+												bgcolor: 'rgba(43,111,113,0.08)',
+												color: 'primary.main',
+												fontWeight: 600,
+											}}
+										/>
+									)}
+									{cityQuery.trim() && (
+										<Chip
+											label={`City: ${cityQuery}`}
+											size="small"
+											onDelete={() => setCityQuery('')}
+											sx={{
+												bgcolor: 'rgba(43,111,113,0.08)',
+												color: 'primary.main',
+												fontWeight: 600,
+											}}
+										/>
+									)}
+								</Box>
+
+								<Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+									<TuneIcon sx={{ fontSize: 18, color: 'text.secondary' }} />
+									<AppSelect
+										value={sortBy}
+										onChange={(e) => setSortBy(e.target.value as string)}
+										options={SORT_OPTIONS}
+										fullWidth={false}
+										sx={{ minWidth: 180 }}
+									/>
+								</Box>
 							</Box>
-						) : displayedResults.length > 0 ? (
-							<>
+
+							{/* Results Grid */}
+							{loading ? (
 								<Grid container spacing={3}>
-									{displayedResults.map((item) => (
-										<Grid size={{ xs: 12, sm: 6, lg: 4 }} key={`${item.id}-${item.scan_id}`}>
-											<RadiologySearchCard item={item} onBookScan={handleOpenBooking} />
+									{Array.from({ length: 6 }).map((_, i) => (
+										<Grid size={{ xs: 12, sm: 6, lg: 4 }} key={i}>
+											<Card sx={{ borderRadius: '12px', overflow: 'hidden' }}>
+												<AppSkeleton height={160} width="100%" />
+												<Box p={2}>
+													<AppSkeleton height={20} width="60%" sx={{ mb: 1 }} />
+													<AppSkeleton height={20} width="80%" sx={{ mb: 2 }} />
+													<AppSkeleton height={40} width="100%" sx={{ mb: 2 }} />
+													<AppSkeleton height={36} width="100%" />
+												</Box>
+											</Card>
 										</Grid>
 									))}
 								</Grid>
-
-								{/* Sentinel for IntersectionObserver */}
-								{hasMore && <Box ref={sentinelRef} sx={{ height: 40, mt: 2 }} />}
-
-								{/* Loading more skeletons */}
-								{loadingMore && (
-									<Grid container spacing={3} sx={{ mt: 0 }}>
-										{Array.from({ length: 3 }).map((_, i) => (
-											<Grid size={{ xs: 12, sm: 6, lg: 4 }} key={i}>
-												<Card sx={{ borderRadius: '12px', overflow: 'hidden' }}>
-													<AppSkeleton height={160} width="100%" />
-													<Box p={2}>
-														<AppSkeleton height={20} width="60%" sx={{ mb: 1 }} />
-														<AppSkeleton height={20} width="80%" sx={{ mb: 2 }} />
-														<AppSkeleton height={36} width="100%" />
-													</Box>
-												</Card>
+							) : error ? (
+								<Box sx={{ py: 6, textAlign: 'center' }}>
+									<Typography sx={{ color: 'error.main' }}>{error}</Typography>
+								</Box>
+							) : displayedResults.length > 0 ? (
+								<>
+									<Grid container spacing={3}>
+										{displayedResults.map((item) => (
+											<Grid size={{ xs: 12, sm: 6, lg: 4 }} key={`${item.id}-${item.scan_id}`}>
+												<RadiologySearchCard item={item} onBookScan={handleOpenBooking} />
 											</Grid>
 										))}
 									</Grid>
-								)}
-							</>
-						) : (
-							<Box sx={{ textAlign: 'center', py: 10, ...customCardStyle, borderRadius: '12px' }}>
-								<Typography variant="h5" sx={{ fontWeight: 600, mb: 1 }}>
-									No scan centers found
-								</Typography>
-								<Typography variant="body2" sx={{ color: 'text.secondary' }}>
-									Try adjusting your search query, location or filter options.
-								</Typography>
-							</Box>
-						)}
+
+									{/* Sentinel for IntersectionObserver */}
+									{hasMore && <Box ref={sentinelRef} sx={{ height: 40, mt: 2 }} />}
+
+									{/* Loading more skeletons */}
+									{loadingMore && (
+										<Grid container spacing={3} sx={{ mt: 0 }}>
+											{Array.from({ length: 3 }).map((_, i) => (
+												<Grid size={{ xs: 12, sm: 6, lg: 4 }} key={i}>
+													<Card sx={{ borderRadius: '12px', overflow: 'hidden' }}>
+														<AppSkeleton height={160} width="100%" />
+														<Box p={2}>
+															<AppSkeleton height={20} width="60%" sx={{ mb: 1 }} />
+															<AppSkeleton height={20} width="80%" sx={{ mb: 2 }} />
+															<AppSkeleton height={36} width="100%" />
+														</Box>
+													</Card>
+												</Grid>
+											))}
+										</Grid>
+									)}
+								</>
+							) : (
+								<Box sx={{ textAlign: 'center', py: 10, ...customCardStyle, borderRadius: '12px' }}>
+									<Typography variant="h5" sx={{ fontWeight: 600, mb: 1 }}>
+										No scan centers found
+									</Typography>
+									<Typography variant="body2" sx={{ color: 'text.secondary' }}>
+										Try adjusting your search query, location or filter options.
+									</Typography>
+								</Box>
+							)}
+						</Grid>
 					</Grid>
-				</Grid>
-			</Container>
+				</Container>
 
-			{/* Scan type picker re-entry: allows returning to the scan picker popup */}
-			<ScanTypeSelectorModal
-				open={scanPickerOpen}
-				onClose={() => setScanPickerOpen(false)}
-			/>
-		</Box>
+				{/* Scan type picker re-entry: allows returning to the scan picker popup */}
+				<ScanTypeSelectorModal open={scanPickerOpen} onClose={() => setScanPickerOpen(false)} />
+			</Box>
 
-		{/* Book Scan drawer — single instance lifted up from RadiologySearchCard, replacing
+			{/* Book Scan drawer — single instance lifted up from RadiologySearchCard, replacing
 		    the old per-card Dialog popup. */}
-		{selectedItem && (
-			<RadiologyBookingPage
-				open={bookingOpen}
-				onClose={() => setBookingOpen(false)}
-				radiologyId={selectedItem.id}
-				centerName={selectedItem.name}
-				centerAddress={`${selectedItem.address}, ${selectedItem.city}, ${selectedItem.state}`}
-				preselectedScanId={selectedItem.scan_id}
-			/>
-		)}
+			{selectedItem && (
+				<RadiologyBookingPage
+					open={bookingOpen}
+					onClose={() => setBookingOpen(false)}
+					radiologyId={selectedItem.id}
+					centerName={selectedItem.name}
+					centerAddress={`${selectedItem.address}, ${selectedItem.city}, ${selectedItem.state}`}
+					preselectedScanId={selectedItem.scan_id}
+				/>
+			)}
 		</>
 	)
 }

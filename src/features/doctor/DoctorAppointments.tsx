@@ -83,7 +83,14 @@ const tooltipTriggerSx = {
 }
 
 // One quick action on an appointment card: an icon tile with its label under it.
-type ActionTile = { key: string; label: string; bg: string; node: ReactNode; onClick: (tile: HTMLElement) => void; disabled?: boolean }
+type ActionTile = {
+	key: string
+	label: string
+	bg: string
+	node: ReactNode
+	onClick: (tile: HTMLElement) => void
+	disabled?: boolean
+}
 
 export function DoctorAppointments({
 	selectedDate,
@@ -158,7 +165,9 @@ export function DoctorAppointments({
 	const getStatusLabel = (apt: Appointment): string => {
 		// Local status override (set after an action is taken without a full page refresh)
 		const localStatus = localStatuses[apt.id]
-		const status = (localStatus ?? (typeof apt.status === 'string' ? apt.status : (apt.status?.label ?? 'pending'))).toLowerCase()
+		const status = (
+			localStatus ?? (typeof apt.status === 'string' ? apt.status : (apt.status?.label ?? 'pending'))
+		).toLowerCase()
 		const rescheduledBy = (apt.rescheduled_by ?? '').toLowerCase()
 
 		if (rescheduledBy === 'doctor' && status === 'pending') {
@@ -313,7 +322,11 @@ export function DoctorAppointments({
 	// What a click on a card does is decided in one place (appointmentOpenAction): a finished or accepted appointment opens the
 	// consultation (starting it, which sends the patient the code, unless the code was already given), anything else says why not.
 	const openActionOf = (apt: Appointment) =>
-		appointmentOpenAction(getStatusLabel(apt), apt.access_verified === true, apt.appointment_date === clinicTodayIso())
+		appointmentOpenAction(
+			getStatusLabel(apt),
+			apt.access_verified === true,
+			apt.appointment_date === clinicTodayIso()
+		)
 	const openAppointment = (apt: Appointment) => {
 		const patientId = apt.patient?.id
 		if (!patientId || !apt.id) return
@@ -523,7 +536,10 @@ export function DoctorAppointments({
 					{appointments
 						// A cancelled appointment stays listed (muted, no actions) while it carries a reason, so the doctor sees why a slot freed up;
 						// one the doctor has just cancelled here (a local override) leaves the list at once, as before.
-						.filter((apt) => getStatusLabel(apt) !== 'cancelled' || (!!apt.status_reason && !localStatuses[apt.id]))
+						.filter(
+							(apt) =>
+								getStatusLabel(apt) !== 'cancelled' || (!!apt.status_reason && !localStatuses[apt.id])
+						)
 						.map((apt) => {
 							const statusLabel = getStatusLabel(apt)
 							const isCancelled = statusLabel === 'cancelled'
@@ -534,8 +550,7 @@ export function DoctorAppointments({
 							// because the doctor should never confirm their own reschedule.
 							const rescheduledByDoctor =
 								statusLabel.toLowerCase().includes('waiting for patient') ||
-								(statusLabel === 'rescheduled' &&
-									(apt.rescheduled_by ?? '').toLowerCase() === 'doctor')
+								(statusLabel === 'rescheduled' && (apt.rescheduled_by ?? '').toLowerCase() === 'doctor')
 							const patientName = apt.patient?.name ?? 'Unknown Patient'
 
 							const visibleActions = allActionButtons.filter(
@@ -545,7 +560,10 @@ export function DoctorAppointments({
 									// Hide Confirm when doctor rescheduled — patient must confirm, not doctor
 									!(btn.action === 'confirm' && rescheduledByDoctor) &&
 									// The server refuses to ask the patient to reschedule once the patient has already asked for a new time
-									!(btn.action === 'reschedule' && !RESCHEDULE_ASK_STATUSES.includes(statusLabel.toLowerCase()))
+									!(
+										btn.action === 'reschedule' &&
+										!RESCHEDULE_ASK_STATUSES.includes(statusLabel.toLowerCase())
+									)
 							)
 
 							const status = statusLabel.toLowerCase()
@@ -591,7 +609,10 @@ export function DoctorAppointments({
 							if (status === 'completed' || status === 'reschedule_required') tiles = []
 							else if (status === 'no_show') tiles = isToday ? [checkInTile] : []
 							else if (ACCEPTED_STATUSES.includes(status))
-								tiles = [...(status === 'checked_in' ? [undoCheckInTile] : isToday ? [checkInTile] : []), moreTile]
+								tiles = [
+									...(status === 'checked_in' ? [undoCheckInTile] : isToday ? [checkInTile] : []),
+									moreTile,
+								]
 							else tiles = requestTiles
 
 							return (
@@ -679,7 +700,11 @@ export function DoctorAppointments({
 														<Box
 															component="span"
 															onClick={(e) => e.stopPropagation()}
-															sx={{ display: 'inline-flex', alignItems: 'center', ...tooltipTriggerSx }}
+															sx={{
+																display: 'inline-flex',
+																alignItems: 'center',
+																...tooltipTriggerSx,
+															}}
 														>
 															<ReferralBadge />
 														</Box>
@@ -869,7 +894,11 @@ export function DoctorAppointments({
 											{/* Why it was cancelled / moved: on its own line UNDER the name, status chip and info icon */}
 											<Box sx={{ flexBasis: '100%' }}>
 												<StatusReasonNote
-													status={typeof apt.status === 'string' ? apt.status : (apt.status?.label ?? '')}
+													status={
+														typeof apt.status === 'string'
+															? apt.status
+															: (apt.status?.label ?? '')
+													}
 													title={localStatuses[apt.id] ? null : apt.status_reason_title} // a local override: the API's reason is for the old state
 													reason={apt.status_reason}
 													compact
@@ -922,7 +951,11 @@ export function DoctorAppointments({
 														aria-label={tile.label}
 														aria-disabled={tile.disabled || undefined}
 														aria-haspopup={tile.key === 'more' ? 'menu' : undefined}
-														aria-expanded={tile.key === 'more' ? menuAnchor !== null && actionAppt?.id === apt.id : undefined}
+														aria-expanded={
+															tile.key === 'more'
+																? menuAnchor !== null && actionAppt?.id === apt.id
+																: undefined
+														}
 														onClick={(e) => {
 															e.stopPropagation()
 															if (!tile.disabled) press(e.currentTarget)
@@ -937,7 +970,11 @@ export function DoctorAppointments({
 															opacity: tile.disabled ? 0.5 : 1,
 															cursor: tile.disabled ? 'default' : 'pointer',
 															'&:hover .tile-icon': { opacity: tile.disabled ? 1 : 0.75 },
-															'&:focus-visible': { outline: '2px solid #0c7c7c', outlineOffset: 2, borderRadius: '8px' },
+															'&:focus-visible': {
+																outline: '2px solid #0c7c7c',
+																outlineOffset: 2,
+																borderRadius: '8px',
+															},
 														}}
 													>
 														<Box
@@ -957,7 +994,16 @@ export function DoctorAppointments({
 														>
 															{tile.node}
 														</Box>
-														<Typography sx={{ mt: 0.4, fontSize: '10px', fontWeight: 400, textAlign: 'center' }}>{tile.label}</Typography>
+														<Typography
+															sx={{
+																mt: 0.4,
+																fontSize: '10px',
+																fontWeight: 400,
+																textAlign: 'center',
+															}}
+														>
+															{tile.label}
+														</Typography>
 													</Box>
 												)
 											})}
@@ -1024,7 +1070,6 @@ export function DoctorAppointments({
 				onConfirmCancel={(reason) => handleStatusFromDialog('cancelled', reason)}
 				onConfirmNoShow={() => handleStatusFromDialog('no_show')}
 			/>
-
 
 			<Dialog open={otpModalOpen} onClose={() => setOtpModalOpen(false)} maxWidth="xs" fullWidth>
 				<DialogContent sx={{ pt: 3 }}>

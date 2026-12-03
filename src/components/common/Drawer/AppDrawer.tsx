@@ -54,7 +54,7 @@ export default function AppDrawer({
 	width = 400,
 	footerContent,
 	sx,
-	transitionDuration
+	transitionDuration,
 }: AppDrawerProps) {
 	return (
 		<Drawer
@@ -77,7 +77,7 @@ export default function AppDrawer({
 						display: 'flex',
 						flexDirection: 'column',
 						boxShadow: '-4px 0 24px rgba(0,0,0,0.08)',
-						...sx
+						...sx,
 					},
 				},
 			}}
@@ -96,9 +96,7 @@ export default function AppDrawer({
 				}}
 			>
 				<Box>
-					<Typography sx={{ fontWeight: 700, fontSize: '16px', color: 'text.primary' }}>
-						{title}
-					</Typography>
+					<Typography sx={{ fontWeight: 700, fontSize: '16px', color: 'text.primary' }}>{title}</Typography>
 					{subtitle ? (
 						<Typography
 							sx={[
