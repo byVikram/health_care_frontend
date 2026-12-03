@@ -7,6 +7,7 @@ import Grid from '@mui/material/Grid'
 import { createUser } from '../authService'
 import { providerKindLabel } from '../roleDisplay'
 import axios from 'axios'
+import { EMAIL_ERROR, isValidEmail, isValidMobile, MOBILE_ERROR } from '../../../utils/regex'
 
 interface RegisterFormProps {
 	onSubmit: (mobile: string, name: string, email: string) => void
@@ -56,16 +57,16 @@ export default function RegisterForm({ onSubmit, mode = 'page', onSwitchToLogin,
 			setEmailError('Email is required')
 			return
 		}
-		if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-			setEmailError('Enter a valid email address')
+		if (!isValidEmail(email.trim())) {
+			setEmailError(EMAIL_ERROR)
 			return
 		}
 		if (!mobile.trim()) {
 			setMobileError('Mobile number is required')
 			return
 		}
-		if (!/^[6-9]\d{9}$/.test(mobile.trim())) {
-			setMobileError('Enter a valid 10-digit mobile number')
+		if (!isValidMobile(mobile.trim())) {
+			setMobileError(MOBILE_ERROR)
 			return
 		}
 

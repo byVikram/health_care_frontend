@@ -13,7 +13,7 @@ import { FormSection, FieldGrid, FieldCell, SaveFooter, IconAction, Notice } fro
 import { PROFILE_ICONS } from '../../../components/common/ProfileShell/profileIcons'
 import { DESK } from '../../../styles/deskTokens'
 import { ALLERGY_OPTIONS, CONDITION_OPTIONS } from '../familyMemberForm'
-import { medicineNameError } from '../fieldRules'
+import { medicineNameError } from '../../../utils/regex'
 import type { Medication, PatientMedical } from '../../../types/patient'
 
 interface MedicalTabProps {

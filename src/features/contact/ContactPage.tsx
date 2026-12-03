@@ -12,6 +12,7 @@ import ApiService from '../../services/apiService'
 import { API_ENDPOINTS } from '../../constants/apiUrls'
 import { ROUTES } from '../../constants/routes'
 import { DESK } from '../../styles/deskTokens'
+import { isTenDigits, isValidContactEmail } from '../../utils/regex'
 
 const ROLES = ['Patient', 'Doctor', 'Nurse or physio', 'Lab or clinic partner', 'Other']
 const MAX_MESSAGE = 1000
@@ -100,9 +101,9 @@ export default function ContactPage() {
 	const validate = (): Errors => {
 		const e: Errors = {}
 		if (!name.trim()) e.name = 'Enter your name'
-		if (!/^\S+@\S+\.\S+$/.test(email.trim())) e.email = 'Enter a valid email'
+		if (!isValidContactEmail(email.trim())) e.email = 'Enter a valid email'
 		if (!topic) e.topic = 'Choose a topic'
-		if (mobile && !/^\d{10}$/.test(mobile)) e.mobile = 'Enter a 10-digit number'
+		if (mobile && !isTenDigits(mobile)) e.mobile = 'Enter a 10-digit number'
 		if (!message.trim()) e.message = 'Tell us how we can help'
 		return e
 	}

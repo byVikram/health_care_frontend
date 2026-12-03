@@ -10,6 +10,7 @@ import ProfileCard, { ProfileGrid, FieldGrid, FieldCell, SaveBar, FormSection } 
 import { updatePersonalDetails } from '../../doctorService'
 import { toast } from 'react-toastify'
 import { DESK } from '../../../../styles/deskTokens'
+import { EMAIL_ERROR, isValidEmail } from '../../../../utils/regex'
 import dayjs from 'dayjs'
 import customParseFormat from 'dayjs/plugin/customParseFormat'
 
@@ -51,7 +52,7 @@ export default function DoctorPersonalTab({ data, onChange, onSaveSuccess }: Doc
 	if (!data.gender) problems.gender = 'Gender is required'
 	if (!data.location?.trim()) problems.location = 'City is required'
 	if (!data.email?.trim()) problems.email = 'Email is required'
-	else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email.trim())) problems.email = 'Enter a valid email address'
+	else if (!isValidEmail(data.email.trim())) problems.email = EMAIL_ERROR
 	const errors = tried ? problems : {}
 
 	const handleSave = async () => {

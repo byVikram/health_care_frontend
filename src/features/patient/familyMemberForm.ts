@@ -2,6 +2,7 @@
 // Everything here mirrors the mobile app (src/features/profile/config/profileOptions.ts and the family-member page).
 import dayjs from 'dayjs'
 import customParseFormat from 'dayjs/plugin/customParseFormat'
+import { isValidIndianMobile, isValidName, MOBILE_ERROR } from '../../utils/regex'
 
 dayjs.extend(customParseFormat)
 
@@ -52,8 +53,6 @@ export const relationLabel = (value?: string | null) => {
 	return FAMILY_RELATION_OPTIONS.find((o) => o.value === key)?.label ?? LEGACY_RELATION_LABELS[key] ?? (value || 'Family')
 }
 
-export const isValidIndianMobile = (value: string) => /^(\+?91)?[6-9]\d{9}$/.test(value.replace(/[\s-]/g, ''))
-
 export const numberOrUndefined = (value: string) => {
 	const n = Number(value)
 	return value.trim() && Number.isFinite(n) && n > 0 ? n : undefined
@@ -73,12 +72,12 @@ export type BasicErrors = Partial<Record<keyof BasicValues, string>>
 // The same checks, and messages, as the mobile app's family-member form
 export const validateBasics = (v: BasicValues): BasicErrors => {
 	const errors: BasicErrors = {}
-	if (v.name.trim().length < 2) errors.name = 'Enter their full name'
+	if (!isValidName(v.name)) errors.name = 'Enter their full name'
 	if (!v.relation) errors.relation = 'Choose how they are related to you'
 	if (!v.gender) errors.gender = 'Choose a gender'
 	if (!v.dob) errors.dob = 'Enter their date of birth'
 	else if (dayjs(v.dob, DATE_FORMAT).isAfter(dayjs())) errors.dob = 'Date of birth cannot be in the future'
-	if (v.mobile.trim() && !isValidIndianMobile(v.mobile)) errors.mobile = 'Enter a valid 10-digit mobile number'
+	if (v.mobile.trim() && !isValidIndianMobile(v.mobile)) errors.mobile = MOBILE_ERROR
 	return errors
 }
 
