@@ -49,7 +49,7 @@ export default function ChatInput({ onSend, disabled }: ChatInputProps) {
 			>
 				{/* Reusing AppInput with custom styling overrides to match Find Doctors page */}
 				<AppInput
-					placeholder="Ask CareAI anything..."
+					placeholder="Ask Care AI anything..."
 					value={text}
 					onChange={(e) => setText(e.target.value)}
 					onKeyDown={handleKeyDown}
@@ -103,7 +103,7 @@ export default function ChatInput({ onSend, disabled }: ChatInputProps) {
 					letterSpacing: '0.01em',
 				}}
 			>
-				Powered by Whisper AI
+				Care AI by Karola Health
 			</Typography>
 		</Box>
 	)

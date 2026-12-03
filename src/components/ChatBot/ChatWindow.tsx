@@ -180,7 +180,7 @@ export default function ChatWindow({
 									mb: 1.5,
 								}}
 							>
-								Hi, I'm CareAI
+								Hi, I'm Care AI
 							</Typography>
 
 							{/* Welcome Subtitle */}
@@ -196,7 +196,7 @@ export default function ChatWindow({
 									fontWeight: 500,
 								}}
 							>
-								Your virtual assistant for Whisper AI. Find doctors, book appointments, and manage your health journey in real time.
+								Your Karola Health assistant. Ask about symptoms and medicines, find the right doctor, or get help using the app.
 							</Typography>
 
 							{/* Suggested Healthcare Cards Stack */}

@@ -57,7 +57,7 @@ export default function ChatHeader({ onNewChat, onClose, onToggleHistory, showHi
 								lineHeight: 1.2,
 							}}
 						>
-							CareAI
+							Care AI
 						</Typography>
 
 						{/* Static Online Indicator */}

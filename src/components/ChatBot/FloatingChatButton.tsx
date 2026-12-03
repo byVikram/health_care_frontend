@@ -132,7 +132,7 @@ export default function FloatingChatButton({ onClick, visible }: FloatingChatBut
 			<Box
 				component="img"
 				src={chatbotIcon}
-				alt="CareAI"
+				alt="Care AI"
 				draggable={false}
 				sx={{
 					width: '100%',
