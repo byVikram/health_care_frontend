@@ -1,169 +1,180 @@
-// src/features/doctor/components/SearchFilters.tsx
-import { useState, useEffect } from 'react'
-import { formatINR } from '../../../../utils/Utils'
-import { Box, Typography, Slider, Divider } from '@mui/material'
-import { customCardStyle } from '../../../../styles/commonStyles'
-
-export interface FilterState {
-	speciality: string
-	consultationType: 'all' | 'clinic' | 'video'
-	minRating: number
-	maxPrice: number
-}
+// src/features/doctor/search/components/SearchFilters.tsx
+//
+// The filter card on the left of the doctor search: Consult type, Availability, Consultation fee, Experience and Gender. Every one of
+// them is a filter the search endpoint takes (appointment_mode, available_today, fee_range, min_experience, gender), so the list
+// the server returns is already filtered.
+import { Box } from '@mui/material'
+import { DESK } from '../../../../styles/deskTokens'
+import { BOOKING_CARD } from '../../../booking/bookingStyles'
+import type { FilterState } from '../doctorSearchFilters'
 
 interface SearchFiltersProps {
 	filters: FilterState
 	onChange: (filters: FilterState) => void
+	onClear: () => void
+	hasFilters: boolean
 }
 
-export default function SearchFilters({ filters, onChange }: SearchFiltersProps) {
-	// Local slider value — updates smoothly on every drag pixel
-	// but only propagates to parent (and triggers a fetch) on mouse-u
-	const [localMaxPrice, setLocalMaxPrice] = useState(filters.maxPrice)
+const CONSULT_TYPES: { id: FilterState['consultationType']; label: string }[] = [
+	{ id: 'all', label: 'All' },
+	{ id: 'clinic', label: 'Clinic' },
+	{ id: 'video', label: 'Video' },
+]
 
-	// Keep local value in sync if parent resets filters (e.g. on search clear)
-	useEffect(() => {
-		setLocalMaxPrice(filters.maxPrice)
-	}, [filters.maxPrice])
+const AVAILABILITY: { id: FilterState['available']; label: string }[] = [
+	{ id: 'today', label: 'Today' },
+	{ id: 'tomorrow', label: 'Tomorrow' },
+	{ id: 'week', label: 'Next 7 days' },
+]
 
-	const consultationTypes = [
-		{ id: 'clinic', label: 'Clinic Visit' },
-		{ id: 'video', label: 'Video Call' },
-		{ id: 'all', label: 'All' },
-	]
+const FEE_BANDS = [
+	{ id: '0-499', label: 'Under ₹500' },
+	{ id: '500-800', label: '₹500 – ₹800' },
+	{ id: '801-', label: 'Above ₹800' },
+]
 
-	// const ratingOptions = [4.5, 4.0, 3.5, 3.0]
+const EXPERIENCE = [
+	{ id: 5, label: '5+ years' },
+	{ id: 10, label: '10+ years' },
+	{ id: 15, label: '15+ years' },
+]
+
+const GENDERS = [
+	{ id: 'female', label: 'Female' },
+	{ id: 'male', label: 'Male' },
+] as const
+
+const legendSx = { p: 0, mb: '12px', fontSize: 14, fontWeight: 800 } as const
+const groupSx = { m: 0, p: '16px 0', border: 0, borderTop: `1px solid ${DESK.lineSoft}`, minWidth: 0 } as const
+
+function Pill({ on, label, onClick }: { on: boolean; label: string; onClick: () => void }) {
+	return (
+		<Box
+			component="button"
+			type="button"
+			aria-pressed={on}
+			onClick={onClick}
+			sx={{
+				height: 38,
+				px: '18px',
+				borderRadius: '9999px',
+				border: `1.5px solid ${on ? DESK.primary : DESK.lineStrong}`,
+				bgcolor: on ? DESK.primarySoft : DESK.raised,
+				color: on ? DESK.primary : DESK.ink,
+				fontFamily: 'inherit',
+				fontSize: 14,
+				fontWeight: 800,
+				cursor: 'pointer',
+			}}
+		>
+			{label}
+		</Box>
+	)
+}
+
+function Check({ on, label, onChange }: { on: boolean; label: string; onChange: () => void }) {
+	return (
+		<Box
+			component="label"
+			sx={{ height: 34, display: 'flex', alignItems: 'center', gap: '10px', fontSize: 14, cursor: 'pointer' }}
+		>
+			<Box component="input" type="checkbox" checked={on} onChange={onChange} sx={{ width: 18, height: 18, m: 0, accentColor: DESK.primary }} />
+			{label}
+		</Box>
+	)
+}
+
+export default function SearchFilters({ filters, onChange, onClear, hasFilters }: SearchFiltersProps) {
+	const toggleFee = (id: string) =>
+		onChange({
+			...filters,
+			feeBands: filters.feeBands.includes(id) ? filters.feeBands.filter((b) => b !== id) : [...filters.feeBands, id],
+		})
 
 	return (
 		<Box
-			sx={{
-				...customCardStyle,
-				display: 'flex',
-				flexDirection: 'column',
-				gap: 3,
-				maxHeight: 'calc(100vh - 48px)',
-				overflowY: 'auto',
-				'&::-webkit-scrollbar': {
-					width: '6px',
-				},
-				'&::-webkit-scrollbar-thumb': {
-					backgroundColor: 'rgba(0,0,0,0.1)',
-					borderRadius: '4px',
-				},
-				'&::-webkit-scrollbar-thumb:hover': {
-					backgroundColor: 'rgba(0,0,0,0.2)',
-				},
-			}}
+			component="aside"
+			aria-label="Filters"
+			sx={{ ...BOOKING_CARD, width: { xs: '100%', lg: 306 }, boxSizing: 'border-box', p: '8px 22px 12px' }}
 		>
-			<Typography variant="h5" sx={{ fontWeight: 700 }}>
-				Filters
-			</Typography>
+			<Box sx={{ display: 'flex', alignItems: 'center', py: '14px' }}>
+				<Box component="b" sx={{ flexGrow: 1, fontSize: 18 }}>
+					Filters
+				</Box>
+				{hasFilters ? (
+					<Box
+						component="button"
+						type="button"
+						onClick={onClear}
+						sx={{ border: 0, p: 0, bgcolor: 'transparent', color: DESK.primary, fontFamily: 'inherit', fontSize: 14, fontWeight: 800, cursor: 'pointer' }}
+					>
+						Clear all
+					</Box>
+				) : null}
+			</Box>
 
-			<Divider />
-
-			{/* Consultation Type */}
-			<Box>
-				<Typography variant="body2" sx={{ fontWeight: 600, mb: 1.5, color: 'text.primary' }}>
-					Consultation Type
-				</Typography>
-				<Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.8 }}>
-					{consultationTypes.map((type) => (
-						<Box
-							key={type.id}
-							onClick={() =>
-								onChange({ ...filters, consultationType: type.id as FilterState['consultationType'] })
-							}
-							sx={{
-								px: 1.5,
-								py: 0.8,
-								borderRadius: '8px',
-								cursor: 'pointer',
-								bgcolor: filters.consultationType === type.id ? 'primary.main' : 'transparent',
-								color: filters.consultationType === type.id ? '#fff' : 'text.secondary',
-								fontSize: '13px',
-								fontWeight: filters.consultationType === type.id ? 600 : 400,
-								transition: 'all 0.15s',
-								'&:hover': {
-									bgcolor:
-										filters.consultationType === type.id ? 'primary.main' : 'rgba(43,111,113,0.06)',
-								},
-							}}
-						>
-							{type.label}
-						</Box>
+			<Box component="fieldset" sx={groupSx}>
+				<Box component="legend" sx={legendSx}>
+					Consult type
+				</Box>
+				<Box role="radiogroup" aria-label="Consult type" sx={{ display: 'flex', gap: '8px', '& > button': { flex: 1, px: 0 } }}>
+					{CONSULT_TYPES.map((type) => (
+						<Pill key={type.id} on={filters.consultationType === type.id} label={type.label} onClick={() => onChange({ ...filters, consultationType: type.id })} />
 					))}
 				</Box>
 			</Box>
 
-			<Divider />
-
-			{/* Minimum Rating */}
-			{/* <Box>
-				<Typography variant="body2" sx={{ fontWeight: 600, mb: 1.5, color: 'text.primary' }}>
-					Minimum Rating
-				</Typography>
-				<Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.8 }}>
-					{ratingOptions.map((r) => (
-						<Box
-							key={r}
-							onClick={() => onChange({ ...filters, minRating: r })}
-							sx={{
-								display: 'flex',
-								alignItems: 'center',
-								gap: 1,
-								px: 1.5,
-								py: 0.8,
-								borderRadius: '8px',
-								cursor: 'pointer',
-								bgcolor: filters.minRating === r ? 'primary.main' : 'transparent',
-								color: filters.minRating === r ? '#fff' : 'text.secondary',
-								fontSize: '13px',
-								fontWeight: filters.minRating === r ? 600 : 400,
-								transition: 'all 0.15s',
-								'&:hover': {
-									bgcolor: filters.minRating === r ? 'primary.main' : 'rgba(43,111,113,0.06)',
-								},
-							}}
-						>
-							<StarIcon sx={{ fontSize: 15, color: filters.minRating === r ? '#fff' : '#f5a623' }} />
-							<Typography
-								variant="caption"
-								sx={{ fontSize: '13px', fontWeight: 'inherit', color: 'inherit' }}
-							>
-								{r}+ & above
-							</Typography>
-						</Box>
+			<Box component="fieldset" sx={groupSx}>
+				<Box component="legend" sx={legendSx}>
+					Availability
+				</Box>
+				<Box sx={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+					{AVAILABILITY.map((option) => (
+						<Pill
+							key={option.id}
+							on={filters.available === option.id}
+							label={option.label}
+							onClick={() => onChange({ ...filters, available: filters.available === option.id ? '' : option.id })}
+						/>
 					))}
 				</Box>
 			</Box>
 
-			<Divider /> */}
+			<Box component="fieldset" sx={groupSx}>
+				<Box component="legend" sx={legendSx}>
+					Consultation fee
+				</Box>
+				{FEE_BANDS.map((band) => (
+					<Check key={band.id} on={filters.feeBands.includes(band.id)} label={band.label} onChange={() => toggleFee(band.id)} />
+				))}
+			</Box>
 
-			{/* Max Price */}
-			<Box>
-				<Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
-					<Typography variant="body2" sx={{ fontWeight: 600, color: 'text.primary' }}>
-						Max Price
-					</Typography>
-					<Typography variant="body2" sx={{ color: 'primary.main', fontWeight: 700 }}>
-						{formatINR(localMaxPrice)}
-					</Typography>
+			<Box component="fieldset" sx={groupSx}>
+				<Box component="legend" sx={legendSx}>
+					Experience
 				</Box>
-				<Slider
-					value={localMaxPrice}
-					min={100}
-					max={1000}
-					step={50}
-					// Update display only — no API call while dragging
-					onChange={(_, val) => setLocalMaxPrice(val as number)}
-					// Fire the actual filter change (and fetch) only when the user releases
-					onChangeCommitted={(_, val) => onChange({ ...filters, maxPrice: val as number })}
-					sx={{ color: 'primary.main' }}
-				/>
-				<Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-					<Typography variant="caption" sx={{ color: 'text.secondary' }}>{`\u20B9100`}</Typography>
-					<Typography variant="caption" sx={{ color: 'text.secondary' }}>{`\u20B91000`}</Typography>
+				{EXPERIENCE.map((e) => (
+					<Check
+						key={e.id}
+						on={filters.minExperience === e.id}
+						label={e.label}
+						onChange={() => onChange({ ...filters, minExperience: filters.minExperience === e.id ? 0 : e.id })}
+					/>
+				))}
+			</Box>
+
+			<Box component="fieldset" sx={{ ...groupSx, pb: '8px' }}>
+				<Box component="legend" sx={legendSx}>
+					Gender
 				</Box>
+				{GENDERS.map((g) => (
+					<Check
+						key={g.id}
+						on={filters.gender === g.id}
+						label={g.label}
+						onChange={() => onChange({ ...filters, gender: filters.gender === g.id ? '' : g.id })}
+					/>
+				))}
 			</Box>
 		</Box>
 	)

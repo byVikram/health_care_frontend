@@ -1,27 +1,39 @@
 // src/features/doctor/search/DoctorSearchPage.tsx
-import { useState, useEffect, useRef, useCallback } from 'react'
-import { useSearchParams } from 'react-router-dom'
-import { Box, Container, Typography, Grid, Chip, Card } from '@mui/material'
-import SearchIcon from '@mui/icons-material/Search'
-import TuneIcon from '@mui/icons-material/Tune'
-import DoctorSearchCard from './components/DoctorSearchCard'
-import AppSelect from '../../../components/common/Select/AppSelect'
-import SearchFilters, { type FilterState } from './components/SearchFilters'
-import { customCardStyle } from '../../../styles/commonStyles'
-import type { DoctorSearchItem } from '../../../types/doctor-search'
+//
+// Find doctors: hero with the search box, the filter card and the doctor rows. Every filter is a parameter of the search endpoint (see
+// doctorSearchFilters.ts), so the server returns the filtered list; it is loaded lazily, the next batch when the end of the list scrolls
+// into view.
+import { useState, useEffect, useMemo, useRef, type ChangeEvent, type FormEvent } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
+import { Box } from '@mui/material'
+import DoctorResultCard from './components/DoctorResultCard'
+import SearchFilters from './components/SearchFilters'
+import {
+	DEFAULT_FILTERS,
+	DEFAULT_SORT,
+	filtersFromUrl,
+	filtersToParams,
+	filtersToUrl,
+	hasActiveFilters,
+	isSortKey,
+	sortDoctors,
+	SORT_OPTIONS,
+	type FilterState,
+	type SortKey,
+} from './doctorSearchFilters'
+import DeskIcon from '../../../components/common/Icon/DeskIcon'
+import DeskButton from '../../../components/common/Button/DeskButton'
+import VoiceMicButton from '../../../components/common/Voice/VoiceMicButton'
 import AppSkeleton from '../../../components/common/Skeleton/AppSkeleton'
+import AppSelect from '../../../components/common/Select/AppSelect'
+import { ROUTES } from '../../../constants/routes'
+import { DESK, DESK_ICONS } from '../../../styles/deskTokens'
+import { BOOKING_CARD } from '../../booking/bookingStyles'
+import type { DoctorSearchItem } from '../../../types/doctor-search'
 import { getDoctors } from '../doctorService'
-import AppInput from '../../../components/common/Input/AppInput'
-import AppButton from '../../../components/common/Button/AppButton'
+import { getBrowserPosition } from '../../../hooks/useCurrentLocation'
 
-const SORT_OPTIONS = [
-	{ value: 'rating',     label: 'Top Rated'          },
-	{ value: 'experience', label: 'Most Experienced'   },
-	{ value: 'price_asc',  label: 'Price: Low to High' },
-	{ value: 'price_desc', label: 'Price: High to Low' },
-]
-
-const LIMIT = 12
+const LIMIT = 10
 
 // Bangalore: used when the browser cannot, or may not, tell where the user is.
 const DEFAULT_LOCATION = { latitude: 12.9716, longitude: 77.5946 }
@@ -32,82 +44,59 @@ type Located = { coords: Coordinates; /** false: not found for now (timed out, u
 
 /**
  * The user's position, or the default one. The page asks ONCE per visit (see `locationRef`): asking again for every page would make
- * each "load more" wait for a fresh GPS fix, up to the 10 s timeout. A fix younger than 5 minutes is reused by the browser itself.
+ * each page wait for a fresh GPS fix, up to the 10 s timeout. A fix younger than 5 minutes is reused by the browser itself.
  * An answer that is only a fallback because the lookup TIMED OUT (the permission prompt still open) or was unavailable is not
  * `final`: the page asks again on the next request, so allowing location later is picked up. A refusal (or no support) is final.
  */
 function resolveLocation(): Promise<Located> {
-	if (!navigator.geolocation) {
-		console.warn('Geolocation is not supported by your browser, using default coordinates.')
-		return Promise.resolve({ coords: DEFAULT_LOCATION, final: true })
-	}
-	return new Promise<Located>((resolve) => {
-		navigator.geolocation.getCurrentPosition(
-			(position) =>
-				resolve({ coords: { latitude: position.coords.latitude, longitude: position.coords.longitude }, final: true }),
-			(err) => {
-				console.warn('Geolocation failed or denied, using default coordinates.', err)
-				resolve({ coords: DEFAULT_LOCATION, final: err.code === err.PERMISSION_DENIED })
-			},
-			{ enableHighAccuracy: true, timeout: 10000, maximumAge: 5 * 60 * 1000 },
-		)
+	return getBrowserPosition({ enableHighAccuracy: true, timeout: 10000, maximumAge: 5 * 60 * 1000 }).then((here): Located => {
+		if (here.coords) return { coords: here.coords, final: true }
+		console.warn('Geolocation is unavailable or was refused, using default coordinates.')
+		return { coords: DEFAULT_LOCATION, final: here.unsupported || here.denied }
 	})
 }
 
+const linkSx = { color: DESK.primary, fontWeight: 700, textDecoration: 'none' } as const
+
 export default function DoctorSearchPage() {
 	const [searchParams, setSearchParams] = useSearchParams()
-
 	const isNearby = searchParams.get('nearby') === 'true'
 
 	// ── URL-persisted state ────────────────────────────────────────────────
 	const [searchQuery, setSearchQuery] = useState(searchParams.get('search') || '')
-	// What is typed in the box. It becomes `searchQuery` (and so a request) 300 ms after the last keystroke.
+	// What is typed in the box. It becomes `searchQuery` (and so a request) 300 ms after the last keystroke, or at once on Search / Enter.
 	const [searchInput, setSearchInput] = useState(searchQuery)
-	const [sortBy, setSortBy]           = useState(searchParams.get('sort') || 'rating')
-	const [filters, setFilters] = useState<FilterState>(() => ({
-		speciality:       searchParams.get('speciality_id') || '',
-		consultationType: (searchParams.get('consultation_type') as FilterState['consultationType']) || 'clinic',
-		minRating:        Number(searchParams.get('min_rating')) || 0,
-		maxPrice:         Number(searchParams.get('max_price')) || 1000,
-	}))
-
-	// Label for the active-speciality chip — comes from URL, no separate API call
-	const specialityLabel = searchParams.get('speciality_label') || ''
-
-	// ── Pagination ─────────────────────────────────────────────────────────
+	const [sortBy, setSortBy] = useState<SortKey>(() => {
+		const saved = searchParams.get('sort')
+		return isSortKey(saved) ? saved : DEFAULT_SORT
+	})
+	const [filters, setFilters] = useState<FilterState>(() => filtersFromUrl(searchParams))
+	// the batch asked for: 1 first, then one more each time the end of the list comes into view
 	const [page, setPage] = useState(1)
 
+	// "Nearest first" is ordered by the server, before paging, so it holds across every page
+	const nearestFirst = sortBy === 'near'
+
+	// Label for the active-speciality chip: comes from the URL, no separate API call
+	const specialityLabel = searchParams.get('speciality_label') || ''
+
 	// ── Data state ─────────────────────────────────────────────────────────
-	const [doctors,     setDoctors]     = useState<DoctorSearchItem[]>([])
-	const [total,       setTotal]       = useState(0)
-	const [loading,     setLoading]     = useState(true)
+	const [doctors, setDoctors] = useState<DoctorSearchItem[]>([])
+	const [hasMore, setHasMore] = useState(false)
+	const [loading, setLoading] = useState(true)
 	const [loadingMore, setLoadingMore] = useState(false)
-	const [hasMore,     setHasMore]     = useState(false)
-	const [error,       setError]       = useState<string | null>(null)
-	// A page after the first failed: the doctors already shown stay, with a "Try again" under them.
+	// a batch after the first failed: the doctors already shown stay, with a "Try again" under them
 	const [loadMoreError, setLoadMoreError] = useState(false)
+	const [error, setError] = useState<string | null>(null)
 	const [retryKey, setRetryKey] = useState(0)
 	const locationRef = useRef<Promise<Located> | null>(null)
 
-	// ── Infinite scroll ────────────────────────────────────────────────────
-	// The next page is asked for when the sentinel under the cards comes within 400px of the screen. The observer is made again after
-	// every page, because an observer only reports CHANGES: on a tall screen the sentinel can still be in view once a page has been
-	// added, and one long-lived observer would never ask for the next page (a new one reports where the sentinel is at once).
-	const sentinelRef = useRef<HTMLDivElement | null>(null)
-	useEffect(() => {
-		const node = sentinelRef.current
-		if (!node || !hasMore || loading || loadingMore || loadMoreError) return
-		const observer = new IntersectionObserver(
-			(entries) => {
-				if (!entries[0].isIntersecting) return
-				observer.disconnect() // one request per observer: the page that arrives makes the next one
-				setPage((prev) => prev + 1)
-			},
-			{ rootMargin: '0px 0px 400px 0px' },
-		)
-		observer.observe(node)
-		return () => observer.disconnect()
-	}, [hasMore, loading, loadingMore, loadMoreError, doctors.length])
+	// A change of search, filter or sort starts again from the first batch.
+	const restart = (change: () => void) => {
+		change()
+		setError(null)
+		setPage(1)
+	}
 
 	// ── Search box: ask the server after the typing stops, not on every key ─
 	useEffect(() => {
@@ -123,82 +112,81 @@ export default function DoctorSearchPage() {
 	// ── Sync URL params ────────────────────────────────────────────────────
 	useEffect(() => {
 		const next = new URLSearchParams()
-		if (searchQuery.trim())                 next.set('search',            searchQuery.trim())
-		if (filters.speciality)                 next.set('speciality_id',     filters.speciality)
-		if (specialityLabel)                    next.set('speciality_label',  specialityLabel)
-		if (filters.consultationType !== 'all') next.set('consultation_type', filters.consultationType)
-		if (filters.minRating > 0)              next.set('min_rating',        String(filters.minRating))
-		if (filters.maxPrice !== 1000)          next.set('max_price',         String(filters.maxPrice))
-		if (sortBy !== 'rating')                next.set('sort',              sortBy)
-		if (isNearby)                           next.set('nearby',            'true')
+		if (searchQuery.trim()) next.set('search', searchQuery.trim())
+		filtersToUrl(filters, next)
+		if (specialityLabel) next.set('speciality_label', specialityLabel)
+		if (sortBy !== DEFAULT_SORT) next.set('sort', sortBy)
+		if (isNearby) next.set('nearby', 'true')
 		setSearchParams(next, { replace: true })
 	}, [filters, searchQuery, sortBy, specialityLabel, setSearchParams, isNearby])
 
-	// ── Fetch doctors ──────────────────────────────────────────────────────
+	// ── Fetch a batch ──────────────────────────────────────────────────────
 	useEffect(() => {
 		let active = true
 		const controller = new AbortController()
 		const fetchDoctors = async () => {
-			if (page === 1) { setLoading(true); setDoctors([]); setError(null); setLoadMoreError(false) }
-			else { setLoadingMore(true); setLoadMoreError(false) }
+			const first = page === 1
+			if (first) {
+				setLoading(true)
+				setDoctors([])
+				setError(null)
+				setLoadMoreError(false)
+			} else {
+				setLoadingMore(true)
+				setLoadMoreError(false)
+			}
 			try {
-				const queryParams = {
-					page,
-					limit:             LIMIT,
-					search:            searchQuery.trim() || undefined,
-					speciality_id:     filters.speciality || undefined,
-					consultation_type: filters.consultationType !== 'all' ? filters.consultationType : undefined,
-					min_rating:        filters.minRating > 0 ? filters.minRating : undefined,
-					max_price:         filters.maxPrice !== 1000 ? filters.maxPrice : undefined,
-					sort:              sortBy !== 'rating' ? sortBy : undefined,
-				}
-
 				if (!locationRef.current) locationRef.current = resolveLocation()
 				const located = await locationRef.current
 				if (!located.final) locationRef.current = null // a fallback for now: the next request asks again
-				const { latitude: lat, longitude: lon } = located.coords
-				sessionStorage.setItem('user_lat', lat.toString())
-				sessionStorage.setItem('user_lon', lon.toString())
-
+				const { latitude, longitude } = located.coords
+				sessionStorage.setItem('user_lat', latitude.toString())
+				sessionStorage.setItem('user_lon', longitude.toString())
 				if (!active) return
 
 				const res = await getDoctors(
 					{
-						...queryParams,
-						latitude: lat,
-						longitude: lon,
-						...(isNearby ? { nearby: true } : {})
+						...filtersToParams(filters),
+						page,
+						limit: LIMIT,
+						include_slots: true,
+						search: searchQuery.trim() || undefined,
+						// only "Nearest first" is ordered by the server, before paging; the other orders sort the page below
+						sort: nearestFirst ? 'nearest' : undefined,
+						latitude,
+						longitude,
+						...(isNearby ? { nearby: true } : {}),
 					},
 					controller.signal
 				)
-
 				if (!active) return
 				const meta = res.meta ?? {
-					total: res.total ?? 0,
-					page:  res.page  ?? page,
+					total: res.total ?? res.data.length,
+					page: res.page ?? page,
 					limit: res.limit ?? LIMIT,
-					pages: res.pages ?? Math.ceil((res.total ?? 0) / (res.limit ?? LIMIT)),
+					pages: res.pages ?? Math.max(1, Math.ceil((res.total ?? res.data.length) / (res.limit ?? LIMIT))),
 				}
-				// Paging by offset can repeat a doctor when the list changes between two requests: each one is shown once.
+				// a doctor is shown once, even when the list changed between two requests
 				setDoctors((prev) => {
-					if (page === 1) return res.data
+					if (first) return res.data
 					const seen = new Set(prev.map((d) => d.id))
 					return [...prev, ...res.data.filter((d) => !seen.has(d.id))]
 				})
-				setTotal(meta.total)
 				setHasMore(meta.page < meta.pages)
-				setError(null)
 			} catch (err) {
 				console.error(err)
 				if (!active) return
-				if (page === 1) {
-					setError('Failed to load doctors')
+				if (first) {
 					setHasMore(false)
+					setError('Failed to load doctors')
 				} else {
-					setLoadMoreError(true) // keep what is on screen: a failed next page must not wipe the list
+					setLoadMoreError(true) // keep what is on screen: a failed batch must not wipe the list
 				}
 			} finally {
-				if (active) { setLoading(false); setLoadingMore(false) }
+				if (active) {
+					setLoading(false)
+					setLoadingMore(false)
+				}
 			}
 		}
 		void fetchDoctors()
@@ -206,178 +194,287 @@ export default function DoctorSearchPage() {
 			active = false
 			controller.abort()
 		}
-	}, [filters.consultationType, filters.maxPrice, filters.minRating, filters.speciality, page, searchQuery, sortBy, isNearby, retryKey])
+	}, [filters, page, searchQuery, nearestFirst, isNearby, retryKey])
 
-	const resetAndFetch = useCallback((updater: () => void) => {
-		updater()
-		setPage(1)
-	}, [])
+	const sortedDoctors = useMemo(() => sortDoctors(doctors, sortBy, filters.consultationType), [doctors, sortBy, filters.consultationType])
 
-	const visibleCount = total || doctors.length
+	// The next batch is asked for when the marker under the list comes within 400 px of the screen. The observer is made again after
+	// every batch, because an observer only reports changes: on a tall screen the marker can still be in view once a batch was added.
+	const sentinelRef = useRef<HTMLDivElement | null>(null)
+	useEffect(() => {
+		const node = sentinelRef.current
+		if (!node || !hasMore || loading || loadingMore || loadMoreError) return
+		const observer = new IntersectionObserver(
+			(entries) => {
+				if (!entries[0].isIntersecting) return
+				observer.disconnect() // one request per observer: the batch that arrives makes the next one
+				setPage((prev) => prev + 1)
+			},
+			{ rootMargin: '0px 0px 400px 0px' }
+		)
+		observer.observe(node)
+		return () => observer.disconnect()
+	}, [hasMore, loading, loadingMore, loadMoreError, doctors.length])
+
+	const dropSpeciality = () => {
+		const next = new URLSearchParams(searchParams)
+		next.delete('speciality_id')
+		next.delete('speciality_label')
+		setSearchParams(next, { replace: true })
+	}
+
+	const hasFilters = hasActiveFilters(filters)
+	const clearFilters = () =>
+		restart(() => {
+			setFilters(DEFAULT_FILTERS)
+			if (filters.speciality) dropSpeciality()
+		})
+
+	const commitSearch = (event?: FormEvent) => {
+		event?.preventDefault()
+		restart(() => setSearchQuery(searchInput))
+	}
+
+	const title = specialityLabel ? `${specialityLabel} doctors` : isNearby ? 'Doctors near you' : 'Find doctors'
+	const subtitle = 'Clinic visits and video consults'
 
 	return (
-		<Box sx={{ bgcolor: 'background.default', minHeight: '100vh' }}>
-
-			{/* Search bar */}
-			<Box sx={{ bgcolor: 'background.paper', py: 3 }}>
-				<Container maxWidth="lg">
-					<AppInput
-						fullWidth
-						placeholder="Search by doctor name, speciality, clinic..."
-						value={searchInput}
-						onChange={(e) => setSearchInput(e.target.value)}
-						size="small"
-						startIcon={<SearchIcon sx={{ color: 'text.secondary', fontSize: 20 }} />}
-						enableVoiceSearch
-						onVoiceResult={(text) => {
-							setError(null)
-							setSearchInput(text)
-							setSearchQuery(text)
-							setPage(1)
-						}}
+		<Box sx={{ bgcolor: DESK.page, color: DESK.ink, minHeight: 'calc(100vh - 64px)' }}>
+			{/* Hero: breadcrumb, title and the search box */}
+			<Box component="section" sx={{ background: `linear-gradient(180deg, ${DESK.primarySoft} 0%, ${DESK.page} 100%)` }}>
+				<Box
+					sx={{
+						maxWidth: 1240,
+						mx: 'auto',
+						px: '24px',
+						boxSizing: 'border-box',
+						pt: '26px',
+						pb: '34px',
+						display: 'flex',
+						flexDirection: { xs: 'column', md: 'row' },
+						alignItems: { md: 'flex-end' },
+						justifyContent: 'space-between',
+						gap: '20px 40px',
+					}}
+				>
+					<Box sx={{ display: 'flex', flexDirection: 'column', gap: '10px', minWidth: 0 }}>
+						<Box component="nav" aria-label="Breadcrumb" sx={{ fontSize: 13, color: DESK.muted }}>
+							<Box component={Link} to={ROUTES.PORTAL.HOME} sx={linkSx}>
+								Home
+							</Box>{' '}
+							/{' '}
+							{specialityLabel ? (
+								<>
+									<Box component={Link} to={ROUTES.DOCTORS.SEARCH} sx={linkSx}>
+										Find doctors
+									</Box>{' '}
+									/ <span>{specialityLabel}</span>
+								</>
+							) : (
+								<span>Find doctors</span>
+							)}
+						</Box>
+						<Box component="h1" sx={{ m: 0, fontSize: 38, lineHeight: '46px', fontWeight: 800, letterSpacing: '-0.02em' }}>
+							{title}
+						</Box>
+						<Box component="span" sx={{ fontSize: 16, color: DESK.muted }}>
+							{subtitle}
+						</Box>
+					</Box>
+					<Box
+						component="form"
+						role="search"
+						onSubmit={commitSearch}
 						sx={{
-							bgcolor: 'background.paper',
-							borderRadius: '10px',
-							'& .MuiOutlinedInput-root': { borderRadius: '10px' },
+							width: { xs: '100%', md: 612 },
+							maxWidth: '100%',
+							flexShrink: 0,
+							height: 62,
+							boxSizing: 'border-box',
+							pl: '18px',
+							pr: '8px',
+							borderRadius: '16px',
+							bgcolor: DESK.raised,
+							boxShadow: '0 6px 20px #12373E1A',
+							display: 'flex',
+							alignItems: 'center',
+							gap: '10px',
 						}}
-					/>
-				</Container>
+					>
+						<Box component="span" sx={{ display: 'flex', color: DESK.muted }}>
+							<DeskIcon d={DESK_ICONS.search} size={20} />
+						</Box>
+						<Box
+							component="input"
+							type="search"
+							value={searchInput}
+							onChange={(e: ChangeEvent<HTMLInputElement>) => setSearchInput(e.target.value)}
+							placeholder="Search by doctor name, speciality, clinic..."
+							aria-label="Search doctors"
+							sx={{
+								flexGrow: 1,
+								minWidth: 0,
+								height: 48,
+								border: 0,
+								outline: 0,
+								bgcolor: 'transparent',
+								fontFamily: 'inherit',
+								fontSize: 17,
+								fontWeight: 600,
+								color: DESK.ink,
+								'&::placeholder': { color: DESK.faint, fontWeight: 400 },
+								'&::-webkit-search-cancel-button': { display: 'none' },
+							}}
+						/>
+						<VoiceMicButton
+							onResult={(text) =>
+								restart(() => {
+									setSearchInput(text)
+									setSearchQuery(text)
+								})
+							}
+						/>
+						<Box
+							component="button"
+							type="submit"
+							sx={{ height: 46, px: '24px', border: 0, borderRadius: '12px', bgcolor: DESK.primary, color: '#FFFFFF', fontFamily: 'inherit', fontSize: 16, fontWeight: 800, cursor: 'pointer' }}
+						>
+							Search
+						</Box>
+					</Box>
+				</Box>
 			</Box>
 
-			<Container maxWidth="lg" sx={{ py: 4 }}>
-				<Grid container spacing={3}>
-
+			<Box sx={{ px: '24px' }}>
+				<Box
+					sx={{
+						maxWidth: 1240,
+						mx: 'auto',
+						pt: '6px',
+						pb: '56px',
+						display: 'flex',
+						flexDirection: { xs: 'column', lg: 'row' },
+						gap: '26px',
+						alignItems: { xs: 'stretch', lg: 'flex-start' },
+					}}
+				>
 					{/* LEFT: Filters */}
-					<Grid size={{ xs: 12, md: 3 }}>
-						<Box sx={{ position: { md: 'sticky' }, top: { md: 24 } }}>
-							<SearchFilters
-								filters={filters}
-								onChange={(next) =>
-									resetAndFetch(() => {
-										setError(null)
-										setFilters(next)
-									})
-								}
-							/>
-						</Box>
-					</Grid>
+					<Box sx={{ position: { lg: 'sticky' }, top: { lg: 20 }, flexShrink: 0 }}>
+						<SearchFilters filters={filters} hasFilters={hasFilters} onClear={clearFilters} onChange={(next) => restart(() => setFilters(next))} />
+					</Box>
 
 					{/* RIGHT: Results */}
-					<Grid size={{ xs: 12, md: 9 }}>
-
-						{/* Results header */}
-						<Box
-							sx={{
-								display: 'flex',
-								alignItems: 'center',
-								justifyContent: 'space-between',
-								mb: 2.5,
-							}}
-						>
-							<Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-								<Typography variant="h5" sx={{ fontWeight: 600 }}>
-									{isNearby ? `${visibleCount} Doctors Near You` : `${visibleCount} Doctors Found`}
-								</Typography>
-								{filters.speciality && specialityLabel && (
-									<Chip
-										label={specialityLabel}
-										size="small"
-										onDelete={() =>
-											resetAndFetch(() => {
-												setFilters((prev) => ({ ...prev, speciality: '' }))
-												const next = new URLSearchParams(searchParams)
-												next.delete('speciality_id')
-												next.delete('speciality_label')
-												setSearchParams(next, { replace: true })
-											})
-										}
-										sx={{ bgcolor: '#e8f5f5', color: 'primary.main', fontWeight: 600 }}
+					<Box component="section" sx={{ flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '16px' }}>
+						<Box sx={{ display: 'flex', alignItems: 'center', gap: '12px', justifyContent: 'flex-end', flexWrap: 'wrap' }}>
+							{filters.speciality && specialityLabel ? (
+								<Box
+									component="button"
+									type="button"
+									onClick={() =>
+										restart(() => {
+											setFilters((prev) => ({ ...prev, speciality: '' }))
+											dropSpeciality()
+										})
+									}
+									sx={{
+										mr: 'auto',
+										height: 32,
+										pl: '12px',
+										pr: '10px',
+										borderRadius: '9999px',
+										border: `1.5px solid ${DESK.primary}`,
+										bgcolor: DESK.primaryTint,
+										color: DESK.primary,
+										fontFamily: 'inherit',
+										fontSize: 13,
+										fontWeight: 700,
+										display: 'flex',
+										alignItems: 'center',
+										gap: '6px',
+										cursor: 'pointer',
+									}}
+								>
+									{specialityLabel}
+									<DeskIcon d={DESK_ICONS.close} size={13} strokeWidth={2.6} />
+								</Box>
+							) : null}
+							<Box sx={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: 15, color: DESK.muted }}>
+								Sort by
+								<Box sx={{ width: 190 }}>
+									<AppSelect
+										value={sortBy}
+										onChange={(e) => restart(() => setSortBy(e.target.value as SortKey))}
+										options={SORT_OPTIONS}
 									/>
-								)}
-							</Box>
-
-							<Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-								<TuneIcon sx={{ fontSize: 18, color: 'text.secondary' }} />
-								<AppSelect
-									value={sortBy}
-									onChange={(e) => resetAndFetch(() => setSortBy(e.target.value))}
-									options={SORT_OPTIONS}
-									fullWidth={false}
-									sx={{ minWidth: 180 }}
-								/>
+								</Box>
 							</Box>
 						</Box>
 
-						{/* Doctor cards */}
 						{loading ? (
-							<Grid container spacing={3}>
-								{Array.from({ length: 6 }).map((_, i) => (
-									<Grid size={{ xs: 12, sm: 6, lg: 4 }} key={i}>
-										<Card>
-											<AppSkeleton height={140} />
-											<Box p={1} pb={4}>
-												<AppSkeleton sx={{ mt: 1 }} height={20} width={200} variant="text" />
-												<AppSkeleton sx={{ mt: 1 }} height={20} width={160} variant="text" />
-												<AppSkeleton sx={{ mt: 1 }} height={20} width={180} variant="text" />
-											</Box>
-										</Card>
-									</Grid>
+							<Box sx={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+								{[0, 1, 2, 3].map((i) => (
+									<AppSkeleton key={i} height={190} sx={{ borderRadius: '18px', transform: 'none' }} />
 								))}
-							</Grid>
+							</Box>
 						) : error ? (
-							<Box sx={{ py: 6 }}>
-								<Typography sx={{ color: 'error.main' }}>{error}</Typography>
+							<Box sx={{ ...BOOKING_CARD, p: '32px 24px', textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '10px' }}>
+								<Box component="b" sx={{ fontSize: 18 }}>
+									We could not load the doctors
+								</Box>
+								<Box component="span" sx={{ fontSize: 14, color: DESK.muted }}>
+									{error}
+								</Box>
+								<Box sx={{ width: 160 }}>
+									<DeskButton label="Try again" kind="primary" onClick={() => setRetryKey((k) => k + 1)} />
+								</Box>
 							</Box>
 						) : doctors.length > 0 ? (
 							<>
-								<Grid container spacing={3}>
-									{doctors.map((doctor, index) => (
-										<Grid size={{ xs: 12, sm: 6, lg: 4 }} key={doctor.id}>
-											<DoctorSearchCard doctor={doctor} recommended={index === 0} />
-										</Grid>
+								<Box sx={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+									{sortedDoctors.map((doctor, i) => (
+										<DoctorResultCard key={doctor.id} doctor={doctor} mode={filters.consultationType} index={i} />
 									))}
-								</Grid>
+								</Box>
 
-								<Box ref={sentinelRef} sx={{ height: 40, mt: 2 }} />
+								<Box ref={sentinelRef} sx={{ height: 24 }} />
 
-								{loadingMore && (
-									<Grid container spacing={3} sx={{ mt: 0 }}>
-										{Array.from({ length: 3 }).map((_, i) => (
-											<Grid size={{ xs: 12, sm: 6, lg: 4 }} key={i}>
-												<Card>
-													<AppSkeleton height={140} />
-													<Box p={1} pb={4}>
-														<AppSkeleton sx={{ mt: 1 }} height={20} width={200} variant="text" />
-														<AppSkeleton sx={{ mt: 1 }} height={20} width={160} variant="text" />
-													</Box>
-												</Card>
-											</Grid>
+								{loadingMore ? (
+									<Box sx={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+										{[0, 1].map((i) => (
+											<AppSkeleton key={i} height={190} sx={{ borderRadius: '18px', transform: 'none' }} />
 										))}
-									</Grid>
-								)}
-
-								{loadMoreError && (
-									<Box sx={{ textAlign: 'center', py: 3 }}>
-										<Typography variant="body2" sx={{ color: 'error.main', mb: 1 }}>
-											Couldn't load more doctors.
-										</Typography>
-										<AppButton variant="outlined" size="small" label="Try again" onClick={() => setRetryKey((k) => k + 1)} />
 									</Box>
-								)}
+								) : null}
+
+								{loadMoreError ? (
+									<Box sx={{ textAlign: 'center', py: 2, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px' }}>
+										<Box component="span" sx={{ fontSize: 14, color: DESK.danger }}>
+											Couldn't load more doctors.
+										</Box>
+										<Box sx={{ width: 160 }}>
+											<DeskButton label="Try again" kind="secondary" onClick={() => setRetryKey((k) => k + 1)} />
+										</Box>
+									</Box>
+								) : null}
 							</>
 						) : (
-							<Box sx={{ textAlign: 'center', py: 10, ...customCardStyle }}>
-								<Typography variant="h5" sx={{ fontWeight: 600, mb: 1 }}>
+							<Box sx={{ ...BOOKING_CARD, borderStyle: 'dashed', p: '48px 24px', textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px' }}>
+								<Box component="b" sx={{ fontSize: 18 }}>
 									No doctors found
-								</Typography>
-								<Typography variant="body2" sx={{ color: 'text.secondary' }}>
+								</Box>
+								<Box component="span" sx={{ fontSize: 14, color: DESK.muted }}>
 									Try adjusting your search or filters
-								</Typography>
+								</Box>
+								{hasFilters ? (
+									<Box sx={{ mt: '6px', width: 220 }}>
+										<DeskButton label="Clear filters" kind="secondary" onClick={clearFilters} />
+									</Box>
+								) : null}
 							</Box>
 						)}
-					</Grid>
-				</Grid>
-			</Container>
+					</Box>
+				</Box>
+			</Box>
 		</Box>
 	)
 }

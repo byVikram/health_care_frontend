@@ -1,5 +1,5 @@
 // src/routes/AppRoutes.tsx
-import { Routes, Route, Outlet, Navigate } from 'react-router-dom'
+import { Routes, Route, Outlet, Navigate, useLocation } from 'react-router-dom'
 import ProtectedRoute from './ProtectedRoute'
 import NotFoundPage from '../components/common/NotFoundPage'
 import MainLayout from '../components/layout/MainLayout'
@@ -14,27 +14,36 @@ import NotificationPermissionPopup from '../components/common/NotificationPermis
 // Static route components imports
 import LoginPage from '../features/auth/LoginPage'
 import RegisterPage from '../features/auth/RegisterPage'
+import WelcomePage from '../features/auth/WelcomePage'
 import DashboardPage from '../features/dashboard/DashboardPage'
 import DoctorDetailPage from '../features/doctor/detail/DoctorDetailPage'
 import DoctorSearchPage from '../features/doctor/search/DoctorSearchPage'
 import PaymentPage from '../features/appointments/PaymentPage'
-import BookRidePage from '../features/transportation/BookRidePage'
-import TransportationLandingPage from '../features/transportation/TransportationLandingPage'
-import RideTrackingPage from '../features/careTransit/pages/RideTrackingPage'
+import AppointmentConfirmedPage from '../features/appointments/AppointmentConfirmedPage'
 import ProfilePage from '../features/profile/ProfilePage'
 import ConsultationPage from '../features/consultation/ConsultationPage'
 import DoctorAccountDetailsPage from '../features/auth/DoctorAccountDetailsPage'
 import PortalPage from '../features/portal/PortalPage'
-import DoctorAppointmentList from '../features/appointments/AppointmentList'
+import MyBookingsPage from '../features/bookings/MyBookingsPage'
+import SchedulePage from '../features/schedule/SchedulePage'
+import LabBrowsePage from '../features/lab/LabBrowsePage'
+import NursingBrowsePage from '../features/nursing/NursingBrowsePage'
+import NursingSchedulePage from '../features/nursing/NursingSchedulePage'
+import NursingMatchingPage from '../features/nursing/NursingMatchingPage'
+import NursingBookedPage from '../features/nursing/NursingBookedPage'
+import NursingOrderPage from '../features/nursing/NursingOrderPage'
+import CareRoute from '../features/nursing/CareRoute'
+import LabCartPage from '../features/lab/LabCartPage'
+import LabReviewPage from '../features/lab/LabReviewPage'
+import LabBookedPage from '../features/lab/LabBookedPage'
+import LabOrderPage from '../features/lab/LabOrderPage'
+import LabReportPage from '../features/lab/LabReportPage'
 import PatientAppointmentDetailPage from '../features/patient/PatientAppointmentDetailPage'
-import WelcomePage from '../features/auth/WelcomePage'
-import OrderList from '../features/Pharmacy/orders/OrderList'
-import OrderDetailPage from '../features/Pharmacy/orders/OrderDeatailPage'
-import PharmacySearchPage from '../features/Pharmacy/components/PharmacySearchPage'
 import RadiologyProfilePage from '../features/radiology/profile/RadiologyProfilePage'
 import BookingsList from '../features/radiology/bookings/BookingsList'
 import BookingDetailPage from '../features/radiology/bookings/BookingDetailPage'
 import AllSpecialitiesPage from '../features/dashboard/AllSpecialitiesPage'
+import AllSymptomsPage from '../features/dashboard/AllSymptomsPage'
 import RadiologySearchPage from '../features/radiology/search/RadiologySearchPage'
 import FavouriteDoctorsPage from '../features/doctor/favourites/FavouriteDoctorsPage'
 
@@ -74,13 +83,19 @@ import CommunityForumPage from '../features/portal/CommunityForumPage'
 import CommunityThreadPage from '../features/portal/CommunityThreadPage'
 import EventDetailsPage from '../features/portal/EventDetailsPage'
 import EventsListPage from '../features/portal/EventsListPage'
+import ContactPage from '../features/contact/ContactPage'
+import AboutPage from '../features/about/AboutPage'
+import TermsOfUsePage from '../features/legal/TermsOfUsePage'
+import PrivacyPolicyPage from '../features/legal/PrivacyPolicyPage'
+import DataSecurityPage from '../features/legal/DataSecurityPage'
 import HealthQuestionsPage from '../features/portal/HealthQuestionsPage'
+import QuestionDetailPage from '../features/portal/QuestionDetailPage'
 
 // Doctor Events
 import DoctorEventListPage from '../features/doctor/events/DoctorEventListPage'
 import DoctorEventFormPage from '../features/doctor/events/DoctorEventFormPage'
 
-// '/' is the public / patient landing page. A signed-in doctor (or pharmacy / radiology user) has their own
+// '/' is the public / patient landing page. A signed-in doctor (or radiology user) has their own
 // dashboard in the portal, so reaching '/' (a stale history entry, a typed address) sends them there instead.
 function HomeRoute() {
 	const { accessToken, role } = useAuth()
@@ -94,10 +109,11 @@ function HomeRoute() {
 
 function PublicOrAuthenticatedLayout() {
 	const { accessToken } = useAuth()
+	const { pathname } = useLocation()
 
 	if (accessToken) {
 		return (
-			<NavbarLayout>
+			<NavbarLayout showFooter={pathname !== ROUTES.DOCTORS.SEARCH}>
 				<Outlet />
 			</NavbarLayout>
 		)
@@ -108,6 +124,13 @@ function PublicOrAuthenticatedLayout() {
 			<Outlet />
 		</MainLayout>
 	)
+}
+
+/** The old appointments address (bookmarks, old emails and notifications): on to the page that replaced it, keeping the query (?appointment_id=). */
+function AppointmentsRedirect() {
+	const { role } = useAuth()
+	const { search } = useLocation()
+	return <Navigate to={`${role === USER_ROLES.DOCTOR ? ROUTES.SCHEDULE : ROUTES.BOOKINGS}${search}`} replace />
 }
 
 function AuthenticatedNavbarLayout() {
@@ -147,15 +170,27 @@ export default function AppRoutes() {
 
 				<Route path={ROUTES.AUTH.REGISTER} element={<RegisterPage />} />
 				<Route path={ROUTES.DOCTOR_ACCOUNT_DETAILS} element={<DoctorAccountDetailsPage />} />
-
-
 				<Route path={ROUTES.PUBLIC.WELCOME} element={<WelcomePage />} />
-
-
 				<Route path={ROUTES.PUBLIC.WELCOME_DOCTOR} element={<WelcomePage role="doctor" />} />
+
+
 				<Route element={<PublicOrAuthenticatedLayout />}>
 					<Route path={ROUTES.ROOT} element={<HomeRoute />} />
 					<Route path={ROUTES.PUBLIC.HEALTH_QUESTIONS} element={<HealthQuestionsPage />} />
+					<Route path={ROUTES.PUBLIC.HEALTH_QUESTION_DETAIL} element={<QuestionDetailPage />} />
+					<Route path={ROUTES.PUBLIC.ABOUT} element={<AboutPage />} />
+					<Route path={ROUTES.PUBLIC.CONTACT} element={<ContactPage />} />
+					<Route path={ROUTES.PUBLIC.TERMS} element={<TermsOfUsePage />} />
+					<Route path={ROUTES.PUBLIC.PRIVACY} element={<PrivacyPolicyPage />} />
+					<Route path={ROUTES.PUBLIC.DATA_SECURITY} element={<DataSecurityPage />} />
+					<Route path={ROUTES.BLOGS.LIST} element={<BlogListPage />} />
+					<Route path={ROUTES.BLOGS.DETAIL} element={<BlogArticlePage />} />
+					<Route path={ROUTES.COMMUNITIES.LIST} element={<CommunityForumPage />} />
+					<Route path={ROUTES.COMMUNITIES.DETAIL} element={<CommunityThreadPage />} />
+					<Route path={ROUTES.COMMUNITIES.THREAD} element={<CommunityThreadPage />} />
+					{/* Doctors can be browsed without logging in; booking asks for login (DoctorDetailPage) */}
+					<Route path={ROUTES.DOCTORS.SEARCH} element={<DoctorSearchPage />} />
+					<Route path={ROUTES.DOCTORS.DETAIL} element={<DoctorDetailPage />} />
 				</Route>
 
 				{/* Admin Login Route */}
@@ -194,12 +229,11 @@ export default function AppRoutes() {
 				{/* Protected routes */}
 				<Route element={<ProtectedRoute isAuthenticated={isAuthenticated} />}>
 					<Route element={<AuthenticatedNavbarLayout />}>
-						
-						<Route path={ROUTES.DOCTORS.DETAIL} element={<DoctorDetailPage />} />
-						<Route path={ROUTES.DOCTORS.SEARCH} element={<DoctorSearchPage />} />
+
 						<Route path={ROUTES.PAYMENT} element={<PaymentPage />} />
-						<Route path={ROUTES.PHARMACY.SEARCH} element={<PharmacySearchPage />} />
+						<Route path={ROUTES.APPOINTMENT_CONFIRMED} element={<AppointmentConfirmedPage />} />
 						<Route path={ROUTES.SPECIALITIES} element={<AllSpecialitiesPage />} />
+						<Route path={ROUTES.SYMPTOMS} element={<AllSymptomsPage />} />
 						<Route path={ROUTES.RADIOLOGY.SEARCH} element={<RadiologySearchPage />} />
 						
 					</Route>
@@ -208,22 +242,32 @@ export default function AppRoutes() {
 
 					<Route element={<LoggedInNavbarLayout />}>
 						<Route path={ROUTES.PORTAL.HOME} element={<PortalPage />} />
-						<Route path={ROUTES.APPOINTMENTS} element={<DoctorAppointmentList />} />
+						<Route path={ROUTES.APPOINTMENTS} element={<AppointmentsRedirect />} />
+						<Route path={ROUTES.BOOKINGS} element={<MyBookingsPage />} />
+						<Route path={ROUTES.LAB.HOME} element={<LabBrowsePage />} />
+						<Route path={ROUTES.LAB.CART} element={<LabCartPage />} />
+						<Route path={ROUTES.LAB.REVIEW} element={<LabReviewPage />} />
+						<Route path={ROUTES.LAB.BOOKED} element={<LabBookedPage />} />
+						<Route path={ROUTES.LAB.ORDER} element={<LabOrderPage />} />
+						<Route path={ROUTES.LAB.REPORT} element={<LabReportPage />} />
+						<Route path={ROUTES.NURSING.HOME} element={<NursingBrowsePage />} />
+						<Route path={ROUTES.NURSING.SCHEDULE} element={<NursingSchedulePage />} />
+						<Route path={ROUTES.NURSING.MATCHING} element={<NursingMatchingPage />} />
+						<Route path={ROUTES.NURSING.BOOKED} element={<NursingBookedPage />} />
+						<Route path={ROUTES.NURSING.ORDER} element={<NursingOrderPage />} />
+						<Route path={ROUTES.CARE.HOME} element={<CareRoute><NursingBrowsePage /></CareRoute>} />
+						<Route path={ROUTES.CARE.SCHEDULE} element={<CareRoute><NursingSchedulePage /></CareRoute>} />
+						<Route path={ROUTES.CARE.MATCHING} element={<CareRoute><NursingMatchingPage /></CareRoute>} />
+						<Route path={ROUTES.CARE.BOOKED} element={<CareRoute><NursingBookedPage /></CareRoute>} />
+						<Route path={ROUTES.CARE.ORDER} element={<CareRoute><NursingOrderPage /></CareRoute>} />
+						<Route path={ROUTES.SCHEDULE} element={<SchedulePage />} />
 						<Route path={ROUTES.PORTAL.APPOINTMENT_DETAIL} element={<PatientAppointmentDetailPage />} />
-						<Route path={ROUTES.PORTAL.BOOK_RIDE} element={<BookRidePage />} />
-						<Route path={ROUTES.PORTAL.TRANSPORTATION} element={<TransportationLandingPage />} />
-						<Route path={ROUTES.PORTAL.TRACK_RIDE} element={<RideTrackingPage />} />
 						<Route path={ROUTES.PORTAL.PROFILE} element={<ProfilePage />} />
 						<Route path={ROUTES.PORTAL.CONSULTATION} element={<ConsultationPage />} />
-						<Route path={ROUTES.PHARMACY.ORDER_DETAIL} element={<OrderDetailPage />} />
-						<Route path={ROUTES.PHARMACY.ORDERS} element={<OrderList />} />
-						{/* <Route path={ROUTES.PHARMACY.PROFILE} element={<PharmacyProfilePage />} /> */}
-						<Route path={ROUTES.PHARMACY.SEARCH} element={<PharmacySearchPage />} />
 
 						<Route path={ROUTES.RADIOLOGY.PROFILE} element={<RadiologyProfilePage />} />
 						<Route path={ROUTES.RADIOLOGY.BOOKINGS} element={<BookingsList />} />
 						<Route path={ROUTES.RADIOLOGY.BOOKING_DETAIL} element={<BookingDetailPage />} />
-						<Route path={ROUTES.RADIOLOGY.BOOK_RIDE} element={<BookRidePage />} />
 						<Route path={ROUTES.PORTAL.FAVOURITES} element={<FavouriteDoctorsPage />} />
 						
 						{/* Doctor Events */}
@@ -231,11 +275,6 @@ export default function AppRoutes() {
 						<Route path={ROUTES.DOCTOR.EVENT_CREATE} element={<DoctorEventFormPage />} />
 						<Route path={ROUTES.DOCTOR.EVENT_EDIT} element={<DoctorEventFormPage />} />
 						
-						<Route path={ROUTES.BLOGS.LIST} element={<BlogListPage />} />
-						<Route path={ROUTES.BLOGS.DETAIL} element={<BlogArticlePage />} />
-						<Route path={ROUTES.COMMUNITIES.LIST} element={<CommunityForumPage />} />
-						<Route path={ROUTES.COMMUNITIES.DETAIL} element={<CommunityThreadPage />} />
-						<Route path={ROUTES.COMMUNITIES.THREAD} element={<CommunityThreadPage />} />
 						
 						<Route path={ROUTES.EVENTS.LIST} element={<EventsListPage />} />
 						<Route path={ROUTES.EVENTS.DETAIL} element={<EventDetailsPage />} />

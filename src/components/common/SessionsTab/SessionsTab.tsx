@@ -1,14 +1,21 @@
+// src/components/common/SessionsTab/SessionsTab.tsx
+//
+// "Login & security": the devices the account is logged in on, the same as the app's screen. A login from another device in the last
+// 24 hours is flagged with a "Was this you?" alert ("No, log it out" / "Yes, it was me"); each other device can be logged out (after
+// a confirmation), or all of them at once. Logging out a device never cancels bookings.
 import { useState, useEffect } from 'react'
-import { Box, Typography, CircularProgress, Divider, Chip } from '@mui/material'
-import DesktopWindowsOutlinedIcon from '@mui/icons-material/DesktopWindowsOutlined'
-import PhoneIphoneOutlinedIcon from '@mui/icons-material/PhoneIphoneOutlined'
-import AppButton from '../Button/AppButton'
+import { Box } from '@mui/material'
+import DeskButton from '../Button/DeskButton'
+import DeskDialog from '../Modal/DeskDialog'
+import DeskIcon from '../Icon/DeskIcon'
+import { ProfileRowsSkeleton } from '../ProfileShell/ProfileSkeleton'
+import ProfileCard, { ProfileGrid, Notice } from '../ProfileShell/ProfileCard'
+import StatusPill from '../StatusPill/StatusPill'
+import { PROFILE_ICONS } from '../ProfileShell/profileIcons'
+import { DESK } from '../../../styles/deskTokens'
 import ApiService from '../../../services/apiService'
 import { API_ENDPOINTS } from '../../../constants/apiUrls'
-import { customCardStyle } from '../../../styles/commonStyles'
 import { toast } from 'react-toastify'
-import { clearAuth } from '../../../hooks/useAuth'
-import { useNavigate } from 'react-router-dom'
 
 interface Session {
 	id: string
@@ -19,6 +26,8 @@ interface Session {
 	last_active_at: string
 	is_active: boolean
 	is_current: boolean
+	/** Logged in within the last 24 hours from another device and not confirmed yet. */
+	is_new?: boolean
 }
 
 // Simplistic UA parser – kept identical for consistency
@@ -41,11 +50,35 @@ function parseDeviceName(ua: string) {
 	return { isMobile, label: `${os} · ${browser}` }
 }
 
+/** "2 hours ago", "Just now", "3 days ago". */
+const relativeTime = (iso: string) => {
+	const minutes = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000))
+	if (minutes < 1) return 'Just now'
+	if (minutes < 60) return `${minutes} minute${minutes === 1 ? '' : 's'} ago`
+	const hours = Math.round(minutes / 60)
+	if (hours < 24) return `${hours} hour${hours === 1 ? '' : 's'} ago`
+	const days = Math.round(hours / 24)
+	return `${days} day${days === 1 ? '' : 's'} ago`
+}
+
+function SectionCaption({ children }: { children: string }) {
+	return (
+		<Box sx={{ fontSize: 11, fontWeight: 800, letterSpacing: '0.06em', color: DESK.muted, textTransform: 'uppercase' }}>
+			{children}
+		</Box>
+	)
+}
+
+type Ask = { kind: 'one'; session: Session } | { kind: 'all' } | null
+
 export default function SessionsTab() {
 	const [sessions, setSessions] = useState<Session[]>([])
 	const [loading, setLoading] = useState(true)
-	const [loggingOutId, setLoggingOutId] = useState<string | null>(null)
-	const navigate = useNavigate()
+	const [busyId, setBusyId] = useState<string | null>(null)
+	const [ask, setAsk] = useState<Ask>(null)
+	const [asking, setAsking] = useState(false)
+	// after "No, log it out" the alert is replaced by a short status
+	const [secured, setSecured] = useState(false)
 
 	const fetchSessions = async () => {
 		try {
@@ -66,151 +99,223 @@ export default function SessionsTab() {
 		fetchSessions()
 	}, [])
 
-	const handleLogout = async (session: Session) => {
-		try {
-			setLoggingOutId(session.id)
-			await ApiService.delete(API_ENDPOINTS.AUTH.SESSION_LOGOUT(session.id))
-			toast.success('Session logged out successfully')
+	const logOutOne = async (session: Session) => {
+		await ApiService.delete(API_ENDPOINTS.AUTH.SESSION_LOGOUT(session.id))
+		await fetchSessions()
+	}
 
-			if (session.is_current) {
-				clearAuth()
-				navigate('/login', { replace: true })
+	const confirmAsk = async () => {
+		if (!ask) return
+		setAsking(true)
+		try {
+			if (ask.kind === 'one') {
+				await logOutOne(ask.session)
+				toast.success(`${parseDeviceName(ask.session.device_name).label} logged out`)
 			} else {
-				fetchSessions()
+				const res = await ApiService.delete<{ data: { revoked: number } }>(API_ENDPOINTS.AUTH.SESSIONS_OTHERS)
+				const n = res.data?.data?.revoked ?? 0
+				toast.success(n ? `Logged out of ${n} other device${n > 1 ? 's' : ''}` : 'No other devices')
+				await fetchSessions()
 			}
 		} catch (err) {
-			console.error('Logout failed', err)
-			toast.error('Failed to logout session')
+			console.error('Failed to log out', err)
+			toast.error("Couldn't update your sessions. Please try again.")
 		} finally {
-			setLoggingOutId(null)
+			setAsking(false)
+			setAsk(null)
 		}
 	}
 
+	const notMe = async (session: Session) => {
+		setBusyId(session.id)
+		try {
+			await logOutOne(session)
+			setSecured(true)
+		} catch (err) {
+			console.error('Failed to log out the device', err)
+			toast.error("Couldn't update your sessions. Please try again.")
+		} finally {
+			setBusyId(null)
+		}
+	}
+
+	const wasMe = async (session: Session) => {
+		setBusyId(session.id)
+		try {
+			await ApiService.post(API_ENDPOINTS.AUTH.SESSION_ACKNOWLEDGE(session.id), {})
+			toast.success('Thanks for confirming')
+			await fetchSessions()
+		} catch (err) {
+			console.error('Failed to confirm the login', err)
+			toast.error("Couldn't update your sessions. Please try again.")
+		} finally {
+			setBusyId(null)
+		}
+	}
+
+	const renderRow = (session: Session) => {
+		const { isMobile, label } = parseDeviceName(session.device_name)
+		const flagged = Boolean(session.is_new)
+		return (
+			<Box
+				key={session.id}
+				sx={{
+					display: 'flex',
+					alignItems: 'center',
+					gap: '14px',
+					py: '12px',
+					borderTop: `1px solid ${DESK.lineSoft}`,
+					flexWrap: { xs: 'wrap', sm: 'nowrap' },
+				}}
+			>
+				<Box
+					sx={{
+						width: 40,
+						height: 40,
+						borderRadius: '10px',
+						bgcolor: flagged ? DESK.warningSoft : DESK.primaryTint,
+						color: flagged ? DESK.warning : DESK.primary,
+						display: 'flex',
+						alignItems: 'center',
+						justifyContent: 'center',
+						flexShrink: 0,
+					}}
+				>
+					<DeskIcon d={session.device_type === 'mobile' || isMobile ? PROFILE_ICONS.mobile : PROFILE_ICONS.device} size={20} />
+				</Box>
+				<Box sx={{ flexGrow: 1, minWidth: 0 }}>
+					<Box sx={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+						<Box component="b" sx={{ fontSize: 14, overflowWrap: 'anywhere' }}>
+							{label}
+						</Box>
+						{flagged ? <StatusPill tone="wait" label="New login" /> : null}
+					</Box>
+					<Box sx={{ fontSize: 12.5, color: DESK.muted }}>
+						<Box component="span" sx={{ fontFamily: 'monospace' }}>
+							{session.ip_address}
+						</Box>
+						{' · Last active: '}
+						{new Date(session.last_active_at).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}
+					</Box>
+				</Box>
+				{session.is_current ? (
+					<StatusPill tone="ok" label="Active now" />
+				) : (
+					<DeskButton label="Log out" kind="danger" size="sm" onClick={() => setAsk({ kind: 'one', session })} />
+				)}
+			</Box>
+		)
+	}
+
+	const current = sessions.filter((s) => s.is_current)
+	const others = sessions.filter((s) => !s.is_current)
+	const flaggedSession = others.find((s) => s.is_new)
+
 	return (
-		<Box sx={{ ...customCardStyle, p: 2.5 }}>
-			<Typography variant="h6" fontWeight={600} sx={{ mb: 0.5, color: 'text.primary' }}>
-				Active Sessions
-			</Typography>
-			<Typography variant="body2" sx={{ color: 'text.secondary', mb: 2.5 }}>
-				Review and manage your active login sessions across all devices.
-			</Typography>
-
-			{loading ? (
-				<Box sx={{ display: 'flex', justifyContent: 'center', p: 3 }}>
-					<CircularProgress size={28} sx={{ color: 'primary.main' }} />
-				</Box>
-			) : (
-				<Box sx={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
-					{sessions.length === 0 ? (
-						<Typography variant="body2" sx={{ color: 'text.secondary', py: 2 }}>
-							No active sessions found.
-						</Typography>
-					) : (
-						sessions.map((session, index) => {
-							const { isMobile, label } = parseDeviceName(session.device_name)
-							return (
-								<Box key={session.id}>
-									<Box
-										sx={{
-											display: 'flex',
-											alignItems: 'center',
-											justifyContent: 'space-between',
-											py: 1.5,
-											px: 1,
-											gap: 2,
-											flexWrap: { xs: 'wrap', sm: 'nowrap' },
-											borderRadius: 2,
-											transition: 'background-color 0.2s',
-											'&:hover': {
-												bgcolor: 'action.hover',
-											},
-										}}
-									>
-										{/* Device icon + info */}
-										<Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flex: 1, minWidth: 0 }}>
-											<Box
-												sx={{
-													p: 1,
-													borderRadius: 1.5,
-													bgcolor: 'rgba(43,111,113,0.08)',
-													color: 'primary.main',
-													display: 'flex',
-													flexShrink: 0,
-												}}
-											>
-												{session.device_type === 'mobile' || isMobile ? (
-													<PhoneIphoneOutlinedIcon fontSize="small" />
-												) : (
-													<DesktopWindowsOutlinedIcon fontSize="small" />
-												)}
-											</Box>
-
-											<Box sx={{ flex: 1, minWidth: 0 }}>
-												<Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
-													<Typography
-														variant="subtitle2"
-														fontWeight={600}
-														noWrap
-														sx={{ maxWidth: { xs: '100%', sm: 280 } }}
-													>
-														{label}
-													</Typography>
-													{session.is_current && (
-														<Chip
-															label="Current"
-															size="small"
-															sx={{
-																bgcolor: 'rgba(43,111,113,0.1)',
-																color: 'primary.main',
-																fontWeight: 600,
-																fontSize: '0.65rem',
-																height: 20,
-																'& .MuiChip-label': { px: 0.8 },
-															}}
-														/>
-													)}
-												</Box>
-												<Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mt: 0.25, flexWrap: 'wrap' }}>
-													<Typography variant="caption" sx={{ color: 'text.disabled', fontFamily: 'monospace' }}>
-														{session.ip_address}
-													</Typography>
-													<Typography variant="caption" sx={{ color: 'text.disabled' }}>
-														· Last active:{' '}
-														{new Date(session.last_active_at).toLocaleString([], {
-															dateStyle: 'medium',
-															timeStyle: 'short',
-														})}
-													</Typography>
-												</Box>
-											</Box>
-										</Box>
-
-										{/* Logout button */}
-										<Box sx={{ flexShrink: 0 }}>
-											<AppButton
-												variant="outlined"
-												color="error"
-												size="small"
-												disabled={loggingOutId === session.id}
-												onClick={() => handleLogout(session)}
-												label={loggingOutId === session.id ? 'Logging out...' : 'Log out'}
-												sx={{
-													borderRadius: 1.5,
-													borderWidth: 1,
-													px: 2,
-													fontWeight: 500,
-													fontSize: '0.75rem',
-												}}
-											/>
-										</Box>
-									</Box>
-									{index < sessions.length - 1 && <Divider />}
+		<>
+			<ProfileGrid>
+				{flaggedSession && !secured ? (
+					<Box sx={{ gridColumn: 'span 2' }}>
+						<Box
+							role="alert"
+							sx={{ display: 'flex', flexDirection: 'column', gap: '10px', p: '16px 18px', borderRadius: '12px', bgcolor: DESK.warningSoft, border: '1px solid #F3DDB4' }}
+						>
+							<Box>
+								<Box component="b" sx={{ display: 'block', fontSize: 15, color: DESK.warning }}>
+									New login on your account
 								</Box>
-							)
-						})
+								<Box sx={{ fontSize: 13 }}>
+									{[parseDeviceName(flaggedSession.device_name).label, flaggedSession.ip_address].filter(Boolean).join(' · ')}
+								</Box>
+								<Box sx={{ fontSize: 13, color: DESK.muted }}>{relativeTime(flaggedSession.login_at)}</Box>
+							</Box>
+							<Box component="b" sx={{ fontSize: 13 }}>
+								Was this you?
+							</Box>
+							<Box sx={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+								<DeskButton label="No, log it out" kind="secondary" disabled={busyId === flaggedSession.id} onClick={() => void notMe(flaggedSession)} />
+								<DeskButton label="Yes, it was me" kind="primary" loading={busyId === flaggedSession.id} onClick={() => void wasMe(flaggedSession)} />
+							</Box>
+						</Box>
+					</Box>
+				) : null}
+				{secured ? (
+					<Box sx={{ gridColumn: 'span 2' }}>
+						<Notice>
+							<Box component="b" sx={{ display: 'block', fontSize: 14 }}>
+								That device is logged out
+							</Box>
+							If someone else knows your OTP, contact support.
+						</Notice>
+					</Box>
+				) : null}
+
+				<ProfileCard
+					title="Logged-in devices"
+					sub="Review and manage your active login sessions across all devices."
+					action={
+						loading ? null : (
+							<Box component="span" sx={{ fontSize: 13, fontWeight: 700, color: DESK.muted }}>
+								{sessions.length} {sessions.length === 1 ? 'device' : 'devices'}
+							</Box>
+						)
+					}
+				>
+					{loading ? (
+						<ProfileRowsSkeleton rows={3} />
+					) : sessions.length === 0 ? (
+						<Box sx={{ fontSize: 13, color: DESK.muted }}>No active sessions found.</Box>
+					) : (
+						<>
+							{current.length > 0 ? (
+								<Box>
+									<SectionCaption>This device</SectionCaption>
+									{current.map(renderRow)}
+								</Box>
+							) : null}
+							<Box>
+								<SectionCaption>Other devices</SectionCaption>
+								{others.length > 0 ? (
+									others.map(renderRow)
+								) : (
+									<Box sx={{ fontSize: 13, color: DESK.muted, py: '12px' }}>You’re only logged in on this device</Box>
+								)}
+							</Box>
+							{others.length > 0 ? (
+								<Box>
+									<DeskButton label="Log out of all other devices" kind="danger" onClick={() => setAsk({ kind: 'all' })} />
+								</Box>
+							) : null}
+						</>
 					)}
+				</ProfileCard>
+
+				<Box sx={{ gridColumn: 'span 2' }}>
+					<Notice>
+						<Box component="b" sx={{ display: 'block', fontSize: 14 }}>
+							Don’t recognise a device?
+						</Box>
+						Log it out now. If someone else knows your OTP, contact support. Logging out never cancels bookings.
+					</Notice>
 				</Box>
-			)}
-		</Box>
+			</ProfileGrid>
+
+			<DeskDialog
+				open={ask !== null}
+				title={ask?.kind === 'one' ? `Log out ${parseDeviceName(ask.session.device_name).label}?` : 'Log out of all other devices?'}
+				body={
+					ask?.kind === 'all'
+						? 'Every device except this one will need an OTP to log in again. Bookings are not affected.'
+						: 'That device will need an OTP to log in again. Bookings are not affected.'
+				}
+				okLabel="Log out"
+				cancelLabel="Cancel"
+				danger
+				busy={asking}
+				width={420}
+				onClose={() => !asking && setAsk(null)}
+				onOk={() => void confirmAsk()}
+			/>
+		</>
 	)
 }

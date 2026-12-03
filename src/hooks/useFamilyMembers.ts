@@ -22,6 +22,8 @@ export interface FamilyMemberOption {
 	bloodGroup?: string
 	avatar?: string
 	isSelf: boolean
+	/** Date of birth and gender are filled in, so an age and gender can be shown with a question. */
+	isComplete: boolean
 }
 
 const capitalise = (value: string) => value.charAt(0).toUpperCase() + value.slice(1).toLowerCase()
@@ -30,11 +32,13 @@ const toOption = (m: FamilyMemberApi): FamilyMemberOption => ({
 	id: m.id,
 	name: m.name,
 	relationship: m.is_self ? 'Self' : capitalise(m.relationship || m.relation || 'Family member'),
-	age: m.age || '',
+	// age 0 is a real age (a baby under one), so test for null/undefined rather than truthiness
+	age: m.age ?? '',
 	gender: m.gender || '',
 	bloodGroup: m.blood_group || undefined,
 	avatar: buildS3Url(m.avatar_s3_key) || undefined,
 	isSelf: !!m.is_self,
+	isComplete: !!m.is_complete && m.age != null && !!m.gender,
 })
 
 export function useFamilyMembers() {

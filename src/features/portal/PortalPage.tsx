@@ -33,8 +33,6 @@ import CommunityBlogsSection from '../dashboard/sections/CommunityBlogsSection'
 import { useDebouncedValue } from '../../utils/debounce'
 import { ROUTES } from '../../constants/routes'
 
-import OrderDetails from '../Pharmacy/orders/OrderDeatailPage'
-import { customCardStyle } from '../../styles/commonStyles'
 
 // ----------------------------- Video Slide Component -----------------------------
 interface VideoSlideProps {
@@ -256,11 +254,9 @@ export default function PortalPage() {
 
 	const handleServiceIconClick = (title: string) => {
 		if (title === 'Appointment') {
-			navigate(ROUTES.APPOINTMENTS)
+			navigate(role === 'doctor' ? ROUTES.SCHEDULE : ROUTES.BOOKINGS)
 		} else if (title === 'Bookings') {
 			navigate(ROUTES.RADIOLOGY.BOOKINGS)
-		} else if (title === 'Orders') {
-			navigate(ROUTES.PHARMACY.ORDERS)
 		}
 	}
 
@@ -271,15 +267,6 @@ export default function PortalPage() {
 			{ title: 'Radiology', image: RadiologyIcon },
 			{ title: 'Paramedicals', image: null },
 		]
-
-		if (role === USER_ROLES.PHARMACY) {
-			return [
-				{ title: 'Orders', image: AppointmentsIcon },
-				{ title: 'Pharmacy', image: PharmacyIcon },
-				{ title: 'Radiology', image: RadiologyIcon },
-				{ title: 'Paramedicals', image: null },
-			]
-		}
 
 		if (role === USER_ROLES.RADIOLOGY) {
 			return [
@@ -941,20 +928,15 @@ export default function PortalPage() {
 								<PatientAppointments />
 							</Box>
 						)}
-						{role === USER_ROLES.PHARMACY && (
-							<Box sx={customCardStyle}>
-								<OrderDetails />
-							</Box>
-						)}
 					</Grid>
 				</Grid>
 
 				{/* BOTTOM sections */}
 				<Grid container spacing={3} alignItems="stretch" sx={{ mt: 3 }}>
-					<Grid size={{ xs: 12, md: 6 }}>
-						<CommunityBlogsSection variant={'column'} />
+					<Grid size={{ xs: 12 }}>
+						<CommunityBlogsSection />
 					</Grid>
-					<Grid size={{ xs: 12, md: 6 }}>
+					<Grid size={{ xs: 12 }}>
 						<UpcomingEventsSection variant={'column'} />
 					</Grid>
 				</Grid>

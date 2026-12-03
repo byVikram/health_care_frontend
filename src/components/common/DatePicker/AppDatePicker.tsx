@@ -21,7 +21,10 @@ interface AppDatePickerProps {
 	maxDate?: string
 	disablePast?: boolean
 	disableFuture?: boolean
+	/** How the date is shown: day, month, year (DD/MM/YYYY) by default. */
 	format?: string
+	/** How the date is stored in `value` / given to `onChange` when that differs from what is shown (e.g. 'YYYY-MM-DD' for the API). */
+	valueFormat?: string
 	size?: 'small' | 'medium'
 	fullWidth?: boolean
 	sx?: SxProps<Theme>
@@ -41,15 +44,17 @@ export default function AppDatePicker({
 	disablePast = false,
 	disableFuture = false,
 	format = 'DD/MM/YYYY',
+	valueFormat,
 	size = 'small',
 	fullWidth = true,
 	sx,
 	clearable = false,
 }: AppDatePickerProps) {
-	const dayjsValue = value ? dayjs(value, format) : null
+	const stored = valueFormat ?? format
+	const dayjsValue = value ? dayjs(value, stored) : null
 
 	const handleChange = (newValue: Dayjs | null) => {
-		onChange?.(newValue ? newValue.format(format) : null)
+		onChange?.(newValue ? newValue.format(stored) : null)
 	}
 
 	const showTopLabel = labelPosition === 'top' && Boolean(label)
@@ -64,8 +69,8 @@ export default function AppDatePicker({
 				readOnly={readOnly}
 				disablePast={disablePast}
 				disableFuture={disableFuture}
-				minDate={minDate ? dayjs(minDate, format) : undefined}
-				maxDate={maxDate ? dayjs(maxDate, format) : undefined}
+				minDate={minDate ? dayjs(minDate, stored) : undefined}
+				maxDate={maxDate ? dayjs(maxDate, stored) : undefined}
 				format={format}
 				slotProps={{
 					field: clearable ? { clearable: true, onClear: () => onChange?.(null) } : undefined,
@@ -100,7 +105,7 @@ export default function AppDatePicker({
 							// Match AppSelect's input padding/height exactly so the Date
 							// box lines up pixel-for-pixel with Hospital / Mode / Status.
 							'& .MuiOutlinedInput-input, & .MuiPickersOutlinedInput-input, & .MuiPickersSectionList-root': {
-								padding: '8.5px 14px',
+								padding: '8.5px 0',
 								fontSize: 'inherit',
 							},
 							...sx,

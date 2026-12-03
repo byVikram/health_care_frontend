@@ -1,96 +1,69 @@
 // src/features/patient/components/MedicalTab.tsx
+//
+// The health cards of the patient's screen (the same as the app's): the notice, then (from the page) Body & blood, then Allergies &
+// conditions (pick from the list or type your own), Current medicines (name, dosage and when) and, for the account holder, Family
+// history (the conditions picked in the list and a note), then (from the page) the emergency contacts.
 import { useState } from 'react'
-import {
-	Box,
-	Typography,
-	IconButton,
-	Collapse,
-	Chip,
-	Card,
-} from '@mui/material'
-import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
-import ExpandLessIcon from '@mui/icons-material/ExpandLess'
+import type { ReactNode } from 'react'
+import { Autocomplete, Box, TextField } from '@mui/material'
 import AppInput from '../../../components/common/Input/AppInput'
-import { PatientMedical } from '../../../types/patient'
-import { customCardStyle } from '../../../styles/commonStyles'
-import AppButton from '../../../components/common/Button/AppButton'
+import DeskButton from '../../../components/common/Button/DeskButton'
+import DeskIcon from '../../../components/common/Icon/DeskIcon'
+import { FormSection, FieldGrid, FieldCell, SaveFooter, IconAction, Notice } from '../../../components/common/ProfileShell/ProfileCard'
+import { PROFILE_ICONS } from '../../../components/common/ProfileShell/profileIcons'
+import { DESK } from '../../../styles/deskTokens'
+import { ALLERGY_OPTIONS, CONDITION_OPTIONS } from '../familyMemberForm'
+import { medicineNameError } from '../fieldRules'
+import type { Medication, PatientMedical } from '../../../types/patient'
 
 interface MedicalTabProps {
 	data: PatientMedical
 	onChange: (updated: Partial<PatientMedical>) => void
 	handleSave: () => void | Promise<void>
+	/** The screen draws one save for the whole page (Health also holds the personal record's cards). */
+	hideSaveBar?: boolean
+	/** Cards drawn before the allergies card / after the family history card (the body and emergency cards of Health). */
+	before?: ReactNode
+	after?: ReactNode
+	/** A family member: no family history (the app shows it for the account holder only). */
+	member?: boolean
 }
 
-type SectionKey = keyof PatientMedical
+/** The conditions of the app's family history list. */
+const FAMILY_HISTORY_OPTIONS = ['Diabetes', 'High BP', 'Heart disease', 'Cancer', 'Stroke', 'Asthma', 'Thyroid']
 
-interface Section {
-	key: SectionKey
-	label: string
-	dialogLabel: string
+/** Splits the saved text into the picked conditions and the free note (the app stores them joined with ", "). */
+const splitFamilyHistory = (value: string) => {
+	const parts = (value || '').split(', ').filter((p) => p.trim())
+	return {
+		chips: parts.filter((p) => FAMILY_HISTORY_OPTIONS.includes(p)),
+		note: parts.filter((p) => !FAMILY_HISTORY_OPTIONS.includes(p)).join(', '),
+	}
+}
+const joinFamilyHistory = (chips: string[], note: string) => [...chips, note].filter((p) => p.trim()).join(', ')
+
+const ALLERGY_LIST = ALLERGY_OPTIONS.map((o) => o.value)
+const CONDITION_LIST = CONDITION_OPTIONS.map((o) => o.value)
+
+/** The picked chips of a list (the same look as the other pick-lists of the profile). */
+const chipSlot = {
+	chip: { size: 'small' as const, sx: { bgcolor: DESK.primarySoft, color: DESK.primary, fontWeight: 700, borderRadius: '8px' } },
 }
 
-const SECTIONS: Section[] = [
-	{ key: 'allergies', label: 'Allergies', dialogLabel: 'Allergy' },
-	{ key: 'chronic_conditions', label: 'Chronic diseases', dialogLabel: 'Chronic disease' },
-	{ key: 'current_medications', label: 'Current medications', dialogLabel: 'Medication' },
-	{ key: 'past_surgeries', label: 'Past surgeries', dialogLabel: 'Surgery' },
-	{ key: 'family_history', label: 'Family medical history', dialogLabel: 'Family history entry' },
-]
+interface MedicineForm {
+	/** The medicine being edited; null = a new one. */
+	index: number | null
+	draft: Medication
+	tried: boolean
+}
 
-export default function MedicalTab({ data, onChange, handleSave }: MedicalTabProps) {
-	const [expanded, setExpanded] = useState<Record<SectionKey, boolean>>({
-		allergies: true,
-		chronic_conditions: true,
-		current_medications: true,
-		past_surgeries: false,
-		family_history: false,
-	})
+export default function MedicalTab({ data, onChange, handleSave, hideSaveBar = false, before, after, member = false }: MedicalTabProps) {
 	const [isDirty, setIsDirty] = useState(false)
 	const [saving, setSaving] = useState(false)
+	const [medicine, setMedicine] = useState<MedicineForm | null>(null)
 
-	// Inline adding state
-	const [activeInputSection, setActiveInputSection] = useState<SectionKey | null>(null)
-	const [inputValue, setInputValue] = useState('')
-
-	const getItems = (key: SectionKey): string[] => {
-		const val = data[key]
-		return Array.isArray(val) ? val : []
-	}
-
-	const toggleExpand = (key: SectionKey) => {
-		setExpanded((prev) => ({ ...prev, [key]: !prev[key] }))
-	}
-
-	const startAdding = (section: Section) => {
-		setActiveInputSection(section.key)
-		setInputValue('')
-		// auto-expand if collapsed
-		if (!expanded[section.key]) {
-			setExpanded((prev) => ({ ...prev, [section.key]: true }))
-		}
-	}
-
-	const cancelAdding = () => {
-		setActiveInputSection(null)
-		setInputValue('')
-	}
-
-	const handleInlineAdd = () => {
-		if (!activeInputSection || !inputValue.trim()) return
-		const current = getItems(activeInputSection)
-		const patch: Partial<PatientMedical> = {}
-		patch[activeInputSection] = [...current, inputValue.trim()]
-		onChange(patch)
-		setInputValue('')
-		setActiveInputSection(null)
-		setIsDirty(true)
-	}
-
-	const handleDelete = (key: SectionKey, index: number) => {
-		const current = getItems(key)
-		const patch: Partial<PatientMedical> = {}
-		patch[key] = current.filter((_, i) => i !== index)
-		onChange(patch)
+	const change = (updated: Partial<PatientMedical>) => {
+		onChange(updated)
 		setIsDirty(true)
 	}
 
@@ -104,145 +77,181 @@ export default function MedicalTab({ data, onChange, handleSave }: MedicalTabPro
 		}
 	}
 
+	const medications = data.medications ?? []
+	const family = splitFamilyHistory(data.family_history)
+
+	const startMedicine = (index: number | null) =>
+		setMedicine({ index, draft: index === null ? { name: '', dose: '', frequency: '' } : medications[index], tried: false })
+
+	const submitMedicine = () => {
+		if (!medicine) return
+		if (medicineNameError(medicine.draft.name)) {
+			setMedicine({ ...medicine, tried: true })
+			return
+		}
+		const item = { name: medicine.draft.name.trim(), dose: medicine.draft.dose.trim(), frequency: medicine.draft.frequency.trim() }
+		const list = [...medications]
+		if (medicine.index === null) list.push(item)
+		else list[medicine.index] = item
+		change({ medications: list })
+		setMedicine(null)
+	}
+
+	const removeMedicine = (index: number) => {
+		change({ medications: medications.filter((_, i) => i !== index) })
+		if (medicine?.index === index) setMedicine(null)
+	}
+
+	/** A pick-list that also takes what you type (Enter). */
+	const pickList = (label: string, options: string[], value: string[], set: (next: string[]) => void, placeholder: string) => (
+		<Box sx={{ display: 'flex', flexDirection: 'column', gap: '6px', minWidth: 0 }}>
+			<Box component="span" sx={{ fontSize: 13, fontWeight: 700, color: DESK.ink }}>
+				{label}
+			</Box>
+			<Autocomplete
+				multiple
+				freeSolo
+				options={options}
+				value={value}
+				onChange={(_, next) => set(next.map((v) => String(v).trim()).filter(Boolean))}
+				renderInput={(params) => <TextField {...params} placeholder={value.length ? '' : placeholder} />}
+				slotProps={chipSlot}
+			/>
+		</Box>
+	)
+
+	const saveBar = hideSaveBar ? null : <SaveFooter dirty={isDirty} saving={saving} onSave={onSave} />
+
 	return (
-		<Box sx={{ ...customCardStyle, p: 2.5 }}>
-			{/* Header */}
-			<Typography variant="h6" fontWeight={600} sx={{ mb: 2.5, color: 'text.primary' }}>
-				Medical Details
-			</Typography>
+		<>
+			<Box>
+				<Notice>
+					<Box component="b" sx={{ display: 'block', fontSize: 14 }}>
+						Doctors and nurses see this only for your bookings
+					</Box>
+					You can change it any time.
+				</Notice>
+			</Box>
 
-			<Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
-				{SECTIONS.map((section) => {
-					const items = getItems(section.key)
-					const isExpanded = expanded[section.key]
-					const isAdding = activeInputSection === section.key
+			{before}
 
-					return (
-						<Card
-							key={section.key}
+			<FormSection title="Allergies & conditions">
+				{pickList('Allergies', ALLERGY_LIST, data.allergies ?? [], (next) => change({ allergies: next }), 'Select or type an allergy')}
+				{pickList(
+					'Long-term conditions',
+					CONDITION_LIST,
+					data.chronic_conditions ?? [],
+					(next) => change({ chronic_conditions: next }),
+					'Select or type a condition'
+				)}
+			</FormSection>
+
+			<FormSection
+				title="Current medicines"
+				action={<DeskButton label="Add" kind="secondary" size="md" icon={PROFILE_ICONS.plus} fullWidth={false} onClick={() => startMedicine(null)} />}
+			>
+				{medications.length === 0 && !medicine ? <Box sx={{ fontSize: 13, color: DESK.muted }}>No medicines added.</Box> : null}
+
+				{medications.map((m, idx) => (
+					<Box
+						key={`${m.name}-${idx}`}
+						sx={{ display: 'flex', alignItems: 'center', gap: '12px', p: '12px 14px', border: `1px solid ${DESK.line}`, borderRadius: '12px' }}
+					>
+						<Box
 							sx={{
-								border: '1px solid',
-								borderColor: 'divider',
-								borderRadius: 1,
-								overflow: 'hidden',
+								width: 36,
+								height: 36,
+								borderRadius: '10px',
+								bgcolor: DESK.primaryTint,
+								color: DESK.primary,
+								display: 'inline-flex',
+								alignItems: 'center',
+								justifyContent: 'center',
+								flexShrink: 0,
 							}}
 						>
-							{/* Section header */}
-							<Box
-								sx={{
-									display: 'flex',
-									alignItems: 'center',
-									px: 2,
-									py: 1,
-									cursor: 'pointer',
-									'&:hover': { bgcolor: 'action.hover' },
-								}}
-								onClick={() => toggleExpand(section.key)}
-							>
-								<Typography
-									variant="subtitle2"
-									fontWeight={600}
-									sx={{ flexGrow: 1, color: 'text.primary', fontSize: '0.9rem' }}
-								>
-									{section.label}
-								</Typography>
-								<Typography
-									onClick={(e) => {
-										e.stopPropagation() // don't toggle expand on "+ add"
-										startAdding(section)
-									}}
-									sx={{
-										fontSize: '0.75rem',
-										fontWeight: 600,
-										color: 'primary.main',
-										cursor: 'pointer',
-										mr: 1,
-										'&:hover': { textDecoration: 'underline' },
-										userSelect: 'none',
-									}}
-								>
-									+ add
-								</Typography>
-								<IconButton size="small" sx={{ p: 0.3 }}>
-									{isExpanded ? <ExpandLessIcon fontSize="small" /> : <ExpandMoreIcon fontSize="small" />}
-								</IconButton>
+							<DeskIcon d={PROFILE_ICONS.pill} size={18} />
+						</Box>
+						<Box sx={{ flexGrow: 1, minWidth: 0 }}>
+							<Box component="b" sx={{ display: 'block', fontSize: 14, overflowWrap: 'anywhere' }}>
+								{m.name}
 							</Box>
+							<Box component="span" sx={{ fontSize: 13, color: DESK.muted }}>
+								{[m.dose, m.frequency].filter(Boolean).join(' · ')}
+							</Box>
+						</Box>
+						<IconAction icon={PROFILE_ICONS.edit} label={`Edit ${m.name}`} onClick={() => startMedicine(idx)} />
+						<IconAction icon={PROFILE_ICONS.trash} label={`Remove ${m.name}`} danger onClick={() => removeMedicine(idx)} />
+					</Box>
+				))}
 
-							<Collapse in={isExpanded}>
-								{/* Inline add input */}
-								{isAdding && (
-									<Box sx={{ px: 2, pb: 1, display: 'flex', alignItems: 'center', gap: 1 }}>
-										<AppInput
-											size="small"
-											value={inputValue}
-											onChange={(e) => setInputValue(e.target.value)}
-											onKeyDown={(e) => {
-												if (e.key === 'Enter') handleInlineAdd()
-												if (e.key === 'Escape') cancelAdding()
-											}}
-											placeholder={`Add ${section.dialogLabel}`}
-											autoFocus
-											fullWidth={false}
-											sx={{ minWidth: 280 }}
-											inputProps={{ style: { fontSize: '0.82rem' } }}
-										/>
-										<AppButton
-											variant="contained"
-											size="small"
-											label="Add"
-											onClick={handleInlineAdd}
-											disabled={!inputValue.trim()}
-											sx={{ whiteSpace: 'nowrap', px: 2 }}
-										/>
-									</Box>
-								)}
+				{medicine ? (
+					<Box sx={{ display: 'flex', flexDirection: 'column', gap: '14px', p: '14px', border: `1px dashed ${DESK.line}`, borderRadius: '12px' }}>
+						<FieldGrid>
+							<FieldCell full>
+								<AppInput
+									label="Medicine name *"
+									value={medicine.draft.name}
+									placeholder="e.g. Metformin 500 mg"
+									error={medicine.tried && Boolean(medicineNameError(medicine.draft.name))}
+									helperText={medicine.tried ? (medicineNameError(medicine.draft.name) ?? undefined) : undefined}
+									slotProps={{ htmlInput: { maxLength: 200 } }}
+									onChange={(e) => setMedicine({ ...medicine, draft: { ...medicine.draft, name: e.target.value } })}
+								/>
+							</FieldCell>
+							<FieldCell>
+								<AppInput
+									label="Dosage"
+									value={medicine.draft.dose}
+									placeholder="e.g. 1 tablet"
+									slotProps={{ htmlInput: { maxLength: 100 } }}
+									onChange={(e) => setMedicine({ ...medicine, draft: { ...medicine.draft, dose: e.target.value } })}
+								/>
+							</FieldCell>
+							<FieldCell>
+								<AppInput
+									label="When"
+									value={medicine.draft.frequency}
+									placeholder="e.g. Morning, after food"
+									slotProps={{ htmlInput: { maxLength: 100 } }}
+									onChange={(e) => setMedicine({ ...medicine, draft: { ...medicine.draft, frequency: e.target.value } })}
+								/>
+							</FieldCell>
+						</FieldGrid>
+						<Box sx={{ display: 'flex', gap: '8px' }}>
+							<DeskButton label={medicine.index === null ? 'Add' : 'Save'} kind="primary" size="md" fullWidth={false} onClick={submitMedicine} />
+							<DeskButton label="Cancel" kind="secondary" size="md" fullWidth={false} onClick={() => setMedicine(null)} />
+						</Box>
+					</Box>
+				) : null}
+			</FormSection>
 
-								{/* Items as chips */}
-								{items.length > 0 && (
-									<Box sx={{ px: 1.5, pb: 1.5, pt: 0.5, display: 'flex', flexWrap: 'wrap', gap: 0.75 }}>
-										{items.map((item, idx) => (
-											<Chip
-												key={idx}
-												label={item}
-												size="small"
-												onDelete={() => handleDelete(section.key, idx)}
-												sx={{
-													fontSize: '0.78rem',
-													height: 28,
-													bgcolor: 'action.hover',
-													'& .MuiChip-deleteIcon': {
-														fontSize: '1rem',
-														color: 'text.secondary',
-													},
-												}}
-											/>
-										))}
-									</Box>
-								)}
-
-								{!isAdding && items.length === 0 && (
-									<Box sx={{ px: 2, pb: 1.5 }}>
-										<Typography variant="caption" sx={{ color: 'text.disabled' }}>
-											No items added yet.
-										</Typography>
-									</Box>
-								)}
-							</Collapse>
-						</Card>
-					)
-				})}
-			</Box>
-
-			{/* Save button */}
-			<Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 2.5 }}>
-				<AppButton
-					variant="contained"
-					label="Save Changes"
-					disabled={!isDirty}
-					loading={saving}
-					onClick={onSave}
-				/>
-			</Box>
-		</Box>
+			{!member && (
+				<FormSection title="Family history" sub="Conditions that run in your family help doctors assess your risk.">
+					<Box sx={{ display: 'flex', flexDirection: 'column', gap: '6px', minWidth: 0 }}>
+						<Box component="span" sx={{ fontSize: 13, fontWeight: 700, color: DESK.ink }}>
+							Conditions in your family
+						</Box>
+						<Autocomplete
+							multiple
+							options={FAMILY_HISTORY_OPTIONS}
+							value={family.chips}
+							onChange={(_, next) => change({ family_history: joinFamilyHistory(next, family.note) })}
+							renderInput={(params) => <TextField {...params} placeholder={family.chips.length ? '' : 'Select conditions'} />}
+							slotProps={chipSlot}
+						/>
+					</Box>
+					<AppInput
+						label="Anything else (optional)"
+						value={family.note}
+						placeholder="e.g. Father had a heart attack at 55"
+						slotProps={{ htmlInput: { maxLength: 300 } }}
+						onChange={(e) => change({ family_history: joinFamilyHistory(family.chips, e.target.value) })}
+					/>
+				</FormSection>
+			)}
+			{after}
+			{saveBar}
+		</>
 	)
 }

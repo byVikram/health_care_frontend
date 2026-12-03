@@ -14,14 +14,12 @@ import { ROUTES } from '../../constants/routes'
 // import LocalHospitalOutlinedIcon from '@mui/icons-material/LocalHospitalOutlined'
 // import EventAvailableOutlinedIcon from '@mui/icons-material/EventAvailableOutlined'
 // MUI Icons - Patient
-// import LocalPharmacyOutlinedIcon from '@mui/icons-material/LocalPharmacyOutlined'
 // import BiotechOutlinedIcon from '@mui/icons-material/BiotechOutlined'
 
 // MUI Icons - Common
 // import EmojiEventsOutlinedIcon from '@mui/icons-material/EmojiEventsOutlined'
 
 import AppointmentIcon from '../../assets/icons/appointments.svg'
-import PharmacyIcon from '../../assets/icons/pharmacy.svg'
 import RadiologyIcon from '../../assets/icons/radiology.svg'
 import AncillaryIcon from '../../assets/icons/ancillary.svg'
 import TreatmentIcon from '../../assets/icons/treatment.svg'
@@ -34,7 +32,6 @@ import BlogsIcon from '../../assets/icons/blogs.svg'
 import HelpCenterIcon from '../../assets/icons/help-center.svg'
 import SettingsIcon from '../../assets/icons/settings.svg'
 import CarePlanIcon from '../../assets/icons/care-plan.svg'
-import CabIcon from '../../assets/icons/cab.svg'
 
 const SIDEBAR_WIDTH = 280
 const NAVBAR_HEIGHT = 64
@@ -43,11 +40,10 @@ const NAVBAR_HEIGHT = 64
 const DOCTOR_MENU_ITEMS = [
 	{
 		id: 'appointments',
-		label: 'My Appointments',
+		label: 'Schedule',
 		icon: AppointmentIcon,
-		path: `${ROUTES.APPOINTMENTS}?view=doctor`,
+		path: ROUTES.SCHEDULE,
 	},
-	{ id: 'pharmacy', label: 'Pharmacy', icon: PharmacyIcon },
 	{ id: 'radiology', label: 'Radiology', icon: RadiologyIcon },
 	{ id: 'reminders', label: 'Reminders', icon: RemindersIcon },
 	{ id: 'events', label: 'Events & Seminars', icon: AppointmentIcon, path: ROUTES.DOCTOR.EVENTS },
@@ -63,11 +59,10 @@ const DOCTOR_MENU_ITEMS = [
 const PATIENT_MENU_ITEMS = [
 	{
 		id: 'appointments',
-		label: 'My Appointments',
+		label: 'My Bookings',
 		icon: AppointmentIcon,
-		path: `${ROUTES.APPOINTMENTS}?view=patient`,
+		path: ROUTES.BOOKINGS,
 	},
-	{ id: 'pharmacy', label: 'Pharmacy', icon: PharmacyIcon },
 	{ id: 'radiology', label: 'Radiology', icon: RadiologyIcon },
 	{ id: 'ancillary', label: 'Ancillary', icon: AncillaryIcon },
 	{ id: 'history', label: 'Treatment History', icon: TreatmentIcon },
@@ -76,7 +71,6 @@ const PATIENT_MENU_ITEMS = [
 	{ id: 'insurance', label: 'My Insurance Policy', icon: InsuranceIcon },
 	{ id: 'reminders', label: 'Reminders', icon: RemindersIcon },
 	{ id: 'payments', label: 'Payments', icon: PaymentsIcon },
-	{ id: 'cabs', label: 'Book a Cab', icon: CabIcon, path: '/portal/transportation' },
 	{ id: 'blogs', label: 'Blogs', icon: BlogsIcon },
 	{ id: 'help', label: 'Help Center', icon: HelpCenterIcon },
 	{ id: 'settings', label: 'Settings', icon: SettingsIcon, path: '/profile' },

@@ -1,44 +1,325 @@
 import { useState, useEffect } from 'react'
-import {
-	Box,
-	Typography,
-	CircularProgress,
-	Divider,
-	Chip,
-	Dialog,
-	DialogTitle,
-	DialogContent,
-	DialogActions,
-	FormControlLabel,
-	Checkbox,
-	Grid,
-	IconButton,
-} from '@mui/material'
-import LocationOnOutlinedIcon from '@mui/icons-material/LocationOnOutlined'
-import HomeOutlinedIcon from '@mui/icons-material/HomeOutlined'
-import BusinessOutlinedIcon from '@mui/icons-material/BusinessOutlined'
-import EditOutlinedIcon from '@mui/icons-material/EditOutlined'
-import AppButton from '../../../components/common/Button/AppButton'
+import { Box } from '@mui/material'
 import AppInput from '../../../components/common/Input/AppInput'
-import { customCardStyle } from '../../../styles/commonStyles'
+import DeskButton from '../../../components/common/Button/DeskButton'
+import ConfirmModal from '../../../components/common/Modal/ConfirmModal'
+import AppSegmentedToggle from '../../../components/common/Switch/AppSegmentedToggle'
+import AppSwitch from '../../../components/common/Switch/AppSwitch'
+import DeskIcon from '../../../components/common/Icon/DeskIcon'
+import StatusPill from '../../../components/common/StatusPill/StatusPill'
+import { ProfileCardsSkeleton } from '../../../components/common/ProfileShell/ProfileSkeleton'
+import ProfileCard, {
+	ProfileGrid,
+	AddTile,
+	Notice,
+	InfoLine,
+	IconAction,
+	FormSection,
+	FieldGrid,
+	FieldCell,
+	SaveBar,
+} from '../../../components/common/ProfileShell/ProfileCard'
+import { PROFILE_ICONS } from '../../../components/common/ProfileShell/profileIcons'
+import { DESK } from '../../../styles/deskTokens'
 import { toast } from 'react-toastify'
-import { getPatientAddresses, addPatientAddress, updatePatientAddress, PatientAddressOut } from '../patientService'
+import { locate } from '../../../hooks/useCurrentLocation'
+import { getPatientAddresses, addPatientAddress, updatePatientAddress, deletePatientAddress, PatientAddressOut } from '../patientService'
+import { hasLetter } from '../fieldRules'
+import { isValidIndianMobile } from '../familyMemberForm'
 
+/** Which address screen is open: null = the list, `{}` = a new address, `{ id }` = editing that one. */
+export type AddressScreen = { id?: string } | null
 
-export default function PatientAddressesTab() {
+interface PatientAddressesTabProps {
+	/** The open address screen (the page shows its title and back link). */
+	screen: AddressScreen
+	onScreenChange: (screen: AddressScreen) => void
+}
+
+const PINCODE_REGEX = /^\d{6}$/
+const TAGS = ['Home', 'Work', 'Other']
+const TAG_OPTIONS = TAGS.map((t) => ({ value: t, label: t }))
+
+interface AddressFormProps {
+	initial?: PatientAddressOut
+	/** The first address is the default one. */
+	isFirst: boolean
+	onSaved: () => void
+}
+
+/**
+ * The add / edit screen of one address (a page of its own, like the family member screen). The same fields as the app:
+ * flat and building, street and area, landmark, city, PIN code, who to ask for and their phone, "Save as" Home / Work / Other
+ * and the default switch; editing adds "Delete this address".
+ */
+function AddressForm({ initial, isFirst, onSaved }: AddressFormProps) {
+	const preset = initial ? TAGS.slice(0, 2).find((t) => t.toLowerCase() === initial.label.toLowerCase()) : 'Home'
+	const [flat, setFlat] = useState(initial ? initial.flat || (initial.area || initial.landmark ? '' : initial.address_line) : '')
+	const [area, setArea] = useState(initial?.area ?? '')
+	const [landmark, setLandmark] = useState(initial?.landmark ?? '')
+	const [city, setCity] = useState(initial?.city ?? '')
+	const [pincode, setPincode] = useState(initial?.pincode ?? '')
+	const [contactName, setContactName] = useState(initial?.contact_name ?? '')
+	const [contactPhone, setContactPhone] = useState(initial?.contact_phone ?? '')
+	const [tag, setTag] = useState(preset ?? 'Other')
+	const [customLabel, setCustomLabel] = useState(initial && !preset ? initial.label : '')
+	const [isDefault, setIsDefault] = useState(initial ? initial.is_default : isFirst)
+	const [coords, setCoords] = useState<{ latitude: number; longitude: number } | null>(
+		initial?.latitude != null && initial?.longitude != null ? { latitude: initial.latitude, longitude: initial.longitude } : null
+	)
+	const [locating, setLocating] = useState(false)
+	const [submitting, setSubmitting] = useState(false)
+	const [confirmDelete, setConfirmDelete] = useState(false)
+	const [deleting, setDeleting] = useState(false)
+	// the errors show once Save was pressed and go as the fields are fixed
+	const [tried, setTried] = useState(false)
+	// the default one cannot be switched off here: make another address the default instead
+	const wasDefault = !!initial?.is_default
+
+	const problems: Partial<Record<'flat' | 'area' | 'city' | 'pincode' | 'contactName' | 'contactPhone' | 'customLabel', string>> = {}
+	if (!flat.trim()) problems.flat = 'Enter the flat / house number and building'
+	if (area.trim().length < 2) problems.area = 'Enter the street and area'
+	else if (!hasLetter(area)) problems.area = 'Enter a valid street and area'
+	if (city.trim().length < 2) problems.city = 'Enter the city'
+	else if (!hasLetter(city)) problems.city = 'Enter a valid city name'
+	if (!PINCODE_REGEX.test(pincode.trim())) problems.pincode = 'Enter a 6-digit PIN code'
+	if (contactName.trim().length < 2) problems.contactName = 'Who should the nurse ask for?'
+	else if (!hasLetter(contactName)) problems.contactName = 'Enter a valid contact name'
+	if (!isValidIndianMobile(contactPhone)) problems.contactPhone = 'Enter a valid 10-digit mobile number'
+	if (tag === 'Other' && !customLabel.trim()) problems.customLabel = 'Name this address, e.g. Parents’ home'
+	const errors = tried ? problems : {}
+
+	const findLocation = async () => {
+		if (locating) return
+		setLocating(true)
+		try {
+			const found = await locate()
+			if (found) {
+				setCoords(found)
+				toast.success('Location added. Check the address and add your flat number.')
+			} else {
+				toast.error('Allow location access, or type the address instead.')
+			}
+		} finally {
+			setLocating(false)
+		}
+	}
+
+	const handleSubmit = async () => {
+		setTried(true)
+		if (Object.keys(problems).length) {
+			toast.error('Please fill in the required fields.')
+			return
+		}
+		try {
+			setSubmitting(true)
+			const payload = {
+				label: tag === 'Other' ? customLabel.trim() : tag,
+				flat: flat.trim(),
+				area: area.trim(),
+				landmark: landmark.trim(),
+				city: city.trim(),
+				pincode: pincode.trim(),
+				contact_name: contactName.trim(),
+				contact_phone: contactPhone.trim(),
+				is_default: isDefault,
+				...(coords ? coords : {}),
+			}
+			if (initial) {
+				await updatePatientAddress(initial.id, payload)
+				toast.success('Address updated successfully')
+			} else {
+				await addPatientAddress(payload)
+				toast.success('Address added successfully')
+			}
+			onSaved()
+		} catch (err) {
+			console.error('Failed to save address', err)
+			toast.error(initial ? 'Failed to update address' : 'Failed to add address')
+		} finally {
+			setSubmitting(false)
+		}
+	}
+
+	const handleDelete = async () => {
+		if (!initial) return
+		setDeleting(true)
+		try {
+			await deletePatientAddress(initial.id)
+			toast.success('Address deleted')
+			setConfirmDelete(false)
+			onSaved()
+		} catch (err) {
+			console.error('Failed to delete address', err)
+			toast.error('Failed to delete address')
+			setConfirmDelete(false)
+		} finally {
+			setDeleting(false)
+		}
+	}
+
+	return (
+		<>
+			<ProfileGrid>
+				<ProfileCard>
+					<Box>
+						<DeskButton
+							label={locating ? 'Finding you…' : coords ? 'Location added · use my current location again' : 'Use my current location'}
+							kind="secondary"
+							icon={PROFILE_ICONS.pin}
+							loading={locating}
+							onClick={() => void findLocation()}
+						/>
+					</Box>
+
+					<FormSection title="Address">
+						<FieldGrid>
+							<FieldCell full>
+								<AppInput
+									label="Flat / house no. and building *"
+									value={flat}
+									placeholder="e.g. 4B, Sunrise Apartments"
+									error={Boolean(errors.flat)}
+									helperText={errors.flat}
+									onChange={(e) => setFlat(e.target.value)}
+								/>
+							</FieldCell>
+							<FieldCell full>
+								<AppInput
+									label="Street and area *"
+									value={area}
+									placeholder="e.g. 2nd Cross, Jayanagar"
+									error={Boolean(errors.area)}
+									helperText={errors.area}
+									onChange={(e) => setArea(e.target.value)}
+								/>
+							</FieldCell>
+							<FieldCell full>
+								<AppInput
+									label="Landmark"
+									value={landmark}
+									placeholder="e.g. Opposite City Park"
+									onChange={(e) => setLandmark(e.target.value)}
+								/>
+							</FieldCell>
+							<FieldCell>
+								<AppInput
+									label="City *"
+									value={city}
+									placeholder="City"
+									error={Boolean(errors.city)}
+									helperText={errors.city}
+									onChange={(e) => setCity(e.target.value)}
+								/>
+							</FieldCell>
+							<FieldCell>
+								<AppInput
+									label="PIN code *"
+									value={pincode}
+									placeholder="6 digits"
+									error={Boolean(errors.pincode)}
+									helperText={errors.pincode}
+									onChange={(e) => setPincode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+								/>
+							</FieldCell>
+						</FieldGrid>
+					</FormSection>
+
+					<FormSection title="Contact at this address">
+						<FieldGrid>
+							<FieldCell>
+								<AppInput
+									label="Contact name *"
+									value={contactName}
+									placeholder="Who should the nurse ask for?"
+									error={Boolean(errors.contactName)}
+									helperText={errors.contactName}
+									onChange={(e) => setContactName(e.target.value)}
+								/>
+							</FieldCell>
+							<FieldCell>
+								<AppInput
+									label="Phone number *"
+									value={contactPhone}
+									placeholder="+91"
+									type="tel"
+									error={Boolean(errors.contactPhone)}
+									helperText={errors.contactPhone}
+									onChange={(e) => setContactPhone(e.target.value)}
+								/>
+							</FieldCell>
+						</FieldGrid>
+					</FormSection>
+
+					<FormSection title="Save as">
+						<AppSegmentedToggle value={tag} onChange={setTag} options={TAG_OPTIONS} fullWidth={false} />
+						{tag === 'Other' ? (
+							<FieldGrid>
+								<FieldCell>
+									<AppInput
+										label="Name this address *"
+										value={customLabel}
+										placeholder="e.g. Parents’ home, Office"
+										error={Boolean(errors.customLabel)}
+										helperText={errors.customLabel}
+										inputProps={{ maxLength: 50 }}
+										onChange={(e) => setCustomLabel(e.target.value)}
+									/>
+								</FieldCell>
+							</FieldGrid>
+						) : null}
+						<Box sx={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+							<Box sx={{ flexGrow: 1, minWidth: 0 }}>
+								<Box component="b" sx={{ display: 'block', fontSize: 14 }}>
+									Set as default address
+								</Box>
+								<Box component="span" sx={{ fontSize: 13, color: DESK.muted }}>
+									{wasDefault
+										? 'This is your default. Make another address the default to change it.'
+										: 'Picked first for new bookings'}
+								</Box>
+							</Box>
+							<AppSwitch
+								checked={isDefault}
+								disabled={wasDefault}
+								onChange={(e) => setIsDefault(e.target.checked)}
+								inputProps={{ 'aria-label': 'Set as default address' }}
+							/>
+						</Box>
+					</FormSection>
+
+					<SaveBar
+						bare
+						dirty
+						saving={submitting}
+						onSave={() => void handleSubmit()}
+						onDiscard={initial ? () => setConfirmDelete(true) : undefined}
+						discardLabel="Delete"
+						discardKind="danger"
+					/>
+				</ProfileCard>
+			</ProfileGrid>
+
+			<ConfirmModal
+				open={confirmDelete}
+				onClose={() => !deleting && setConfirmDelete(false)}
+				onConfirm={handleDelete}
+				variant="delete"
+				title="Delete this address?"
+				description="It will be removed from your saved addresses."
+				confirmLabel="Delete"
+				loading={deleting}
+			/>
+		</>
+	)
+}
+
+export default function PatientAddressesTab({ screen, onScreenChange }: PatientAddressesTabProps) {
 	const [addresses, setAddresses] = useState<PatientAddressOut[]>([])
 	const [loading, setLoading] = useState(true)
-	const [dialogOpen, setDialogOpen] = useState(false)
-	const [submitting, setSubmitting] = useState(false)
-	const [editingId, setEditingId] = useState<string | null>(null)
-
-	// Form State
-	const [label, setLabel] = useState('Home')
-	const [addressLine, setAddressLine] = useState('')
-	const [city, setCity] = useState('')
-	const [stateName, setStateName] = useState('')
-	const [pincode, setPincode] = useState('')
-	const [isDefault, setIsDefault] = useState(false)
+	// the address a bin was pressed on (the screen asks to confirm)
+	const [deleteId, setDeleteId] = useState<string | null>(null)
+	const [deleting, setDeleting] = useState(false)
 
 	const fetchAddresses = async () => {
 		try {
@@ -59,250 +340,113 @@ export default function PatientAddressesTab() {
 		fetchAddresses()
 	}, [])
 
-	const handleOpen = (addr?: PatientAddressOut) => {
-		if (addr) {
-			setEditingId(addr.id)
-			setLabel(addr.label)
-			setAddressLine(addr.address_line)
-			setCity(addr.city)
-			setStateName(addr.state)
-			setPincode(addr.pincode)
-			setIsDefault(addr.is_default)
-		} else {
-			setEditingId(null)
-			setLabel('Home')
-			setAddressLine('')
-			setCity('')
-			setStateName('')
-			setPincode('')
-			setIsDefault(addresses.length === 0)
-		}
-		setDialogOpen(true)
-	}
-
-	const handleClose = () => {
-		setDialogOpen(false)
-	}
-
-	const handleSubmit = async () => {
-		if (!addressLine || !city || !stateName || !pincode) {
-			toast.error('Please fill in all required fields.')
-			return
-		}
-
+	const handleDelete = async () => {
+		if (!deleteId) return
+		setDeleting(true)
 		try {
-			setSubmitting(true)
-			const payload = {
-				label,
-				address_line: addressLine,
-				city,
-				state: stateName,
-				pincode,
-				is_default: isDefault,
-			}
-			if (editingId) {
-				await updatePatientAddress(editingId, payload)
-				toast.success('Address updated successfully')
-			} else {
-				await addPatientAddress(payload)
-				toast.success('Address added successfully')
-			}
-
-			setDialogOpen(false)
-			fetchAddresses()
+			await deletePatientAddress(deleteId)
+			toast.success('Address deleted')
+			await fetchAddresses()
 		} catch (err) {
-			console.error('Failed to add address', err)
-			toast.error('Failed to add address')
+			console.error('Failed to delete address', err)
+			toast.error('Failed to delete address')
 		} finally {
-			setSubmitting(false)
+			setDeleteId(null)
+			setDeleting(false)
 		}
 	}
 
 	const getIcon = (addrLabel: string) => {
 		const lower = addrLabel.toLowerCase()
-		if (lower.includes('office') || lower.includes('work')) return <BusinessOutlinedIcon fontSize="small" />
-		if (lower.includes('home')) return <HomeOutlinedIcon fontSize="small" />
-		return <LocationOnOutlinedIcon fontSize="small" />
+		if (lower.includes('office') || lower.includes('work')) return PROFILE_ICONS.hosp
+		if (lower.includes('home')) return PROFILE_ICONS.home
+		return PROFILE_ICONS.pin
+	}
+
+	const cityLine = (addr: PatientAddressOut) =>
+		[addr.city && addr.state ? `${addr.city}, ${addr.state}` : addr.city || addr.state, addr.pincode].filter(Boolean).join(' ')
+
+	if (screen) {
+		return (
+			<AddressForm
+				key={screen.id ?? 'new'}
+				initial={screen.id ? addresses.find((a) => a.id === screen.id) : undefined}
+				isFirst={addresses.length === 0}
+				onSaved={() => {
+					onScreenChange(null)
+					void fetchAddresses()
+				}}
+			/>
+		)
 	}
 
 	return (
-		<Box sx={{ ...customCardStyle, p: 2.5 }}>
-			{/* Header – compact, one line */}
-			<Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 0.5 }}>
-				<Typography variant="h6" fontWeight={600} sx={{ color: 'text.primary' }}>
-					My Addresses
-				</Typography>
-				<AppButton variant="contained" size="small" label="+ Add Address" onClick={() => handleOpen()} />
+		<>
+		<ProfileGrid>
+			<Box sx={{ gridColumn: 'span 2' }}>
+				<Notice>Your default address is picked first when you book home sample collection.</Notice>
 			</Box>
-			<Typography variant="body2" sx={{ color: 'text.secondary', mb: 2.5 }}>
-				Manage your saved addresses for home sample collection and medicine delivery.
-			</Typography>
 
 			{loading ? (
-				<Box sx={{ display: 'flex', justifyContent: 'center', p: 3 }}>
-					<CircularProgress size={28} sx={{ color: 'primary.main' }} />
+				<Box sx={{ gridColumn: 'span 2' }}>
+					<ProfileCardsSkeleton cards={3} columns={2} rows={2} />
 				</Box>
 			) : (
-				<Box sx={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
+				<>
 					{addresses.length === 0 ? (
-						<Typography variant="body2" sx={{ color: 'text.secondary', py: 2 }}>
-							No addresses saved yet. Add one to get started.
-						</Typography>
-					) : (
-						addresses.map((addr, index) => (
-							<Box key={addr.id}>
+						<ProfileCard span={2}>
+							<Box sx={{ fontSize: 13, color: DESK.muted }}>No addresses saved yet. Add one to get started.</Box>
+						</ProfileCard>
+					) : null}
+
+					{addresses.map((addr) => (
+						<ProfileCard key={addr.id} span={1} accent={addr.is_default}>
+							<Box sx={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
 								<Box
 									sx={{
+										width: 36,
+										height: 36,
+										borderRadius: '10px',
+										bgcolor: DESK.primaryTint,
+										color: DESK.primary,
 										display: 'flex',
-										alignItems: 'center', // center vertically for better compact alignment
-										py: 1.5,
-										px: 1,
-										gap: 2,
-										borderRadius: 2,
-										transition: 'background-color 0.2s',
-										'&:hover': {
-											bgcolor: 'action.hover',
-										},
+										alignItems: 'center',
+										justifyContent: 'center',
+										flexShrink: 0,
 									}}
 								>
-									{/* Icon */}
-									<Box
-										sx={{
-											p: 1,
-											borderRadius: 1.5,
-											bgcolor: 'rgba(43,111,113,0.08)',
-											color: 'primary.main',
-											display: 'flex',
-											flexShrink: 0,
-										}}
-									>
-										{getIcon(addr.label)}
-									</Box>
-
-									{/* Address details */}
-									<Box sx={{ flex: 1, minWidth: 0 }}>
-										<Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap', mb: 0.25 }}>
-											<Typography
-												variant="subtitle2"
-												fontWeight={600}
-												noWrap
-												sx={{ maxWidth: { xs: '100%', sm: 200 } }}
-											>
-												{addr.label}
-											</Typography>
-											{addr.is_default && (
-												<Chip
-													label="Default"
-													size="small"
-													sx={{
-														bgcolor: 'rgba(43,111,113,0.1)',
-														color: 'primary.main',
-														fontWeight: 600,
-														fontSize: '0.65rem',
-														height: 20,
-														'& .MuiChip-label': { px: 0.8 },
-													}}
-												/>
-											)}
-										</Box>
-										<Typography variant="caption" sx={{ color: 'text.disabled', display: 'block' }}>
-											{addr.address_line}
-											{addr.city ? ' · ' : ''}
-											{addr.city && addr.state ? `${addr.city}, ${addr.state}` : ''}
-											{addr.pincode ? ` ${addr.pincode}` : ''}
-										</Typography>
-									</Box>
-
-									{/* Edit button */}
-									<IconButton
-										size="small"
-										onClick={() => handleOpen(addr)}
-										sx={{ flexShrink: 0 }}
-									>
-										<EditOutlinedIcon fontSize="small" sx={{ color: 'text.secondary' }} />
-									</IconButton>
+									<DeskIcon d={getIcon(addr.label)} size={18} />
 								</Box>
-								{index < addresses.length - 1 && <Divider />}
+								<Box component="h2" sx={{ m: 0, fontSize: 16, fontWeight: 800, minWidth: 0, overflowWrap: 'anywhere' }}>
+									{addr.label}
+								</Box>
+								{addr.is_default ? <StatusPill tone="ok" label="Default" /> : null}
+								<Box sx={{ ml: 'auto', display: 'flex', gap: '8px' }}>
+									<IconAction icon={PROFILE_ICONS.edit} label="Edit address" onClick={() => onScreenChange({ id: addr.id })} />
+									<IconAction icon={PROFILE_ICONS.trash} label="Delete address" danger onClick={() => setDeleteId(addr.id)} />
+								</Box>
 							</Box>
-						))
-					)}
-				</Box>
-			)}
+							<Box sx={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+								<InfoLine label="Address" value={addr.address_line} />
+								<InfoLine label="Contact" value={cityLine(addr) || '—'} />
+							</Box>
+						</ProfileCard>
+					))}
 
-			<Dialog open={dialogOpen} onClose={handleClose} maxWidth="sm" fullWidth>
-				<DialogTitle sx={{ fontWeight: 600 }}>{editingId ? 'Edit Address' : 'Add New Address'}</DialogTitle>
-				<DialogContent dividers>
-					<Grid container spacing={2} sx={{ mt: 0.5 }}>
-						<Grid size={{ xs: 12 }}>
-							<AppInput
-								fullWidth
-								label="Label (e.g. Home, Office)"
-								value={label}
-								onChange={(e) => setLabel(e.target.value)}
-								size="small"
-								required
-							/>
-						</Grid>
-						<Grid size={{ xs: 12 }}>
-							<AppInput
-								fullWidth
-								label="Address Line"
-								value={addressLine}
-								onChange={(e) => setAddressLine(e.target.value)}
-								size="small"
-								required
-								multiline
-								rows={2}
-							/>
-						</Grid>
-						<Grid size={{ xs: 12, sm: 6 }}>
-							<AppInput
-								fullWidth
-								label="City"
-								value={city}
-								onChange={(e) => setCity(e.target.value)}
-								size="small"
-								required
-							/>
-						</Grid>
-						<Grid size={{ xs: 12, sm: 6 }}>
-							<AppInput
-								fullWidth
-								label="State"
-								value={stateName}
-								onChange={(e) => setStateName(e.target.value)}
-								size="small"
-								required
-							/>
-						</Grid>
-						<Grid size={{ xs: 12, sm: 6 }}>
-							<AppInput
-								fullWidth
-								label="Pincode"
-								value={pincode}
-								onChange={(e) => setPincode(e.target.value)}
-								size="small"
-								required
-							/>
-						</Grid>
-						<Grid size={{ xs: 12, sm: 6 }}>
-							<FormControlLabel
-								control={<Checkbox checked={isDefault} onChange={(e) => setIsDefault(e.target.checked)} />}
-								label="Set as default address"
-							/>
-						</Grid>
-					</Grid>
-				</DialogContent>
-				<DialogActions sx={{ p: 2, gap: 1 }}>
-					<AppButton variant="outlined" onClick={handleClose} label="Cancel" />
-					<AppButton
-						variant="contained"
-						onClick={handleSubmit}
-						disabled={submitting}
-						label={submitting ? 'Saving...' : (editingId ? 'Update Address' : 'Save Address')}
-					/>
-				</DialogActions>
-			</Dialog>
-		</Box>
+					<AddTile label="Add new address" sub="Home, work or a family member's place" onClick={() => onScreenChange({})} />
+				</>
+			)}
+		</ProfileGrid>
+		<ConfirmModal
+			open={deleteId !== null}
+			onClose={() => !deleting && setDeleteId(null)}
+			onConfirm={handleDelete}
+			variant="delete"
+			title="Delete this address?"
+			description="It will be removed from your saved addresses."
+			confirmLabel="Delete"
+			loading={deleting}
+		/>
+		</>
 	)
 }

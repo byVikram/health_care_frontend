@@ -1,15 +1,31 @@
 // src/features/doctor/profile/components/DoctorProfessionalTab.tsx
+//
+// "Professional & documents": Practice (specialisation, experience, areas of expertise, treatments), About you (bio),
+// Qualifications (one row per degree, opened to edit) and Documents (council registration number and proof).
 import { useState, useEffect, useRef } from 'react'
-import ProfileFormActions from '../../../../components/common/ProfileFormActions/ProfileFormActions'
-import { Box, Typography, Grid, Divider, Button, IconButton } from '@mui/material'
-import CloudUploadOutlinedIcon from '@mui/icons-material/CloudUploadOutlined'
-import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline'
-import AddIcon from '@mui/icons-material/Add'
+import { Box } from '@mui/material'
 import AppInput from '../../../../components/common/Input/AppInput'
 import AppSelect from '../../../../components/common/Select/AppSelect'
-import { DoctorProfileProfessional, DoctorDegree } from '../../../../types/doctor-profile'
-import { customCardStyle } from '../../../../styles/commonStyles'
-import { getSpecialities, updateProfessionalDetails } from '../../doctorService'
+import type { DoctorProfileProfessional, DoctorDegree, DoctorAdditionalDetail } from '../../../../types/doctor-profile'
+import ProfileCard, {
+	ProfileGrid,
+	FieldGrid,
+	FieldCell,
+	SaveBar, FormSection,
+	IconAction,
+} from '../../../../components/common/ProfileShell/ProfileCard'
+import { PROFILE_ICONS, RAIL_TONES } from '../../../../components/common/ProfileShell/profileIcons'
+import DeskIcon from '../../../../components/common/Icon/DeskIcon'
+import DeskButton from '../../../../components/common/Button/DeskButton'
+import DeskDialog from '../../../../components/common/Modal/DeskDialog'
+import { PROFILE_FIELD_SX } from '../../../../components/common/ProfileShell/ProfileShell'
+import ViewDocumentButton from '../../../../components/common/ViewDocumentButton/ViewDocumentButton'
+import StatusPill from '../../../../components/common/StatusPill/StatusPill'
+import { DESK } from '../../../../styles/deskTokens'
+import { ProfileRowsSkeleton } from '../../../../components/common/ProfileShell/ProfileSkeleton'
+import DoctorExpertiseFields from './DoctorExpertiseFields'
+import { getSpecialities, getProfessionalDetails, updateProfessionalDetails } from '../../doctorService'
+import type { ProfessionalDetailsServer } from '../../doctorService'
 import { toast } from 'react-toastify'
 import 'react-toastify/dist/ReactToastify.css'
 
@@ -17,6 +33,12 @@ interface DoctorProfessionalTabProps {
 	data: DoctorProfileProfessional
 	onChange: (updated: Partial<DoctorProfileProfessional>) => void
 	onSaveSuccess?: () => void
+	/** Areas of expertise and treatments: they have their own save (the page owns that call). */
+	additional?: {
+		data: DoctorAdditionalDetail
+		onChange: (updated: Partial<DoctorAdditionalDetail>) => void
+		onSave: () => void | Promise<void>
+	}
 }
 
 const DEGREE_OPTIONS = ['MBBS', 'MD', 'MS', 'BDS', 'MDS', 'BAMS', 'BHMS', 'BPT', 'DNB'].map((d) => ({
@@ -48,108 +70,122 @@ type SpecialityValue = {
 	label: string
 }
 
+const labelOf = (options: { value: string; label: string }[], value?: string) =>
+	options.find((o) => o.value === value)?.label ?? value ?? ''
+
+/** The review state of an uploaded document (`approved`, `pending`, `rejected`, `reupload`) as a chip; nothing when there is no file. */
+function ReviewPill({ status }: { status?: string | null }) {
+	if (!status) return null
+	if (status === 'approved') return <StatusPill tone="ok" label="Verified" />
+	if (status === 'rejected') return <StatusPill tone="bad" label="Rejected" />
+	if (status === 'reupload') return <StatusPill tone="bad" label="Upload again" />
+	return <StatusPill tone="wait" label="In review" />
+}
+
+/** A document row: file tile, name, and Upload / Replace. */
 function UploadBox({
 	label,
-	required,
 	description,
 	fileName,
+	status,
+	fileAsLabel = false,
+	file,
 	onChange,
 }: {
 	label: string
-	required?: boolean
 	description?: string
 	/** The file picked now, or the one already stored: a key or a signed link, shown as its file name. */
 	fileName?: string
+	/** Review status of the stored file. */
+	status?: string | null
+	/** Show the file's name as the row's title (and not again under it). */
+	fileAsLabel?: boolean
+	/** The file picked now (not saved yet): it can be opened with the eye button. */
+	file?: File | null
 	onChange?: (f: File) => void
 }) {
 	const ref = useRef<HTMLInputElement>(null)
 
 	return (
-		<Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-			<Box sx={{ flex: 1 }}>
-				<Typography
-					variant="caption"
-					sx={{ color: 'text.secondary', fontSize: '12px', fontWeight: 500, display: 'block' }}
-				>
-					{label}
-					{required && (
-						<Box component="span" sx={{ color: 'text.secondary', ml: 0.3 }}>
-							*
-						</Box>
-					)}
-				</Typography>
-				{description && (
-					<Typography
-						variant="caption"
-						sx={{ color: 'text.secondary', fontSize: '11.5px', display: 'block', lineHeight: 1.5 }}
-					>
-						{description}
-					</Typography>
-				)}
-				{fileName && (
-					<Typography
-						variant="caption"
-						sx={{ color: 'primary.main', fontSize: '11.5px', display: 'block', wordBreak: 'break-all' }}
-					>
-						{fileName.split('?')[0].split('/').pop()}
-					</Typography>
-				)}
-			</Box>
+		<Box
+			sx={{
+				display: 'flex',
+				alignItems: 'center',
+				gap: '14px',
+				p: '12px 14px',
+				border: `1.5px dashed ${DESK.field}`,
+				borderRadius: '12px',
+				bgcolor: DESK.primaryTint,
+			}}
+		>
 			<Box
-				onClick={() => ref.current?.click()}
 				sx={{
-					flexShrink: 0,
-					width: 80,
-					height: 80,
-					border: '1.5px dashed',
-					borderColor: 'divider',
+					width: 40,
+					height: 40,
 					borderRadius: '10px',
+					bgcolor: DESK.primarySoft,
+					color: DESK.primary,
 					display: 'flex',
-					flexDirection: 'column',
 					alignItems: 'center',
 					justifyContent: 'center',
-					cursor: 'pointer',
-					bgcolor: 'rgba(43,111,113,0.03)',
-					'&:hover': { borderColor: 'primary.main', bgcolor: 'rgba(43,111,113,0.06)' },
-					transition: 'all 0.15s',
+					flexShrink: 0,
 				}}
 			>
-				<CloudUploadOutlinedIcon sx={{ fontSize: 26, color: 'primary.main', mb: 0.5 }} />
-				<Typography variant="caption" sx={{ color: 'primary.main', fontSize: '11px', fontWeight: 600 }}>
-					Upload
-				</Typography>
-				<input
-					ref={ref}
-					type="file"
-					accept="image/*,.pdf"
-					hidden
-					onChange={(e) => {
-						const f = e.target.files?.[0]
-						if (f) onChange?.(f)
-					}}
-				/>
+				<DeskIcon d={PROFILE_ICONS.file} size={18} />
 			</Box>
+			<Box sx={{ flex: 1, minWidth: 0 }}>
+				<Box sx={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+					<Box sx={{ fontSize: 13, fontWeight: 700, wordBreak: 'break-all' }}>
+						{fileAsLabel && fileName ? fileName.split('?')[0].split('/').pop() : label}
+					</Box>
+					<ReviewPill status={fileName ? status : null} />
+				</Box>
+				{description && <Box sx={{ fontSize: 12, color: DESK.muted }}>{description}</Box>}
+				{fileName && !fileAsLabel && (
+					<Box sx={{ fontSize: 12, color: DESK.primary, fontWeight: 700, wordBreak: 'break-all' }}>
+						{fileName.split('?')[0].split('/').pop()}
+					</Box>
+				)}
+			</Box>
+			<ViewDocumentButton file={file} url={fileName} />
+			<IconAction
+				icon={fileName ? PROFILE_ICONS.edit : PROFILE_ICONS.upload}
+				label={fileName ? 'Replace document' : 'Upload document'}
+				onClick={() => ref.current?.click()}
+			/>
+			<input
+				ref={ref}
+				type="file"
+				accept="image/*,.pdf"
+				hidden
+				onChange={(e) => {
+					const f = e.target.files?.[0]
+					if (f) onChange?.(f)
+					e.target.value = ''
+				}}
+			/>
 		</Box>
 	)
 }
 
-function SectionTitle({ children }: { children: React.ReactNode }) {
-	return (
-		<Typography variant="h6" sx={{ fontWeight: 700, fontSize: '16px', color: 'text.primary', mb: 2 }}>
-			{children}
-		</Typography>
-	)
-}
-
-export default function DoctorProfessionalTab({ data, onChange, onSaveSuccess }: DoctorProfessionalTabProps) {
-	const [isDirty, setIsDirty] = useState(false)
-	const [showSuccess, setShowSuccess] = useState(false)
+export default function DoctorProfessionalTab({ data, onChange, onSaveSuccess, additional }: DoctorProfessionalTabProps) {
+	const [isSaving, setIsSaving] = useState(false)
 	const [saved, setSaved] = useState(data)
+	const [savedAdditional, setSavedAdditional] = useState(additional?.data)
 	const [specialities, setSpecialities] = useState<SpecialityValue[]>([])
+	// the qualification open in the edit window; `original` is what it was before (null for a new one), to restore on Cancel
+	const [editing, setEditing] = useState<{ index: number; original: DoctorDegree | null } | null>(null)
+	// what the server holds for the documents (ID files and review states), and the ID files picked and not saved yet
+	const [server, setServer] = useState<ProfessionalDetailsServer>({})
+	const [idFiles, setIdFiles] = useState<Record<string, File>>({})
+	const [serverLoaded, setServerLoaded] = useState(false)
+	// the ID type shown in the Documents card ('' = the first stored one, else the first type)
+	const [idType, setIdType] = useState('')
 
-	useEffect(() => {
-		setIsDirty(JSON.stringify(data) !== JSON.stringify(saved))
-	}, [data, saved])
+	const professionalDirty = JSON.stringify(data) !== JSON.stringify(saved)
+	const additionalDirty = !!additional && JSON.stringify(additional.data) !== JSON.stringify(savedAdditional)
+	const idDirty = Object.keys(idFiles).length > 0
+	const isDirty = professionalDirty || additionalDirty || idDirty
 
 	useEffect(() => {
 		const fetchSpecialities = async () => {
@@ -167,6 +203,19 @@ export default function DoctorProfessionalTab({ data, onChange, onSaveSuccess }:
 		fetchSpecialities()
 	}, [])
 
+	useEffect(() => {
+		const loadServer = async () => {
+			try {
+				setServer(await getProfessionalDetails())
+			} catch (err) {
+				console.error('Failed to load the document details', err)
+			} finally {
+				setServerLoaded(true)
+			}
+		}
+		void loadServer()
+	}, [])
+
 	const handleDegreeFieldChange = (index: number, updatedField: Partial<DoctorDegree>) => {
 		const currentDegrees = [...(data.degrees || [])]
 		currentDegrees[index] = { ...currentDegrees[index], ...updatedField }
@@ -181,16 +230,68 @@ export default function DoctorProfessionalTab({ data, onChange, onSaveSuccess }:
 			yearOfPassing: '',
 			qualificationProof: '',
 		}
-		onChange({ degrees: [...(data.degrees || []), newDegree] })
+		const next = [...(data.degrees || []), newDegree]
+		onChange({ degrees: next })
+		setEditing({ index: next.length - 1, original: null })
 	}
 
 	const handleRemoveDegree = (index: number) => {
 		const currentDegrees = (data.degrees || []).filter((_, idx) => idx !== index)
 		onChange({ degrees: currentDegrees })
+		setEditing(null)
+	}
+
+	const handleEditDegree = (index: number) => {
+		setEditing({ index, original: { ...(data.degrees || [])[index] } })
+	}
+
+	// Cancel: a new qualification is dropped, an existing one goes back to what it was.
+	const handleCancelEditing = () => {
+		if (!editing) return
+		if (editing.original === null) {
+			onChange({ degrees: (data.degrees || []).filter((_, idx) => idx !== editing.index) })
+		} else {
+			handleDegreeFieldChange(editing.index, editing.original)
+		}
+		setEditing(null)
+	}
+
+	// Done: closes the window once the required fields are filled (the card's Save keeps it).
+	const handleDoneEditing = () => {
+		const deg = editing ? (data.degrees || [])[editing.index] : undefined
+		if (!deg?.degree || !deg.college || !deg.yearOfPassing) {
+			toast.error('Please fill in the degree, college and year of passing.')
+			return
+		}
+		setEditing(null)
+	}
+
+	/** Areas of expertise and treatments have their own save. False when it failed (the shared API client shows why): the edits stay. */
+	const saveAdditional = async (): Promise<boolean> => {
+		if (!additionalDirty || !additional) return true
+		try {
+			await additional.onSave()
+			setSavedAdditional(additional.data)
+			return true
+		} catch (error) {
+			console.error('Failed to save areas of expertise and treatments', error)
+			return false
+		}
 	}
 
 	const handleSave = async () => {
-		// Validation
+		// Only areas of expertise / treatments changed: just their own save
+		if (!professionalDirty && !idDirty) {
+			setIsSaving(true)
+			try {
+				if (await saveAdditional()) toast.success('Professional details saved successfully!')
+			} finally {
+				setIsSaving(false)
+			}
+			return
+		}
+
+		// Validation: before anything is saved, so a refusal leaves the server and the edits as they were
 		const degrees = data.degrees || []
 		if (degrees.length === 0) {
 			toast.error('Please add at least one educational qualification.')
@@ -213,12 +314,30 @@ export default function DoctorProfessionalTab({ data, onChange, onSaveSuccess }:
 			}
 		}
 
+		if (!data.specialization_id) {
+			toast.error('Please select your specialisation.')
+			return
+		}
+
+		if (!data.experience) {
+			toast.error('Please select your years of experience.')
+			return
+		}
+
 		if (!data.registrationNumber) {
 			toast.error('Registration number is required.')
 			return
 		}
 
+		// at least one government ID is compulsory (checked once the document types have loaded)
+		if (idTypes.length > 0 && !hasIdDocument) {
+			toast.error('Please upload at least one government ID.')
+			return
+		}
+
+		setIsSaving(true)
 		try {
+			if (!(await saveAdditional())) return
 			const payload: Record<string, unknown> = {
 				experience_years: data.experience ? Number(data.experience) : undefined,
 				registration_number: data.registrationNumber,
@@ -237,277 +356,321 @@ export default function DoctorProfessionalTab({ data, onChange, onSaveSuccess }:
 			await updateProfessionalDetails(payload, {
 				degreeCertificates: degrees.map((d) => d.qualificationFile),
 				registrationProof: data.registrationFile,
+				identityDocuments: idFiles,
 			})
 
 			toast.success('Professional details saved successfully!')
 			setSaved(data)
-			setIsDirty(false)
-			setShowSuccess(true)
+			setIdFiles({})
+			setEditing(null)
 			onSaveSuccess?.()
 		} catch (error) {
 			toast.error('Something went wrong. Please try again.')
 			console.error(error)
+		} finally {
+			setIsSaving(false)
 		}
 	}
 
-	const selectedLabel = data.specialization_label
+	const discard = () => {
+		onChange(saved)
+		if (additional && savedAdditional) additional.onChange(savedAdditional)
+		setIdFiles({})
+		setEditing(null)
+	}
+
+	const idTypes = server.identity_document_types ?? []
+	const storedIds = (server.identity_documents ?? []).filter((d) => d.url)
+	const hasIdDocument = storedIds.length > 0 || Object.keys(idFiles).length > 0
+	const activeIdType = idType || storedIds[0]?.type || idTypes[0]?.code || ''
+	const activeId = idTypes.find((t) => t.code === activeIdType)
+	const activeStored = storedIds.find((d) => d.type === activeIdType)
+	const activePicked = idFiles[activeIdType]
+	const registrationVerified = server.registration_status === 'approved'
 	const degrees = data.degrees || []
+	const editingDeg = editing ? degrees[editing.index] : undefined
 
 	return (
-		<Box sx={{ ...customCardStyle }}>
-			<Typography variant="h4" sx={{ fontWeight: 700, mb: 3, color: 'text.primary' }}>
-				Professional Details
-			</Typography>
+		<ProfileGrid>
+			<ProfileCard>
+				<FormSection title="Practice">
+					<FieldGrid>
+						<FieldCell full>
+							<AppSelect
+								label="Specialisation *"
+								value={data.specialization_id || ''}
+								options={specialities}
+								placeholder="Select your specialization"
+								// set at registration: the server does not take a change here (the app shows it read-only too)
+								disabled
+								onChange={(e) => {
+									const selected = specialities.find((s) => s.value === e.target.value)
 
-			<Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
-				{/* Specialization */}
-				<Box>
-					<SectionTitle>Select specialization</SectionTitle>
-					{/* <AppSelect
-						label=""
-						value={data.specialization_id || ''}
-						options={specialities}
-						placeholder="Select your specialization"
-						onChange={(e) => onChange({ specialization_id: e.target.value as string })}
-					/> */}
-					<AppSelect
-						label=""
-						value={data.specialization_id || ''}
-						options={specialities}
-						placeholder="Select your specialization"
-						onChange={(e) => {
-							const selected = specialities.find((s) => s.value === e.target.value)
+									onChange({
+										specialization_id: selected?.value || '',
+										specialization_label: selected?.label || '',
+									})
+								}}
+							/>
+						</FieldCell>
+						{additional && (
+							<FieldCell full>
+								<Box sx={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
+									<DoctorExpertiseFields data={additional.data} onChange={additional.onChange} />
+								</Box>
+							</FieldCell>
+						)}
+					</FieldGrid>
+				</FormSection>
 
-							onChange({
-								specialization_id: selected?.value || '',
-								specialization_label: selected?.label || '',
-							})
-						}}
+				<FormSection
+					title="Medical registration"
+					badge={registrationVerified ? 'Verified' : undefined}
+					sub="Changes to your registration number or certificate are checked by our team. Patients can still book you meanwhile."
+				>
+					<FieldGrid>
+						<FieldCell>
+							<AppInput
+								label="Registration number *"
+								value={data.registrationNumber}
+								placeholder="Enter registration number"
+								helperText={registrationVerified ? 'Verified · changes go through a separate check.' : undefined}
+								onChange={(e) => onChange({ registrationNumber: e.target.value })}
+							/>
+						</FieldCell>
+						<FieldCell>
+							<AppSelect
+								label="Years of experience *"
+								value={data.experience || ''}
+								options={EXPERIENCE_OPTIONS}
+								placeholder="Select years of experience"
+								onChange={(e) => onChange({ experience: e.target.value as string })}
+							/>
+						</FieldCell>
+						<FieldCell full>
+							<Box sx={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+								<Box sx={{ fontSize: 13, fontWeight: 700 }}>Registration certificate (state council / NMC)</Box>
+								<UploadBox
+									label="Not uploaded"
+									fileAsLabel
+									description="Image or PDF of your council registration."
+									fileName={data.registrationProof}
+									file={data.registrationFile}
+									status={server.registration_status}
+									onChange={(file) => onChange({ registrationProof: file.name, registrationFile: file })}
+								/>
+							</Box>
+						</FieldCell>
+					</FieldGrid>
+				</FormSection>
+
+				<FormSection title="About you">
+					<AppInput
+						label="Bio"
+						value={data.about}
+						placeholder="e.g. I treat heart failure and high BP, and focus on preventive care."
+						helperText={data.about ? undefined : 'No bio yet. Patients are more likely to book doctors who add 2–3 lines.'}
+						multiline
+						rows={4}
+						onChange={(e) => onChange({ about: e.target.value })}
 					/>
-				</Box>
+				</FormSection>
 
-				<Divider />
-
-				{/* Experience */}
-				<Box>
-					<SectionTitle>Years of experience</SectionTitle>
-					<AppSelect
-						label=""
-						value={data.experience || ''}
-						options={EXPERIENCE_OPTIONS}
-						placeholder="Select years of experience"
-						onChange={(e) => onChange({ experience: e.target.value as string })}
-					/>
-				</Box>
-
-				<Divider />
-
-				{/* Educational qualifications list */}
-				<Box>
-					<Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
-						<SectionTitle>Educational qualifications and proofs</SectionTitle>
-						<Button
-							variant="outlined"
-							color="primary"
-							startIcon={<AddIcon />}
+				<FormSection
+					title="Qualifications & achievements"
+					sub="New qualifications show on your profile after we check the certificate."
+					action={
+						<DeskButton
+							label="Add qualification"
+							kind="secondary"
+							size="md"
+							icon={PROFILE_ICONS.plus}
+							fullWidth={false}
 							onClick={handleAddDegree}
-							sx={{ textTransform: 'none', borderRadius: '8px', fontWeight: 600 }}
-						>
-							Add Qualification
-						</Button>
-					</Box>
-
+						/>
+					}
+				>
 					{degrees.length === 0 ? (
 						<Box
 							sx={{
-								border: '1px dashed',
-								borderColor: 'divider',
-								borderRadius: '8px',
-								p: 3,
+								border: `1.5px dashed ${DESK.field}`,
+								borderRadius: '12px',
+								p: '24px',
 								textAlign: 'center',
-								bgcolor: 'background.paper',
+								bgcolor: DESK.primaryTint,
 							}}
 						>
-							<Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
-								No qualifications added yet.
-							</Typography>
-							<Button variant="text" startIcon={<AddIcon />} onClick={handleAddDegree}>
-								Add your first degree
-							</Button>
+							<Box sx={{ fontSize: 13, color: DESK.muted, mb: '10px' }}>No qualifications added yet.</Box>
+							<DeskButton
+								label="Add qualification"
+								kind="primary"
+								size="md"
+								icon={PROFILE_ICONS.plus}
+								fullWidth={false}
+								onClick={handleAddDegree}
+							/>
 						</Box>
 					) : (
-						<Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
-							{degrees.map((deg, index) => (
-								<Box
-									key={index}
-									sx={{
-										border: '1px solid',
-										borderColor: 'divider',
-										borderRadius: '12px',
-										p: 3,
-										position: 'relative',
-										bgcolor: 'background.paper',
-										boxShadow: '0 2px 4px rgba(0,0,0,0.02)',
-									}}
-								>
+						<Box sx={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+							{degrees.map((deg, index) => {
+								const title = [deg.degree ? deg.degree.toUpperCase() : 'New qualification', deg.specialization]
+									.filter(Boolean)
+									.join(', ')
+								const detail = [labelOf(COLLEGE_OPTIONS, deg.college), deg.yearOfPassing].filter(Boolean).join(' · ')
+								return (
 									<Box
-										sx={{
-											display: 'flex',
-											justifyContent: 'space-between',
-											alignItems: 'center',
-											mb: 2,
-										}}
+										key={deg.id ?? index}
+										sx={{ border: `1px solid ${DESK.line}`, borderRadius: '12px', p: '12px 14px', display: 'flex', flexDirection: 'column', gap: '16px' }}
 									>
-										<Typography variant="subtitle2" sx={{ fontWeight: 700, color: 'primary.main' }}>
-											Qualification #{index + 1}
-										</Typography>
-										{degrees.length > 1 && (
-											<IconButton
-												size="small"
-												color="error"
-												onClick={() => handleRemoveDegree(index)}
+										<Box sx={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+											<Box
 												sx={{
-													p: 0,
-													'&:hover': {
-														backgroundColor: 'transparent',
-													},
+													width: 36,
+													height: 36,
+													borderRadius: '10px',
+													bgcolor: RAIL_TONES.lilac[0],
+													color: RAIL_TONES.lilac[1],
+													display: 'flex',
+													alignItems: 'center',
+													justifyContent: 'center',
+													flexShrink: 0,
 												}}
 											>
-												<DeleteOutlineIcon fontSize="small" />
-											</IconButton>
-										)}
+												<DeskIcon d={PROFILE_ICONS.grad} size={18} />
+											</Box>
+											<Box sx={{ flex: 1, minWidth: 0 }}>
+												<Box sx={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+													<Box sx={{ fontSize: 14, fontWeight: 800 }}>{title}</Box>
+													{deg.qualificationProof ? (
+														<ReviewPill status={server.degrees?.find((d) => d.id === deg.id)?.certificate_status ?? 'pending'} />
+													) : (
+														<StatusPill tone="wait" label="Certificate needed" />
+													)}
+												</Box>
+												{detail && <Box sx={{ fontSize: 13, color: DESK.muted }}>{detail}</Box>}
+											</Box>
+											<IconAction
+												icon={PROFILE_ICONS.edit}
+												label="Edit qualification"
+												onClick={() => handleEditDegree(index)}
+											/>
+											{degrees.length > 1 && (
+												<IconAction
+													icon={PROFILE_ICONS.trash}
+													label="Remove qualification"
+													danger
+													onClick={() => handleRemoveDegree(index)}
+												/>
+											)}
+										</Box>
+
 									</Box>
-
-									<Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
-										<Grid container spacing={2}>
-											<Grid size={{ xs: 12, sm: 6 }}>
-												<AppSelect
-													label="Select Degree *"
-													value={deg.degree || ''}
-													options={DEGREE_OPTIONS}
-													onChange={(e) =>
-														handleDegreeFieldChange(index, {
-															degree: e.target.value as string,
-														})
-													}
-												/>
-											</Grid>
-											<Grid size={{ xs: 12, sm: 6 }}>
-												<AppInput
-													label="Specialization / Field (Optional)"
-													value={deg.specialization || ''}
-													placeholder="e.g. Cardiology, Pediatrics"
-													onChange={(e) =>
-														handleDegreeFieldChange(index, {
-															specialization: e.target.value,
-														})
-													}
-												/>
-											</Grid>
-										</Grid>
-
-										<Grid container spacing={2}>
-											<Grid size={{ xs: 12, sm: 8 }}>
-												<AppSelect
-													label="Select College/University *"
-													value={deg.college || ''}
-													options={COLLEGE_OPTIONS}
-													placeholder="Select college or university"
-													onChange={(e) =>
-														handleDegreeFieldChange(index, {
-															college: e.target.value as string,
-														})
-													}
-												/>
-											</Grid>
-											<Grid size={{ xs: 12, sm: 4 }}>
-												<AppInput
-													label="Year of Passing *"
-													value={deg.yearOfPassing || ''}
-													placeholder="YYYY"
-													onChange={(e) =>
-														handleDegreeFieldChange(index, {
-															yearOfPassing: e.target.value,
-														})
-													}
-												/>
-											</Grid>
-										</Grid>
-
-										<UploadBox
-											label="Upload image or PDF of Qualification proofs"
-											required
-											description="Submit council registration proof or passing certificate."
-											fileName={deg.qualificationProof}
-											onChange={(file) =>
-												handleDegreeFieldChange(index, {
-													qualificationProof: file.name,
-													qualificationFile: file,
-												})
-											}
-										/>
-									</Box>
-								</Box>
-							))}
+								)
+							})}
 						</Box>
 					)}
-				</Box>
+				</FormSection>
 
-				<Divider />
-
-				{/* Registration details */}
-				<Box>
-					<SectionTitle>Registration details and proofs</SectionTitle>
-					<Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
-						{data.specialization_label && (
-							<Box
-								sx={{
-									bgcolor: 'rgba(43,111,113,0.07)',
-									border: '1px solid',
-									borderColor: 'rgba(43,111,113,0.2)',
-									borderRadius: '8px',
-									px: 2,
-									py: 1.5,
-								}}
-							>
-								<Typography variant="caption" sx={{ color: 'primary.dark', fontSize: '12.5px' }}>
-									We are asking you for registration details because you have selected{' '}
-									<strong>{selectedLabel}</strong> as a speciality
-								</Typography>
-							</Box>
-						)}
-						<Grid container spacing={2} alignItems="flex-end">
-							<Grid size={{ xs: 12, sm: 8 }}>
-								<AppInput
-									label="Registration Number *"
-									value={data.registrationNumber}
-									placeholder="Enter registration number"
-									onChange={(e) => onChange({ registrationNumber: e.target.value })}
-								/>
-							</Grid>
-							<Grid size={{ xs: 12, sm: 4 }}>
+				<FormSection title="Documents" sub="Upload at least one government ID. Our team checks each upload, usually within 1–2 working days.">
+					{!serverLoaded ? (
+						<ProfileRowsSkeleton rows={2} />
+					) : idTypes.length === 0 ? (
+						<Box sx={{ fontSize: 13, color: DESK.muted }}>Document types could not be loaded.</Box>
+					) : (
+						<>
+							<AppSelect
+								label="Government ID type"
+								value={activeIdType}
+								options={idTypes.map((t) => ({
+									value: t.code,
+									label: storedIds.some((d) => d.type === t.code) || idFiles[t.code] ? `${t.label} (added)` : t.label,
+								}))}
+								onChange={(e) => setIdType(e.target.value as string)}
+							/>
+							{activeId && (
 								<UploadBox
-										label=""
-										fileName={data.registrationProof}
-										onChange={(file) => onChange({ registrationProof: file.name, registrationFile: file })}
+									label="Not uploaded"
+									fileAsLabel
+									fileName={activePicked ? activePicked.name : (activeStored?.url ?? undefined)}
+									file={activePicked}
+									status={activePicked ? 'pending' : activeStored?.status}
+									description={activePicked || activeStored?.url ? undefined : 'Image or PDF, up to 10 MB.'}
+									onChange={(file) => setIdFiles((prev) => ({ ...prev, [activeId.code]: file }))}
+								/>
+							)}
+							{!hasIdDocument && (
+								<Box sx={{ fontSize: 12, color: DESK.danger }}>A government ID is required.</Box>
+							)}
+						</>
+					)}
+				</FormSection>
+
+				<DeskDialog
+					open={editing !== null && !!editingDeg}
+					title={editing?.original === null ? 'Add qualification' : 'Edit qualification'}
+					sub="Your degree, with the certificate our team checks."
+					okLabel="Done"
+					hideCancel
+					width={600}
+					onClose={handleCancelEditing}
+					onOk={handleDoneEditing}
+				>
+					{editing && editingDeg && (
+						<Box sx={PROFILE_FIELD_SX}>
+							<FieldGrid>
+								<FieldCell>
+									<AppSelect
+										label="Degree *"
+										value={editingDeg.degree || ''}
+										options={DEGREE_OPTIONS}
+										onChange={(e) => handleDegreeFieldChange(editing.index, { degree: e.target.value as string })}
 									/>
-							</Grid>
-						</Grid>
-						<AppInput
-							label="About / Bio"
-							value={data.about}
-							placeholder="Write a short bio about yourself"
-							onChange={(e) => onChange({ about: e.target.value })}
-						/>
-					</Box>
-				</Box>
-			</Box>
-			<ProfileFormActions
-				isDirty={isDirty}
-				showSuccess={showSuccess}
-				onSave={handleSave}
-				onCloseSnackbar={() => setShowSuccess(false)}
-			/>
-		</Box>
+								</FieldCell>
+								<FieldCell>
+									<AppInput
+										label="Specialization / field (optional)"
+										value={editingDeg.specialization || ''}
+										placeholder="e.g. Cardiology, Pediatrics"
+										onChange={(e) => handleDegreeFieldChange(editing.index, { specialization: e.target.value })}
+									/>
+								</FieldCell>
+								<FieldCell>
+									<AppSelect
+										label="College / university *"
+										value={editingDeg.college || ''}
+										options={COLLEGE_OPTIONS}
+										placeholder="Select college or university"
+										onChange={(e) => handleDegreeFieldChange(editing.index, { college: e.target.value as string })}
+									/>
+								</FieldCell>
+								<FieldCell>
+									<AppInput
+										label="Year of passing *"
+										value={editingDeg.yearOfPassing || ''}
+										placeholder="YYYY"
+										onChange={(e) => handleDegreeFieldChange(editing.index, { yearOfPassing: e.target.value })}
+									/>
+								</FieldCell>
+								<FieldCell full>
+									<UploadBox
+										label="Certificate *"
+										description="Passing certificate (image or PDF)."
+										fileName={editingDeg.qualificationProof}
+										file={editingDeg.qualificationFile}
+										onChange={(file) =>
+											handleDegreeFieldChange(editing.index, {
+												qualificationProof: file.name,
+												qualificationFile: file,
+											})
+										}
+									/>
+								</FieldCell>
+							</FieldGrid>
+						</Box>
+					)}
+				</DeskDialog>
+				<SaveBar bare dirty={isDirty} saving={isSaving} onSave={() => void handleSave()} onDiscard={discard} />
+			</ProfileCard>
+		</ProfileGrid>
 	)
 }

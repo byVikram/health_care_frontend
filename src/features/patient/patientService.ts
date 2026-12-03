@@ -2,7 +2,7 @@ import ApiService from '../../services/apiService'
 import { API_ENDPOINTS } from '../../constants/apiUrls'
 import { Patient, PatientLifeStyle, PatientMedical, PatientPersonal } from '../../types/patient'
 import { buildS3Url } from '../../utils/s3'
-import type { TreatmentRecord } from '../../types/pharmacyOrder'
+import type { TreatmentRecord } from '../../types/treatment'
 
 export interface PatientUpdateResponse {
 	success: boolean
@@ -178,6 +178,12 @@ export interface PatientAddressOut {
 	id: string
 	label: string
 	address_line: string
+	/** The parts the profile form saves (older addresses only have `address_line`). */
+	flat?: string | null
+	area?: string | null
+	landmark?: string | null
+	contact_name?: string | null
+	contact_phone?: string | null
 	city: string
 	state: string
 	pincode: string
@@ -198,6 +204,21 @@ export interface PatientAddressCreate {
 	is_default?: boolean
 }
 
+/** What the profile's address form saves (the same as the app): the server builds the address line from the parts. */
+export interface PatientAddressInput {
+	label: string
+	flat: string
+	area: string
+	landmark?: string
+	city: string
+	pincode: string
+	contact_name?: string
+	contact_phone?: string
+	latitude?: number
+	longitude?: number
+	is_default?: boolean
+}
+
 export const getPatientAddresses = async (): Promise<{ success: boolean; data: PatientAddressOut[] }> => {
 	const res = await ApiService.get<{ success: boolean; data: PatientAddressOut[] }>(API_ENDPOINTS.PATIENT.ADDRESSES)
 	return res.data
@@ -209,17 +230,22 @@ export interface PatientAddressResponse {
 	data: PatientAddressOut
 }
 
-export const addPatientAddress = async (payload: PatientAddressCreate): Promise<PatientAddressResponse> => {
+export const addPatientAddress = async (payload: PatientAddressCreate | PatientAddressInput): Promise<PatientAddressResponse> => {
 	const res = await ApiService.post<PatientAddressResponse>(API_ENDPOINTS.PATIENT.ADDRESSES, payload)
 	return res.data
 }
 
 export const updatePatientAddress = async (
 	id: string,
-	payload: Partial<PatientAddressCreate>
+	payload: Partial<PatientAddressCreate> | Partial<PatientAddressInput>
 ): Promise<PatientAddressResponse> => {
 	const res = await ApiService.patch<PatientAddressResponse>(API_ENDPOINTS.PATIENT.ADDRESS_UPDATE(id), payload)
 	return res.data
+}
+
+/** Soft delete; if it was the default, the server makes the oldest remaining address the default. */
+export const deletePatientAddress = async (id: string): Promise<void> => {
+	await ApiService.delete(API_ENDPOINTS.PATIENT.ADDRESS_UPDATE(id))
 }
 
 export type PastMedicalHistoryCategory = 'prescription' | 'laboratory'

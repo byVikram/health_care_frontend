@@ -152,6 +152,7 @@ export default function SubAdminLogsDrawer({ open, subAdmin, onClose }: SubAdmin
 					sx: {
 						top: '64px',
 						height: 'calc(100vh - 64px)',
+						'@supports (height: 100dvh)': { height: 'calc(100dvh - 64px)' },
 					},
 				},
 				paper: {
@@ -159,6 +160,7 @@ export default function SubAdminLogsDrawer({ open, subAdmin, onClose }: SubAdmin
 						width: { xs: '100%', sm: 540, md: 600 },
 						top: '64px',
 						height: 'calc(100vh - 64px)',
+						'@supports (height: 100dvh)': { height: 'calc(100dvh - 64px)' },
 						bgcolor: '#f8fafc',
 						display: 'flex',
 						flexDirection: 'column',

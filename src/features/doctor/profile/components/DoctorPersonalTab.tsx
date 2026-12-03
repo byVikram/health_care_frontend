@@ -1,17 +1,16 @@
 // src/features/doctor/profile/components/DoctorPersonalTab.tsx
 import { useState, useEffect } from 'react'
-import ProfileFormActions from '../../../../components/common/ProfileFormActions/ProfileFormActions'
-import { Box, Typography, Grid, InputAdornment } from '@mui/material'
+import { Autocomplete, Box, InputAdornment, TextField } from '@mui/material'
 import CheckCircleIcon from '@mui/icons-material/CheckCircle'
 import AppInput from '../../../../components/common/Input/AppInput'
 import AppSelect from '../../../../components/common/Select/AppSelect'
-import { DoctorProfilePersonal } from '../../../../types/doctor-profile'
-import { customCardStyle } from '../../../../styles/commonStyles'
+import type { DoctorProfilePersonal } from '../../../../types/doctor-profile'
 import AppDatePicker from '../../../../components/common/DatePicker/AppDatePicker'
+import ProfileCard, { ProfileGrid, FieldGrid, FieldCell, SaveBar, FormSection } from '../../../../components/common/ProfileShell/ProfileCard'
 import { updatePersonalDetails } from '../../doctorService'
 import 'react-toastify/dist/ReactToastify.css'
 import { toast } from 'react-toastify'
-import AppMultiSelect from '../../../../components/common/Select/AppMultiSelect'
+import { DESK } from '../../../../styles/deskTokens'
 import dayjs from 'dayjs'
 
 interface DoctorPersonalTabProps {
@@ -38,18 +37,35 @@ const verifiedAdornment = (
 
 export default function DoctorPersonalTab({ data, onChange, onSaveSuccess }: DoctorPersonalTabProps) {
 	const [isDirty, setIsDirty] = useState(false)
+	const [isSaving, setIsSaving] = useState(false)
 	const [saved, setSaved] = useState(data)
 
 	useEffect(() => {
 		setIsDirty(JSON.stringify(data) !== JSON.stringify(saved))
 	}, [data, saved])
 
+	// the errors show once Save was pressed and go as the fields are fixed
+	const [tried, setTried] = useState(false)
+	const problems: Partial<Record<'name' | 'gender' | 'location' | 'email', string>> = {}
+	if (!data.name?.trim()) problems.name = 'Full name is required'
+	if (!data.gender) problems.gender = 'Gender is required'
+	if (!data.location?.trim()) problems.location = 'City is required'
+	if (!data.email?.trim()) problems.email = 'Email is required'
+	else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email.trim())) problems.email = 'Enter a valid email address'
+	const errors = tried ? problems : {}
+
 	const handleSave = async () => {
+		setTried(true)
+		if (Object.keys(problems).length) {
+			toast.error('Please fill in the required fields.')
+			return
+		}
 		// a profile photo is compulsory for doctors (added from the picture in the sidebar)
 		if (!data.avatar) {
 			toast.error('Please add a profile photo to continue.')
 			return
 		}
+		setIsSaving(true)
 		try {
 			const payload: Record<string, unknown> = {
 				name: data.name,
@@ -74,129 +90,149 @@ export default function DoctorPersonalTab({ data, onChange, onSaveSuccess }: Doc
 		} catch (error) {
 			toast.error('Something went wrong. Please try again.')
 			console.error(error)
+		} finally {
+			setIsSaving(false)
 		}
 	}
 
 	return (
-		<Box sx={{ ...customCardStyle }}>
-			<Typography variant="h4" sx={{ fontWeight: 700, mb: 3, color: 'text.primary' }}>
-				Personal Details
-			</Typography>
+		<ProfileGrid>
+			<ProfileCard>
+				<FormSection title="Basic details">
+					<FieldGrid>
+						<FieldCell>
+							<AppInput
+								label="Full name *"
+								value={data.name}
+								error={Boolean(errors.name)}
+								helperText={errors.name}
+								placeholder="Enter your full name"
+								onChange={(e) => onChange({ name: e.target.value })}
+							/>
+						</FieldCell>
+						<FieldCell>
+							<AppSelect
+								label="Gender *"
+								value={data.gender || ''}
+								error={Boolean(errors.gender)}
+								helperText={errors.gender}
+								options={GENDER_OPTIONS}
+								placeholder="Select gender"
+								onChange={(e) => onChange({ gender: e.target.value as string })}
+							/>
+						</FieldCell>
+						<FieldCell>
+							<AppDatePicker
+								label="Date of birth"
+								labelPosition="top"
+								format="DD/MM/YYYY"
+								valueFormat="DD/MM/YYYY"
+								value={data.dateOfBirth}
+								onChange={(val) => onChange({ dateOfBirth: val ?? '' })}
+								disableFuture
+							/>
+						</FieldCell>
+						<FieldCell>
+							<AppInput
+								label="City *"
+								value={data.location}
+								error={Boolean(errors.location)}
+								helperText={errors.location}
+								placeholder="Enter your city"
+								onChange={(e) => onChange({ location: e.target.value })}
+							/>
+						</FieldCell>
+						<FieldCell full>
+							<Box sx={{ display: 'flex', flexDirection: 'column', gap: '6px', minWidth: 0 }}>
+								<Box component="span" sx={{ fontSize: 13, fontWeight: 700, color: DESK.ink }}>
+									Languages you consult in
+								</Box>
+								<Autocomplete
+									multiple
+									options={LANGUAGE_OPTIONS}
+									getOptionLabel={(option) => option.label}
+									value={LANGUAGE_OPTIONS.filter((o) => (data.languages || []).some((l) => l.toLowerCase() === o.value))}
+									isOptionEqualToValue={(option, selected) => option.value === selected.value}
+									onChange={(_, next) => onChange({ languages: next.map((o) => o.value) })}
+									renderInput={(params) => (
+										<TextField {...params} placeholder={data.languages?.length ? '' : 'Select language'} />
+									)}
+									slotProps={{
+										chip: {
+											size: 'small',
+											sx: { bgcolor: DESK.primarySoft, color: DESK.primary, fontWeight: 700, borderRadius: '8px' },
+										},
+									}}
+								/>
+							</Box>
+						</FieldCell>
+					</FieldGrid>
+				</FormSection>
 
-			<Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
-				<Grid container spacing={2}>
-					<Grid size={{ xs: 12, sm: 6 }}>
-						<AppInput
-							label="Full Name *"
-							value={data.name}
-							placeholder="Enter your full name"
-							onChange={(e) => onChange({ name: e.target.value })}
-						/>
-					</Grid>
+				<FormSection title="Contact">
+					<FieldGrid>
+						<FieldCell>
+							<AppInput
+								label="Mobile number *"
+								value={data.contactNumber}
+								placeholder="+91 XXXXXXXXXX"
+								type="tel"
+								disabled
+								slotProps={{ inputLabel: { shrink: true } }}
+								InputProps={{ endAdornment: data.contactVerified ? verifiedAdornment : undefined }}
+							/>
+						</FieldCell>
+						<FieldCell>
+							<AppInput
+								label="Email ID *"
+								value={data.email}
+								error={Boolean(errors.email)}
+								helperText={errors.email}
+								placeholder="Enter your email"
+								type="email"
+								onChange={(e) => onChange({ email: e.target.value })}
+								InputProps={{ endAdornment: data.emailVerified ? verifiedAdornment : undefined }}
+							/>
+						</FieldCell>
+					</FieldGrid>
+				</FormSection>
 
-					<Grid size={{ xs: 12, sm: 6 }}>
-						<AppInput
-							label="City*"
-							value={data.location}
-							placeholder="Enter your city"
-							onChange={(e) => onChange({ location: e.target.value })}
-						/>
-					</Grid>
-				</Grid>
-
-				<Grid container spacing={2}>
-					<Grid size={{ xs: 12, sm: 6 }}>
-						<AppInput
-							label="Mobile Number*"
-							value={data.contactNumber}
-							placeholder="+91 XXXXXXXXXX"
-							type="tel"
-							disabled
-							slotProps={{ inputLabel: { shrink: true } }}
-							InputProps={{ endAdornment: data.contactVerified ? verifiedAdornment : undefined }}
-						/>
-					</Grid>
-					<Grid size={{ xs: 12, sm: 6 }}>
-						<AppInput
-							label="Email ID*"
-							value={data.email}
-							placeholder="Enter your email"
-							type="email"
-							onChange={(e) => onChange({ email: e.target.value })}
-							InputProps={{ endAdornment: data.emailVerified ? verifiedAdornment : undefined }}
-						/>
-					</Grid>
-				</Grid>
-
-				<Grid container spacing={2}>
-					<Grid size={{ xs: 12, sm: 6 }}>
-						<AppSelect
-							label="Gender*"
-							value={data.gender || ''}
-							options={GENDER_OPTIONS}
-							placeholder="Select gender"
-							onChange={(e) => onChange({ gender: e.target.value as string })}
-						/>
-					</Grid>
-					<Grid size={{ xs: 12, sm: 6 }}>
-						<AppDatePicker
-							label="Date of Birth"
-							labelPosition="top"
-							value={data.dateOfBirth}
-							onChange={(val) => onChange({ dateOfBirth: val ?? '' })}
-							disableFuture
-						/>
-					</Grid>
-				</Grid>
-
-				<Grid container spacing={2}>
-					<Grid size={{ xs: 12, sm: 6 }}>
-						<AppMultiSelect
-							label="Languages Known"
-							value={data.languages || []}
-							options={LANGUAGE_OPTIONS}
-							placeholder="Select language"
-							onChange={(selected) => onChange({ languages: selected as string[] })}
-						/>
-					</Grid>
-					<Grid size={{ xs: 12, sm: 6 }}>
-						<AppInput
-							label="Instagram"
-							value={data.instagram}
-							placeholder="https://instagram.com/your-handle"
-							type="url"
-							slotProps={{ inputLabel: { shrink: true } }}
-							onChange={(e) => onChange({ instagram: e.target.value })}
-						/>
-					</Grid>
-				</Grid>
-
-				<Grid container spacing={2}>
-					<Grid size={{ xs: 12, sm: 6 }}>
-						<AppInput
-							label="Facebook"
-							value={data.facebook}
-							placeholder="https://facebook.com/your-profile"
-							type="url"
-							slotProps={{ inputLabel: { shrink: true } }}
-							onChange={(e) => onChange({ facebook: e.target.value })}
-						/>
-					</Grid>
-
-					<Grid size={{ xs: 12, sm: 6 }}>
-						<AppInput
-							label="Twitter"
-							value={data.twitter}
-							placeholder="https://twitter.com/your-handle"
-							type="url"
-							slotProps={{ inputLabel: { shrink: true } }}
-							onChange={(e) => onChange({ twitter: e.target.value })}
-						/>
-					</Grid>
-				</Grid>
-				<Grid size={{ xs: 12 }} mt={2} display={'flex'} justifyContent={'flex-end'}></Grid>
-			</Box>
-			<ProfileFormActions isDirty={isDirty} onSave={handleSave} showSuccess={false} onCloseSnackbar={() => {}} />
-		</Box>
+				<FormSection title="Social links">
+					<FieldGrid>
+						<FieldCell full>
+							<AppInput
+								label="Instagram"
+								value={data.instagram}
+								placeholder="https://instagram.com/your-handle"
+								type="url"
+								slotProps={{ inputLabel: { shrink: true } }}
+								onChange={(e) => onChange({ instagram: e.target.value })}
+							/>
+						</FieldCell>
+						<FieldCell full>
+							<AppInput
+								label="Facebook"
+								value={data.facebook}
+								placeholder="https://facebook.com/your-profile"
+								type="url"
+								slotProps={{ inputLabel: { shrink: true } }}
+								onChange={(e) => onChange({ facebook: e.target.value })}
+							/>
+						</FieldCell>
+						<FieldCell full>
+							<AppInput
+								label="Twitter"
+								value={data.twitter}
+								placeholder="https://twitter.com/your-handle"
+								type="url"
+								slotProps={{ inputLabel: { shrink: true } }}
+								onChange={(e) => onChange({ twitter: e.target.value })}
+							/>
+						</FieldCell>
+					</FieldGrid>
+				</FormSection>
+				<SaveBar bare dirty={isDirty} saving={isSaving} onSave={() => void handleSave()} onDiscard={() => onChange(saved)} />
+			</ProfileCard>
+		</ProfileGrid>
 	)
 }

@@ -10,6 +10,12 @@ export const ROUTES = {
 		WELCOME: '/welcome',
 		WELCOME_DOCTOR: '/welcome-doctor',
 		HEALTH_QUESTIONS: '/health-questions',
+		HEALTH_QUESTION_DETAIL: '/health-questions/:id',
+		ABOUT: '/about',
+		CONTACT: '/contact',
+		TERMS: '/terms',
+		PRIVACY: '/privacy',
+		DATA_SECURITY: '/data-security',
 	},
 
 	DOCTORS: {
@@ -17,18 +23,11 @@ export const ROUTES = {
 		SEARCH: '/doctors/search',
 	},
 
-	PHARMACY: {
-		ORDERS: '/pharmacy/orders',
-		ORDER_DETAIL: '/pharmacy/orders/:orderId',
-		SEARCH: '/pharmacies',
-	},
-
 	RADIOLOGY: {
 		PROFILE: '/radiology/profile',
 		BOOKINGS: '/radiology/bookings',
 		BOOKING_DETAIL: '/radiology/bookings/:bookingId',
 		SEARCH: '/radiology/search',
-		BOOK_RIDE: '/radiology/bookings/:bookingId/book-ride',
 	},
 
 	ANCILLARY: {
@@ -60,6 +59,7 @@ export const ROUTES = {
 	},
 
 	SPECIALITIES: '/specialities',
+	SYMPTOMS: '/symptoms',
 
 	ROLE_SELECT: '/role-select',
 	ONBOARDING_ROLE: '/onboarding/:roleId',
@@ -74,8 +74,39 @@ export const ROUTES = {
 	},
 
 	PAYMENT: '/payment',
+	APPOINTMENT_CONFIRMED: '/appointment-confirmed',
 
 	APPOINTMENTS: '/portal/appointments',
+
+	/** The patient's My bookings page (doctor visits, home care, lab and pharmacy in one list). */
+	BOOKINGS: '/bookings',
+	/** The patient's lab tests: browse, cart and slot, review, booked, one order and its report. */
+	LAB: {
+		HOME: '/lab-tests',
+		CART: '/lab-tests/cart',
+		REVIEW: '/lab-tests/review',
+		BOOKED: '/lab-tests/booked',
+		ORDER: '/lab-tests/orders/:orderId',
+		REPORT: '/lab-tests/orders/:orderId/report',
+	},
+	/** Nursing care at home (patients): browse -> who / where / when -> review -> finding a nurse (Book now) or booked (Later) -> order. */
+	NURSING: {
+		HOME: '/nursing-care',
+		SCHEDULE: '/nursing-care/schedule',
+		MATCHING: '/nursing-care/finding/:requestId',
+		BOOKED: '/nursing-care/booked/:requestId',
+		ORDER: '/nursing-care/orders/:requestId',
+	},
+	/** The other home-care services (physiotherapy, rehab-care, home-care, medical-equipment): the same pages as nursing, under /care/<service>. Build addresses with carePath(). */
+	CARE: {
+		HOME: '/care/:serviceKey',
+		SCHEDULE: '/care/:serviceKey/schedule',
+		MATCHING: '/care/:serviceKey/finding/:requestId',
+		BOOKED: '/care/:serviceKey/booked/:requestId',
+		ORDER: '/care/:serviceKey/orders/:requestId',
+	},
+	/** The doctor's Schedule page (calendar, clinics, the day's list and booking requests). */
+	SCHEDULE: '/schedule',
 
 	PORTAL: {
 		HOME: '/portal',
@@ -83,9 +114,6 @@ export const ROUTES = {
 		FAVOURITES: '/portal/favourites',
 		CONSULTATION: '/consultation/:patientId/:appointmentId',
 		APPOINTMENT_DETAIL: '/portal/appointments/:appointmentId',
-		BOOK_RIDE: '/portal/appointments/:appointmentId/book-ride',
-		TRANSPORTATION: '/portal/transportation',
-		TRACK_RIDE: '/portal/transit/track/:bookingType/:bookingId',
 	},
 
 	ADMIN: {
