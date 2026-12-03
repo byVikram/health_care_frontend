@@ -65,7 +65,10 @@ export interface ListGroupsOptions {
 	page?: number
 }
 
-export const listCommunityGroups = async (isFeatured?: boolean, opts: ListGroupsOptions = {}): Promise<PaginatedGroupsResponse> => {
+export const listCommunityGroups = async (
+	isFeatured?: boolean,
+	opts: ListGroupsOptions = {}
+): Promise<PaginatedGroupsResponse> => {
 	const params: Record<string, unknown> = {}
 	if (isFeatured !== undefined) {
 		params.is_featured = isFeatured
@@ -87,12 +90,11 @@ export const listCommunityCategories = async (): Promise<string[]> => {
 	return res.data.data
 }
 
-export const listCommunityPosts = async (
-	groupId: string,
-	page = 1,
-	limit = 15
-): Promise<PaginatedPostsResponse> => {
-	const res = await ApiService.getWithParams<PaginatedPostsResponse>(`/api/communities/${groupId}/posts`, { page, limit })
+export const listCommunityPosts = async (groupId: string, page = 1, limit = 15): Promise<PaginatedPostsResponse> => {
+	const res = await ApiService.getWithParams<PaginatedPostsResponse>(`/api/communities/${groupId}/posts`, {
+		page,
+		limit,
+	})
 	return res.data
 }
 
@@ -113,8 +115,12 @@ export const getCommunityPostDetails = async (postId: string): Promise<{ success
 	return res.data
 }
 
-export const getCommunityPostComments = async (postId: string): Promise<{ success: boolean; data: CommunityComment[] }> => {
-	const res = await ApiService.get<{ success: boolean; data: CommunityComment[] }>(`/api/communities/threads/${postId}/comments`)
+export const getCommunityPostComments = async (
+	postId: string
+): Promise<{ success: boolean; data: CommunityComment[] }> => {
+	const res = await ApiService.get<{ success: boolean; data: CommunityComment[] }>(
+		`/api/communities/threads/${postId}/comments`
+	)
 	return res.data
 }
 

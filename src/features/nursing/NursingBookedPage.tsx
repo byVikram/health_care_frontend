@@ -37,7 +37,17 @@ export default function NursingBookedPage() {
 	if (!order) {
 		return (
 			<PatientPageShell maxWidth={820}>
-				<Box sx={{ ...BOOKING_CARD, p: '48px 24px', textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '10px' }}>
+				<Box
+					sx={{
+						...BOOKING_CARD,
+						p: '48px 24px',
+						textAlign: 'center',
+						display: 'flex',
+						flexDirection: 'column',
+						alignItems: 'center',
+						gap: '10px',
+					}}
+				>
 					<Box component="b" sx={{ fontSize: 20 }}>
 						We could not find this booking
 					</Box>
@@ -45,7 +55,11 @@ export default function NursingBookedPage() {
 						{error ?? 'It may have been removed.'}
 					</Box>
 					<Box sx={{ mt: '6px', width: 220 }}>
-						<DeskButton label="Back to my bookings" kind="primary" onClick={() => navigate(`${ROUTES.BOOKINGS}?category=ancillary`)} />
+						<DeskButton
+							label="Back to my bookings"
+							kind="primary"
+							onClick={() => navigate(`${ROUTES.BOOKINGS}?category=ancillary`)}
+						/>
 					</Box>
 				</Box>
 			</PatientPageShell>
@@ -58,15 +72,39 @@ export default function NursingBookedPage() {
 
 	return (
 		<PatientPageShell maxWidth={820}>
-			<Box component="section" sx={{ ...BOOKING_CARD, p: '32px 28px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '10px', textAlign: 'center' }}>
-				<Box component="span" sx={{ width: 64, height: 64, borderRadius: '9999px', bgcolor: DESK.success, color: '#FFFFFF', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+			<Box
+				component="section"
+				sx={{
+					...BOOKING_CARD,
+					p: '32px 28px',
+					display: 'flex',
+					flexDirection: 'column',
+					alignItems: 'center',
+					gap: '10px',
+					textAlign: 'center',
+				}}
+			>
+				<Box
+					component="span"
+					sx={{
+						width: 64,
+						height: 64,
+						borderRadius: '9999px',
+						bgcolor: DESK.success,
+						color: '#FFFFFF',
+						display: 'flex',
+						alignItems: 'center',
+						justifyContent: 'center',
+					}}
+				>
 					<DeskIcon d={DESK_ICONS.check} size={30} strokeWidth={3} />
 				</Box>
 				<Box component="h1" sx={{ m: 0, fontSize: 28, lineHeight: '34px', fontWeight: 800 }}>
 					{visits.length > 1 ? 'Your visits are booked' : 'Your visit is booked'}
 				</Box>
 				<Box component="span" sx={{ fontSize: 15, color: DESK.muted, maxWidth: 520 }}>
-					{serviceName}. A {care.noun} is assigned {leadText(policy.assignLeadMinutes)} before each visit, and you will be told as soon as one accepts.
+					{serviceName}. A {care.noun} is assigned {leadText(policy.assignLeadMinutes)} before each visit, and
+					you will be told as soon as one accepts.
 				</Box>
 			</Box>
 
@@ -76,7 +114,17 @@ export default function NursingBookedPage() {
 						{plural(visits.length, 'visit', 'visits')}
 					</Box>
 					{visits.map((v) => (
-						<Box key={v.visit_public_id} sx={{ display: 'flex', alignItems: 'center', gap: '12px', p: '12px 14px', borderRadius: '12px', bgcolor: DESK.page }}>
+						<Box
+							key={v.visit_public_id}
+							sx={{
+								display: 'flex',
+								alignItems: 'center',
+								gap: '12px',
+								p: '12px 14px',
+								borderRadius: '12px',
+								bgcolor: DESK.page,
+							}}
+						>
 							<Box component="span" sx={{ display: 'flex', color: DESK.primary }}>
 								<DeskIcon d={DESK_ICONS.calendar} size={18} />
 							</Box>
@@ -102,33 +150,64 @@ export default function NursingBookedPage() {
 										notes: `A ${care.noun} is assigned an hour before the visit. Pay after the visit.`,
 									})
 								}
-								sx={{ border: 0, p: 0, bgcolor: 'transparent', color: DESK.primary, fontFamily: 'inherit', fontSize: 13, fontWeight: 800, cursor: 'pointer' }}
+								sx={{
+									border: 0,
+									p: 0,
+									bgcolor: 'transparent',
+									color: DESK.primary,
+									fontFamily: 'inherit',
+									fontSize: 13,
+									fontWeight: 800,
+									cursor: 'pointer',
+								}}
 							>
 								Add to calendar
 							</Box>
 						</Box>
 					))}
 					{order?.totals ? (
-						<Box component="span" sx={{ display: 'flex', justifyContent: 'space-between', pt: '10px', borderTop: `1px dashed ${DESK.lineStrong}`, fontSize: 15 }}>
+						<Box
+							component="span"
+							sx={{
+								display: 'flex',
+								justifyContent: 'space-between',
+								pt: '10px',
+								borderTop: `1px dashed ${DESK.lineStrong}`,
+								fontSize: 15,
+							}}
+						>
 							<b>To pay after each visit</b>
 							<b>{inr(order.totals.per_visit)}</b>
 						</Box>
 					) : null}
 					<Box component="span" sx={{ fontSize: 12, color: DESK.muted }}>
-						Nothing is charged now. Free cancellation up to {leadText(policy.cancelCutoffMinutes)} before each visit.
+						Nothing is charged now. Free cancellation up to {leadText(policy.cancelCutoffMinutes)} before
+						each visit.
 					</Box>
 				</Box>
 			) : null}
 
 			<Box sx={{ display: 'flex', gap: '12px', justifyContent: 'center', flexWrap: 'wrap' }}>
 				<Box sx={{ width: 220 }}>
-					<DeskButton label="View booking" kind="primary" onClick={() => requestId && navigate(carePath(care.key, 'order', requestId))} />
+					<DeskButton
+						label="View booking"
+						kind="primary"
+						onClick={() => requestId && navigate(carePath(care.key, 'order', requestId))}
+					/>
 				</Box>
 				<Box sx={{ width: 220 }}>
-					<DeskButton label="Book another visit" kind="secondary" onClick={() => navigate(carePath(care.key, 'home'))} />
+					<DeskButton
+						label="Book another visit"
+						kind="secondary"
+						onClick={() => navigate(carePath(care.key, 'home'))}
+					/>
 				</Box>
 			</Box>
-			<Box component={Link} to={`${ROUTES.BOOKINGS}?category=ancillary`} sx={{ alignSelf: 'center', fontSize: 14, fontWeight: 800, color: DESK.primary, textDecoration: 'none' }}>
+			<Box
+				component={Link}
+				to={`${ROUTES.BOOKINGS}?category=ancillary`}
+				sx={{ alignSelf: 'center', fontSize: 14, fontWeight: 800, color: DESK.primary, textDecoration: 'none' }}
+			>
 				Go to my bookings
 			</Box>
 		</PatientPageShell>

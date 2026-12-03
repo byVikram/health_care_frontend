@@ -19,7 +19,8 @@ export const toMinutes = (time: string) => {
 	return h * 60 + m
 }
 
-export const toTime = (mins: number) => String(Math.floor(mins / 60)).padStart(2, '0') + ':' + String(mins % 60).padStart(2, '0')
+export const toTime = (mins: number) =>
+	String(Math.floor(mins / 60)).padStart(2, '0') + ':' + String(mins % 60).padStart(2, '0')
 
 /** "08:00" -> "8:00 AM", "17:30" -> "5:30 PM" */
 export const formatTime = (time: string) => {

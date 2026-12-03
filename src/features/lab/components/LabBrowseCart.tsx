@@ -72,9 +72,18 @@ export default function LabBrowseCart() {
 						{items.map((item) => (
 							<Box
 								key={item.id}
-								sx={{ display: 'flex', alignItems: 'flex-start', gap: '10px', py: '10px', borderBottom: `1px solid ${DESK.lineSoft}` }}
+								sx={{
+									display: 'flex',
+									alignItems: 'flex-start',
+									gap: '10px',
+									py: '10px',
+									borderBottom: `1px solid ${DESK.lineSoft}`,
+								}}
 							>
-								<Box component="span" sx={{ flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
+								<Box
+									component="span"
+									sx={{ flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}
+								>
 									<Box component="b" sx={{ fontSize: 14, lineHeight: '19px' }}>
 										{item.name}
 									</Box>
@@ -114,17 +123,26 @@ export default function LabBrowseCart() {
 						))}
 					</Box>
 					<Box sx={{ display: 'flex', flexDirection: 'column', gap: '6px', fontSize: 14 }}>
-						<Box component="span" sx={{ display: 'flex', justifyContent: 'space-between', color: DESK.muted }}>
+						<Box
+							component="span"
+							sx={{ display: 'flex', justifyContent: 'space-between', color: DESK.muted }}
+						>
 							<span>Price ({plural(items.length, 'item', 'items')})</span>
 							{savings > 0 ? <s>{inr(mrp)}</s> : <span>{inr(mrp)}</span>}
 						</Box>
 						{savings > 0 ? (
-							<Box component="span" sx={{ display: 'flex', justifyContent: 'space-between', color: DESK.success }}>
+							<Box
+								component="span"
+								sx={{ display: 'flex', justifyContent: 'space-between', color: DESK.success }}
+							>
 								<span>Discount</span>
 								<b>−{inr(savings)}</b>
 							</Box>
 						) : null}
-						<Box component="span" sx={{ display: 'flex', justifyContent: 'space-between', color: DESK.muted }}>
+						<Box
+							component="span"
+							sx={{ display: 'flex', justifyContent: 'space-between', color: DESK.muted }}
+						>
 							<span>Home collection</span>
 							<Box component="b" sx={{ color: DESK.success }}>
 								Free
@@ -132,7 +150,13 @@ export default function LabBrowseCart() {
 						</Box>
 						<Box
 							component="span"
-							sx={{ display: 'flex', justifyContent: 'space-between', pt: '10px', borderTop: `1px dashed ${DESK.lineStrong}`, fontSize: 17 }}
+							sx={{
+								display: 'flex',
+								justifyContent: 'space-between',
+								pt: '10px',
+								borderTop: `1px dashed ${DESK.lineStrong}`,
+								fontSize: 17,
+							}}
 						>
 							<b>Total</b>
 							<b>{inr(total)}</b>
@@ -141,12 +165,22 @@ export default function LabBrowseCart() {
 					{fasting.length > 0 ? (
 						<Box
 							component="span"
-							sx={{ p: '10px 12px', borderRadius: '10px', bgcolor: DESK.warningSoft, color: DESK.warning, fontSize: 13, lineHeight: '18px', display: 'flex', gap: '8px' }}
+							sx={{
+								p: '10px 12px',
+								borderRadius: '10px',
+								bgcolor: DESK.warningSoft,
+								color: DESK.warning,
+								fontSize: 13,
+								lineHeight: '18px',
+								display: 'flex',
+								gap: '8px',
+							}}
 						>
 							<Box component="span" sx={{ display: 'flex', flexShrink: 0 }}>
 								<DeskIcon d={DESK_ICONS.clock} size={16} />
 							</Box>
-							Fasting needed for {fasting.map((i) => i.name.split(' (')[0]).join(', ')}. Book a morning slot.
+							Fasting needed for {fasting.map((i) => i.name.split(' (')[0]).join(', ')}. Book a morning
+							slot.
 						</Box>
 					) : null}
 					<Box
@@ -174,7 +208,10 @@ export default function LabBrowseCart() {
 						Choose slot &amp; book
 					</Box>
 					{savings > 0 ? (
-						<Box component="span" sx={{ textAlign: 'center', fontSize: 12, color: DESK.success, fontWeight: 700 }}>
+						<Box
+							component="span"
+							sx={{ textAlign: 'center', fontSize: 12, color: DESK.success, fontWeight: 700 }}
+						>
 							You save {inr(savings)} on this order
 						</Box>
 					) : null}

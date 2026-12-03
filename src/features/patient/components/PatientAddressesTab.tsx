@@ -23,7 +23,13 @@ import { PROFILE_ICONS } from '../../../components/common/ProfileShell/profileIc
 import { DESK } from '../../../styles/deskTokens'
 import { toast } from 'react-toastify'
 import { locate } from '../../../hooks/useCurrentLocation'
-import { getPatientAddresses, addPatientAddress, updatePatientAddress, deletePatientAddress, PatientAddressOut } from '../patientService'
+import {
+	getPatientAddresses,
+	addPatientAddress,
+	updatePatientAddress,
+	deletePatientAddress,
+	PatientAddressOut,
+} from '../patientService'
 import { hasLetter } from '../fieldRules'
 import { isValidIndianMobile } from '../familyMemberForm'
 
@@ -54,7 +60,9 @@ interface AddressFormProps {
  */
 function AddressForm({ initial, isFirst, onSaved }: AddressFormProps) {
 	const preset = initial ? TAGS.slice(0, 2).find((t) => t.toLowerCase() === initial.label.toLowerCase()) : 'Home'
-	const [flat, setFlat] = useState(initial ? initial.flat || (initial.area || initial.landmark ? '' : initial.address_line) : '')
+	const [flat, setFlat] = useState(
+		initial ? initial.flat || (initial.area || initial.landmark ? '' : initial.address_line) : ''
+	)
 	const [area, setArea] = useState(initial?.area ?? '')
 	const [landmark, setLandmark] = useState(initial?.landmark ?? '')
 	const [city, setCity] = useState(initial?.city ?? '')
@@ -65,7 +73,9 @@ function AddressForm({ initial, isFirst, onSaved }: AddressFormProps) {
 	const [customLabel, setCustomLabel] = useState(initial && !preset ? initial.label : '')
 	const [isDefault, setIsDefault] = useState(initial ? initial.is_default : isFirst)
 	const [coords, setCoords] = useState<{ latitude: number; longitude: number } | null>(
-		initial?.latitude != null && initial?.longitude != null ? { latitude: initial.latitude, longitude: initial.longitude } : null
+		initial?.latitude != null && initial?.longitude != null
+			? { latitude: initial.latitude, longitude: initial.longitude }
+			: null
 	)
 	const [locating, setLocating] = useState(false)
 	const [submitting, setSubmitting] = useState(false)
@@ -76,7 +86,9 @@ function AddressForm({ initial, isFirst, onSaved }: AddressFormProps) {
 	// the default one cannot be switched off here: make another address the default instead
 	const wasDefault = !!initial?.is_default
 
-	const problems: Partial<Record<'flat' | 'area' | 'city' | 'pincode' | 'contactName' | 'contactPhone' | 'customLabel', string>> = {}
+	const problems: Partial<
+		Record<'flat' | 'area' | 'city' | 'pincode' | 'contactName' | 'contactPhone' | 'customLabel', string>
+	> = {}
 	if (!flat.trim()) problems.flat = 'Enter the flat / house number and building'
 	if (area.trim().length < 2) problems.area = 'Enter the street and area'
 	else if (!hasLetter(area)) problems.area = 'Enter a valid street and area'
@@ -164,7 +176,13 @@ function AddressForm({ initial, isFirst, onSaved }: AddressFormProps) {
 				<ProfileCard>
 					<Box>
 						<DeskButton
-							label={locating ? 'Finding you…' : coords ? 'Location added · use my current location again' : 'Use my current location'}
+							label={
+								locating
+									? 'Finding you…'
+									: coords
+										? 'Location added · use my current location again'
+										: 'Use my current location'
+							}
 							kind="secondary"
 							icon={PROFILE_ICONS.pin}
 							loading={locating}
@@ -364,7 +382,9 @@ export default function PatientAddressesTab({ screen, onScreenChange }: PatientA
 	}
 
 	const cityLine = (addr: PatientAddressOut) =>
-		[addr.city && addr.state ? `${addr.city}, ${addr.state}` : addr.city || addr.state, addr.pincode].filter(Boolean).join(' ')
+		[addr.city && addr.state ? `${addr.city}, ${addr.state}` : addr.city || addr.state, addr.pincode]
+			.filter(Boolean)
+			.join(' ')
 
 	if (screen) {
 		return (
@@ -382,71 +402,95 @@ export default function PatientAddressesTab({ screen, onScreenChange }: PatientA
 
 	return (
 		<>
-		<ProfileGrid>
-			<Box sx={{ gridColumn: 'span 2' }}>
-				<Notice>Your default address is picked first when you book home sample collection.</Notice>
-			</Box>
-
-			{loading ? (
+			<ProfileGrid>
 				<Box sx={{ gridColumn: 'span 2' }}>
-					<ProfileCardsSkeleton cards={3} columns={2} rows={2} />
+					<Notice>Your default address is picked first when you book home sample collection.</Notice>
 				</Box>
-			) : (
-				<>
-					{addresses.length === 0 ? (
-						<ProfileCard span={2}>
-							<Box sx={{ fontSize: 13, color: DESK.muted }}>No addresses saved yet. Add one to get started.</Box>
-						</ProfileCard>
-					) : null}
 
-					{addresses.map((addr) => (
-						<ProfileCard key={addr.id} span={1} accent={addr.is_default}>
-							<Box sx={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-								<Box
-									sx={{
-										width: 36,
-										height: 36,
-										borderRadius: '10px',
-										bgcolor: DESK.primaryTint,
-										color: DESK.primary,
-										display: 'flex',
-										alignItems: 'center',
-										justifyContent: 'center',
-										flexShrink: 0,
-									}}
-								>
-									<DeskIcon d={getIcon(addr.label)} size={18} />
+				{loading ? (
+					<Box sx={{ gridColumn: 'span 2' }}>
+						<ProfileCardsSkeleton cards={3} columns={2} rows={2} />
+					</Box>
+				) : (
+					<>
+						{addresses.length === 0 ? (
+							<ProfileCard span={2}>
+								<Box sx={{ fontSize: 13, color: DESK.muted }}>
+									No addresses saved yet. Add one to get started.
 								</Box>
-								<Box component="h2" sx={{ m: 0, fontSize: 16, fontWeight: 800, minWidth: 0, overflowWrap: 'anywhere' }}>
-									{addr.label}
-								</Box>
-								{addr.is_default ? <StatusPill tone="ok" label="Default" /> : null}
-								<Box sx={{ ml: 'auto', display: 'flex', gap: '8px' }}>
-									<IconAction icon={PROFILE_ICONS.edit} label="Edit address" onClick={() => onScreenChange({ id: addr.id })} />
-									<IconAction icon={PROFILE_ICONS.trash} label="Delete address" danger onClick={() => setDeleteId(addr.id)} />
-								</Box>
-							</Box>
-							<Box sx={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-								<InfoLine label="Address" value={addr.address_line} />
-								<InfoLine label="Contact" value={cityLine(addr) || '—'} />
-							</Box>
-						</ProfileCard>
-					))}
+							</ProfileCard>
+						) : null}
 
-					<AddTile label="Add new address" sub="Home, work or a family member's place" onClick={() => onScreenChange({})} />
-				</>
-			)}
-		</ProfileGrid>
-		<ConfirmModal
-			open={deleteId !== null}
-			onClose={() => !deleting && setDeleteId(null)}
-			onConfirm={handleDelete}
-			variant="delete"
-			title="Delete this address?"
-			description="It will be removed from your saved addresses."
-			confirmLabel="Delete"
-			loading={deleting}
-		/>
+						{addresses.map((addr) => (
+							<ProfileCard key={addr.id} span={1} accent={addr.is_default}>
+								<Box sx={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+									<Box
+										sx={{
+											width: 36,
+											height: 36,
+											borderRadius: '10px',
+											bgcolor: DESK.primaryTint,
+											color: DESK.primary,
+											display: 'flex',
+											alignItems: 'center',
+											justifyContent: 'center',
+											flexShrink: 0,
+										}}
+									>
+										<DeskIcon d={getIcon(addr.label)} size={18} />
+									</Box>
+									<Box
+										component="h2"
+										sx={{
+											m: 0,
+											fontSize: 16,
+											fontWeight: 800,
+											minWidth: 0,
+											overflowWrap: 'anywhere',
+										}}
+									>
+										{addr.label}
+									</Box>
+									{addr.is_default ? <StatusPill tone="ok" label="Default" /> : null}
+									<Box sx={{ ml: 'auto', display: 'flex', gap: '8px' }}>
+										<IconAction
+											icon={PROFILE_ICONS.edit}
+											label="Edit address"
+											onClick={() => onScreenChange({ id: addr.id })}
+										/>
+										<IconAction
+											icon={PROFILE_ICONS.trash}
+											label="Delete address"
+											danger
+											onClick={() => setDeleteId(addr.id)}
+										/>
+									</Box>
+								</Box>
+								<Box sx={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+									<InfoLine label="Address" value={addr.address_line} />
+									<InfoLine label="Contact" value={cityLine(addr) || '—'} />
+								</Box>
+							</ProfileCard>
+						))}
+
+						<AddTile
+							label="Add new address"
+							sub="Home, work or a family member's place"
+							onClick={() => onScreenChange({})}
+						/>
+					</>
+				)}
+			</ProfileGrid>
+			<ConfirmModal
+				open={deleteId !== null}
+				onClose={() => !deleting && setDeleteId(null)}
+				onConfirm={handleDelete}
+				variant="delete"
+				title="Delete this address?"
+				description="It will be removed from your saved addresses."
+				confirmLabel="Delete"
+				loading={deleting}
+			/>
 		</>
 	)
 }

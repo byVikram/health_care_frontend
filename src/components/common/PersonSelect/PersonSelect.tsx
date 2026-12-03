@@ -37,13 +37,23 @@ const TINTS = [
 	{ bg: DESK.lilacSoft, ink: DESK.lilac },
 ]
 
-export default function PersonSelect({ label, people, value, onChange, onAdd, addLabel = 'Add family member' }: PersonSelectProps) {
+export default function PersonSelect({
+	label,
+	people,
+	value,
+	onChange,
+	onAdd,
+	addLabel = 'Add family member',
+}: PersonSelectProps) {
 	// the field the list hangs from, and its width at the moment it was opened (the list is as wide as the field)
 	const [anchor, setAnchor] = useState<HTMLElement | null>(null)
 	const [width, setWidth] = useState(0)
 	const open = !!anchor
 	const close = () => setAnchor(null)
-	const index = Math.max(0, people.findIndex((p) => p.id === value))
+	const index = Math.max(
+		0,
+		people.findIndex((p) => p.id === value)
+	)
 	const chosen = people[index]
 	const labelId = `person-select-${label.replace(/\W+/g, '-').toLowerCase()}`
 	if (!chosen) return null
@@ -81,9 +91,19 @@ export default function PersonSelect({ label, people, value, onChange, onAdd, ad
 					'&:hover': { borderColor: DESK.primary },
 				}}
 			>
-				<AvatarTile src={chosen.avatar} initials={chosen.name.charAt(0).toUpperCase()} size={40} radius="round" bg={TINTS[index % TINTS.length].bg} ink={TINTS[index % TINTS.length].ink} />
+				<AvatarTile
+					src={chosen.avatar}
+					initials={chosen.name.charAt(0).toUpperCase()}
+					size={40}
+					radius="round"
+					bg={TINTS[index % TINTS.length].bg}
+					ink={TINTS[index % TINTS.length].ink}
+				/>
 				<Box component="span" sx={{ flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
-					<Box component="b" sx={{ fontSize: 16, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+					<Box
+						component="b"
+						sx={{ fontSize: 16, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
+					>
 						{chosen.name}
 					</Box>
 					<Box component="span" sx={{ fontSize: 13, color: DESK.muted }}>
@@ -110,7 +130,11 @@ export default function PersonSelect({ label, people, value, onChange, onAdd, ad
 							boxShadow: DESK.shadowMenu,
 						},
 					},
-					list: { role: 'listbox', 'aria-labelledby': labelId, sx: { p: 0, display: 'flex', flexDirection: 'column', gap: '2px' } },
+					list: {
+						role: 'listbox',
+						'aria-labelledby': labelId,
+						sx: { p: 0, display: 'flex', flexDirection: 'column', gap: '2px' },
+					},
 				}}
 			>
 				{people.map((person, i) => {
@@ -142,9 +166,27 @@ export default function PersonSelect({ label, people, value, onChange, onAdd, ad
 								'&:hover': { bgcolor: DESK.primaryTint },
 							}}
 						>
-							<AvatarTile src={person.avatar} initials={person.name.charAt(0).toUpperCase()} size={44} radius="round" bg={tint.bg} ink={tint.ink} />
-							<Box component="span" sx={{ flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
-								<Box component="b" sx={{ fontSize: 16, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+							<AvatarTile
+								src={person.avatar}
+								initials={person.name.charAt(0).toUpperCase()}
+								size={44}
+								radius="round"
+								bg={tint.bg}
+								ink={tint.ink}
+							/>
+							<Box
+								component="span"
+								sx={{ flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}
+							>
+								<Box
+									component="b"
+									sx={{
+										fontSize: 16,
+										overflow: 'hidden',
+										textOverflow: 'ellipsis',
+										whiteSpace: 'nowrap',
+									}}
+								>
 									{person.name}
 								</Box>
 								<Box component="span" sx={{ fontSize: 14, color: DESK.muted }}>

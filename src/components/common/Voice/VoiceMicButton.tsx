@@ -17,7 +17,10 @@ function showSpeechNoticeOnce() {
 	} catch {
 		// storage blocked: the notice shows each time, which is fine
 	}
-	toast.info("Your speech is processed by your browser's provider (for example Google or Apple) to turn it into text.", { autoClose: 7000 })
+	toast.info(
+		"Your speech is processed by your browser's provider (for example Google or Apple) to turn it into text.",
+		{ autoClose: 7000 }
+	)
 }
 
 interface VoiceMicButtonProps {
@@ -31,7 +34,14 @@ interface VoiceMicButtonProps {
 	sx?: SxProps<Theme>
 }
 
-export default function VoiceMicButton({ onResult, label = 'Search by voice', size = 'small', iconSize = 20, color = 'text.secondary', sx }: VoiceMicButtonProps) {
+export default function VoiceMicButton({
+	onResult,
+	label = 'Search by voice',
+	size = 'small',
+	iconSize = 20,
+	color = 'text.secondary',
+	sx,
+}: VoiceMicButtonProps) {
 	const { listening, toggle } = useVoiceInput(onResult)
 	return (
 		<Tooltip title={listening ? 'Listening… tap to stop' : label}>
@@ -46,7 +56,11 @@ export default function VoiceMicButton({ onResult, label = 'Search by voice', si
 				aria-pressed={listening}
 				sx={{
 					color: listening ? 'error.main' : color,
-					'@keyframes voicePulse': { '0%': { boxShadow: '0 0 0 0 rgba(211,47,47,0.45)' }, '70%': { boxShadow: '0 0 0 9px rgba(211,47,47,0)' }, '100%': { boxShadow: '0 0 0 0 rgba(211,47,47,0)' } },
+					'@keyframes voicePulse': {
+						'0%': { boxShadow: '0 0 0 0 rgba(211,47,47,0.45)' },
+						'70%': { boxShadow: '0 0 0 9px rgba(211,47,47,0)' },
+						'100%': { boxShadow: '0 0 0 0 rgba(211,47,47,0)' },
+					},
 					animation: listening ? 'voicePulse 1.2s ease-out infinite' : 'none',
 					...(sx as object),
 				}}

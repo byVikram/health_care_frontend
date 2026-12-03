@@ -79,30 +79,23 @@ const MOCK_DOCTOR: ConsultationDoctor = {
 const splitCsv = (value: string | string[]) =>
 	(Array.isArray(value) ? value : value.split(',')).map((item) => item.trim()).filter(Boolean)
 
-const formatDisplayValue = (
-	value: string | number | null | undefined
-): string => {
-	if (value == null) return '';
+const formatDisplayValue = (value: string | number | null | undefined): string => {
+	if (value == null) return ''
 
 	return String(value)
 		.trim()
 		.replace(/[_-]+/g, ' ')
-		.replace(/\b\w/g, (char) => char.toUpperCase());
-};
+		.replace(/\b\w/g, (char) => char.toUpperCase())
+}
 
-const formatMetricValue = (
-	value: string | number | null | undefined,
-	unit: string
-) => {
-	if (value == null) return '';
+const formatMetricValue = (value: string | number | null | undefined, unit: string) => {
+	if (value == null) return ''
 
-	const stringValue = String(value).trim();
-	if (!stringValue) return '';
+	const stringValue = String(value).trim()
+	if (!stringValue) return ''
 
-	return /^-?\d+(\.\d+)?$/.test(stringValue)
-		? `${Number(stringValue)} ${unit}`
-		: stringValue;
-};
+	return /^-?\d+(\.\d+)?$/.test(stringValue) ? `${Number(stringValue)} ${unit}` : stringValue
+}
 
 const formatDateOfBirth = (dateOfBirth: string) => {
 	if (!dateOfBirth) return ''
@@ -113,10 +106,10 @@ const formatDateOfBirth = (dateOfBirth: string) => {
 	return Number.isNaN(parsedDate.getTime())
 		? dateOfBirth
 		: parsedDate.toLocaleDateString('en-GB', {
-			day: '2-digit',
-			month: 'long',
-			year: 'numeric',
-		})
+				day: '2-digit',
+				month: 'long',
+				year: 'numeric',
+			})
 }
 
 const getAge = (dateOfBirth: string) => {
@@ -127,8 +120,7 @@ const getAge = (dateOfBirth: string) => {
 
 	const today = new Date()
 	let age = today.getFullYear() - year
-	const hasBirthdayPassed =
-		today.getMonth() + 1 > month || (today.getMonth() + 1 === month && today.getDate() >= day)
+	const hasBirthdayPassed = today.getMonth() + 1 > month || (today.getMonth() + 1 === month && today.getDate() >= day)
 
 	if (!hasBirthdayPassed) {
 		age -= 1
@@ -166,9 +158,7 @@ const mapPatientToConsultationPatient = (patient: Patient): ConsultationPatient 
 	dietType: formatDisplayValue(patient.lifestyle.food_preference),
 })
 
-const mapAppointmentToConsultationDoctor = (
-	appointment: Appointment | null
-): ConsultationDoctor => ({
+const mapAppointmentToConsultationDoctor = (appointment: Appointment | null): ConsultationDoctor => ({
 	name: appointment?.doctor?.name || MOCK_DOCTOR.name,
 	degree: MOCK_DOCTOR.degree,
 	specialization: MOCK_DOCTOR.specialization,
@@ -181,14 +171,18 @@ const mapDoctorProfileToConsultationDoctor = (
 	activeHospital: { label: string; address?: string } | null,
 	appointment: Appointment | null
 ): ConsultationDoctor => {
-	const primaryHospital = doctorProfile?.hospitals.find((hospital) => hospital.isPrimary) ?? doctorProfile?.hospitals[0]
+	const primaryHospital =
+		doctorProfile?.hospitals.find((hospital) => hospital.isPrimary) ?? doctorProfile?.hospitals[0]
 
 	return {
 		name: doctorProfile?.personal.name || appointment?.doctor?.name || MOCK_DOCTOR.name,
 		degree: doctorProfile?.professional.degree || MOCK_DOCTOR.degree,
 		specialization:
-			doctorProfile?.professional.specialization_label || doctorProfile?.specialization || MOCK_DOCTOR.specialization,
-		clinicName: activeHospital?.label || primaryHospital?.name || appointment?.hospital?.name || MOCK_DOCTOR.clinicName,
+			doctorProfile?.professional.specialization_label ||
+			doctorProfile?.specialization ||
+			MOCK_DOCTOR.specialization,
+		clinicName:
+			activeHospital?.label || primaryHospital?.name || appointment?.hospital?.name || MOCK_DOCTOR.clinicName,
 		clinicAddress:
 			activeHospital?.address ||
 			primaryHospital?.fullAddress ||
@@ -352,7 +346,15 @@ export default function ConsultationPage() {
 				</Box>
 
 				{/* Skeleton Tabs */}
-				<Box sx={{ borderBottom: '1px solid', borderColor: 'divider', bgcolor: 'background.paper', px: 3, py: 1 }}>
+				<Box
+					sx={{
+						borderBottom: '1px solid',
+						borderColor: 'divider',
+						bgcolor: 'background.paper',
+						px: 3,
+						py: 1,
+					}}
+				>
 					<Box sx={{ display: 'flex', gap: 3 }}>
 						<AppSkeleton variant="text" width={60} height={28} />
 						<AppSkeleton variant="text" width={60} height={28} />
@@ -435,7 +437,6 @@ export default function ConsultationPage() {
 			setFollowUpLoading(false)
 		}
 	}
-
 
 	// Doctor-only: ends the consultation. Notes that were typed or dictated are submitted first: that is FINAL (the server draws them
 	// onto the prescription image and locks them), so the doctor is asked once; then the appointment is marked Completed. With nothing
@@ -558,23 +559,32 @@ export default function ConsultationPage() {
 
 				{/* Right: Follow up button */}
 				<Box sx={{ display: 'flex', gap: 1.5 }}>
-					{role === 'doctor' && appointment && (() => {
-						// Clicking it again afterward is still allowed (idempotent), not disabled.
-						const isSaved = (appointment.status || '').toString().toLowerCase() === 'completed' && !hasNotesToSubmit
-						return (
-							<AppButton
-								variant='contained'
-								color='primary'
-								label={isSaved ? 'Saved' : 'Save'}
-								borderRadius='20px'
-								loading={saveConsultationLoading}
-								sx={{ px: 4 }}
-								onClick={handleSaveConsultation}
-							/>
-						)
-					})()}
+					{role === 'doctor' &&
+						appointment &&
+						(() => {
+							// Clicking it again afterward is still allowed (idempotent), not disabled.
+							const isSaved =
+								(appointment.status || '').toString().toLowerCase() === 'completed' && !hasNotesToSubmit
+							return (
+								<AppButton
+									variant="contained"
+									color="primary"
+									label={isSaved ? 'Saved' : 'Save'}
+									borderRadius="20px"
+									loading={saveConsultationLoading}
+									sx={{ px: 4 }}
+									onClick={handleSaveConsultation}
+								/>
+							)
+						})()}
 					{role === 'doctor' && (
-						<AppButton variant='contained' label=' Reconnect' borderRadius='20px' sx={{ px: 4 }} onClick={handleOpenReconnect} />
+						<AppButton
+							variant="contained"
+							label=" Reconnect"
+							borderRadius="20px"
+							sx={{ px: 4 }}
+							onClick={handleOpenReconnect}
+						/>
 					)}
 				</Box>
 			</Box>
@@ -638,9 +648,9 @@ export default function ConsultationPage() {
 							{submittedTreatment && (
 								<Box sx={{ mt: 1.5 }}>
 									<AppButton
-										variant='outlined'
-										label='View prescription'
-										borderRadius='20px'
+										variant="outlined"
+										label="View prescription"
+										borderRadius="20px"
 										loading={openingPrescription}
 										onClick={handleViewPrescription}
 									/>
@@ -657,20 +667,26 @@ export default function ConsultationPage() {
 				onClose={() => setTimelineDrawerOpen(false)}
 				appointmentId={appointmentId ?? null}
 			/>
-			<Dialog open={confirmNotesOpen} onClose={() => setConfirmNotesOpen(false)} maxWidth='xs' fullWidth>
+			<Dialog open={confirmNotesOpen} onClose={() => setConfirmNotesOpen(false)} maxWidth="xs" fullWidth>
 				<DialogTitle sx={{ fontWeight: 700 }}>Submit your notes?</DialogTitle>
 				<DialogContent>
-					<Typography variant='body2' sx={{ color: 'text.secondary' }}>
-						Once submitted, your notes can’t be edited. {patient?.personal?.name?.split(' ')[0] || 'The patient'} will be able to see
-						them as a prescription.
+					<Typography variant="body2" sx={{ color: 'text.secondary' }}>
+						Once submitted, your notes can’t be edited.{' '}
+						{patient?.personal?.name?.split(' ')[0] || 'The patient'} will be able to see them as a
+						prescription.
 					</Typography>
 				</DialogContent>
 				<DialogActions sx={{ px: 3, pb: 2 }}>
-					<AppButton variant='outlined' label='Keep editing' borderRadius='20px' onClick={() => setConfirmNotesOpen(false)} />
 					<AppButton
-						variant='contained'
-						label='Submit and save'
-						borderRadius='20px'
+						variant="outlined"
+						label="Keep editing"
+						borderRadius="20px"
+						onClick={() => setConfirmNotesOpen(false)}
+					/>
+					<AppButton
+						variant="contained"
+						label="Submit and save"
+						borderRadius="20px"
 						onClick={() => {
 							setConfirmNotesOpen(false)
 							void saveConsultation()
@@ -688,8 +704,3 @@ export default function ConsultationPage() {
 		</Box>
 	)
 }
-
-
-
-
-

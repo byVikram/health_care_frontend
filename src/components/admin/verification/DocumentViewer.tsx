@@ -1,16 +1,6 @@
 // src/components/admin/verification/DocumentViewer.tsx
 import { useState, useEffect } from 'react'
-import {
-	Box,
-	Stack,
-	Typography,
-	IconButton,
-	Tooltip,
-	Dialog,
-	Divider,
-	Button,
-	CircularProgress,
-} from '@mui/material'
+import { Box, Stack, Typography, IconButton, Tooltip, Dialog, Divider, Button, CircularProgress } from '@mui/material'
 import DescriptionIcon from '@mui/icons-material/Description'
 import SearchIcon from '@mui/icons-material/Search'
 import ZoomInIcon from '@mui/icons-material/ZoomIn'
@@ -63,11 +53,9 @@ export default function DocumentViewer({ activeDocument }: DocumentViewerProps) 
 		}
 
 		// 2. Exact extension / MIME checks
-		const isExplicitPdf =
-			s3Url.startsWith('data:application/pdf') || cleanPath.endsWith('.pdf')
+		const isExplicitPdf = s3Url.startsWith('data:application/pdf') || cleanPath.endsWith('.pdf')
 		const isExplicitImage =
-			s3Url.startsWith('data:image/') ||
-			/\.(png|jpe?g|webp|gif|svg|bmp|avif)$/i.test(cleanPath)
+			s3Url.startsWith('data:image/') || /\.(png|jpe?g|webp|gif|svg|bmp|avif)$/i.test(cleanPath)
 
 		if (isExplicitPdf) {
 			setDocFormat('pdf')
@@ -128,7 +116,9 @@ export default function DocumentViewer({ activeDocument }: DocumentViewerProps) 
 	const handleResetZoom = () => setZoom(100)
 
 	return (
-		<Box sx={{ display: 'flex', flexDirection: 'column', height: '100%', minHeight: 500, bgcolor: '#ffffff', p: 2 }}>
+		<Box
+			sx={{ display: 'flex', flexDirection: 'column', height: '100%', minHeight: 500, bgcolor: '#ffffff', p: 2 }}
+		>
 			{/* Document Title Header - Compact */}
 			<Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 1.5, minWidth: 0 }}>
 				<Box
@@ -239,7 +229,12 @@ export default function DocumentViewer({ activeDocument }: DocumentViewerProps) 
 						</Box>
 					) : (
 						/* Unknown / Unsupported / Blocked Format Safe Fallback */
-						<Stack alignItems="center" justifyContent="center" spacing={1.5} sx={{ textAlign: 'center', maxWidth: 360, p: 2 }}>
+						<Stack
+							alignItems="center"
+							justifyContent="center"
+							spacing={1.5}
+							sx={{ textAlign: 'center', maxWidth: 360, p: 2 }}
+						>
 							<Box
 								sx={{
 									width: 56,
@@ -284,7 +279,12 @@ export default function DocumentViewer({ activeDocument }: DocumentViewerProps) 
 					)
 				) : (
 					/* Centered Empty State */
-					<Stack alignItems="center" justifyContent="center" spacing={1} sx={{ textAlign: 'center', maxWidth: 320, p: 1.5 }}>
+					<Stack
+						alignItems="center"
+						justifyContent="center"
+						spacing={1}
+						sx={{ textAlign: 'center', maxWidth: 320, p: 1.5 }}
+					>
 						<Box
 							sx={{
 								width: 52,
@@ -344,7 +344,12 @@ export default function DocumentViewer({ activeDocument }: DocumentViewerProps) 
 
 					<Tooltip title="Previous Page">
 						<span>
-							<IconButton size="small" disabled={page <= 1} onClick={() => setPage((p) => Math.max(p - 1, 1))} sx={{ color: '#64748b', p: 0.5 }}>
+							<IconButton
+								size="small"
+								disabled={page <= 1}
+								onClick={() => setPage((p) => Math.max(p - 1, 1))}
+								sx={{ color: '#64748b', p: 0.5 }}
+							>
 								<NavigateBeforeIcon sx={{ fontSize: 16 }} />
 							</IconButton>
 						</span>
@@ -356,7 +361,12 @@ export default function DocumentViewer({ activeDocument }: DocumentViewerProps) 
 
 					<Tooltip title="Next Page">
 						<span>
-							<IconButton size="small" disabled={page >= 1} onClick={() => setPage((p) => p + 1)} sx={{ color: '#64748b', p: 0.5 }}>
+							<IconButton
+								size="small"
+								disabled={page >= 1}
+								onClick={() => setPage((p) => p + 1)}
+								sx={{ color: '#64748b', p: 0.5 }}
+							>
 								<NavigateNextIcon sx={{ fontSize: 16 }} />
 							</IconButton>
 						</span>
@@ -366,14 +376,24 @@ export default function DocumentViewer({ activeDocument }: DocumentViewerProps) 
 
 					<Tooltip title="Zoom Out">
 						<span>
-							<IconButton size="small" onClick={handleZoomOut} disabled={zoom <= 50} sx={{ color: '#64748b', p: 0.5 }}>
+							<IconButton
+								size="small"
+								onClick={handleZoomOut}
+								disabled={zoom <= 50}
+								sx={{ color: '#64748b', p: 0.5 }}
+							>
 								<RemoveIcon sx={{ fontSize: 14 }} />
 							</IconButton>
 						</span>
 					</Tooltip>
 					<Tooltip title="Zoom In">
 						<span>
-							<IconButton size="small" onClick={handleZoomIn} disabled={zoom >= 250} sx={{ color: '#64748b', p: 0.5 }}>
+							<IconButton
+								size="small"
+								onClick={handleZoomIn}
+								disabled={zoom >= 250}
+								sx={{ color: '#64748b', p: 0.5 }}
+							>
 								<AddIcon sx={{ fontSize: 14 }} />
 							</IconButton>
 						</span>
@@ -421,11 +441,24 @@ export default function DocumentViewer({ activeDocument }: DocumentViewerProps) 
 								{activeDocument?.name}
 							</Typography>
 						</Stack>
-						<IconButton onClick={() => setFullscreen(false)} sx={{ color: '#64748b', '&:hover': { color: '#0f172a' } }}>
+						<IconButton
+							onClick={() => setFullscreen(false)}
+							sx={{ color: '#64748b', '&:hover': { color: '#0f172a' } }}
+						>
 							<CloseIcon sx={{ fontSize: 18 }} />
 						</IconButton>
 					</Stack>
-					<Box sx={{ flex: 1, bgcolor: '#f1f5f9', p: 3, display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'auto' }}>
+					<Box
+						sx={{
+							flex: 1,
+							bgcolor: '#f1f5f9',
+							p: 3,
+							display: 'flex',
+							alignItems: 'center',
+							justifyContent: 'center',
+							overflow: 'auto',
+						}}
+					>
 						{s3Url &&
 							(docFormat === 'image' ? (
 								<Box

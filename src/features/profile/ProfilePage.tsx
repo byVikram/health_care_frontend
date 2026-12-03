@@ -9,8 +9,7 @@ export default function ProfilePage() {
 
 	if (role === 'doctor') return <DoctorProfilePage />
 	if (role === 'patient') return <PatientProfilePage />
-	if (role === 'radiology') return <RadiologyProfilePage/>
-	
+	if (role === 'radiology') return <RadiologyProfilePage />
 
 	// fallback — no role set
 	return <PatientProfilePage />

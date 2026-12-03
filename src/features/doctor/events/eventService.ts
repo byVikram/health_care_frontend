@@ -54,33 +54,22 @@ export const EVENT_CATEGORIES = [
 
 export const getDoctorEvents = async (status?: string): Promise<DoctorEvent[]> => {
 	const params = status ? { status } : {}
-	const res = await ApiService.getWithParams<ApiResponse<DoctorEvent[]>>(
-		API_ENDPOINTS.EVENTS.LIST,
-		params
-	)
+	const res = await ApiService.getWithParams<ApiResponse<DoctorEvent[]>>(API_ENDPOINTS.EVENTS.LIST, params)
 	return res.data.data
 }
 
 export const getEventDetail = async (id: string): Promise<DoctorEvent> => {
-	const res = await ApiService.get<ApiResponse<DoctorEvent>>(
-		API_ENDPOINTS.EVENTS.DETAIL(id)
-	)
+	const res = await ApiService.get<ApiResponse<DoctorEvent>>(API_ENDPOINTS.EVENTS.DETAIL(id))
 	return res.data.data
 }
 
 export const createEvent = async (payload: EventCreatePayload): Promise<DoctorEvent> => {
-	const res = await ApiService.post<ApiResponse<DoctorEvent>>(
-		API_ENDPOINTS.EVENTS.CREATE,
-		payload
-	)
+	const res = await ApiService.post<ApiResponse<DoctorEvent>>(API_ENDPOINTS.EVENTS.CREATE, payload)
 	return res.data.data
 }
 
 export const updateEvent = async (id: string, payload: Partial<EventCreatePayload>): Promise<DoctorEvent> => {
-	const res = await ApiService.patch<ApiResponse<DoctorEvent>>(
-		API_ENDPOINTS.EVENTS.UPDATE(id),
-		payload
-	)
+	const res = await ApiService.patch<ApiResponse<DoctorEvent>>(API_ENDPOINTS.EVENTS.UPDATE(id), payload)
 	return res.data.data
 }
 

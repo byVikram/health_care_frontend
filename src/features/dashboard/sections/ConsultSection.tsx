@@ -130,7 +130,10 @@ export default function ConsultSection() {
 				{loading
 					? Array.from({ length: 4 }).map((_, i) => (
 							<Grid size={{ xs: 12, sm: 6, md: 4, lg: 3 }} key={i}>
-								<Skeleton variant="rectangular" sx={{ width: '100%', aspectRatio: '4/3', borderRadius: '6px' }} />
+								<Skeleton
+									variant="rectangular"
+									sx={{ width: '100%', aspectRatio: '4/3', borderRadius: '6px' }}
+								/>
 							</Grid>
 						))
 					: CONSULTS.map((s) => (

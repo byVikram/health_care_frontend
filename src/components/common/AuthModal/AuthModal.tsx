@@ -41,8 +41,12 @@ export default function AuthModal({ open, onClose, onVerified, loginTitle = 'Log
 
 	return (
 		<AppModal open={open} onClose={close} title={title} maxWidth="xs" fullWidth>
-			{view === 'login' && <LoginForm mode="modal" onSubmit={next} onSwitchToRegister={() => setView('register')} />}
-			{view === 'register' && <RegisterForm mode="modal" onSubmit={next} onSwitchToLogin={() => setView('login')} />}
+			{view === 'login' && (
+				<LoginForm mode="modal" onSubmit={next} onSwitchToRegister={() => setView('register')} />
+			)}
+			{view === 'register' && (
+				<RegisterForm mode="modal" onSubmit={next} onSwitchToLogin={() => setView('login')} />
+			)}
 			{view === 'otp' && <OtpForm mode="modal" contactNumber={contactNumber} onVerify={verified} />}
 		</AppModal>
 	)

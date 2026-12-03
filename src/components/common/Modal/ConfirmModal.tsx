@@ -137,8 +137,10 @@ export default function ConfirmModal({
 					</Typography>
 				)}
 
-				<Box sx={{ display: 'flex', gap: 1.5, mt: 1, width: '100%', justifyContent: 'center', }}>
-					{!hideCancelButton && <AppButton variant='outlined' label={cancelLabel} fullWidth onClick={onClose} />}
+				<Box sx={{ display: 'flex', gap: 1.5, mt: 1, width: '100%', justifyContent: 'center' }}>
+					{!hideCancelButton && (
+						<AppButton variant="outlined" label={cancelLabel} fullWidth onClick={onClose} />
+					)}
 
 					<AppButton
 						color={config.confirmColor}

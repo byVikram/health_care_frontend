@@ -92,7 +92,13 @@ export default function ReasonDialog({
 						'& .MuiOutlinedInput-notchedOutline': { borderColor: DESK.line },
 					}}
 					renderValue={(value) =>
-						value ? String(value) : <Box component="span" sx={{ color: DESK.faint }}>Pick a reason</Box>
+						value ? (
+							String(value)
+						) : (
+							<Box component="span" sx={{ color: DESK.faint }}>
+								Pick a reason
+							</Box>
+						)
 					}
 				>
 					{reasons.map((option) => (

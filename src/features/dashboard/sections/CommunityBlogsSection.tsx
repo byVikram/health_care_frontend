@@ -77,16 +77,35 @@ export default function CommunityBlogsSection({ variant = 'row' }: CommunityBlog
 	const setJoined = (id: string, isJoined: boolean) =>
 		setGroups((prev) => prev.map((g) => (g.id === id ? { ...g, is_joined: isJoined } : g)))
 
-
 	return (
 		<Box>
 			{login.modal}
-			<Box sx={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: stacked ? 'space-between' : 'center', mb: stacked ? 2 : 3 }}>
+			<Box
+				sx={{
+					position: 'relative',
+					display: 'flex',
+					alignItems: 'center',
+					justifyContent: stacked ? 'space-between' : 'center',
+					mb: stacked ? 2 : 3,
+				}}
+			>
 				<Typography component="h3" sx={{ fontWeight: 800, fontSize: stacked ? 18 : 28, color: DESK.ink }}>
 					Community & Blogs
 				</Typography>
 				{/* The one "View All" for the whole section */}
-				<Grid size={{ xs: 12, md: 2 }} sx={stacked ? { minWidth: 110 } : { position: 'absolute', right: 0, width: { xs: 'auto', md: `${(2 / 12) * 100}%` }, minWidth: { xs: 110, md: 0 } }}>
+				<Grid
+					size={{ xs: 12, md: 2 }}
+					sx={
+						stacked
+							? { minWidth: 110 }
+							: {
+									position: 'absolute',
+									right: 0,
+									width: { xs: 'auto', md: `${(2 / 12) * 100}%` },
+									minWidth: { xs: 110, md: 0 },
+								}
+					}
+				>
 					<AppButton
 						fullWidth
 						variant="outlined"
@@ -97,9 +116,17 @@ export default function CommunityBlogsSection({ variant = 'row' }: CommunityBlog
 					/>
 				</Grid>
 			</Box>
-			
 
-			<Box sx={{ display: 'grid', gridTemplateColumns: stacked ? 'minmax(0, 1fr)' : { xs: 'minmax(0, 1fr)', md: '380px minmax(0, 1fr)' }, gap: '28px', alignItems: 'stretch' }}>
+			<Box
+				sx={{
+					display: 'grid',
+					gridTemplateColumns: stacked
+						? 'minmax(0, 1fr)'
+						: { xs: 'minmax(0, 1fr)', md: '380px minmax(0, 1fr)' },
+					gap: '28px',
+					alignItems: 'stretch',
+				}}
+			>
 				{/* Communities */}
 				<Box sx={{ minWidth: 0, display: 'flex', flexDirection: 'column' }}>
 					<Box sx={{ display: 'flex', flexDirection: 'column', gap: '12px', flex: 1 }}>
@@ -113,21 +140,73 @@ export default function CommunityBlogsSection({ variant = 'row' }: CommunityBlog
 								const [bg, ink] = TONES[tone]
 								const isJoined = !!g.is_joined
 								return (
-									<Box key={g.id} sx={{ display: 'flex', alignItems: 'center', gap: '16px', bgcolor: '#fff', borderRadius: '14px', p: '16px 20px', flex: stacked ? 'none' : 1, boxShadow: '0 1px 4px #12373E14' }}>
+									<Box
+										key={g.id}
+										sx={{
+											display: 'flex',
+											alignItems: 'center',
+											gap: '16px',
+											bgcolor: '#fff',
+											borderRadius: '14px',
+											p: '16px 20px',
+											flex: stacked ? 'none' : 1,
+											boxShadow: '0 1px 4px #12373E14',
+										}}
+									>
 										<Box
 											component={RouterLink}
 											to={ROUTES.COMMUNITIES.LIST}
-											sx={{ display: 'flex', alignItems: 'center', gap: '16px', flex: 1, minWidth: 0, color: 'inherit', textDecoration: 'none', ...focusSx }}
+											sx={{
+												display: 'flex',
+												alignItems: 'center',
+												gap: '16px',
+												flex: 1,
+												minWidth: 0,
+												color: 'inherit',
+												textDecoration: 'none',
+												...focusSx,
+											}}
 										>
-											<Box aria-hidden="true" sx={{ width: 52, height: 52, borderRadius: '50%', bgcolor: bg, color: ink, fontWeight: 800, fontSize: 16, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+											<Box
+												aria-hidden="true"
+												sx={{
+													width: 52,
+													height: 52,
+													borderRadius: '50%',
+													bgcolor: bg,
+													color: ink,
+													fontWeight: 800,
+													fontSize: 16,
+													display: 'flex',
+													alignItems: 'center',
+													justifyContent: 'center',
+													flexShrink: 0,
+												}}
+											>
 												{initials(g.name)}
 											</Box>
 											<Box sx={{ minWidth: 0 }}>
-												<Box sx={{ fontSize: 15, fontWeight: 700, color: DESK.ink, lineHeight: '19px' }}>{g.name}</Box>
+												<Box
+													sx={{
+														fontSize: 15,
+														fontWeight: 700,
+														color: DESK.ink,
+														lineHeight: '19px',
+													}}
+												>
+													{g.name}
+												</Box>
 												<Box sx={{ fontSize: 13, color: DESK.muted }}>{g.category} Forum</Box>
 											</Box>
 										</Box>
-										<DeskButton label={isJoined ? 'Joined' : 'Join'} kind={isJoined ? 'secondary' : 'primary'} size="md" fullWidth={false} disabled={joinBusy} onClick={() => void toggleJoin(g.id, isJoined, (j) => setJoined(g.id, j))} />
+										<DeskButton
+											label={isJoined ? 'Joined' : 'Join'}
+											kind={isJoined ? 'secondary' : 'primary'}
+											size="md"
+											fullWidth={false}
+											disabled={joinBusy}
+											onClick={() => void toggleJoin(g.id, isJoined, (j) => setJoined(g.id, j))}
+										/>
 									</Box>
 								)
 							})
@@ -146,10 +225,29 @@ export default function CommunityBlogsSection({ variant = 'row' }: CommunityBlog
 							<Box
 								ref={trackRef}
 								onScroll={updateEnd}
-								sx={{ display: 'flex', flex: 1, minWidth: 0, gap: '16px', overflowX: 'auto', scrollSnapType: 'x mandatory', scrollbarWidth: 'none', '&::-webkit-scrollbar': { display: 'none' } }}
+								sx={{
+									display: 'flex',
+									flex: 1,
+									minWidth: 0,
+									gap: '16px',
+									overflowX: 'auto',
+									scrollSnapType: 'x mandatory',
+									scrollbarWidth: 'none',
+									'&::-webkit-scrollbar': { display: 'none' },
+								}}
 							>
 								{blogs.map((b) => (
-									<Box key={b.id} sx={{ flex: `0 0 ${CARD_WIDTH}px`, scrollSnapAlign: 'start', display: 'flex', '& > *': { flex: 1 }, '& > a > div:first-of-type': { flex: 1, display: 'flex' }, '& > a > div:first-of-type > div': { height: '100% !important', flex: 1 } }}>
+									<Box
+										key={b.id}
+										sx={{
+											flex: `0 0 ${CARD_WIDTH}px`,
+											scrollSnapAlign: 'start',
+											display: 'flex',
+											'& > *': { flex: 1 },
+											'& > a > div:first-of-type': { flex: 1, display: 'flex' },
+											'& > a > div:first-of-type > div': { height: '100% !important', flex: 1 },
+										}}
+									>
 										<ReadCard post={b} />
 									</Box>
 								))}
@@ -160,7 +258,22 @@ export default function CommunityBlogsSection({ variant = 'row' }: CommunityBlog
 									type="button"
 									aria-label={atEnd ? 'Back to first blog' : 'Next blogs'}
 									onClick={scrollNext}
-									sx={{ position: 'absolute', right: 8, top: '40%', width: 42, height: 42, borderRadius: '50%', border: 0, bgcolor: '#fff', color: DESK.ink, fontSize: 24, lineHeight: 1, cursor: 'pointer', boxShadow: '0 2px 10px #12373E33', ...focusSx }}
+									sx={{
+										position: 'absolute',
+										right: 8,
+										top: '40%',
+										width: 42,
+										height: 42,
+										borderRadius: '50%',
+										border: 0,
+										bgcolor: '#fff',
+										color: DESK.ink,
+										fontSize: 24,
+										lineHeight: 1,
+										cursor: 'pointer',
+										boxShadow: '0 2px 10px #12373E33',
+										...focusSx,
+									}}
 								>
 									{atEnd ? '‹' : '›'}
 								</Box>

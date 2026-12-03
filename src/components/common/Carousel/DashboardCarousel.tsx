@@ -26,8 +26,26 @@ type Props = {
 
 const PRIMARY = '#2B6F71'
 
-export default function DashboardCarousel({ images = [], slides, height = 300, fit = 'contain', autoPlay = false, autoPlayInterval = 4500, ariaLabel = 'carousel', radius = 16 }: Props) {
-	const items: ReactNode[] = slides ?? images.map((src, i) => <img key={src + i} src={src} alt="" style={{ width: '100%', height: '100%', objectFit: fit, objectPosition: 'center', display: 'block' }} />)
+export default function DashboardCarousel({
+	images = [],
+	slides,
+	height = 300,
+	fit = 'contain',
+	autoPlay = false,
+	autoPlayInterval = 4500,
+	ariaLabel = 'carousel',
+	radius = 16,
+}: Props) {
+	const items: ReactNode[] =
+		slides ??
+		images.map((src, i) => (
+			<img
+				key={src + i}
+				src={src}
+				alt=""
+				style={{ width: '100%', height: '100%', objectFit: fit, objectPosition: 'center', display: 'block' }}
+			/>
+		))
 	const count = items.length
 
 	const [current, setCurrent] = useState(0)
@@ -82,7 +100,11 @@ export default function DashboardCarousel({ images = [], slides, height = 300, f
 		inset: 0,
 		width: '100%',
 		height: '100%',
-		animation: isOut ? `${outKeyframe} 0.42s cubic-bezier(0.4,0,0.2,1) forwards` : animating ? `${inKeyframe} 0.42s cubic-bezier(0.4,0,0.2,1) forwards` : 'none',
+		animation: isOut
+			? `${outKeyframe} 0.42s cubic-bezier(0.4,0,0.2,1) forwards`
+			: animating
+				? `${inKeyframe} 0.42s cubic-bezier(0.4,0,0.2,1) forwards`
+				: 'none',
 	})
 
 	return (
@@ -103,13 +125,27 @@ export default function DashboardCarousel({ images = [], slides, height = 300, f
         @keyframes slideOutRight { from { transform: translateX(0); } to { transform: translateX(100%);  } }
       `}</style>
 
-			<Box sx={{ borderRadius: `${radius}px`, overflow: 'hidden', width: '100%', height: `${height}px`, position: 'relative', ...(slides ? {} : { bgcolor: '#f0f4f4' }) }}>
+			<Box
+				sx={{
+					borderRadius: `${radius}px`,
+					overflow: 'hidden',
+					width: '100%',
+					height: `${height}px`,
+					position: 'relative',
+					...(slides ? {} : { bgcolor: '#f0f4f4' }),
+				}}
+			>
 				{animating && prev !== null && prev < count ? (
 					<Box aria-hidden="true" sx={slideSx(true)}>
 						{items[prev]}
 					</Box>
 				) : null}
-				<Box key={shown} aria-label={`Slide ${shown + 1} of ${count}`} aria-live={autoPlay ? 'off' : 'polite'} sx={slideSx(false)}>
+				<Box
+					key={shown}
+					aria-label={`Slide ${shown + 1} of ${count}`}
+					aria-live={autoPlay ? 'off' : 'polite'}
+					sx={slideSx(false)}
+				>
 					{items[shown]}
 				</Box>
 			</Box>

@@ -94,20 +94,23 @@ export default function AppDatePicker({
 								borderRadius: '6px',
 								bgcolor: 'background.paper',
 								transition: 'all 0.2s ease',
-								'&:hover .MuiOutlinedInput-notchedOutline, &:hover .MuiPickersOutlinedInput-notchedOutline': {
-									borderColor: 'primary.main',
-								},
-								'&.Mui-focused .MuiOutlinedInput-notchedOutline, &.Mui-focused .MuiPickersOutlinedInput-notchedOutline': {
-									borderWidth: '1px',
-									borderColor: 'primary.main',
-								},
+								'&:hover .MuiOutlinedInput-notchedOutline, &:hover .MuiPickersOutlinedInput-notchedOutline':
+									{
+										borderColor: 'primary.main',
+									},
+								'&.Mui-focused .MuiOutlinedInput-notchedOutline, &.Mui-focused .MuiPickersOutlinedInput-notchedOutline':
+									{
+										borderWidth: '1px',
+										borderColor: 'primary.main',
+									},
 							},
 							// Match AppSelect's input padding/height exactly so the Date
 							// box lines up pixel-for-pixel with Hospital / Mode / Status.
-							'& .MuiOutlinedInput-input, & .MuiPickersOutlinedInput-input, & .MuiPickersSectionList-root': {
-								padding: '8.5px 0',
-								fontSize: 'inherit',
-							},
+							'& .MuiOutlinedInput-input, & .MuiPickersOutlinedInput-input, & .MuiPickersSectionList-root':
+								{
+									padding: '8.5px 0',
+									fontSize: 'inherit',
+								},
 							...sx,
 						},
 					},

@@ -259,8 +259,7 @@ export default function AdminAncillaryCategoriesPage() {
 			if (specialtyFilter && !sameSpecialty(c.specialty_id, specialtyFilter)) return false
 			if (!q) return true
 			return (
-				c.label.toLowerCase().includes(q) ||
-				(c.procedures || []).some((p) => p.label.toLowerCase().includes(q))
+				c.label.toLowerCase().includes(q) || (c.procedures || []).some((p) => p.label.toLowerCase().includes(q))
 			)
 		})
 	}, [categories, search, specialtyFilter, sameSpecialty])
@@ -269,7 +268,8 @@ export default function AdminAncillaryCategoriesPage() {
 	const safePage = Math.min(Math.max(1, page), totalPages)
 	const visible = filtered.slice((safePage - 1) * pageSize, safePage * pageSize)
 
-	const countFor = (specialtyId: string) => categories.filter((c) => sameSpecialty(c.specialty_id, specialtyId)).length
+	const countFor = (specialtyId: string) =>
+		categories.filter((c) => sameSpecialty(c.specialty_id, specialtyId)).length
 
 	const toggle = (id: string) =>
 		setExpanded((prev) => {
@@ -406,15 +406,16 @@ export default function AdminAncillaryCategoriesPage() {
 		}
 	}
 
-	const savePrice = (procedure: AdminAncillaryProcedureItem, field: 'price' | 'provider_price') => async (next: number) => {
-		try {
-			await updateAdminAncillaryProcedure(procedure.id, { [field]: next })
-			toast.success(`${procedure.label}: ${field === 'price' ? 'customer' : 'provider'} price saved.`)
-			await loadCategories(true)
-		} catch (err) {
-			console.error('Failed to save price:', err)
+	const savePrice =
+		(procedure: AdminAncillaryProcedureItem, field: 'price' | 'provider_price') => async (next: number) => {
+			try {
+				await updateAdminAncillaryProcedure(procedure.id, { [field]: next })
+				toast.success(`${procedure.label}: ${field === 'price' ? 'customer' : 'provider'} price saved.`)
+				await loadCategories(true)
+			} catch (err) {
+				console.error('Failed to save price:', err)
+			}
 		}
-	}
 
 	// ── deletes ───────────────────────────────────────────────────────────────────
 	const confirmDelete = async () => {
@@ -483,14 +484,21 @@ export default function AdminAncillaryCategoriesPage() {
 						variant="text"
 						size="small"
 						onClick={() =>
-							setExpanded(expanded.size >= filtered.length ? new Set() : new Set(filtered.map((c) => c.id)))
+							setExpanded(
+								expanded.size >= filtered.length ? new Set() : new Set(filtered.map((c) => c.id))
+							)
 						}
 						label={expanded.size >= filtered.length && filtered.length > 0 ? 'Collapse all' : 'Expand all'}
 						sx={{ color: TEAL, fontWeight: 600 }}
 					/>
 					<Tooltip title="Refresh">
 						<span>
-							<IconButton size="small" disabled={loading} onClick={() => loadCategories()} sx={{ color: '#64748b' }}>
+							<IconButton
+								size="small"
+								disabled={loading}
+								onClick={() => loadCategories()}
+								sx={{ color: '#64748b' }}
+							>
 								<RefreshIcon fontSize="small" />
 							</IconButton>
 						</span>
@@ -604,7 +612,12 @@ export default function AdminAncillaryCategoriesPage() {
 												<Chip
 													size="small"
 													label={category.specialty_label}
-													sx={{ height: 22, fontSize: '0.72rem', bgcolor: '#f1f5f9', color: '#475569' }}
+													sx={{
+														height: 22,
+														fontSize: '0.72rem',
+														bgcolor: '#f1f5f9',
+														color: '#475569',
+													}}
 												/>
 											)}
 											<Typography variant="caption" color="text.secondary">
@@ -612,7 +625,12 @@ export default function AdminAncillaryCategoriesPage() {
 											</Typography>
 										</Stack>
 									</Box>
-									<Stack direction="row" spacing={0.5} alignItems="center" onClick={(e) => e.stopPropagation()}>
+									<Stack
+										direction="row"
+										spacing={0.5}
+										alignItems="center"
+										onClick={(e) => e.stopPropagation()}
+									>
 										<Tooltip title="Add service">
 											<IconButton
 												size="small"
@@ -692,7 +710,11 @@ export default function AdminAncillaryCategoriesPage() {
 															<Stack direction="row" spacing={1.5} alignItems="center">
 																<ServiceThumb src={p.image_url} label={p.label} />
 																<Box sx={{ minWidth: 0 }}>
-																	<Typography variant="body2" fontWeight={700} color="#0f172a">
+																	<Typography
+																		variant="body2"
+																		fontWeight={700}
+																		color="#0f172a"
+																	>
 																		{p.label}
 																	</Typography>
 																	{p.about_service && (
@@ -729,9 +751,16 @@ export default function AdminAncillaryCategoriesPage() {
 															/>
 														</Grid>
 														<Grid size={{ xs: 12, md: 2 }}>
-															<Stack direction="row" spacing={0.5} justifyContent={{ xs: 'flex-start', md: 'flex-end' }}>
+															<Stack
+																direction="row"
+																spacing={0.5}
+																justifyContent={{ xs: 'flex-start', md: 'flex-end' }}
+															>
 																<Tooltip title="Edit details and picture">
-																	<IconButton size="small" onClick={() => openEditService(category, p)}>
+																	<IconButton
+																		size="small"
+																		onClick={() => openEditService(category, p)}
+																	>
 																		<EditIcon fontSize="small" />
 																	</IconButton>
 																</Tooltip>
@@ -779,7 +808,13 @@ export default function AdminAncillaryCategoriesPage() {
 				title={catDialog?.category ? 'Edit category' : 'Add category'}
 				actions={
 					<>
-						<AppButton variant="text" label="Cancel" disabled={catSaving} onClick={() => setCatDialog(null)} sx={{ color: '#64748b' }} />
+						<AppButton
+							variant="text"
+							label="Cancel"
+							disabled={catSaving}
+							onClick={() => setCatDialog(null)}
+							sx={{ color: '#64748b' }}
+						/>
 						<AppButton
 							label={catDialog?.category ? 'Save changes' : 'Add category'}
 							loading={catSaving}

@@ -9,8 +9,36 @@ import { DESK } from '../../styles/deskTokens'
 import { ROUTES } from '../../constants/routes'
 import { listBlogCategories, listBlogs, type BlogContentType, type BlogPost } from '../../services/blogService'
 import { listCommunityGroups, type CommunityGroup } from '../../services/communityService'
-import { AdSlot, Chip, Column, EmptyBox, Hero, MiniRow, Pager, PromoCard, ReadsPage, ReadsSubNav, SearchPill, SideCard, Spinner, Svg } from './readsKit'
-import { TONES, authorOf, cardSx, excerpt, focusSx, hoverCardSx, initials, outlineBtnSx, readMeta, topicStyle, useAds, useUrlPage } from './readsHelpers'
+import {
+	AdSlot,
+	Chip,
+	Column,
+	EmptyBox,
+	Hero,
+	MiniRow,
+	Pager,
+	PromoCard,
+	ReadsPage,
+	ReadsSubNav,
+	SearchPill,
+	SideCard,
+	Spinner,
+	Svg,
+} from './readsKit'
+import {
+	TONES,
+	authorOf,
+	cardSx,
+	excerpt,
+	focusSx,
+	hoverCardSx,
+	initials,
+	outlineBtnSx,
+	readMeta,
+	topicStyle,
+	useAds,
+	useUrlPage,
+} from './readsHelpers'
 
 const PER_PAGE = 6
 const POPULAR = ['diabetes', 'BP', 'sleep', 'PCOS']
@@ -121,7 +149,16 @@ export default function BlogListPage() {
 			setLoading(true)
 			setFailed(false)
 			try {
-				const res = await listBlogs(topic === ALL_TOPICS ? undefined : topic, page, PER_PAGE, undefined, type, undefined, needle, excludeId)
+				const res = await listBlogs(
+					topic === ALL_TOPICS ? undefined : topic,
+					page,
+					PER_PAGE,
+					undefined,
+					type,
+					undefined,
+					needle,
+					excludeId
+				)
 				if (!active) return
 				const lastPage = Math.max(1, res.meta.pages)
 				// A link to a page that no longer exists (?page=99) falls back to the last real page.
@@ -199,7 +236,16 @@ export default function BlogListPage() {
 					placeholder="Search “diabetes diet”, “BP at home”, “sleep”…"
 					label="Search health reads"
 				/>
-				<Box sx={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: 13, color: DESK.muted, flexWrap: 'wrap' }}>
+				<Box
+					sx={{
+						display: 'flex',
+						alignItems: 'center',
+						gap: '8px',
+						fontSize: 13,
+						color: DESK.muted,
+						flexWrap: 'wrap',
+					}}
+				>
 					Popular:
 					{POPULAR.map((p) => (
 						<Box
@@ -210,7 +256,19 @@ export default function BlogListPage() {
 								setQ(p)
 								setPage(1)
 							}}
-							sx={{ height: 30, px: '12px', borderRadius: '9999px', border: `1px solid ${DESK.lineStrong}`, bgcolor: '#fff', color: DESK.ink, fontSize: 13, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', ...focusSx }}
+							sx={{
+								height: 30,
+								px: '12px',
+								borderRadius: '9999px',
+								border: `1px solid ${DESK.lineStrong}`,
+								bgcolor: '#fff',
+								color: DESK.ink,
+								fontSize: 13,
+								fontWeight: 700,
+								cursor: 'pointer',
+								fontFamily: 'inherit',
+								...focusSx,
+							}}
 						>
 							{p}
 						</Box>
@@ -218,7 +276,16 @@ export default function BlogListPage() {
 				</Box>
 			</Hero>
 
-			<Column sx={{ pt: '28px', pb: '64px', display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) 360px', gap: '28px', alignItems: 'start' }}>
+			<Column
+				sx={{
+					pt: '28px',
+					pb: '64px',
+					display: 'grid',
+					gridTemplateColumns: 'minmax(0, 1fr) 360px',
+					gap: '28px',
+					alignItems: 'start',
+				}}
+			>
 				<Box sx={{ display: 'flex', flexDirection: 'column', gap: '20px', minWidth: 0 }}>
 					<Box role="group" aria-label="Topic" sx={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
 						{topics.map((t) => (
@@ -237,11 +304,26 @@ export default function BlogListPage() {
 					{loading ? (
 						<Spinner />
 					) : failed ? (
-						<EmptyBox title="We couldn’t load the reads" text="Check your connection and try again." action={<Box component="button" type="button" onClick={() => setReloadKey((k) => k + 1)} sx={{ ...outlineBtnSx, borderColor: DESK.primary, color: DESK.primary }}>Retry</Box>} />
+						<EmptyBox
+							title="We couldn’t load the reads"
+							text="Check your connection and try again."
+							action={
+								<Box
+									component="button"
+									type="button"
+									onClick={() => setReloadKey((k) => k + 1)}
+									sx={{ ...outlineBtnSx, borderColor: DESK.primary, color: DESK.primary }}
+								>
+									Retry
+								</Box>
+							}
+						/>
 					) : (
 						<>
 							{pick && <EditorsPick post={pick} />}
-							<Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '16px' }}>
+							<Box
+								sx={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '16px' }}
+							>
 								{shown.map((p) => (
 									<ReadCard key={p.id} post={p} />
 								))}
@@ -251,7 +333,12 @@ export default function BlogListPage() {
 									title="Nothing here yet for this topic"
 									text="Try another topic, or ask a doctor directly."
 									action={
-										<Box component="button" type="button" onClick={reset} sx={{ ...outlineBtnSx, borderColor: DESK.primary, color: DESK.primary }}>
+										<Box
+											component="button"
+											type="button"
+											onClick={reset}
+											sx={{ ...outlineBtnSx, borderColor: DESK.primary, color: DESK.primary }}
+										>
 											Show all reads
 										</Box>
 									}
@@ -262,26 +349,56 @@ export default function BlogListPage() {
 					)}
 				</Box>
 
-				<Box component="aside" sx={{ position: 'sticky', top: 88, display: 'flex', flexDirection: 'column', gap: '16px' }}>
+				<Box
+					component="aside"
+					sx={{ position: 'sticky', top: 88, display: 'flex', flexDirection: 'column', gap: '16px' }}
+				>
 					<AdSlot placement={sidebarAd} />
 					{mostRead.length > 0 && (
 						<SideCard title="Most read this week" subtitle="What people are reading on KarolaHealth">
 							<Box sx={{ display: 'flex', flexDirection: 'column' }}>
 								{mostRead.map((p) => (
-									<MiniRow key={p.id} to={`/blogs/${p.slug}`} topic={p.category} contentType={p.content_type} title={p.title} meta={readMeta(p)} />
+									<MiniRow
+										key={p.id}
+										to={`/blogs/${p.slug}`}
+										topic={p.category}
+										contentType={p.content_type}
+										title={p.title}
+										meta={readMeta(p)}
+									/>
 								))}
 							</Box>
 						</SideCard>
 					)}
-					<PromoCard to={ROUTES.PUBLIC.HEALTH_QUESTIONS} title="Didn’t find your answer?" text="Ask a verified doctor, free. Only your age and gender are shown." cta="Ask a doctor" />
+					<PromoCard
+						to={ROUTES.PUBLIC.HEALTH_QUESTIONS}
+						title="Didn’t find your answer?"
+						text="Ask a verified doctor, free. Only your age and gender are shown."
+						cta="Ask a doctor"
+					/>
 					{groups.length > 0 && (
 						<SideCard title="Join a community" subtitle="Talk to people going through the same thing">
 							<Box sx={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
 								{groups.map((g) => (
-									<MiniRow key={g.id} to={ROUTES.COMMUNITIES.LIST} topic={g.category || g.name} title={g.name} meta={g.member_count ? `${g.member_count.toLocaleString('en-IN')} members` : g.category} size={40} />
+									<MiniRow
+										key={g.id}
+										to={ROUTES.COMMUNITIES.LIST}
+										topic={g.category || g.name}
+										title={g.name}
+										meta={
+											g.member_count
+												? `${g.member_count.toLocaleString('en-IN')} members`
+												: g.category
+										}
+										size={40}
+									/>
 								))}
 							</Box>
-							<Box component={RouterLink} to={ROUTES.COMMUNITIES.LIST} sx={{ fontSize: 14, fontWeight: 800, color: DESK.primary, textDecoration: 'none' }}>
+							<Box
+								component={RouterLink}
+								to={ROUTES.COMMUNITIES.LIST}
+								sx={{ fontSize: 14, fontWeight: 800, color: DESK.primary, textDecoration: 'none' }}
+							>
 								All communities ›
 							</Box>
 						</SideCard>
@@ -297,12 +414,40 @@ function Cover({ post, height, iconSize }: { post: BlogPost; height: number | st
 	const { tone, icon } = topicStyle(post.category, post.content_type)
 	const [bg, ink] = TONES[tone]
 	return (
-		<Box aria-hidden="true" sx={{ position: 'relative', overflow: 'hidden', height, minHeight: typeof height === 'number' ? height : undefined, bgcolor: bg, color: ink, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+		<Box
+			aria-hidden="true"
+			sx={{
+				position: 'relative',
+				overflow: 'hidden',
+				height,
+				minHeight: typeof height === 'number' ? height : undefined,
+				bgcolor: bg,
+				color: ink,
+				display: 'flex',
+				alignItems: 'center',
+				justifyContent: 'center',
+			}}
+		>
 			{post.image_url ? (
-				<Box component="img" src={post.image_url} alt="" sx={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />
+				<Box
+					component="img"
+					src={post.image_url}
+					alt=""
+					sx={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }}
+				/>
 			) : (
 				<>
-					<Box sx={{ position: 'absolute', right: -30, top: -40, width: 120, height: 120, borderRadius: '9999px', bgcolor: '#FFFFFF66' }} />
+					<Box
+						sx={{
+							position: 'absolute',
+							right: -30,
+							top: -40,
+							width: 120,
+							height: 120,
+							borderRadius: '9999px',
+							bgcolor: '#FFFFFF66',
+						}}
+					/>
 					<Box sx={{ position: 'relative', display: 'flex' }}>
 						<Svg name={icon} size={iconSize} stroke={1.4} />
 					</Box>
@@ -317,14 +462,40 @@ export function ReadCard({ post }: { post: BlogPost }) {
 	const { tone } = topicStyle(post.category, post.content_type)
 	const ink = TONES[tone][1]
 	return (
-		<Box component={RouterLink} to={`/blogs/${post.slug}`} sx={{ ...cardSx, ...hoverCardSx, borderRadius: '18px', overflow: 'hidden', color: DESK.ink, textDecoration: 'none', display: 'flex', flexDirection: 'column', ...focusSx }}>
+		<Box
+			component={RouterLink}
+			to={`/blogs/${post.slug}`}
+			sx={{
+				...cardSx,
+				...hoverCardSx,
+				borderRadius: '18px',
+				overflow: 'hidden',
+				color: DESK.ink,
+				textDecoration: 'none',
+				display: 'flex',
+				flexDirection: 'column',
+				...focusSx,
+			}}
+		>
 			<Box sx={{ position: 'relative' }}>
 				<Cover post={post} height={120} iconSize={48} />
 			</Box>
 			<Box sx={{ p: '16px 18px 18px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
-				<Box sx={{ fontSize: 11, fontWeight: 800, letterSpacing: '0.06em', color: ink, textTransform: 'uppercase' }}>{post.category}</Box>
+				<Box
+					sx={{
+						fontSize: 11,
+						fontWeight: 800,
+						letterSpacing: '0.06em',
+						color: ink,
+						textTransform: 'uppercase',
+					}}
+				>
+					{post.category}
+				</Box>
 				<Box sx={{ fontSize: 17, lineHeight: '24px', fontWeight: 800 }}>{post.title}</Box>
-				<Box sx={{ fontSize: 13, lineHeight: '19px', color: DESK.muted }}>{excerpt(post.summary || post.content, 110)}</Box>
+				<Box sx={{ fontSize: 13, lineHeight: '19px', color: DESK.muted }}>
+					{excerpt(post.summary || post.content, 110)}
+				</Box>
 				<Box sx={{ mt: '4px', fontSize: 12, color: DESK.muted }}>
 					<b style={{ color: DESK.ink }}>{authorOf(post)}</b>
 					{readMeta(post) && ` · ${readMeta(post)}`}
@@ -338,25 +509,92 @@ function EditorsPick({ post }: { post: BlogPost }) {
 	const { tone } = topicStyle(post.category, post.content_type)
 	const ink = TONES[tone][1]
 	return (
-		<Box component={RouterLink} to={`/blogs/${post.slug}`} sx={{ ...cardSx, ...hoverCardSx, borderRadius: '22px', overflow: 'hidden', display: 'grid', gridTemplateColumns: '340px minmax(0, 1fr)', color: DESK.ink, textDecoration: 'none', ...focusSx }}>
+		<Box
+			component={RouterLink}
+			to={`/blogs/${post.slug}`}
+			sx={{
+				...cardSx,
+				...hoverCardSx,
+				borderRadius: '22px',
+				overflow: 'hidden',
+				display: 'grid',
+				gridTemplateColumns: '340px minmax(0, 1fr)',
+				color: DESK.ink,
+				textDecoration: 'none',
+				...focusSx,
+			}}
+		>
 			<Cover post={post} height="100%" iconSize={88} />
 			<Box sx={{ p: '28px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
-				<Box sx={{ alignSelf: 'flex-start', px: '10px', py: '3px', borderRadius: '6px', bgcolor: DESK.ink, color: '#fff', fontSize: 11, fontWeight: 800, letterSpacing: '0.06em' }}>EDITOR’S PICK</Box>
-				<Box sx={{ fontSize: 12, fontWeight: 800, letterSpacing: '0.06em', color: ink, textTransform: 'uppercase' }}>{post.category}</Box>
+				<Box
+					sx={{
+						alignSelf: 'flex-start',
+						px: '10px',
+						py: '3px',
+						borderRadius: '6px',
+						bgcolor: DESK.ink,
+						color: '#fff',
+						fontSize: 11,
+						fontWeight: 800,
+						letterSpacing: '0.06em',
+					}}
+				>
+					EDITOR’S PICK
+				</Box>
+				<Box
+					sx={{
+						fontSize: 12,
+						fontWeight: 800,
+						letterSpacing: '0.06em',
+						color: ink,
+						textTransform: 'uppercase',
+					}}
+				>
+					{post.category}
+				</Box>
 				<Box sx={{ fontSize: 26, lineHeight: '34px', fontWeight: 800 }}>{post.title}</Box>
-				<Box sx={{ fontSize: 15, lineHeight: '23px', color: DESK.muted }}>{excerpt(post.summary || post.content, 190)}</Box>
+				<Box sx={{ fontSize: 15, lineHeight: '23px', color: DESK.muted }}>
+					{excerpt(post.summary || post.content, 190)}
+				</Box>
 				<Box sx={{ mt: 'auto', display: 'flex', alignItems: 'center', gap: '10px' }}>
-					<Box aria-hidden="true" sx={{ width: 36, height: 36, borderRadius: '9999px', bgcolor: DESK.primarySoft, color: DESK.primary, fontSize: 12, fontWeight: 800, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+					<Box
+						aria-hidden="true"
+						sx={{
+							width: 36,
+							height: 36,
+							borderRadius: '9999px',
+							bgcolor: DESK.primarySoft,
+							color: DESK.primary,
+							fontSize: 12,
+							fontWeight: 800,
+							display: 'flex',
+							alignItems: 'center',
+							justifyContent: 'center',
+						}}
+					>
 						{initials(authorOf(post))}
 					</Box>
 					<Box sx={{ flexGrow: 1, fontSize: 13, color: DESK.muted }}>
 						<b style={{ color: DESK.ink }}>{authorOf(post)}</b>
 						{readMeta(post) && ` · ${readMeta(post)}`}
 					</Box>
-					<Box sx={{ height: 40, px: '16px', borderRadius: '10px', bgcolor: DESK.primary, color: '#fff', fontSize: 14, fontWeight: 800, display: 'inline-flex', alignItems: 'center' }}>Read now</Box>
+					<Box
+						sx={{
+							height: 40,
+							px: '16px',
+							borderRadius: '10px',
+							bgcolor: DESK.primary,
+							color: '#fff',
+							fontSize: 14,
+							fontWeight: 800,
+							display: 'inline-flex',
+							alignItems: 'center',
+						}}
+					>
+						Read now
+					</Box>
 				</Box>
 			</Box>
 		</Box>
 	)
 }
-

@@ -86,7 +86,7 @@ export default function AdminArticleEditPage() {
 				status: article.status,
 				publish_date: article.publish_date || article.publishDate || '',
 				is_featured: article.is_featured,
-		  }
+			}
 		: {}
 
 	return (

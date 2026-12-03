@@ -29,7 +29,14 @@ const DAY_MS = 86_400_000
 /** `instant` as a Date whose local fields read India's clock. */
 const istWall = (instant: Date) => {
 	const t = new Date(instant.getTime() + IST_OFFSET_MS)
-	return new Date(t.getUTCFullYear(), t.getUTCMonth(), t.getUTCDate(), t.getUTCHours(), t.getUTCMinutes(), t.getUTCSeconds())
+	return new Date(
+		t.getUTCFullYear(),
+		t.getUTCMonth(),
+		t.getUTCDate(),
+		t.getUTCHours(),
+		t.getUTCMinutes(),
+		t.getUTCSeconds()
+	)
 }
 
 const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate())

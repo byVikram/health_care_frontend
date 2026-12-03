@@ -34,7 +34,9 @@ export default function LoginPage() {
 					}}
 				/>
 			)}
-			{step === 'otp' && <OtpForm contactNumber={contactNumber} onVerify={handleVerified} onBack={() => setStep('login')} />}
+			{step === 'otp' && (
+				<OtpForm contactNumber={contactNumber} onVerify={handleVerified} onBack={() => setStep('login')} />
+			)}
 			{/* {step === 'verified' && <OtpVerified />} */}
 		</Box>
 	)

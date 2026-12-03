@@ -18,7 +18,7 @@ interface ScanTypeSelectorModalProps {
 interface ScanVisualConfig {
 	groupKey: string
 	keywords: string[]
-	label: string     
+	label: string
 	icon: string
 }
 

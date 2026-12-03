@@ -15,7 +15,12 @@ interface LoginFormProps {
 	initialContactNumber?: string
 }
 
-export default function LoginForm({ onSubmit, mode = 'page', onSwitchToRegister, initialContactNumber = '' }: LoginFormProps) {
+export default function LoginForm({
+	onSubmit,
+	mode = 'page',
+	onSwitchToRegister,
+	initialContactNumber = '',
+}: LoginFormProps) {
 	const navigate = useNavigate()
 	// const isMobile = useMediaQuery('(max-width: 600px)') // ← true on phone, false on desktop
 

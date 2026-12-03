@@ -230,7 +230,9 @@ export interface PatientAddressResponse {
 	data: PatientAddressOut
 }
 
-export const addPatientAddress = async (payload: PatientAddressCreate | PatientAddressInput): Promise<PatientAddressResponse> => {
+export const addPatientAddress = async (
+	payload: PatientAddressCreate | PatientAddressInput
+): Promise<PatientAddressResponse> => {
 	const res = await ApiService.post<PatientAddressResponse>(API_ENDPOINTS.PATIENT.ADDRESSES, payload)
 	return res.data
 }
@@ -273,7 +275,8 @@ interface ApiListResponse<T> {
 interface TreatmentHistoryResponse {
 	success?: boolean
 	message?: string
-	data?: TreatmentHistoryRecord[] | { history?: TreatmentHistoryRecord[]; treatments?: TreatmentHistoryRecord[] } | null
+	data?:
+		TreatmentHistoryRecord[] | { history?: TreatmentHistoryRecord[]; treatments?: TreatmentHistoryRecord[] } | null
 }
 
 interface TreatmentHistoryRecord {
@@ -329,9 +332,7 @@ function sortHistoryDesc(a: PastMedicalHistoryItem, b: PastMedicalHistoryItem): 
  * signed `notes_image_url`), plus older visits that only have a stored `prescription_s3_key`. The signed links expire after about
  * 5 minutes, so the section does not keep this list (see PastMedicalHistory).
  */
-export const getPatientPrescriptionHistory = async (
-	patientPublicId: string
-): Promise<PastMedicalHistoryItem[]> => {
+export const getPatientPrescriptionHistory = async (patientPublicId: string): Promise<PastMedicalHistoryItem[]> => {
 	const res = await ApiService.get<TreatmentHistoryResponse>(
 		API_ENDPOINTS.TREATMENTS.PATIENT_HISTORY(patientPublicId)
 	)
@@ -362,9 +363,7 @@ export const getPatientPrescriptionHistory = async (
 		.sort(sortHistoryDesc)
 }
 
-export const getPatientLaboratoryHistory = async (
-	patientPublicId: string
-): Promise<PastMedicalHistoryItem[]> => {
+export const getPatientLaboratoryHistory = async (patientPublicId: string): Promise<PastMedicalHistoryItem[]> => {
 	const res = await ApiService.get<ApiListResponse<LaboratoryReportRecord>>(
 		API_ENDPOINTS.PATIENT.LABORATORY_REPORTS(patientPublicId)
 	)
@@ -388,12 +387,8 @@ export const getPatientLaboratoryHistory = async (
  * carry a prescription so the booking drawers can display and link them.
  * Maps each record to TreatmentRecord using the treatment's public_id as `id`.
  */
-export const fetchPatientTreatmentHistory = async (
-	patientPublicId: string,
-): Promise<TreatmentRecord[]> => {
-	const res = await ApiService.get<any>(
-		API_ENDPOINTS.TREATMENTS.PATIENT_HISTORY(patientPublicId),
-	)
+export const fetchPatientTreatmentHistory = async (patientPublicId: string): Promise<TreatmentRecord[]> => {
+	const res = await ApiService.get<any>(API_ENDPOINTS.TREATMENTS.PATIENT_HISTORY(patientPublicId))
 	const responseData = res.data?.data
 	const records: any[] = Array.isArray(responseData)
 		? responseData

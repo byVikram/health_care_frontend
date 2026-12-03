@@ -46,10 +46,7 @@ export default function AdminAuditsPage() {
 		setLoading(true)
 		setError(null)
 		try {
-			const [auditsRes, chatbotRes] = await Promise.all([
-				getOperationalLogs(),
-				getChatbotSessionLogs(),
-			])
+			const [auditsRes, chatbotRes] = await Promise.all([getOperationalLogs(), getChatbotSessionLogs()])
 			if (auditsRes.success && auditsRes.data) {
 				const items = Array.isArray(auditsRes.data) ? auditsRes.data : auditsRes.data.items
 				setOperationalLogs(items || [])
@@ -96,7 +93,16 @@ export default function AdminAuditsPage() {
 			label: 'Admin User',
 			render: (_: unknown, row: OperationalLogItem) => (
 				<Stack direction="row" spacing={1} alignItems="center">
-					<Avatar sx={{ bgcolor: '#0f172a', color: '#ffffff', width: 28, height: 28, fontSize: 11, fontWeight: 800 }}>
+					<Avatar
+						sx={{
+							bgcolor: '#0f172a',
+							color: '#ffffff',
+							width: 28,
+							height: 28,
+							fontSize: 11,
+							fontWeight: 800,
+						}}
+					>
 						A
 					</Avatar>
 					<Typography variant="subtitle2" fontWeight={700} color="#0f172a">
@@ -112,7 +118,14 @@ export default function AdminAuditsPage() {
 				<Chip
 					label={row.action}
 					size="small"
-					sx={{ bgcolor: '#0f172a', color: '#2dd4bf', fontWeight: 700, fontSize: '0.68rem', borderRadius: '6px', height: 22 }}
+					sx={{
+						bgcolor: '#0f172a',
+						color: '#2dd4bf',
+						fontWeight: 700,
+						fontSize: '0.68rem',
+						borderRadius: '6px',
+						height: 22,
+					}}
 				/>
 			),
 		},
@@ -120,7 +133,18 @@ export default function AdminAuditsPage() {
 			field: 'target_table',
 			label: 'Target Resource',
 			render: (_: unknown, row: OperationalLogItem) => (
-				<Typography variant="caption" sx={{ fontFamily: 'monospace', color: '#475569', bgcolor: '#f8fafc', px: 1, py: 0.5, borderRadius: 1, border: '1px solid #e2e8f0' }}>
+				<Typography
+					variant="caption"
+					sx={{
+						fontFamily: 'monospace',
+						color: '#475569',
+						bgcolor: '#f8fafc',
+						px: 1,
+						py: 0.5,
+						borderRadius: 1,
+						border: '1px solid #e2e8f0',
+					}}
+				>
 					{row.target_table || '—'}
 				</Typography>
 			),
@@ -140,7 +164,11 @@ export default function AdminAuditsPage() {
 						<Typography variant="subtitle2" fontWeight={700} color="#0f172a" noWrap>
 							{row.title || 'Chatbot Session'}
 						</Typography>
-						<Typography variant="caption" color="text.secondary" sx={{ fontFamily: 'monospace', fontSize: 11 }}>
+						<Typography
+							variant="caption"
+							color="text.secondary"
+							sx={{ fontFamily: 'monospace', fontSize: 11 }}
+						>
 							{row.session_id}
 						</Typography>
 					</Box>
@@ -163,7 +191,14 @@ export default function AdminAuditsPage() {
 				<Chip
 					label={`${row.messages?.length || 0} msgs`}
 					size="small"
-					sx={{ bgcolor: '#f1f5f9', color: '#0f172a', fontWeight: 700, fontSize: '0.68rem', borderRadius: '6px', height: 22 }}
+					sx={{
+						bgcolor: '#f1f5f9',
+						color: '#0f172a',
+						fontWeight: 700,
+						fontSize: '0.68rem',
+						borderRadius: '6px',
+						height: 22,
+					}}
 				/>
 			),
 		},
@@ -202,7 +237,12 @@ export default function AdminAuditsPage() {
 					<Tooltip title="Refresh logs">
 						<IconButton
 							onClick={fetchLogs}
-							sx={{ border: '1px solid #e2e8f0', borderRadius: 1.5, color: '#64748b', '&:hover': { color: '#0f172a' } }}
+							sx={{
+								border: '1px solid #e2e8f0',
+								borderRadius: 1.5,
+								color: '#64748b',
+								'&:hover': { color: '#0f172a' },
+							}}
 						>
 							<RefreshIcon fontSize="small" />
 						</IconButton>
@@ -250,7 +290,11 @@ export default function AdminAuditsPage() {
 			) : activeTab === 'audits' ? (
 				<AppTable columns={auditColumns} rows={operationalLogs} emptyMessage="No operational logs available." />
 			) : (
-				<AppTable columns={chatbotColumns} rows={chatbotLogs} emptyMessage="No chatbot session logs recorded." />
+				<AppTable
+					columns={chatbotColumns}
+					rows={chatbotLogs}
+					emptyMessage="No chatbot session logs recorded."
+				/>
 			)}
 		</Box>
 	)

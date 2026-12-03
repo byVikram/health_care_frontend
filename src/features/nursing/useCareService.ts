@@ -9,6 +9,10 @@ import { careCopy, isCareServiceKey, type CareCopy, type CareServiceKey } from '
 export function useCareService(): CareCopy {
 	const { serviceKey } = useParams()
 	const { pathname } = useLocation()
-	const key: CareServiceKey = pathname.startsWith('/nursing-care') ? 'nursing-care' : isCareServiceKey(serviceKey) ? serviceKey : 'nursing-care'
+	const key: CareServiceKey = pathname.startsWith('/nursing-care')
+		? 'nursing-care'
+		: isCareServiceKey(serviceKey)
+			? serviceKey
+			: 'nursing-care'
 	return useMemo(() => careCopy(key), [key])
 }

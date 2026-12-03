@@ -74,7 +74,10 @@ export default function DoctorAvailabilityTab({
 	initialHospitalId,
 }: DoctorAvailabilityTabProps) {
 	const [selectedHospitalId, setSelectedHospitalId] = useState<string>(
-		hospitals.find((h) => h.id === initialHospitalId)?.id ?? hospitals.find((h) => h.isPrimary)?.id ?? hospitals[0]?.id ?? ''
+		hospitals.find((h) => h.id === initialHospitalId)?.id ??
+			hospitals.find((h) => h.isPrimary)?.id ??
+			hospitals[0]?.id ??
+			''
 	)
 	const [selectedDate, setSelectedDate] = useState<Date>(new Date())
 	const [availableSlotGroups, setAvailableSlotGroups] = useState<SlotGroup[]>([])
@@ -428,10 +431,25 @@ export default function DoctorAvailabilityTab({
 							>
 								<Box
 									component="span"
-									sx={{ width: 10, height: 10, flexShrink: 0, borderRadius: '3px', bgcolor: CLINIC_COLOURS[index % CLINIC_COLOURS.length] }}
+									sx={{
+										width: 10,
+										height: 10,
+										flexShrink: 0,
+										borderRadius: '3px',
+										bgcolor: CLINIC_COLOURS[index % CLINIC_COLOURS.length],
+									}}
 								/>
 								<Box sx={{ minWidth: 0 }}>
-									<Box sx={{ fontSize: 14, fontWeight: 800, color: DESK.ink, overflowWrap: 'anywhere' }}>{h.name}</Box>
+									<Box
+										sx={{
+											fontSize: 14,
+											fontWeight: 800,
+											color: DESK.ink,
+											overflowWrap: 'anywhere',
+										}}
+									>
+										{h.name}
+									</Box>
 									<Box sx={{ fontSize: 12, color: DESK.muted }}>
 										{hoursSummary(hospitalHours?.find((x) => x.hospitalId === h.id))}
 									</Box>
@@ -485,9 +503,16 @@ export default function DoctorAvailabilityTab({
 							<ProfileCard title="Weekly hours">
 								<Box sx={{ display: 'flex', alignItems: 'center', gap: '16px', flexWrap: 'wrap' }}>
 									<Box sx={{ fontSize: 13, color: DESK.muted }}>
-										{hoursFailed ? 'The working hours could not be loaded.' : 'No working hours were found for this hospital.'}
+										{hoursFailed
+											? 'The working hours could not be loaded.'
+											: 'No working hours were found for this hospital.'}
 									</Box>
-									<DeskButton label="Try again" kind="secondary" size="sm" onClick={() => void loadHours()} />
+									<DeskButton
+										label="Try again"
+										kind="secondary"
+										size="sm"
+										onClick={() => void loadHours()}
+									/>
 								</Box>
 							</ProfileCard>
 						)}
@@ -495,7 +520,11 @@ export default function DoctorAvailabilityTab({
 
 					{activeView === 'hours' && hospitalHours && (
 						<AvailabilityGlance
-							clinics={hospitals.map((h) => ({ id: h.id, name: h.name, hours: hospitalHours.find((x) => x.hospitalId === h.id) }))}
+							clinics={hospitals.map((h) => ({
+								id: h.id,
+								name: h.name,
+								hours: hospitalHours.find((x) => x.hospitalId === h.id),
+							}))}
 						/>
 					)}
 					{activeView === 'special' && (
@@ -515,8 +544,18 @@ export default function DoctorAvailabilityTab({
 							sub="Block or open single slots on a date."
 							action={
 								<Box sx={{ display: 'flex', gap: '8px' }}>
-									<DeskButton label="Today" kind="secondary" size="sm" onClick={() => setSelectedDate(new Date())} />
-									<DeskButton label="Back to special days" kind="secondary" size="sm" onClick={() => setActiveView('special')} />
+									<DeskButton
+										label="Today"
+										kind="secondary"
+										size="sm"
+										onClick={() => setSelectedDate(new Date())}
+									/>
+									<DeskButton
+										label="Back to special days"
+										kind="secondary"
+										size="sm"
+										onClick={() => setActiveView('special')}
+									/>
 								</Box>
 							}
 						>
@@ -549,7 +588,15 @@ export default function DoctorAvailabilityTab({
 									setTimeout(() => setToggleRefreshing(false), 300)
 								}}
 							/>
-							<Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', pt: '16px', borderTop: `1px solid ${DESK.lineSoft}` }}>
+							<Box
+								sx={{
+									display: 'flex',
+									justifyContent: 'flex-end',
+									gap: '10px',
+									pt: '16px',
+									borderTop: `1px solid ${DESK.lineSoft}`,
+								}}
+							>
 								<DeskButton
 									label="Cancel"
 									kind="secondary"
@@ -559,7 +606,12 @@ export default function DoctorAvailabilityTab({
 										setPendingSaveToast(null)
 									}}
 								/>
-								<DeskButton label="Save Availability" kind="primary" loading={saveLoading} onClick={handleSaveAvailability} />
+								<DeskButton
+									label="Save Availability"
+									kind="primary"
+									loading={saveLoading}
+									onClick={handleSaveAvailability}
+								/>
 							</Box>
 						</ProfileCard>
 					</Box>

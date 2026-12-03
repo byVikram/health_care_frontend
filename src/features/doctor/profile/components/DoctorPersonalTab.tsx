@@ -6,7 +6,13 @@ import AppInput from '../../../../components/common/Input/AppInput'
 import AppSelect from '../../../../components/common/Select/AppSelect'
 import type { DoctorProfilePersonal } from '../../../../types/doctor-profile'
 import AppDatePicker from '../../../../components/common/DatePicker/AppDatePicker'
-import ProfileCard, { ProfileGrid, FieldGrid, FieldCell, SaveBar, FormSection } from '../../../../components/common/ProfileShell/ProfileCard'
+import ProfileCard, {
+	ProfileGrid,
+	FieldGrid,
+	FieldCell,
+	SaveBar,
+	FormSection,
+} from '../../../../components/common/ProfileShell/ProfileCard'
 import { updatePersonalDetails } from '../../doctorService'
 import { toast } from 'react-toastify'
 import { DESK } from '../../../../styles/deskTokens'
@@ -150,16 +156,26 @@ export default function DoctorPersonalTab({ data, onChange, onSaveSuccess }: Doc
 									multiple
 									options={LANGUAGE_OPTIONS}
 									getOptionLabel={(option) => option.label}
-									value={LANGUAGE_OPTIONS.filter((o) => (data.languages || []).some((l) => l.toLowerCase() === o.value))}
+									value={LANGUAGE_OPTIONS.filter((o) =>
+										(data.languages || []).some((l) => l.toLowerCase() === o.value)
+									)}
 									isOptionEqualToValue={(option, selected) => option.value === selected.value}
 									onChange={(_, next) => onChange({ languages: next.map((o) => o.value) })}
 									renderInput={(params) => (
-										<TextField {...params} placeholder={data.languages?.length ? '' : 'Select language'} />
+										<TextField
+											{...params}
+											placeholder={data.languages?.length ? '' : 'Select language'}
+										/>
 									)}
 									slotProps={{
 										chip: {
 											size: 'small',
-											sx: { bgcolor: DESK.primarySoft, color: DESK.primary, fontWeight: 700, borderRadius: '8px' },
+											sx: {
+												bgcolor: DESK.primarySoft,
+												color: DESK.primary,
+												fontWeight: 700,
+												borderRadius: '8px',
+											},
 										},
 									}}
 								/>
@@ -190,7 +206,12 @@ export default function DoctorPersonalTab({ data, onChange, onSaveSuccess }: Doc
 								placeholder="Enter your email"
 								type="email"
 								onChange={(e) => onChange({ email: e.target.value })}
-								InputProps={{ endAdornment: data.emailVerified && data.email === saved.email ? verifiedAdornment : undefined }}
+								InputProps={{
+									endAdornment:
+										data.emailVerified && data.email === saved.email
+											? verifiedAdornment
+											: undefined,
+								}}
 							/>
 						</FieldCell>
 					</FieldGrid>
@@ -230,7 +251,13 @@ export default function DoctorPersonalTab({ data, onChange, onSaveSuccess }: Doc
 						</FieldCell>
 					</FieldGrid>
 				</FormSection>
-				<SaveBar bare dirty={isDirty} saving={isSaving} onSave={() => void handleSave()} onDiscard={() => onChange(saved)} />
+				<SaveBar
+					bare
+					dirty={isDirty}
+					saving={isSaving}
+					onSave={() => void handleSave()}
+					onDiscard={() => onChange(saved)}
+				/>
 			</ProfileCard>
 		</ProfileGrid>
 	)

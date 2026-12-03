@@ -31,13 +31,8 @@ export default function FloatingChatButton({ onClick, visible }: FloatingChatBut
 			const padding = 24
 			const buttonSize = 72
 			setPosition((prev) => {
-				const newX = prev.x > window.innerWidth / 2 
-					? window.innerWidth - buttonSize - padding 
-					: padding
-				const newY = Math.max(
-					padding, 
-					Math.min(prev.y, window.innerHeight - buttonSize - padding)
-				)
+				const newX = prev.x > window.innerWidth / 2 ? window.innerWidth - buttonSize - padding : padding
+				const newY = Math.max(padding, Math.min(prev.y, window.innerHeight - buttonSize - padding))
 				return { x: newX, y: newY }
 			})
 		}
@@ -87,9 +82,7 @@ export default function FloatingChatButton({ onClick, visible }: FloatingChatBut
 		const midPoint = window.innerWidth / 2
 		const currentCenterX = position.x + buttonSize / 2
 
-		const snapX = currentCenterX < midPoint 
-			? padding 
-			: window.innerWidth - buttonSize - padding
+		const snapX = currentCenterX < midPoint ? padding : window.innerWidth - buttonSize - padding
 
 		setPosition((prev) => ({
 			x: snapX,
@@ -116,7 +109,9 @@ export default function FloatingChatButton({ onClick, visible }: FloatingChatBut
 				touchAction: 'none',
 				userSelect: 'none',
 				// Smooth transitions when not dragging
-				transition: isDragging ? 'none' : 'left 0.3s cubic-bezier(0.25, 0.8, 0.25, 1), top 0.3s cubic-bezier(0.25, 0.8, 0.25, 1)',
+				transition: isDragging
+					? 'none'
+					: 'left 0.3s cubic-bezier(0.25, 0.8, 0.25, 1), top 0.3s cubic-bezier(0.25, 0.8, 0.25, 1)',
 				display: 'flex',
 				alignItems: 'center',
 				justifyContent: 'center',
@@ -126,7 +121,7 @@ export default function FloatingChatButton({ onClick, visible }: FloatingChatBut
 				},
 				'&:active img': {
 					transform: 'scale(0.95)',
-				}
+				},
 			}}
 		>
 			<Box

@@ -28,7 +28,9 @@ export async function resolveBookingAddress(address: PatientAddressOut | undefin
 		longitude = here?.longitude
 	}
 	if (latitude == null || longitude == null) {
-		toast.error("We couldn't place this address on the map. Allow location access, or add the address again with its PIN code.")
+		toast.error(
+			"We couldn't place this address on the map. Allow location access, or add the address again with its PIN code."
+		)
 		return null
 	}
 	return { street_address: bookingAddressText(address), latitude, longitude, label: address.label }

@@ -215,10 +215,7 @@ function mergeOtherVitals(records: VitalRecord[]): VitalRecord[] {
 	return Array.from(mergedRecords.values()).sort(sortByRecordedAtDesc)
 }
 
-async function getPatientMetrics(
-	patientPublicId: string,
-	role?: string | null
-): Promise<PatientMetrics> {
+async function getPatientMetrics(patientPublicId: string, role?: string | null): Promise<PatientMetrics> {
 	const res =
 		role === 'patient'
 			? await ApiService.get<PatientDetailsMetricsResponse>(API_ENDPOINTS.PATIENT.ME, {
@@ -233,10 +230,7 @@ async function getPatientMetrics(
 	}
 }
 
-async function fetchVitalsHistory(
-	patientPublicId: string,
-	params: VitalsHistoryParams
-): Promise<VitalRecord[]> {
+async function fetchVitalsHistory(patientPublicId: string, params: VitalsHistoryParams): Promise<VitalRecord[]> {
 	const queryParams: Record<string, unknown> = { vital_type: params.vital_type }
 
 	if (params.days !== undefined) {
@@ -278,16 +272,15 @@ function getHeightHistory(patientPublicId: string): Promise<VitalRecord[]> {
 	return records
 }
 
-async function fetchVitalsByType(
-	patientPublicId: string,
-	vitalType: string,
-	days?: number
-): Promise<VitalRecord[]> {
+async function fetchVitalsByType(patientPublicId: string, vitalType: string, days?: number): Promise<VitalRecord[]> {
 	return fetchVitalsHistory(patientPublicId, { vital_type: vitalType, days })
 }
 
 /** The height measured at a visit (a `height` vital) wins over the one on the profile. */
-function withMeasuredHeight(metrics: PatientMetrics | null, heightRecord?: VitalRecord | null): PatientMetrics | undefined {
+function withMeasuredHeight(
+	metrics: PatientMetrics | null,
+	heightRecord?: VitalRecord | null
+): PatientMetrics | undefined {
 	const measured = toNumber(heightRecord?.value?.height ?? heightRecord?.value?.value)
 	if (measured === null) return metrics ?? undefined
 	return { weightKg: metrics?.weightKg ?? null, heightCm: measured }
@@ -323,17 +316,11 @@ export const getVitalsHistory = async (
 		const [metrics, vitalGroups] = await Promise.all([
 			metricsPromise,
 			Promise.all(
-				OTHER_VITAL_TYPES.map((vitalType) =>
-					fetchVitalsByType(patientPublicId, vitalType, params.days)
-				)
+				OTHER_VITAL_TYPES.map((vitalType) => fetchVitalsByType(patientPublicId, vitalType, params.days))
 			),
 		])
 
-		return mergeOtherVitals(
-			vitalGroups
-				.flat()
-				.map((record) => normalizeVitalRecord(record, metrics ?? undefined))
-		)
+		return mergeOtherVitals(vitalGroups.flat().map((record) => normalizeVitalRecord(record, metrics ?? undefined)))
 	}
 
 	if (params.vital_type === 'weight') {
@@ -347,15 +334,13 @@ export const getVitalsHistory = async (
 
 		return records.map((record) => {
 			const at = new Date(record.recorded_at).getTime()
-			const height = newestFirst.find((h) => new Date(h.recorded_at).getTime() <= at) ?? newestFirst[newestFirst.length - 1]
+			const height =
+				newestFirst.find((h) => new Date(h.recorded_at).getTime() <= at) ?? newestFirst[newestFirst.length - 1]
 			return normalizeVitalRecord(record, withMeasuredHeight(metrics, height))
 		})
 	}
 
-	const [metrics, records] = await Promise.all([
-		metricsPromise,
-		fetchVitalsHistory(patientPublicId, params),
-	])
+	const [metrics, records] = await Promise.all([metricsPromise, fetchVitalsHistory(patientPublicId, params)])
 
 	return records.map((record) => normalizeVitalRecord(record, metrics ?? undefined))
 }

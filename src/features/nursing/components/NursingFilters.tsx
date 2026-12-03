@@ -25,9 +25,31 @@ interface NursingFiltersProps {
 const legendSx = { p: 0, mb: '10px', fontSize: 14, fontWeight: 800 } as const
 const groupSx = { m: 0, p: '14px 0', border: 0, borderTop: `1px solid ${DESK.lineSoft}`, minWidth: 0 } as const
 
-export default function NursingFilters({ type, onType, typeCounts, categories, categoryId, onCategory, categoryCounts, hasFilters, onClear }: NursingFiltersProps) {
+export default function NursingFilters({
+	type,
+	onType,
+	typeCounts,
+	categories,
+	categoryId,
+	onCategory,
+	categoryCounts,
+	hasFilters,
+	onClear,
+}: NursingFiltersProps) {
 	return (
-		<Box component="aside" aria-label="Filters" sx={{ ...BOOKING_CARD, position: { lg: 'sticky' }, top: 20, width: { xs: '100%', lg: 260 }, flexShrink: 0, p: '6px 18px 12px', boxSizing: 'border-box' }}>
+		<Box
+			component="aside"
+			aria-label="Filters"
+			sx={{
+				...BOOKING_CARD,
+				position: { lg: 'sticky' },
+				top: 20,
+				width: { xs: '100%', lg: 260 },
+				flexShrink: 0,
+				p: '6px 18px 12px',
+				boxSizing: 'border-box',
+			}}
+		>
 			<Box sx={{ display: 'flex', alignItems: 'center', py: '12px' }}>
 				<Box component="b" sx={{ flexGrow: 1, fontSize: 17 }}>
 					Filters
@@ -37,7 +59,16 @@ export default function NursingFilters({ type, onType, typeCounts, categories, c
 						component="button"
 						type="button"
 						onClick={onClear}
-						sx={{ border: 0, p: 0, bgcolor: 'transparent', color: DESK.primary, fontFamily: 'inherit', fontSize: 14, fontWeight: 800, cursor: 'pointer' }}
+						sx={{
+							border: 0,
+							p: 0,
+							bgcolor: 'transparent',
+							color: DESK.primary,
+							fontFamily: 'inherit',
+							fontSize: 14,
+							fontWeight: 800,
+							cursor: 'pointer',
+						}}
 					>
 						Clear all
 					</Box>
@@ -100,7 +131,20 @@ export default function NursingFilters({ type, onType, typeCounts, categories, c
 								<Box
 									key={c.id}
 									component="label"
-									sx={{ minHeight: 38, p: '6px', m: '0 -6px', borderRadius: '8px', display: 'flex', alignItems: 'center', gap: '10px', fontSize: 14, lineHeight: '19px', textAlign: 'left', cursor: 'pointer', '&:hover': { bgcolor: DESK.page } }}
+									sx={{
+										minHeight: 38,
+										p: '6px',
+										m: '0 -6px',
+										borderRadius: '8px',
+										display: 'flex',
+										alignItems: 'center',
+										gap: '10px',
+										fontSize: 14,
+										lineHeight: '19px',
+										textAlign: 'left',
+										cursor: 'pointer',
+										'&:hover': { bgcolor: DESK.page },
+									}}
 								>
 									<Box
 										component="input"
@@ -109,13 +153,35 @@ export default function NursingFilters({ type, onType, typeCounts, categories, c
 										onChange={() => onCategory(categoryId === c.id ? null : c.id)}
 										sx={{ width: 18, height: 18, m: 0, flexShrink: 0, accentColor: DESK.primary }}
 									/>
-									<Box component="span" sx={{ width: 26, height: 26, flexShrink: 0, borderRadius: '8px', bgcolor: tint.bg, color: tint.ink, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+									<Box
+										component="span"
+										sx={{
+											width: 26,
+											height: 26,
+											flexShrink: 0,
+											borderRadius: '8px',
+											bgcolor: tint.bg,
+											color: tint.ink,
+											display: 'flex',
+											alignItems: 'center',
+											justifyContent: 'center',
+										}}
+									>
 										<DeskIcon d={iconFor(c.label)} size={15} />
 									</Box>
 									<Box component="span" sx={{ flexGrow: 1, minWidth: 0 }}>
 										{c.label}
 									</Box>
-									<Box component="span" sx={{ flexShrink: 0, minWidth: 14, textAlign: 'right', fontSize: 12, color: DESK.muted }}>
+									<Box
+										component="span"
+										sx={{
+											flexShrink: 0,
+											minWidth: 14,
+											textAlign: 'right',
+											fontSize: 12,
+											color: DESK.muted,
+										}}
+									>
 										{categoryCounts[c.id] ? categoryCounts[c.id] : ''}
 									</Box>
 								</Box>

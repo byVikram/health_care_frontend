@@ -234,7 +234,15 @@ export default function WorkingHoursScheduler({ hospital, others, onSaved }: Wor
 				joinTabs
 				sub="Pick a day, then add the blocks of time patients can book. Each block is split into slots by the slot length."
 				action={
-					<Box sx={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+					<Box
+						sx={{
+							display: 'flex',
+							alignItems: 'center',
+							gap: '10px',
+							flexWrap: 'wrap',
+							justifyContent: 'flex-end',
+						}}
+					>
 						<AppSegmentedToggle
 							variant="pill"
 							fullWidth={false}
@@ -243,7 +251,10 @@ export default function WorkingHoursScheduler({ hospital, others, onSaved }: Wor
 							options={APPOINTMENT_TYPE_OPTIONS}
 						/>
 						<Box sx={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-							<Box component="span" sx={{ fontSize: 13, fontWeight: 700, color: DESK.muted, whiteSpace: 'nowrap' }}>
+							<Box
+								component="span"
+								sx={{ fontSize: 13, fontWeight: 700, color: DESK.muted, whiteSpace: 'nowrap' }}
+							>
 								Slot length
 							</Box>
 							<AppSelect
@@ -259,13 +270,22 @@ export default function WorkingHoursScheduler({ hospital, others, onSaved }: Wor
 			>
 				{!hasSavedHours(hospital.availability) && (
 					<Box sx={{ fontSize: 13, color: DESK.muted }}>
-						No working hours are saved for this hospital yet. Add the hours below and press Save working hours.
+						No working hours are saved for this hospital yet. Add the hours below and press Save working
+						hours.
 					</Box>
 				)}
 
 				{/* Weekday picker, with the copy shortcuts */}
 				<Box sx={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-					<Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', flexWrap: 'wrap' }}>
+					<Box
+						sx={{
+							display: 'flex',
+							alignItems: 'center',
+							justifyContent: 'space-between',
+							gap: '12px',
+							flexWrap: 'wrap',
+						}}
+					>
 						<Box component="span" sx={{ fontSize: 13, fontWeight: 700, color: DESK.muted }}>
 							Select a weekday to edit availability
 						</Box>
@@ -279,7 +299,17 @@ export default function WorkingHoursScheduler({ hospital, others, onSaved }: Wor
 									component="button"
 									type="button"
 									onClick={() => handleApplyAvailability(c.mode)}
-									sx={{ p: 0, border: 0, bgcolor: 'transparent', color: DESK.primary, fontFamily: 'inherit', fontSize: 13, fontWeight: 800, cursor: 'pointer', '&:hover': { textDecoration: 'underline' } }}
+									sx={{
+										p: 0,
+										border: 0,
+										bgcolor: 'transparent',
+										color: DESK.primary,
+										fontFamily: 'inherit',
+										fontSize: 13,
+										fontWeight: 800,
+										cursor: 'pointer',
+										'&:hover': { textDecoration: 'underline' },
+									}}
 								>
 									{c.label}
 								</Box>
@@ -316,7 +346,16 @@ export default function WorkingHoursScheduler({ hospital, others, onSaved }: Wor
 										'&:hover': { borderColor: DESK.primary },
 									}}
 								>
-									<Box component="span" sx={{ fontSize: 10, fontWeight: 800, letterSpacing: '0.06em', textTransform: 'uppercase', opacity: isSelected ? 0.85 : 0.65 }}>
+									<Box
+										component="span"
+										sx={{
+											fontSize: 10,
+											fontWeight: 800,
+											letterSpacing: '0.06em',
+											textTransform: 'uppercase',
+											opacity: isSelected ? 0.85 : 0.65,
+										}}
+									>
 										{DAYS[dayVal]}
 									</Box>
 									<Box component="span" sx={{ fontSize: 17, fontWeight: 800, lineHeight: '20px' }}>
@@ -328,7 +367,13 @@ export default function WorkingHoursScheduler({ hospital, others, onSaved }: Wor
 											width: 5,
 											height: 5,
 											borderRadius: '50%',
-											bgcolor: hasClash ? DESK.danger : hasHours ? (isSelected ? '#fff' : DESK.primary) : 'transparent',
+											bgcolor: hasClash
+												? DESK.danger
+												: hasHours
+													? isSelected
+														? '#fff'
+														: DESK.primary
+													: 'transparent',
 										}}
 									/>
 								</Box>
@@ -338,7 +383,20 @@ export default function WorkingHoursScheduler({ hospital, others, onSaved }: Wor
 				</Box>
 
 				{/* The chosen day in one line, and "Mark as not available" */}
-				<Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', flexWrap: 'wrap', p: '10px 14px', borderRadius: '10px', bgcolor: DESK.primaryTint, fontSize: 13, color: DESK.inkSoft }}>
+				<Box
+					sx={{
+						display: 'flex',
+						alignItems: 'center',
+						justifyContent: 'space-between',
+						gap: '12px',
+						flexWrap: 'wrap',
+						p: '10px 14px',
+						borderRadius: '10px',
+						bgcolor: DESK.primaryTint,
+						fontSize: 13,
+						color: DESK.inkSoft,
+					}}
+				>
 					<Box component="span">
 						<Box component="b" sx={{ color: DESK.ink }}>
 							{DAY_NAMES[selectedDay]}
@@ -352,7 +410,17 @@ export default function WorkingHoursScheduler({ hospital, others, onSaved }: Wor
 							component="button"
 							type="button"
 							onClick={markNotAvailable}
-							sx={{ p: 0, border: 0, bgcolor: 'transparent', color: DESK.danger, fontFamily: 'inherit', fontSize: 13, fontWeight: 800, cursor: 'pointer', '&:hover': { textDecoration: 'underline' } }}
+							sx={{
+								p: 0,
+								border: 0,
+								bgcolor: 'transparent',
+								color: DESK.danger,
+								fontFamily: 'inherit',
+								fontSize: 13,
+								fontWeight: 800,
+								cursor: 'pointer',
+								'&:hover': { textDecoration: 'underline' },
+							}}
 						>
 							Mark as not available
 						</Box>
@@ -371,13 +439,27 @@ export default function WorkingHoursScheduler({ hospital, others, onSaved }: Wor
 
 				{clashCount > 0 && (
 					<Box role="alert" sx={{ fontSize: 13, color: DESK.danger, fontWeight: 700 }}>
-						{clashCount === 1 ? '1 time block clashes' : `${clashCount} time blocks clash`} with the hours at your other
-						hospitals (days marked with a red dot). A doctor can only be at one clinic at a time: change them to save.
+						{clashCount === 1 ? '1 time block clashes' : `${clashCount} time blocks clash`} with the hours
+						at your other hospitals (days marked with a red dot). A doctor can only be at one clinic at a
+						time: change them to save.
 					</Box>
 				)}
 
-				<Box sx={{ display: 'flex', justifyContent: 'flex-end', pt: '16px', borderTop: `1px solid ${DESK.lineSoft}` }}>
-					<DeskButton label="Save working hours" kind="primary" loading={isSaving} disabled={clashCount > 0} onClick={handleSave} />
+				<Box
+					sx={{
+						display: 'flex',
+						justifyContent: 'flex-end',
+						pt: '16px',
+						borderTop: `1px solid ${DESK.lineSoft}`,
+					}}
+				>
+					<DeskButton
+						label="Save working hours"
+						kind="primary"
+						loading={isSaving}
+						disabled={clashCount > 0}
+						onClick={handleSave}
+					/>
 				</Box>
 			</ProfileCard>
 		</>

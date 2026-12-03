@@ -196,7 +196,8 @@ export default function ChatWindow({
 									fontWeight: 500,
 								}}
 							>
-								Your Karola Health assistant. Ask about symptoms and medicines, find the right doctor, or get help using the app.
+								Your Karola Health assistant. Ask about symptoms and medicines, find the right doctor,
+								or get help using the app.
 							</Typography>
 
 							{/* Suggested Healthcare Cards Stack */}
@@ -248,13 +249,25 @@ export default function ChatWindow({
 							<IconButton size="small" onClick={() => setShowHistory(false)}>
 								<ArrowBackIcon fontSize="small" />
 							</IconButton>
-							<Typography variant="subtitle2" sx={{ fontWeight: 700, fontSize: '14px', color: 'text.primary' }}>
+							<Typography
+								variant="subtitle2"
+								sx={{ fontWeight: 700, fontSize: '14px', color: 'text.primary' }}
+							>
 								Chat History
 							</Typography>
 						</Box>
 
 						{/* History Sessions List */}
-						<Box sx={{ flex: 1, overflowY: 'auto', p: 2, display: 'flex', flexDirection: 'column', gap: 1.25 }}>
+						<Box
+							sx={{
+								flex: 1,
+								overflowY: 'auto',
+								p: 2,
+								display: 'flex',
+								flexDirection: 'column',
+								gap: 1.25,
+							}}
+						>
 							{sessions.length === 0 ? (
 								<Box
 									sx={{
@@ -268,7 +281,10 @@ export default function ChatWindow({
 									}}
 								>
 									<HistoryIcon sx={{ fontSize: 40, color: 'text.disabled', mb: 1 }} />
-									<Typography variant="body2" sx={{ color: 'text.secondary', fontWeight: 600, fontSize: '13px' }}>
+									<Typography
+										variant="body2"
+										sx={{ color: 'text.secondary', fontWeight: 600, fontSize: '13px' }}
+									>
 										No previous chats found
 									</Typography>
 									<Typography variant="caption" sx={{ color: 'text.disabled', mt: 0.5 }}>
@@ -317,7 +333,12 @@ export default function ChatWindow({
 											</Typography>
 											<Typography
 												variant="caption"
-												sx={{ color: 'text.secondary', fontSize: '11px', display: 'block', mt: 0.5 }}
+												sx={{
+													color: 'text.secondary',
+													fontSize: '11px',
+													display: 'block',
+													mt: 0.5,
+												}}
 											>
 												{formatDate(session.created_at)}
 											</Typography>

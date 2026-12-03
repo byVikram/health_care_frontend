@@ -264,10 +264,20 @@ export default function CommunityThreadPage() {
 							<CardContent sx={{ p: { xs: 3, md: 5 } }}>
 								{/* Thread Header */}
 								<Box sx={{ mb: 3 }}>
-									<Typography variant="h4" fontWeight={800} color="#0f172a" sx={{ lineHeight: 1.3, mb: 2 }}>
+									<Typography
+										variant="h4"
+										fontWeight={800}
+										color="#0f172a"
+										sx={{ lineHeight: 1.3, mb: 2 }}
+									>
 										{post.title}
 									</Typography>
-									<Stack direction="row" spacing={2} alignItems="center" sx={{ color: 'text.secondary', fontSize: '0.85rem' }}>
+									<Stack
+										direction="row"
+										spacing={2}
+										alignItems="center"
+										sx={{ color: 'text.secondary', fontSize: '0.85rem' }}
+									>
 										<Stack direction="row" spacing={0.5} alignItems="center">
 											<PersonIcon sx={{ fontSize: 16 }} />
 											<Typography variant="body2" fontWeight={600} color="#475569">
@@ -289,7 +299,10 @@ export default function CommunityThreadPage() {
 								<Divider sx={{ my: 3 }} />
 
 								{/* Thread Body */}
-								<Typography variant="body1" sx={{ color: '#334155', lineHeight: 1.7, whiteSpace: 'pre-line' }}>
+								<Typography
+									variant="body1"
+									sx={{ color: '#334155', lineHeight: 1.7, whiteSpace: 'pre-line' }}
+								>
 									{post.content}
 								</Typography>
 							</CardContent>
@@ -304,7 +317,10 @@ export default function CommunityThreadPage() {
 
 						{/* Post Comment Box */}
 						{accessToken ? (
-							<Paper elevation={0} sx={{ p: 3, mb: 4, borderRadius: 2, border: '1px solid #e2e8f0', bgcolor: 'white' }}>
+							<Paper
+								elevation={0}
+								sx={{ p: 3, mb: 4, borderRadius: 2, border: '1px solid #e2e8f0', bgcolor: 'white' }}
+							>
 								<Typography variant="subtitle2" fontWeight={700} sx={{ mb: 1.5, color: '#0f172a' }}>
 									Join the discussion
 								</Typography>
@@ -322,14 +338,22 @@ export default function CommunityThreadPage() {
 										variant="contained"
 										endIcon={<SendIcon />}
 										onClick={handleCommentSubmit}
-										sx={{ bgcolor: '#0d9488', textTransform: 'none', borderRadius: 2.5, '&:hover': { bgcolor: '#0f766e' } }}
+										sx={{
+											bgcolor: '#0d9488',
+											textTransform: 'none',
+											borderRadius: 2.5,
+											'&:hover': { bgcolor: '#0f766e' },
+										}}
 									>
 										Post Reply
 									</Button>
 								</Stack>
 							</Paper>
 						) : (
-							<Paper elevation={0} sx={{ p: 3, mb: 4, textAlign: 'center', bgcolor: '#f1f5f9', borderRadius: 2 }}>
+							<Paper
+								elevation={0}
+								sx={{ p: 3, mb: 4, textAlign: 'center', bgcolor: '#f1f5f9', borderRadius: 2 }}
+							>
 								<Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
 									You must be logged in to post responses.
 								</Typography>
@@ -383,11 +407,23 @@ export default function CommunityThreadPage() {
 									onClick={() => handleAdClick(placement.ad.id, placement.ad.target_url)}
 								>
 									<Box sx={{ position: 'relative' }}>
-										<CardMedia component="img" image={placement.ad.image_url} alt={placement.ad.title} sx={{ height: 240 }} />
+										<CardMedia
+											component="img"
+											image={placement.ad.image_url}
+											alt={placement.ad.title}
+											sx={{ height: 240 }}
+										/>
 										<Chip
 											label="Sponsored"
 											size="small"
-											sx={{ position: 'absolute', top: 12, right: 12, bgcolor: 'rgba(0,0,0,0.6)', color: 'white', fontSize: '0.65rem' }}
+											sx={{
+												position: 'absolute',
+												top: 12,
+												right: 12,
+												bgcolor: 'rgba(0,0,0,0.6)',
+												color: 'white',
+												fontSize: '0.65rem',
+											}}
 										/>
 									</Box>
 									<CardContent sx={{ p: 2, bgcolor: '#0f172a', color: 'white' }}>
