@@ -12,7 +12,8 @@ import { FormSection, FieldGrid, FieldCell, IconAction } from '../../../componen
 import { PROFILE_ICONS } from '../../../components/common/ProfileShell/profileIcons'
 import StatusPill from '../../../components/common/StatusPill/StatusPill'
 import { DESK } from '../../../styles/deskTokens'
-import { BLOOD_GROUP_OPTIONS, isValidIndianMobile, withCurrent } from '../familyMemberForm'
+import { isValidIndianMobile, MOBILE_ERROR } from '../../../utils/regex'
+import { BLOOD_GROUP_OPTIONS, withCurrent } from '../familyMemberForm'
 import type { EmergencyContact, PatientPersonal } from '../../../types/patient'
 
 interface BodyBloodCardsProps {
@@ -84,7 +85,7 @@ export function EmergencyContactCard({ data, onChange }: BodyBloodCardsProps) {
 
 	const problems = (c: EmergencyContact) => ({
 		name: c.name.trim() ? '' : 'Enter the contact name',
-		phone: isValidIndianMobile(c.phone) ? '' : 'Enter a valid 10-digit mobile number',
+		phone: isValidIndianMobile(c.phone) ? '' : MOBILE_ERROR,
 	})
 
 	const submit = () => {

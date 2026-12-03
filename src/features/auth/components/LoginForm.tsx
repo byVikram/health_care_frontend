@@ -6,6 +6,7 @@ import { useNavigate } from 'react-router-dom'
 import AppInput from '../../../components/common/Input/AppInput'
 import { sendOtp } from '../authService'
 import axios from 'axios'
+import { isValidMobile, MOBILE_ERROR } from '../../../utils/regex'
 
 interface LoginFormProps {
 	onSubmit: (contactNumber: string) => void
@@ -43,8 +44,8 @@ export default function LoginForm({
 			setError('Mobile number is required')
 			return false
 		}
-		if (!/^[6-9]\d{9}$/.test(contactNumber.trim())) {
-			setError('Enter a valid 10-digit mobile number')
+		if (!isValidMobile(contactNumber.trim())) {
+			setError(MOBILE_ERROR)
 			return false
 		}
 		setError('')

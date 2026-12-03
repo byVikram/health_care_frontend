@@ -11,7 +11,7 @@ import DeskDialog from './DeskDialog'
 import { DESK } from '../../../styles/deskTokens'
 import type { BookingAddress } from '../../../features/booking/useBookingAddresses'
 import type { PatientAddressCreate } from '../../../features/patient/patientService'
-import { hasLetter } from '../../../features/patient/fieldRules'
+import { hasLetter, isValidPincode } from '../../../utils/regex'
 
 const LABELS = ['Home', 'Work', 'Other'].map((value) => ({ value, label: value }))
 
@@ -50,7 +50,7 @@ export default function AddressDialog({ sub, foundText, hint, isFirst, coords, o
 			setError('Enter a valid city and state name.')
 			return
 		}
-		if (!/^\d{6}$/.test(pincode)) {
+		if (!isValidPincode(pincode)) {
 			setError('Enter a 6-digit PIN code.')
 			return
 		}

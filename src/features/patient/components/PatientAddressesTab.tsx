@@ -30,8 +30,7 @@ import {
 	deletePatientAddress,
 	PatientAddressOut,
 } from '../patientService'
-import { hasLetter } from '../fieldRules'
-import { isValidIndianMobile } from '../familyMemberForm'
+import { hasLetter, isValidIndianMobile, isValidPincode, MOBILE_ERROR } from '../../../utils/regex'
 
 /** Which address screen is open: null = the list, `{}` = a new address, `{ id }` = editing that one. */
 export type AddressScreen = { id?: string } | null
@@ -42,7 +41,6 @@ interface PatientAddressesTabProps {
 	onScreenChange: (screen: AddressScreen) => void
 }
 
-const PINCODE_REGEX = /^\d{6}$/
 const TAGS = ['Home', 'Work', 'Other']
 const TAG_OPTIONS = TAGS.map((t) => ({ value: t, label: t }))
 
@@ -94,10 +92,10 @@ function AddressForm({ initial, isFirst, onSaved }: AddressFormProps) {
 	else if (!hasLetter(area)) problems.area = 'Enter a valid street and area'
 	if (city.trim().length < 2) problems.city = 'Enter the city'
 	else if (!hasLetter(city)) problems.city = 'Enter a valid city name'
-	if (!PINCODE_REGEX.test(pincode.trim())) problems.pincode = 'Enter a 6-digit PIN code'
+	if (!isValidPincode(pincode.trim())) problems.pincode = 'Enter a 6-digit PIN code'
 	if (contactName.trim().length < 2) problems.contactName = 'Who should the nurse ask for?'
 	else if (!hasLetter(contactName)) problems.contactName = 'Enter a valid contact name'
-	if (!isValidIndianMobile(contactPhone)) problems.contactPhone = 'Enter a valid 10-digit mobile number'
+	if (!isValidIndianMobile(contactPhone)) problems.contactPhone = MOBILE_ERROR
 	if (tag === 'Other' && !customLabel.trim()) problems.customLabel = 'Name this address, e.g. Parents’ home'
 	const errors = tried ? problems : {}
 

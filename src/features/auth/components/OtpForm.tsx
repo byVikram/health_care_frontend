@@ -6,6 +6,7 @@ import EditOutlinedIcon from '@mui/icons-material/EditOutlined'
 import { verifyOtp, sendOtp } from '../authService'
 import { setAuth } from '../../../hooks/useAuth'
 import { getLookupData } from '../authService'
+import { isOtpDigit } from '../../../utils/regex'
 
 interface OtpFormProps {
 	contactNumber: string
@@ -58,7 +59,7 @@ export default function OtpForm({
 
 	// -- OTP input handlers ----------------------------------------------------
 	const handleOtpChange = (index: number, value: string) => {
-		if (!/^\d?$/.test(value)) return
+		if (!isOtpDigit(value)) return
 		const updated = [...otp]
 		updated[index] = value
 		setOtp(updated)

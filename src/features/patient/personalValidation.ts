@@ -5,13 +5,11 @@
 // their own mobile number is optional but must be a valid one when given (a family member has no email on this screen).
 import dayjs from 'dayjs'
 import type { PatientPersonal } from '../../types/patient'
-import { isValidIndianMobile } from './familyMemberForm'
+import { EMAIL_ERROR, isValidEmail, isValidIndianMobile, MOBILE_ERROR } from '../../utils/regex'
 
 export type PersonalErrors = Partial<
 	Record<'name' | 'relation' | 'gender' | 'date_of_birth' | 'email' | 'contact_number', string>
 >
-
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 export const validatePersonal = (p: PatientPersonal, member: boolean, relation = ''): PersonalErrors => {
 	const errors: PersonalErrors = {}
@@ -22,10 +20,10 @@ export const validatePersonal = (p: PatientPersonal, member: boolean, relation =
 	else if (dayjs(p.date_of_birth, 'YYYY-MM-DD').isAfter(dayjs()))
 		errors.date_of_birth = 'Date of birth cannot be in the future'
 	if (member && p.contact_number?.trim() && !isValidIndianMobile(p.contact_number))
-		errors.contact_number = 'Enter a valid 10-digit mobile number'
+		errors.contact_number = MOBILE_ERROR
 	if (!member) {
 		if (!p.email?.trim()) errors.email = 'Email is required'
-		else if (!EMAIL_REGEX.test(p.email.trim())) errors.email = 'Enter a valid email address'
+		else if (!isValidEmail(p.email.trim())) errors.email = EMAIL_ERROR
 	}
 	return errors
 }
