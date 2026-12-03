@@ -12,7 +12,7 @@ interface RegisterFormProps {
 	onSubmit: (mobile: string, name: string, email: string) => void
 	mode?: 'page' | 'modal'
 	onSwitchToLogin?: () => void
-	roleId?: string   // UUID from api/auth/get-roles
+	roleId?: string // UUID from api/auth/get-roles
 	specialty?: string // the kind of healthcare provider (Nurse, ...): only for that role
 
 	initialName?: string
@@ -20,7 +20,16 @@ interface RegisterFormProps {
 	initialMobile?: string
 }
 
-export default function RegisterForm({ onSubmit, mode = 'page', onSwitchToLogin, roleId, specialty, initialName = '', initialEmail = '', initialMobile = '' }: RegisterFormProps) {
+export default function RegisterForm({
+	onSubmit,
+	mode = 'page',
+	onSwitchToLogin,
+	roleId,
+	specialty,
+	initialName = '',
+	initialEmail = '',
+	initialMobile = '',
+}: RegisterFormProps) {
 	// Pre-select the role if roleId was passed in from the onboarding flow
 	// const registerAs = useState(roleId ?? '')
 	const navigate = useNavigate()
@@ -70,7 +79,13 @@ export default function RegisterForm({ onSubmit, mode = 'page', onSwitchToLogin,
 		}
 
 		// roleId comes from the onboarding flow (passed as prop, never changes)
-		const payload = { role_id: roleId ?? '', name, email, contact_number: mobile, ...(specialty ? { specialty_id: specialty } : {}) }
+		const payload = {
+			role_id: roleId ?? '',
+			name,
+			email,
+			contact_number: mobile,
+			...(specialty ? { specialty_id: specialty } : {}),
+		}
 
 		try {
 			setLoading(true)
@@ -212,7 +227,15 @@ export default function RegisterForm({ onSubmit, mode = 'page', onSwitchToLogin,
 						padding: '40px',
 					}}
 				>
-					<Box sx={{ display: 'flex', alignItems: 'center', gap: '16px', alignSelf: 'center', marginLeft: '30px' }}>
+					<Box
+						sx={{
+							display: 'flex',
+							alignItems: 'center',
+							gap: '16px',
+							alignSelf: 'center',
+							marginLeft: '30px',
+						}}
+					>
 						<img src="/src/assets/Banner/logo.png" alt="Whisper AI" style={{ width: '80px' }} />
 						<Box>
 							<Typography sx={{ color: 'white', fontWeight: 'bold', fontSize: '30px' }}>
@@ -225,7 +248,13 @@ export default function RegisterForm({ onSubmit, mode = 'page', onSwitchToLogin,
 					<img
 						src="/src/assets/Banner/banner.png"
 						alt="Doctor"
-						style={{ width: '70%', height: '60%', objectFit: 'contain', marginLeft: '40px', marginBottom: '30px' }}
+						style={{
+							width: '70%',
+							height: '60%',
+							objectFit: 'contain',
+							marginLeft: '40px',
+							marginBottom: '30px',
+						}}
 					/>
 
 					<Typography sx={{ color: 'white', fontSize: '12px' }}>
@@ -246,13 +275,9 @@ export default function RegisterForm({ onSubmit, mode = 'page', onSwitchToLogin,
 						backgroundColor: '#fff',
 					}}
 				>
-					<Box sx={{ width: '380px' }}>
-						{formFields}
-					</Box>
+					<Box sx={{ width: '380px' }}>{formFields}</Box>
 				</Box>
 			</Grid>
 		</Grid>
 	)
 }
-
-

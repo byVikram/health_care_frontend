@@ -58,8 +58,19 @@ const ATTENTION_FALLBACK = {
 	body: 'You can book again, or contact support and we’ll help.',
 }
 
-const card = { bgcolor: DESK.raised, border: `1px solid ${DESK.cardLine}`, borderRadius: '18px', p: '22px 24px' } as const
-const capsSx = { fontSize: 12, lineHeight: '16px', fontWeight: 800, letterSpacing: '0.06em', color: DESK.primary } as const
+const card = {
+	bgcolor: DESK.raised,
+	border: `1px solid ${DESK.cardLine}`,
+	borderRadius: '18px',
+	p: '22px 24px',
+} as const
+const capsSx = {
+	fontSize: 12,
+	lineHeight: '16px',
+	fontWeight: 800,
+	letterSpacing: '0.06em',
+	color: DESK.primary,
+} as const
 
 function Card({ title, children }: { title: string; children: ReactNode }) {
 	return (
@@ -76,7 +87,17 @@ function Banner({ tone, title, body }: { tone: 'danger' | 'warning' | 'success';
 	const ink = tone === 'danger' ? DESK.danger : tone === 'warning' ? DESK.warning : DESK.success
 	const bg = tone === 'danger' ? DESK.dangerSoft : tone === 'warning' ? DESK.warningSoft : DESK.successSoft
 	return (
-		<Box role={tone === 'danger' ? 'alert' : 'status'} sx={{ p: '14px 18px', borderRadius: '14px', bgcolor: bg, display: 'flex', flexDirection: 'column', gap: '2px' }}>
+		<Box
+			role={tone === 'danger' ? 'alert' : 'status'}
+			sx={{
+				p: '14px 18px',
+				borderRadius: '14px',
+				bgcolor: bg,
+				display: 'flex',
+				flexDirection: 'column',
+				gap: '2px',
+			}}
+		>
 			<Box component="b" sx={{ fontSize: 15, color: ink }}>
 				{title}
 			</Box>
@@ -103,7 +124,15 @@ function DetailRow({
 	last?: boolean
 }) {
 	return (
-		<Box sx={{ py: '12px', display: 'flex', alignItems: 'center', gap: '14px', borderBottom: last ? 0 : `1px solid ${DESK.lineSoft}` }}>
+		<Box
+			sx={{
+				py: '12px',
+				display: 'flex',
+				alignItems: 'center',
+				gap: '14px',
+				borderBottom: last ? 0 : `1px solid ${DESK.lineSoft}`,
+			}}
+		>
 			<Box
 				component="span"
 				sx={{
@@ -154,7 +183,13 @@ const linkSx = {
 function TextAction({ label, onClick, href }: { label: string; onClick?: () => void; href?: string }) {
 	if (href) {
 		return (
-			<Box component="a" href={href} target={href.startsWith('http') ? '_blank' : undefined} rel="noopener noreferrer" sx={linkSx}>
+			<Box
+				component="a"
+				href={href}
+				target={href.startsWith('http') ? '_blank' : undefined}
+				rel="noopener noreferrer"
+				sx={linkSx}
+			>
 				{label}
 			</Box>
 		)
@@ -225,14 +260,11 @@ export default function LabOrderPage() {
 	const [busy, setBusy] = useState(false)
 
 	// The order placed a moment ago (same id) lends its details; a refresh keeps them through `prev`.
-	const merge = useCallback(
-		(api: ApiOrder, prev: LabOrder | null): LabOrder => {
-			const lent = labBooking.get().order
-			const base = prev ?? (lent?.apiId === api.id ? lent : null)
-			return base ? applyApi(base, api) : orderFromApi(api)
-		},
-		[],
-	)
+	const merge = useCallback((api: ApiOrder, prev: LabOrder | null): LabOrder => {
+		const lent = labBooking.get().order
+		const base = prev ?? (lent?.apiId === api.id ? lent : null)
+		return base ? applyApi(base, api) : orderFromApi(api)
+	}, [])
 
 	useEffect(() => {
 		let active = true
@@ -313,7 +345,17 @@ export default function LabOrderPage() {
 	if (!order) {
 		return (
 			<PatientPageShell>
-				<Box component={Link} to={ROUTES.BOOKINGS} sx={{ alignSelf: 'flex-start', fontSize: 14, fontWeight: 800, color: DESK.primary, textDecoration: 'none' }}>
+				<Box
+					component={Link}
+					to={ROUTES.BOOKINGS}
+					sx={{
+						alignSelf: 'flex-start',
+						fontSize: 14,
+						fontWeight: 800,
+						color: DESK.primary,
+						textDecoration: 'none',
+					}}
+				>
 					‹ Back to my bookings
 				</Box>
 				{loading ? (
@@ -323,14 +365,27 @@ export default function LabOrderPage() {
 						<AppSkeleton height={260} />
 					</Box>
 				) : (
-					<Box sx={{ ...card, display: 'flex', flexDirection: 'column', gap: '12px', alignItems: 'flex-start' }}>
+					<Box
+						sx={{
+							...card,
+							display: 'flex',
+							flexDirection: 'column',
+							gap: '12px',
+							alignItems: 'flex-start',
+						}}
+					>
 						<Box component="b" sx={{ fontSize: 18 }}>
 							We couldn’t open this order
 						</Box>
 						<Box component="span" sx={{ fontSize: 14, color: DESK.muted }}>
 							{error || 'Something went wrong. Please try again.'}
 						</Box>
-						<DeskButton label="Try again" kind="primary" fullWidth={false} onClick={() => setReload((n) => n + 1)} />
+						<DeskButton
+							label="Try again"
+							kind="primary"
+							fullWidth={false}
+							onClick={() => setReload((n) => n + 1)}
+						/>
 					</Box>
 				)}
 			</PatientPageShell>
@@ -374,7 +429,16 @@ export default function LabOrderPage() {
 				<Box
 					component={Link}
 					to={ROUTES.BOOKINGS}
-					sx={{ alignSelf: 'flex-start', fontSize: 14, fontWeight: 800, color: DESK.primary, textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '4px' }}
+					sx={{
+						alignSelf: 'flex-start',
+						fontSize: 14,
+						fontWeight: 800,
+						color: DESK.primary,
+						textDecoration: 'none',
+						display: 'flex',
+						alignItems: 'center',
+						gap: '4px',
+					}}
 				>
 					<DeskIcon d={DESK_ICONS.chevronLeft} size={16} strokeWidth={2.4} />
 					Back to my bookings
@@ -388,11 +452,17 @@ export default function LabOrderPage() {
 							<StatusPill label={status.label} tone={status.tone} />
 						</Box>
 						<Box component="span" sx={{ fontSize: 14, color: DESK.muted }}>
-							Placed on {longDate(placed)} · {plural(order.items.length, 'test', 'tests')} · {order.patientName}
+							Placed on {longDate(placed)} · {plural(order.items.length, 'test', 'tests')} ·{' '}
+							{order.patientName}
 						</Box>
 					</Box>
 					<Box sx={{ width: 120 }}>
-						<DeskButton label="Share" kind="secondary" icon={LAB_ICONS.share} onClick={() => void share()} />
+						<DeskButton
+							label="Share"
+							kind="secondary"
+							icon={LAB_ICONS.share}
+							onClick={() => void share()}
+						/>
 					</Box>
 				</Box>
 			</Box>
@@ -400,15 +470,15 @@ export default function LabOrderPage() {
 			{timeline.length > 0 ? <LabOrderTimeline steps={timeline} /> : null}
 
 			{cancelled ? (
-				<Banner
-					tone="danger"
-					title="Cancelled"
-					body="Nothing was charged. You can book again any time."
-				/>
+				<Banner tone="danger" title="Cancelled" body="Nothing was charged. You can book again any time." />
 			) : null}
 			{needsAttention ? <Banner tone="danger" title={attention.title} body={attention.body} /> : null}
 			{rescheduled && live ? (
-				<Banner tone="success" title="Rescheduled" body="Your fasting reminder moves with the new pickup time." />
+				<Banner
+					tone="success"
+					title="Rescheduled"
+					body="Your fasting reminder moves with the new pickup time."
+				/>
 			) : null}
 			{cancelRequested || rescheduleRequested ? (
 				<Banner
@@ -422,10 +492,21 @@ export default function LabOrderPage() {
 				/>
 			) : null}
 			{active && order.fasting ? (
-				<Banner tone="warning" title="Fast for 10–12 hours" body="Stop eating by 9 PM the night before. Plain water is fine." />
+				<Banner
+					tone="warning"
+					title="Fast for 10–12 hours"
+					body="Stop eating by 9 PM the night before. Plain water is fine."
+				/>
 			) : null}
 
-			<Box sx={{ display: 'flex', flexDirection: { xs: 'column', lg: 'row' }, gap: '28px', alignItems: { xs: 'stretch', lg: 'flex-start' } }}>
+			<Box
+				sx={{
+					display: 'flex',
+					flexDirection: { xs: 'column', lg: 'row' },
+					gap: '28px',
+					alignItems: { xs: 'stretch', lg: 'flex-start' },
+				}}
+			>
 				<Box sx={{ flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '18px' }}>
 					<Card title="Tests in this order">
 						{order.items.map((item, index) => (
@@ -453,9 +534,15 @@ export default function LabOrderPage() {
 										justifyContent: 'center',
 									}}
 								>
-									<DeskIcon d={item.kind === 'package' ? LAB_ICONS.order : LAB_ICONS.flask} size={20} />
+									<DeskIcon
+										d={item.kind === 'package' ? LAB_ICONS.order : LAB_ICONS.flask}
+										size={20}
+									/>
 								</Box>
-								<Box component="span" sx={{ flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
+								<Box
+									component="span"
+									sx={{ flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}
+								>
 									<Box component="b" sx={{ fontSize: 15 }}>
 										{item.name}
 									</Box>
@@ -476,7 +563,9 @@ export default function LabOrderPage() {
 							label={isHome ? 'SAMPLE PICKUP' : 'LAB VISIT'}
 							value={when}
 							sub={isHome ? 'At your home' : order.addressTitle}
-							action={visit?.date ? <TextAction label="Add to calendar" onClick={addToCalendar} /> : undefined}
+							action={
+								visit?.date ? <TextAction label="Add to calendar" onClick={addToCalendar} /> : undefined
+							}
 						/>
 						{order.labName ? (
 							<DetailRow
@@ -510,11 +599,27 @@ export default function LabOrderPage() {
 								}
 							/>
 						) : null}
-						<DetailRow icon={LAB_ICONS.user} label="PATIENT" value={order.patientName} sub={order.patientRelation} />
+						<DetailRow
+							icon={LAB_ICONS.user}
+							label="PATIENT"
+							value={order.patientName}
+							sub={order.patientRelation}
+						/>
 						{isHome ? (
-							<DetailRow icon={LAB_ICONS.home} label="COLLECTION ADDRESS" value={order.addressTitle} sub={order.addressSub} />
+							<DetailRow
+								icon={LAB_ICONS.home}
+								label="COLLECTION ADDRESS"
+								value={order.addressTitle}
+								sub={order.addressSub}
+							/>
 						) : null}
-						<DetailRow icon={LAB_ICONS.order} label="ORDER ID" value={order.id} sub={`Placed on ${longDate(placed)}`} last />
+						<DetailRow
+							icon={LAB_ICONS.order}
+							label="ORDER ID"
+							value={order.id}
+							sub={`Placed on ${longDate(placed)}`}
+							last
+						/>
 					</Card>
 
 					{active ? (
@@ -523,12 +628,20 @@ export default function LabOrderPage() {
 								{(
 									[
 										order.fasting
-											? { title: 'Fast from 9 PM the night before', body: 'No food, tea or coffee. Water is fine.' }
+											? {
+													title: 'Fast from 9 PM the night before',
+													body: 'No food, tea or coffee. Water is fine.',
+												}
 											: null,
-										{ title: 'Take regular medicines', body: 'Unless your doctor told you otherwise.' },
+										{
+											title: 'Take regular medicines',
+											body: 'Unless your doctor told you otherwise.',
+										},
 										{
 											title: 'Keep a photo ID ready',
-											body: isHome ? 'The phlebotomist checks it before collecting.' : 'The lab checks it before collecting.',
+											body: isHome
+												? 'The phlebotomist checks it before collecting.'
+												: 'The lab checks it before collecting.',
 										},
 									] as ({ title: string; body: string } | null)[]
 								)
@@ -543,15 +656,38 @@ export default function LabOrderPage() {
 
 				<Box
 					component="aside"
-					sx={{ position: { lg: 'sticky' }, top: 88, width: { xs: '100%', lg: 380 }, flexShrink: 0, display: 'flex', flexDirection: 'column', gap: '18px' }}
+					sx={{
+						position: { lg: 'sticky' },
+						top: 88,
+						width: { xs: '100%', lg: 380 },
+						flexShrink: 0,
+						display: 'flex',
+						flexDirection: 'column',
+						gap: '18px',
+					}}
 				>
 					<Card title="Payment">
 						<PayRow label={`Tests (${order.items.length}, MRP)`} value={inr(order.mrpTotal)} />
-						{savings > 0 ? <PayRow label="Package discount" value={`−${inr(savings)}`} tone="free" /> : null}
+						{savings > 0 ? (
+							<PayRow label="Package discount" value={`−${inr(savings)}`} tone="free" />
+						) : null}
 						{isHome ? <PayRow label="Home collection" value="Free" tone="free" /> : null}
-						<Box sx={{ mt: '6px', pt: '12px', borderTop: `1px dashed ${DESK.field}`, display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
+						<Box
+							sx={{
+								mt: '6px',
+								pt: '12px',
+								borderTop: `1px dashed ${DESK.field}`,
+								display: 'flex',
+								justifyContent: 'space-between',
+								alignItems: 'baseline',
+							}}
+						>
 							<Box component="b" sx={{ fontSize: 15 }}>
-								{cancelled ? 'Nothing was charged' : isHome ? 'To pay at collection' : 'To pay at the lab'}
+								{cancelled
+									? 'Nothing was charged'
+									: isHome
+										? 'To pay at collection'
+										: 'To pay at the lab'}
 							</Box>
 							<Box component="b" sx={{ fontSize: 22 }}>
 								{cancelled ? inr(0) : inr(order.total)}
@@ -577,12 +713,19 @@ export default function LabOrderPage() {
 									disabled={!canReschedule}
 									onClick={() => setRescheduling(true)}
 								/>
-								<DeskButton label="Add more tests" kind="primary" icon={LAB_ICONS.plus} onClick={goCatalogue} />
+								<DeskButton
+									label="Add more tests"
+									kind="primary"
+									icon={LAB_ICONS.plus}
+									onClick={goCatalogue}
+								/>
 							</>
 						) : cancelled || needsAttention ? (
 							<DeskButton label="Book again" kind="primary" onClick={goCatalogue} />
 						) : null}
-						{canCancel ? <DeskButton label="Cancel order" kind="danger" onClick={() => setCancelling(true)} /> : null}
+						{canCancel ? (
+							<DeskButton label="Cancel order" kind="danger" onClick={() => setCancelling(true)} />
+						) : null}
 						{!active && !cancelled && !needsAttention ? (
 							<Box component="span" sx={{ fontSize: 13, color: DESK.muted }}>
 								Waiting for the lab to confirm. This page updates when it does.
@@ -602,7 +745,9 @@ export default function LabOrderPage() {
 						setOrder((prev) => (prev ? applyApi(prev, api) : prev))
 						setRescheduled(api.status !== 'reschedule_requested')
 						setRescheduling(false)
-						toast.success(api.status === 'reschedule_requested' ? 'Reschedule requested' : 'Pickup rescheduled')
+						toast.success(
+							api.status === 'reschedule_requested' ? 'Reschedule requested' : 'Pickup rescheduled'
+						)
 					}}
 				/>
 			) : null}

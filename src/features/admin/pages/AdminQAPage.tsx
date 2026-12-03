@@ -1,5 +1,5 @@
 // src/features/admin/pages/AdminQAPage.tsx
-import { useState, useEffect, useCallback } from "react"
+import { useState, useEffect, useCallback } from 'react'
 import {
 	Box,
 	Grid,
@@ -17,25 +17,25 @@ import {
 	Button,
 	CircularProgress,
 	ButtonGroup,
-} from "@mui/material"
-import AppInput from "../../../components/common/Input/AppInput"
-import SearchIcon from "@mui/icons-material/Search"
-import VisibilityIcon from "@mui/icons-material/Visibility"
-import QuestionAnswerIcon from "@mui/icons-material/QuestionAnswer"
-import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline"
-import HideSourceIcon from "@mui/icons-material/HideSource"
-import FlagIcon from "@mui/icons-material/Flag"
-import HourglassEmptyIcon from "@mui/icons-material/HourglassEmpty"
-import PersonIcon from "@mui/icons-material/Person"
-import MedicalInformationIcon from "@mui/icons-material/MedicalInformation"
-import ReplyIcon from "@mui/icons-material/Reply"
-import CloseIcon from "@mui/icons-material/Close"
+} from '@mui/material'
+import AppInput from '../../../components/common/Input/AppInput'
+import SearchIcon from '@mui/icons-material/Search'
+import VisibilityIcon from '@mui/icons-material/Visibility'
+import QuestionAnswerIcon from '@mui/icons-material/QuestionAnswer'
+import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline'
+import HideSourceIcon from '@mui/icons-material/HideSource'
+import FlagIcon from '@mui/icons-material/Flag'
+import HourglassEmptyIcon from '@mui/icons-material/HourglassEmpty'
+import PersonIcon from '@mui/icons-material/Person'
+import MedicalInformationIcon from '@mui/icons-material/MedicalInformation'
+import ReplyIcon from '@mui/icons-material/Reply'
+import CloseIcon from '@mui/icons-material/Close'
 
-import AdminPageHeader from "../../../components/admin/AdminPageHeader"
-import AdminStatCard from "../../../components/admin/AdminStatCard"
-import AppTable, { Column } from "../../../components/common/Table/AppTable"
-import { customScrollbar } from "../../../styles/commonStyles"
-import { toast } from "react-toastify"
+import AdminPageHeader from '../../../components/admin/AdminPageHeader'
+import AdminStatCard from '../../../components/admin/AdminStatCard'
+import AppTable, { Column } from '../../../components/common/Table/AppTable'
+import { customScrollbar } from '../../../styles/commonStyles'
+import { toast } from 'react-toastify'
 import {
 	listAdminQAQuestions,
 	getAdminQAQuestionDetail,
@@ -47,13 +47,13 @@ import {
 	AdminQAAnswer,
 	AdminQAReply,
 	QAStatus,
-} from "../adminService"
+} from '../adminService'
 
 const STATUS_COLORS: Record<QAStatus, { bg: string; text: string }> = {
-	approved: { bg: "#f0fdf4", text: "#15803d" },
-	pending: { bg: "#fffbeb", text: "#b45309" },
-	flagged: { bg: "#fff7ed", text: "#ea580c" },
-	hidden: { bg: "#f1f5f9", text: "#64748b" },
+	approved: { bg: '#f0fdf4', text: '#15803d' },
+	pending: { bg: '#fffbeb', text: '#b45309' },
+	flagged: { bg: '#fff7ed', text: '#ea580c' },
+	hidden: { bg: '#f1f5f9', text: '#64748b' },
 }
 
 function QAStatusBadge({ status }: { status: QAStatus }) {
@@ -62,22 +62,21 @@ function QAStatusBadge({ status }: { status: QAStatus }) {
 		<Chip
 			label={status.toUpperCase()}
 			size="small"
-			sx={{ bgcolor: c.bg, color: c.text, fontWeight: 700, fontSize: "0.62rem", borderRadius: "6px", height: 22 }}
+			sx={{ bgcolor: c.bg, color: c.text, fontWeight: 700, fontSize: '0.62rem', borderRadius: '6px', height: 22 }}
 		/>
 	)
 }
 
-function StatusActions({
-	current,
-	onUpdate,
-}: {
-	current: QAStatus
-	onUpdate: (s: QAStatus) => Promise<void>
-}) {
+function StatusActions({ current, onUpdate }: { current: QAStatus; onUpdate: (s: QAStatus) => Promise<void> }) {
 	const actions: { label: string; status: QAStatus; icon: React.ReactNode; color: string }[] = [
-		{ label: "Approve", status: "approved", icon: <CheckCircleOutlineIcon sx={{ fontSize: 14 }} />, color: "#15803d" },
-		{ label: "Flag", status: "flagged", icon: <FlagIcon sx={{ fontSize: 14 }} />, color: "#ea580c" },
-		{ label: "Hide", status: "hidden", icon: <HideSourceIcon sx={{ fontSize: 14 }} />, color: "#64748b" },
+		{
+			label: 'Approve',
+			status: 'approved',
+			icon: <CheckCircleOutlineIcon sx={{ fontSize: 14 }} />,
+			color: '#15803d',
+		},
+		{ label: 'Flag', status: 'flagged', icon: <FlagIcon sx={{ fontSize: 14 }} />, color: '#ea580c' },
+		{ label: 'Hide', status: 'hidden', icon: <HideSourceIcon sx={{ fontSize: 14 }} />, color: '#64748b' },
 	]
 	return (
 		<ButtonGroup size="small" variant="outlined">
@@ -88,12 +87,12 @@ function StatusActions({
 					disabled={current === a.status}
 					startIcon={a.icon}
 					sx={{
-						textTransform: "none",
+						textTransform: 'none',
 						fontSize: 11,
 						fontWeight: 600,
-						borderColor: current === a.status ? a.color : "#e2e8f0",
-						color: current === a.status ? a.color : "#64748b",
-						bgcolor: current === a.status ? `${a.color}10` : "transparent",
+						borderColor: current === a.status ? a.color : '#e2e8f0',
+						color: current === a.status ? a.color : '#64748b',
+						bgcolor: current === a.status ? `${a.color}10` : 'transparent',
 					}}
 				>
 					{a.label}
@@ -124,7 +123,7 @@ function QAInspectionDrawer({
 			const res = await getAdminQAQuestionDetail(questionId)
 			if (res.success && res.data) setDetail(res.data)
 		} catch {
-			toast.error("Failed to load question details.")
+			toast.error('Failed to load question details.')
 		} finally {
 			setLoading(false)
 		}
@@ -142,7 +141,7 @@ function QAInspectionDrawer({
 			setDetail((prev) => (prev ? { ...prev, status } : null))
 			onQuestionStatusChange()
 		} catch {
-			toast.error("Failed to update question status.")
+			toast.error('Failed to update question status.')
 		}
 	}
 
@@ -151,12 +150,10 @@ function QAInspectionDrawer({
 			await updateAdminQAAnswerStatus(answer.id, status)
 			toast.success(`Answer marked as ${status}`)
 			setDetail((prev) =>
-				prev
-					? { ...prev, answers: prev.answers.map((a) => (a.id === answer.id ? { ...a, status } : a)) }
-					: null
+				prev ? { ...prev, answers: prev.answers.map((a) => (a.id === answer.id ? { ...a, status } : a)) } : null
 			)
 		} catch {
-			toast.error("Failed to update answer status.")
+			toast.error('Failed to update answer status.')
 		}
 	}
 
@@ -170,14 +167,17 @@ function QAInspectionDrawer({
 							...prev,
 							answers: prev.answers.map((a) =>
 								a.id === answer.id
-									? { ...a, replies: a.replies.map((r) => (r.id === reply.id ? { ...r, status } : r)) }
+									? {
+											...a,
+											replies: a.replies.map((r) => (r.id === reply.id ? { ...r, status } : r)),
+										}
 									: a
 							),
 						}
 					: null
 			)
 		} catch {
-			toast.error("Failed to update reply status.")
+			toast.error('Failed to update reply status.')
 		}
 	}
 
@@ -187,24 +187,24 @@ function QAInspectionDrawer({
 			open={open}
 			onClose={onClose}
 			sx={{ zIndex: 1300 }}
-		PaperProps={{
-			sx: {
-				width: { xs: "100%", md: 560 },
-				display: "flex",
-				flexDirection: "column",
-				bgcolor: "#f8fafc",
-				borderLeft: "1px solid #e2e8f0",
-			},
-		}}
+			PaperProps={{
+				sx: {
+					width: { xs: '100%', md: 560 },
+					display: 'flex',
+					flexDirection: 'column',
+					bgcolor: '#f8fafc',
+					borderLeft: '1px solid #e2e8f0',
+				},
+			}}
 		>
 			<Stack
 				direction="row"
 				alignItems="center"
 				justifyContent="space-between"
-				sx={{ px: 3, py: 2, bgcolor: "#ffffff", borderBottom: "1px solid #e2e8f0" }}
+				sx={{ px: 3, py: 2, bgcolor: '#ffffff', borderBottom: '1px solid #e2e8f0' }}
 			>
 				<Stack direction="row" alignItems="center" spacing={1.5}>
-					<Avatar sx={{ bgcolor: "#0d9488", width: 34, height: 34 }}>
+					<Avatar sx={{ bgcolor: '#0d9488', width: 34, height: 34 }}>
 						<QuestionAnswerIcon sx={{ fontSize: 18 }} />
 					</Avatar>
 					<Box>
@@ -216,15 +216,15 @@ function QAInspectionDrawer({
 						</Typography>
 					</Box>
 				</Stack>
-				<IconButton size="small" onClick={onClose} sx={{ color: "#64748b" }}>
+				<IconButton size="small" onClick={onClose} sx={{ color: '#64748b' }}>
 					<CloseIcon fontSize="small" />
 				</IconButton>
 			</Stack>
 
-			<Box sx={{ flex: 1, overflowY: "auto", ...customScrollbar, p: 3 }}>
+			<Box sx={{ flex: 1, overflowY: 'auto', ...customScrollbar, p: 3 }}>
 				{loading ? (
 					<Stack alignItems="center" justifyContent="center" sx={{ py: 10 }}>
-						<CircularProgress size={36} sx={{ color: "#0d9488" }} />
+						<CircularProgress size={36} sx={{ color: '#0d9488' }} />
 						<Typography variant="caption" color="text.secondary" sx={{ mt: 2 }}>
 							Loading question details...
 						</Typography>
@@ -232,9 +232,9 @@ function QAInspectionDrawer({
 				) : detail ? (
 					<Stack spacing={3}>
 						{/* Patient Context */}
-						<Box sx={{ bgcolor: "#ffffff", borderRadius: 2, border: "1px solid #e2e8f0", p: 2.5 }}>
+						<Box sx={{ bgcolor: '#ffffff', borderRadius: 2, border: '1px solid #e2e8f0', p: 2.5 }}>
 							<Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 2 }}>
-								<PersonIcon sx={{ fontSize: 16, color: "#0d9488" }} />
+								<PersonIcon sx={{ fontSize: 16, color: '#0d9488' }} />
 								<Typography variant="subtitle2" fontWeight={700} color="#0f172a">
 									Patient Context
 								</Typography>
@@ -242,17 +242,17 @@ function QAInspectionDrawer({
 							</Stack>
 							<Grid container spacing={1.5}>
 								{[
-									{ label: "Gender", value: detail.gender },
-									{ label: "Age", value: detail.age },
-									{ label: "Location", value: detail.location || "Not given" },
-									{ label: "Specialty Tag", value: detail.tag },
+									{ label: 'Gender', value: detail.gender },
+									{ label: 'Age', value: detail.age },
+									{ label: 'Location', value: detail.location || 'Not given' },
+									{ label: 'Specialty Tag', value: detail.tag },
 								].map(({ label, value }) => (
 									<Grid key={label} size={{ xs: 6 }}>
 										<Typography variant="caption" color="text.secondary" fontWeight={600}>
 											{label}
 										</Typography>
 										<Typography variant="body2" fontWeight={600} color="#0f172a">
-											{value || "—"}
+											{value || '—'}
 										</Typography>
 									</Grid>
 								))}
@@ -270,9 +270,9 @@ function QAInspectionDrawer({
 						</Box>
 
 						{/* Question */}
-						<Box sx={{ bgcolor: "#ffffff", borderRadius: 2, border: "1px solid #e2e8f0", p: 2.5 }}>
+						<Box sx={{ bgcolor: '#ffffff', borderRadius: 2, border: '1px solid #e2e8f0', p: 2.5 }}>
 							<Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 1.5 }}>
-								<MedicalInformationIcon sx={{ fontSize: 16, color: "#0d9488" }} />
+								<MedicalInformationIcon sx={{ fontSize: 16, color: '#0d9488' }} />
 								<Typography variant="subtitle2" fontWeight={700} color="#0f172a">
 									Question
 								</Typography>
@@ -301,17 +301,24 @@ function QAInspectionDrawer({
 										<Box
 											key={ans.id}
 											sx={{
-												bgcolor: "#ffffff",
+												bgcolor: '#ffffff',
 												borderRadius: 2,
-												border: "1px solid #e2e8f0",
+												border: '1px solid #e2e8f0',
 												p: 2.5,
-												opacity: ans.status === "hidden" ? 0.55 : 1,
+												opacity: ans.status === 'hidden' ? 0.55 : 1,
 											}}
 										>
-											<Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mb: 1 }}>
+											<Stack
+												direction="row"
+												alignItems="center"
+												justifyContent="space-between"
+												sx={{ mb: 1 }}
+											>
 												<Stack direction="row" alignItems="center" spacing={1}>
-													<Avatar sx={{ width: 26, height: 26, bgcolor: "#0d9488", fontSize: 11 }}>
-														{(ans.doctor_name || "D").substring(0, 1)}
+													<Avatar
+														sx={{ width: 26, height: 26, bgcolor: '#0d9488', fontSize: 11 }}
+													>
+														{(ans.doctor_name || 'D').substring(0, 1)}
 													</Avatar>
 													<Typography variant="caption" fontWeight={700} color="#0f172a">
 														Dr. {ans.doctor_name}
@@ -319,41 +326,68 @@ function QAInspectionDrawer({
 												</Stack>
 												<QAStatusBadge status={ans.status} />
 											</Stack>
-											<Typography variant="body2" color="#475569" sx={{ mb: 1.5, lineHeight: 1.6 }}>
+											<Typography
+												variant="body2"
+												color="#475569"
+												sx={{ mb: 1.5, lineHeight: 1.6 }}
+											>
 												{ans.answer}
 											</Typography>
 											<Stack direction="row" alignItems="center" justifyContent="space-between">
-												<StatusActions current={ans.status} onUpdate={(s) => handleAnswerStatus(ans, s)} />
+												<StatusActions
+													current={ans.status}
+													onUpdate={(s) => handleAnswerStatus(ans, s)}
+												/>
 												<Typography variant="caption" color="text.secondary">
 													👍 {ans.likes} · {ans.replies_count} replies
 												</Typography>
 											</Stack>
 
 											{ans.replies.length > 0 && (
-												<Box sx={{ mt: 2, pl: 2, borderLeft: "2px solid #e2e8f0" }}>
-													<Stack direction="row" alignItems="center" spacing={0.75} sx={{ mb: 1 }}>
-														<ReplyIcon sx={{ fontSize: 14, color: "#94a3b8" }} />
+												<Box sx={{ mt: 2, pl: 2, borderLeft: '2px solid #e2e8f0' }}>
+													<Stack
+														direction="row"
+														alignItems="center"
+														spacing={0.75}
+														sx={{ mb: 1 }}
+													>
+														<ReplyIcon sx={{ fontSize: 14, color: '#94a3b8' }} />
 														<Typography variant="caption" fontWeight={600} color="#64748b">
 															Replies ({ans.replies.length})
 														</Typography>
 													</Stack>
 													<Stack spacing={1.5}>
 														{ans.replies.map((reply) => (
-															<Box key={reply.id} sx={{ opacity: reply.status === "hidden" ? 0.5 : 1 }}>
-																<Stack direction="row" alignItems="center" justifyContent="space-between">
-																	<Typography variant="caption" fontWeight={700} color="#0f172a">
+															<Box
+																key={reply.id}
+																sx={{ opacity: reply.status === 'hidden' ? 0.5 : 1 }}
+															>
+																<Stack
+																	direction="row"
+																	alignItems="center"
+																	justifyContent="space-between"
+																>
+																	<Typography
+																		variant="caption"
+																		fontWeight={700}
+																		color="#0f172a"
+																	>
 																		{reply.user_name}
 																	</Typography>
 																	<QAStatusBadge status={reply.status} />
 																</Stack>
-																<Typography variant="caption" color="#475569" sx={{ display: "block", mb: 0.5 }}>
+																<Typography
+																	variant="caption"
+																	color="#475569"
+																	sx={{ display: 'block', mb: 0.5 }}
+																>
 																	{reply.content}
 																</Typography>
 																<StatusActions
 																	current={reply.status}
 																	onUpdate={(s) => handleReplyStatus(ans, reply, s)}
 																/>
-																<Divider sx={{ mt: 1.5, borderColor: "#f1f5f9" }} />
+																<Divider sx={{ mt: 1.5, borderColor: '#f1f5f9' }} />
 															</Box>
 														))}
 													</Stack>
@@ -372,20 +406,20 @@ function QAInspectionDrawer({
 }
 
 const STATUS_TABS: { label: string; value: string }[] = [
-	{ label: "All", value: "" },
-	{ label: "Approved", value: "approved" },
-	{ label: "Pending", value: "pending" },
-	{ label: "Flagged", value: "flagged" },
-	{ label: "Hidden", value: "hidden" },
+	{ label: 'All', value: '' },
+	{ label: 'Approved', value: 'approved' },
+	{ label: 'Pending', value: 'pending' },
+	{ label: 'Flagged', value: 'flagged' },
+	{ label: 'Hidden', value: 'hidden' },
 ]
 
 export default function AdminQAPage() {
 	const [questions, setQuestions] = useState<AdminQAQuestion[]>([])
 	const [total, setTotal] = useState(0)
 	const [loading, setLoading] = useState(true)
-	const [statusFilter, setStatusFilter] = useState("")
-	const [search, setSearch] = useState("")
-	const [searchInput, setSearchInput] = useState("")
+	const [statusFilter, setStatusFilter] = useState('')
+	const [search, setSearch] = useState('')
+	const [searchInput, setSearchInput] = useState('')
 	const [selectedId, setSelectedId] = useState<string | null>(null)
 	const [drawerOpen, setDrawerOpen] = useState(false)
 
@@ -413,34 +447,54 @@ export default function AdminQAPage() {
 		fetchQuestions()
 	}, [fetchQuestions])
 
-	const pendingCount = questions.filter((q) => q.status === "pending").length
-	const flaggedCount = questions.filter((q) => q.status === "flagged").length
+	const pendingCount = questions.filter((q) => q.status === 'pending').length
+	const flaggedCount = questions.filter((q) => q.status === 'flagged').length
 
 	const columns: Column<AdminQAQuestion>[] = [
 		{
-			field: "question",
-			label: "Question",
+			field: 'question',
+			label: 'Question',
 			render: (_, q) => (
 				<Box sx={{ maxWidth: 340 }}>
-					<Typography variant="body2" fontWeight={700} color="#0f172a" sx={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+					<Typography
+						variant="body2"
+						fontWeight={700}
+						color="#0f172a"
+						sx={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}
+					>
 						{q.question}
 					</Typography>
-					<Typography variant="caption" color="text.secondary" sx={{ display: "block", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+					<Typography
+						variant="caption"
+						color="text.secondary"
+						sx={{ display: 'block', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}
+					>
 						{q.short_description}
 					</Typography>
 				</Box>
 			),
 		},
 		{
-			field: "tag",
-			label: "Tag",
+			field: 'tag',
+			label: 'Tag',
 			render: (_, q) => (
-				<Chip label={q.tag} size="small" sx={{ bgcolor: "#eff6ff", color: "#1e40af", fontWeight: 700, fontSize: "0.64rem", borderRadius: "6px", height: 22 }} />
+				<Chip
+					label={q.tag}
+					size="small"
+					sx={{
+						bgcolor: '#eff6ff',
+						color: '#1e40af',
+						fontWeight: 700,
+						fontSize: '0.64rem',
+						borderRadius: '6px',
+						height: 22,
+					}}
+				/>
 			),
 		},
 		{
-			field: "age",
-			label: "Patient",
+			field: 'age',
+			label: 'Patient',
 			render: (_, q) => (
 				<Typography variant="caption" color="#475569">
 					{[q.gender, q.age, q.location].filter(Boolean).join(' · ')}
@@ -448,43 +502,49 @@ export default function AdminQAPage() {
 			),
 		},
 		{
-			field: "answers_count",
-			label: "Answers",
+			field: 'answers_count',
+			label: 'Answers',
 			render: (_, q) => (
 				<Chip
 					label={q.answers_count}
 					size="small"
 					sx={{
-						bgcolor: q.answers_count > 0 ? "rgba(13,148,136,0.1)" : "#f1f5f9",
-						color: q.answers_count > 0 ? "#0d9488" : "#64748b",
+						bgcolor: q.answers_count > 0 ? 'rgba(13,148,136,0.1)' : '#f1f5f9',
+						color: q.answers_count > 0 ? '#0d9488' : '#64748b',
 						fontWeight: 700,
-						fontSize: "0.68rem",
+						fontSize: '0.68rem',
 						height: 22,
 					}}
 				/>
 			),
 		},
 		{
-			field: "status",
-			label: "Status",
+			field: 'status',
+			label: 'Status',
 			render: (_, q) => <QAStatusBadge status={q.status} />,
 		},
 		{
-			field: "created_at",
-			label: "Posted",
+			field: 'created_at',
+			label: 'Posted',
 			render: (_, q) =>
 				q.created_at ? (
 					<Typography variant="caption" color="text.secondary">
-						{new Date(q.created_at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
+						{new Date(q.created_at).toLocaleDateString('en-IN', {
+							day: 'numeric',
+							month: 'short',
+							year: 'numeric',
+						})}
 					</Typography>
 				) : (
-					<Typography variant="caption" color="text.secondary">—</Typography>
+					<Typography variant="caption" color="text.secondary">
+						—
+					</Typography>
 				),
 		},
 		{
-			field: "actions",
-			label: "",
-			align: "right",
+			field: 'actions',
+			label: '',
+			align: 'right',
 			render: (_, q) => (
 				<Tooltip title="Inspect & Moderate">
 					<IconButton
@@ -493,7 +553,7 @@ export default function AdminQAPage() {
 							setSelectedId(q.id)
 							setDrawerOpen(true)
 						}}
-						sx={{ border: "1px solid #e2e8f0", borderRadius: 1.5, color: "#0d9488" }}
+						sx={{ border: '1px solid #e2e8f0', borderRadius: 1.5, color: '#0d9488' }}
 					>
 						<VisibilityIcon sx={{ fontSize: 15 }} />
 					</IconButton>
@@ -550,9 +610,15 @@ export default function AdminQAPage() {
 					onChange={(_, v) => setStatusFilter(v)}
 					sx={{
 						minHeight: 38,
-						"& .MuiTab-root": { textTransform: "none", fontWeight: 600, fontSize: 13, minHeight: 38, py: 0 },
-						"& .Mui-selected": { color: "#0d9488 !important" },
-						"& .MuiTabs-indicator": { bgcolor: "#0d9488", height: 2 },
+						'& .MuiTab-root': {
+							textTransform: 'none',
+							fontWeight: 600,
+							fontSize: 13,
+							minHeight: 38,
+							py: 0,
+						},
+						'& .Mui-selected': { color: '#0d9488 !important' },
+						'& .MuiTabs-indicator': { bgcolor: '#0d9488', height: 2 },
 					}}
 				>
 					{STATUS_TABS.map((t) => (
@@ -566,23 +632,27 @@ export default function AdminQAPage() {
 						placeholder="Search questions or tags... (Enter)"
 						value={searchInput}
 						onChange={(e) => setSearchInput(e.target.value)}
-						onKeyDown={(e) => { if (e.key === "Enter") setSearch(searchInput) }}
+						onKeyDown={(e) => {
+							if (e.key === 'Enter') setSearch(searchInput)
+						}}
 						InputProps={{
 							startAdornment: (
 								<InputAdornment position="start">
-									<SearchIcon sx={{ fontSize: 18, color: "#94a3b8" }} />
+									<SearchIcon sx={{ fontSize: 18, color: '#94a3b8' }} />
 								</InputAdornment>
 							),
 						}}
-						sx={{ bgcolor: "#ffffff", borderRadius: 1 }}
+						sx={{ bgcolor: '#ffffff', borderRadius: 1 }}
 					/>
 				</Box>
 			</Stack>
 
 			{loading ? (
 				<Stack alignItems="center" justifyContent="center" sx={{ py: 10 }}>
-					<CircularProgress sx={{ color: "#0d9488" }} />
-					<Typography variant="body2" color="text.secondary" sx={{ mt: 2 }}>Loading Q&A data...</Typography>
+					<CircularProgress sx={{ color: '#0d9488' }} />
+					<Typography variant="body2" color="text.secondary" sx={{ mt: 2 }}>
+						Loading Q&A data...
+					</Typography>
 				</Stack>
 			) : (
 				<AppTable<AdminQAQuestion>
@@ -601,4 +671,3 @@ export default function AdminQAPage() {
 		</Box>
 	)
 }
-

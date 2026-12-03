@@ -85,7 +85,9 @@ export default function AdminBlogEditPage() {
 
 		setSubmitting(true)
 		try {
-			const payload: Partial<Pick<AdminBlogItem, 'title' | 'content' | 'category' | 'status' | 'image_url' | 'is_featured'>> = {
+			const payload: Partial<
+				Pick<AdminBlogItem, 'title' | 'content' | 'category' | 'status' | 'image_url' | 'is_featured'>
+			> = {
 				title: trimmedTitle,
 				category,
 				status: finalStatus,
@@ -157,7 +159,12 @@ export default function AdminBlogEditPage() {
 								boxShadow: '0 2px 8px rgba(0,0,0,0.02)',
 							}}
 						>
-							<Typography variant="caption" fontWeight={700} color="#0d9488" sx={{ letterSpacing: '0.05em', textTransform: 'uppercase', mb: 1, display: 'block' }}>
+							<Typography
+								variant="caption"
+								fontWeight={700}
+								color="#0d9488"
+								sx={{ letterSpacing: '0.05em', textTransform: 'uppercase', mb: 1, display: 'block' }}
+							>
 								Article Title
 							</Typography>
 							<InputBase
@@ -190,7 +197,10 @@ export default function AdminBlogEditPage() {
 				<Grid size={{ xs: 12, md: 3.5 }}>
 					<Stack spacing={3}>
 						{/* Actions Pane */}
-						<Card variant="outlined" sx={{ borderRadius: 2, borderColor: '#cbd5e1', boxShadow: '0 4px 12px rgba(0,0,0,0.02)' }}>
+						<Card
+							variant="outlined"
+							sx={{ borderRadius: 2, borderColor: '#cbd5e1', boxShadow: '0 4px 12px rgba(0,0,0,0.02)' }}
+						>
 							<CardContent sx={{ p: 3 }}>
 								<Typography variant="subtitle2" fontWeight={800} color="#0f172a" sx={{ mb: 2 }}>
 									Publish Actions
@@ -240,7 +250,10 @@ export default function AdminBlogEditPage() {
 						</Card>
 
 						{/* Settings Pane */}
-						<Card variant="outlined" sx={{ borderRadius: 2, borderColor: '#cbd5e1', boxShadow: '0 4px 12px rgba(0,0,0,0.02)' }}>
+						<Card
+							variant="outlined"
+							sx={{ borderRadius: 2, borderColor: '#cbd5e1', boxShadow: '0 4px 12px rgba(0,0,0,0.02)' }}
+						>
 							<CardContent sx={{ p: 3 }}>
 								<Typography variant="subtitle2" fontWeight={800} color="#0f172a" sx={{ mb: 2.5 }}>
 									Article Settings
@@ -282,7 +295,11 @@ export default function AdminBlogEditPage() {
 													<Typography variant="body2" fontWeight={700} color="#0f172a">
 														Feature Article
 													</Typography>
-													<Typography variant="caption" color="text.secondary" display="block">
+													<Typography
+														variant="caption"
+														color="text.secondary"
+														display="block"
+													>
 														Promote to landing page banner
 													</Typography>
 												</Box>

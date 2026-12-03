@@ -29,7 +29,9 @@ export default function FavouriteDoctorsPage() {
 			}
 		}
 		void fetchFavourites()
-		return () => { active = false }
+		return () => {
+			active = false
+		}
 	}, [])
 
 	return (
@@ -70,7 +72,7 @@ export default function FavouriteDoctorsPage() {
 								avatar_s3_key: doctor.avatar_s3_key,
 								location: doctor.location || 'Clinic',
 								experience_years: doctor.experience_years || 0,
-								specialities: doctor.specialities
+								specialities: doctor.specialities,
 							}
 							return (
 								<Grid size={{ xs: 12, sm: 6, lg: 4 }} key={doctor.id}>

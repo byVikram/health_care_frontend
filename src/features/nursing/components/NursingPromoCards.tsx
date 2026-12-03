@@ -20,7 +20,19 @@ interface NursingPromoCardsProps {
 }
 
 const cta = (bg: string, fg: string) =>
-	({ mt: '6px', alignSelf: 'flex-start', height: 32, px: '12px', borderRadius: '8px', bgcolor: bg, color: fg, fontSize: 13, fontWeight: 800, display: 'flex', alignItems: 'center' }) as const
+	({
+		mt: '6px',
+		alignSelf: 'flex-start',
+		height: 32,
+		px: '12px',
+		borderRadius: '8px',
+		bgcolor: bg,
+		color: fg,
+		fontSize: 13,
+		fontWeight: 800,
+		display: 'flex',
+		alignItems: 'center',
+	}) as const
 
 const cardSx = {
 	width: '100%',
@@ -40,10 +52,20 @@ const cardSx = {
 	'&:hover': { filter: 'brightness(0.98)' },
 } as const
 
-const discount = (item: NursingItem) => (item.mrp != null && item.mrp > item.price && item.mrp > 0 ? Math.round((1 - item.price / item.mrp) * 100) : 0)
+const discount = (item: NursingItem) =>
+	item.mrp != null && item.mrp > item.price && item.mrp > 0 ? Math.round((1 - item.price / item.mrp) * 100) : 0
 
-export default function NursingPromoCards({ packages, procedures, cart, helpline, onOpen, onToggle }: NursingPromoCardsProps) {
-	const bestPackage = [...packages].sort((a, b) => discount(b) - discount(a) || (b.visitsCount ?? 0) - (a.visitsCount ?? 0))[0]
+export default function NursingPromoCards({
+	packages,
+	procedures,
+	cart,
+	helpline,
+	onOpen,
+	onToggle,
+}: NursingPromoCardsProps) {
+	const bestPackage = [...packages].sort(
+		(a, b) => discount(b) - discount(a) || (b.visitsCount ?? 0) - (a.visitsCount ?? 0)
+	)[0]
 	const vitals = procedures.find((p) => /vital/i.test(p.name))
 	const vitalsAdded = !!vitals && cart.includes(vitals.id)
 
@@ -53,9 +75,25 @@ export default function NursingPromoCards({ packages, procedures, cart, helpline
 				key="urgent"
 				component="a"
 				href={`tel:${helpline.replace(/[^+\d]/g, '')}`}
-				sx={{ ...cardSx, position: 'relative', overflow: 'hidden', background: `linear-gradient(135deg, ${DESK.hero} 0%, #1E5459 100%)`, color: '#FFFFFF' }}
+				sx={{
+					...cardSx,
+					position: 'relative',
+					overflow: 'hidden',
+					background: `linear-gradient(135deg, ${DESK.hero} 0%, #1E5459 100%)`,
+					color: '#FFFFFF',
+				}}
 			>
-				<Box component="span" sx={{ alignSelf: 'flex-start', p: '3px 8px', borderRadius: '6px', bgcolor: DESK.discountBadge, fontSize: 11, fontWeight: 800 }}>
+				<Box
+					component="span"
+					sx={{
+						alignSelf: 'flex-start',
+						p: '3px 8px',
+						borderRadius: '6px',
+						bgcolor: DESK.discountBadge,
+						fontSize: 11,
+						fontWeight: 800,
+					}}
+				>
 					PRIORITY · 24/7
 				</Box>
 				<Box component="b" sx={{ fontSize: 18, lineHeight: '24px' }}>
@@ -70,8 +108,17 @@ export default function NursingPromoCards({ packages, procedures, cart, helpline
 			</Box>
 		) : null,
 		bestPackage ? (
-			<Box key="package" component="button" type="button" onClick={() => onOpen(bestPackage)} sx={{ ...cardSx, bgcolor: DESK.lilacSoft, color: DESK.ink }}>
-				<Box component="span" sx={{ fontSize: 11, fontWeight: 800, letterSpacing: '0.06em', color: DESK.lilac }}>
+			<Box
+				key="package"
+				component="button"
+				type="button"
+				onClick={() => onOpen(bestPackage)}
+				sx={{ ...cardSx, bgcolor: DESK.lilacSoft, color: DESK.ink }}
+			>
+				<Box
+					component="span"
+					sx={{ fontSize: 11, fontWeight: 800, letterSpacing: '0.06em', color: DESK.lilac }}
+				>
 					RECOVERY PLAN
 				</Box>
 				<Box component="b" sx={{ fontSize: 17, lineHeight: '23px' }}>
@@ -88,7 +135,13 @@ export default function NursingPromoCards({ packages, procedures, cart, helpline
 			</Box>
 		) : null,
 		vitals ? (
-			<Box key="vitals" component="button" type="button" onClick={() => onToggle(vitals)} sx={{ ...cardSx, bgcolor: '#FDE8DC', color: DESK.ink }}>
+			<Box
+				key="vitals"
+				component="button"
+				type="button"
+				onClick={() => onToggle(vitals)}
+				sx={{ ...cardSx, bgcolor: '#FDE8DC', color: DESK.ink }}
+			>
 				<Box component="span" sx={{ fontSize: 11, fontWeight: 800, letterSpacing: '0.06em', color: DESK.sand }}>
 					FIRST VISIT
 				</Box>

@@ -25,7 +25,18 @@ interface LabDetailsDrawerProps {
 
 function Tile({ icon, label, value }: { icon: string; label: string; value: string }) {
 	return (
-		<Box component="span" sx={{ p: '12px', borderRadius: '12px', bgcolor: DESK.page, display: 'flex', flexDirection: 'column', gap: '4px', minWidth: 0 }}>
+		<Box
+			component="span"
+			sx={{
+				p: '12px',
+				borderRadius: '12px',
+				bgcolor: DESK.page,
+				display: 'flex',
+				flexDirection: 'column',
+				gap: '4px',
+				minWidth: 0,
+			}}
+		>
 			<Box component="span" sx={{ display: 'flex', color: DESK.primary }}>
 				<DeskIcon d={icon} size={18} />
 			</Box>
@@ -95,7 +106,16 @@ export default function LabDetailsDrawer({ item, addressId, added, onToggle, onC
 			{shown ? (
 				<Box sx={{ display: 'flex', flexDirection: 'column', gap: '20px', py: '4px' }}>
 					{error ? (
-						<Box component="span" sx={{ p: '12px 14px', borderRadius: '12px', bgcolor: DESK.warningSoft, color: DESK.warning, fontSize: 13 }}>
+						<Box
+							component="span"
+							sx={{
+								p: '12px 14px',
+								borderRadius: '12px',
+								bgcolor: DESK.warningSoft,
+								color: DESK.warning,
+								fontSize: 13,
+							}}
+						>
 							We could not load the full details just now. The price and booking still work.
 						</Box>
 					) : null}
@@ -104,7 +124,13 @@ export default function LabDetailsDrawer({ item, addressId, added, onToggle, onC
 						<Tile
 							icon={DESK_ICONS.clock}
 							label="Fasting"
-							value={!fastingKnown(shown) ? 'See preparation' : shown.fasting ? (shown.fastingLabel ?? 'Needed') : 'Not needed'}
+							value={
+								!fastingKnown(shown)
+									? 'See preparation'
+									: shown.fasting
+										? (shown.fastingLabel ?? 'Needed')
+										: 'Not needed'
+							}
 						/>
 						<Tile icon={DESK_ICONS.file} label="Report" value={shown.report.replace(/^Reports? in /, '')} />
 					</Box>
@@ -126,7 +152,14 @@ export default function LabDetailsDrawer({ item, addressId, added, onToggle, onC
 							{included.map((name) => (
 								<Box
 									key={name}
-									sx={{ display: 'flex', alignItems: 'center', gap: '8px', py: '10px', borderBottom: `1px solid ${DESK.lineSoft}`, fontSize: 14 }}
+									sx={{
+										display: 'flex',
+										alignItems: 'center',
+										gap: '8px',
+										py: '10px',
+										borderBottom: `1px solid ${DESK.lineSoft}`,
+										fontSize: 14,
+									}}
 								>
 									<Box component="span" sx={{ display: 'flex', color: DESK.success }}>
 										<DeskIcon d={DESK_ICONS.tick} size={15} strokeWidth={2.6} />
@@ -141,7 +174,17 @@ export default function LabDetailsDrawer({ item, addressId, added, onToggle, onC
 							<Box component="b" sx={headingSx}>
 								Preparation
 							</Box>
-							<Box component="ul" sx={{ m: 0, pl: '20px', ...textSx, display: 'flex', flexDirection: 'column', gap: '4px' }}>
+							<Box
+								component="ul"
+								sx={{
+									m: 0,
+									pl: '20px',
+									...textSx,
+									display: 'flex',
+									flexDirection: 'column',
+									gap: '4px',
+								}}
+							>
 								{shown.preparations.map((line) => (
 									<li key={line}>{line}</li>
 								))}
@@ -150,7 +193,16 @@ export default function LabDetailsDrawer({ item, addressId, added, onToggle, onC
 					) : null}
 					<Box
 						component="span"
-						sx={{ p: '12px 14px', borderRadius: '12px', bgcolor: DESK.primarySoft, fontSize: 13, lineHeight: '19px', color: DESK.ink, display: 'flex', gap: '10px' }}
+						sx={{
+							p: '12px 14px',
+							borderRadius: '12px',
+							bgcolor: DESK.primarySoft,
+							fontSize: 13,
+							lineHeight: '19px',
+							color: DESK.ink,
+							display: 'flex',
+							gap: '10px',
+						}}
 					>
 						<Box component="span" sx={{ display: 'flex', color: DESK.primary, flexShrink: 0 }}>
 							<DeskIcon d={DESK_ICONS.shield} size={18} />

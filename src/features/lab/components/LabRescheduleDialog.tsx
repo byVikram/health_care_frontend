@@ -22,8 +22,17 @@ interface LabRescheduleDialogProps {
 	onRescheduled: (order: ApiOrder) => void
 }
 
-export default function LabRescheduleDialog({ orderId, current, subtitle, onClose, onRescheduled }: LabRescheduleDialogProps) {
-	const days = useMemo(() => Array.from({ length: RESCHEDULE_DAY_COUNT }, (_, i) => toIso(addDays(new Date(), i))), [])
+export default function LabRescheduleDialog({
+	orderId,
+	current,
+	subtitle,
+	onClose,
+	onRescheduled,
+}: LabRescheduleDialogProps) {
+	const days = useMemo(
+		() => Array.from({ length: RESCHEDULE_DAY_COUNT }, (_, i) => toIso(addDays(new Date(), i))),
+		[]
+	)
 	const [dayIndex, setDayIndex] = useState(() => Math.max(0, days.indexOf(current.date)))
 	const [time, setTime] = useState<string | null>(null)
 	const [times, setTimes] = useState<string[]>([])
@@ -82,9 +91,16 @@ export default function LabRescheduleDialog({ orderId, current, subtitle, onClos
 			onOk={() => void confirm()}
 		>
 			<Box component="p" sx={{ m: 0, fontSize: 14, color: DESK.muted }}>
-				Now {commaDate(current.date)}, {current.time}. Pick a new day and time. Morning slots are best for fasting tests.
+				Now {commaDate(current.date)}, {current.time}. Pick a new day and time. Morning slots are best for
+				fasting tests.
 			</Box>
-			<Box sx={{ display: 'grid', gridTemplateColumns: `repeat(${RESCHEDULE_DAY_COUNT}, minmax(0, 1fr))`, gap: '6px' }}>
+			<Box
+				sx={{
+					display: 'grid',
+					gridTemplateColumns: `repeat(${RESCHEDULE_DAY_COUNT}, minmax(0, 1fr))`,
+					gap: '6px',
+				}}
+			>
 				{days.map((iso, index) => {
 					const on = index === dayIndex
 					return (
@@ -131,7 +147,14 @@ export default function LabRescheduleDialog({ orderId, current, subtitle, onClos
 						component="button"
 						type="button"
 						onClick={() => setReload((n) => n + 1)}
-						sx={{ p: 0, border: 0, bgcolor: 'transparent', color: DESK.primary, fontWeight: 800, cursor: 'pointer' }}
+						sx={{
+							p: 0,
+							border: 0,
+							bgcolor: 'transparent',
+							color: DESK.primary,
+							fontWeight: 800,
+							cursor: 'pointer',
+						}}
 					>
 						Try again
 					</Box>

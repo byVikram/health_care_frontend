@@ -43,15 +43,28 @@ export default function NursingBrowseHero({ search, onSearch }: NursingBrowseHer
 			>
 				<Box sx={{ flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '10px' }}>
 					<Box component="nav" aria-label="Breadcrumb" sx={{ fontSize: 13, color: DESK.mint }}>
-						<Box component={Link} to={ROUTES.PORTAL.HOME} sx={{ color: DESK.mint, fontWeight: 700, textDecoration: 'none' }}>
+						<Box
+							component={Link}
+							to={ROUTES.PORTAL.HOME}
+							sx={{ color: DESK.mint, fontWeight: 700, textDecoration: 'none' }}
+						>
 							Home
 						</Box>{' '}
-						/ <Box component="span">Care at home</Box> / <Box component="span" sx={{ color: '#FFFFFF' }}>{care.sentence}</Box>
+						/ <Box component="span">Care at home</Box> /{' '}
+						<Box component="span" sx={{ color: '#FFFFFF' }}>
+							{care.sentence}
+						</Box>
 					</Box>
-					<Box component="h1" sx={{ m: 0, fontSize: 36, lineHeight: '44px', fontWeight: 800, letterSpacing: '-0.02em' }}>
+					<Box
+						component="h1"
+						sx={{ m: 0, fontSize: 36, lineHeight: '44px', fontWeight: 800, letterSpacing: '-0.02em' }}
+					>
 						{care.title}
 					</Box>
-					<Box component="span" sx={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: 15, color: DESK.mintText }}>
+					<Box
+						component="span"
+						sx={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: 15, color: DESK.mintText }}
+					>
 						{care.tagline}
 					</Box>
 					<Box
@@ -119,7 +132,14 @@ export default function NursingBrowseHero({ search, onSearch }: NursingBrowseHer
 						) : null}
 					</Box>
 				</Box>
-				<Box sx={{ flexShrink: 0, display: { xs: 'none', lg: 'grid' }, gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+				<Box
+					sx={{
+						flexShrink: 0,
+						display: { xs: 'none', lg: 'grid' },
+						gridTemplateColumns: '1fr 1fr',
+						gap: '10px',
+					}}
+				>
 					{care.trust.map((t) => (
 						<Box
 							key={t.label}

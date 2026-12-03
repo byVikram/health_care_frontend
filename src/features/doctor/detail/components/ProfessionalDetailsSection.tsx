@@ -49,10 +49,23 @@ export function EducationCard({ doctor }: { doctor: DoctorDetailData }) {
 			<Box component="h2" sx={BOOKING_H2}>
 				Education
 			</Box>
-			<Box component="ul" sx={{ m: 0, p: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '16px' }}>
+			<Box
+				component="ul"
+				sx={{ m: 0, p: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '16px' }}
+			>
 				{degrees.map((deg, idx) => (
 					<Box key={idx} component="li" sx={{ display: 'flex', gap: '12px' }}>
-						<Box component="span" sx={{ mt: '8px', width: 8, height: 8, borderRadius: '9999px', bgcolor: DESK.mint, flexShrink: 0 }} />
+						<Box
+							component="span"
+							sx={{
+								mt: '8px',
+								width: 8,
+								height: 8,
+								borderRadius: '9999px',
+								bgcolor: DESK.mint,
+								flexShrink: 0,
+							}}
+						/>
 						<Box sx={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
 							<Box component="b" sx={{ fontSize: 16 }}>
 								{deg.degree}

@@ -253,7 +253,10 @@ export default function AdminAncillaryPage() {
 		if (!cancelTarget) return
 		setActionLoading(true)
 		try {
-			await cancelAdminAncillaryRequest(cancelTarget.public_id || cancelTarget.id, 'Cancelled by Administrator via Operations Portal')
+			await cancelAdminAncillaryRequest(
+				cancelTarget.public_id || cancelTarget.id,
+				'Cancelled by Administrator via Operations Portal'
+			)
 			setActionSuccessMsg(`Successfully cancelled request ${cancelTarget.public_id}.`)
 			fetchKpiStats()
 			fetchRequests()
@@ -290,7 +293,9 @@ export default function AdminAncillaryPage() {
 						{row.patient.name}
 					</Typography>
 					<Typography variant="caption" color="text.secondary" noWrap sx={{ display: 'block' }}>
-						{row.patient.gender && row.patient.age ? `${row.patient.gender}, ${row.patient.age} yrs` : 'Patient Profile'}
+						{row.patient.gender && row.patient.age
+							? `${row.patient.gender}, ${row.patient.age} yrs`
+							: 'Patient Profile'}
 					</Typography>
 				</Box>
 			),
@@ -307,7 +312,9 @@ export default function AdminAncillaryPage() {
 					if (isSearching) {
 						return (
 							<Chip
-								icon={<PersonOffIcon sx={{ fontSize: '13px !important', color: '#d97706 !important' }} />}
+								icon={
+									<PersonOffIcon sx={{ fontSize: '13px !important', color: '#d97706 !important' }} />
+								}
 								label="⚠️ Unassigned"
 								size="small"
 								sx={{
@@ -381,7 +388,12 @@ export default function AdminAncillaryPage() {
 			field: 'location',
 			label: 'Visit Location',
 			render: (_, row) => (
-				<Typography variant="caption" color="#475569" sx={{ maxWidth: 160, display: 'block', lineHeight: 1.3 }} noWrap>
+				<Typography
+					variant="caption"
+					color="#475569"
+					sx={{ maxWidth: 160, display: 'block', lineHeight: 1.3 }}
+					noWrap
+				>
 					{row.location.street_address || 'Address on file'}
 				</Typography>
 			),
@@ -393,7 +405,8 @@ export default function AdminAncillaryPage() {
 				const isSearching = isSearchingStatus(row.status)
 				const isTerminal = isTerminalStatus(row.status)
 				const waitingMins = isSearching && !isTerminal ? getWaitingDurationMinutes(row.created_at) : null
-				const isLongWaiting = isSearching && waitingMins !== null && waitingMins >= SEARCHING_WARNING_THRESHOLD_MINUTES
+				const isLongWaiting =
+					isSearching && waitingMins !== null && waitingMins >= SEARCHING_WARNING_THRESHOLD_MINUTES
 
 				return (
 					<Box>
@@ -478,13 +491,7 @@ export default function AdminAncillaryPage() {
 				title="Ancillary Operations"
 				subtitle="Real-time in-home nursing, physiotherapy, and rehabilitation service dispatch & operational control"
 				actions={
-					<Stack
-						direction="row"
-						spacing={1.25}
-						alignItems="center"
-						flexWrap="wrap"
-						sx={{ gap: 1.25 }}
-					>
+					<Stack direction="row" spacing={1.25} alignItems="center" flexWrap="wrap" sx={{ gap: 1.25 }}>
 						{/* KPI Specialty Filter */}
 						<FormControl size="small" sx={{ minWidth: 165 }}>
 							<InputLabel id="kpi-specialty-filter-label">Speciality</InputLabel>
@@ -500,13 +507,21 @@ export default function AdminAncillaryPage() {
 											<MenuItem key={cat.id || cat.code} value={cat.id || cat.code}>
 												{cat.title}
 											</MenuItem>
-									  ))
+										))
 									: [
-											<MenuItem key="nursing" value="nursing-care">Nursing Care</MenuItem>,
-											<MenuItem key="physio" value="physiotherapy">Physiotherapy</MenuItem>,
-											<MenuItem key="rehab" value="rehab-care">Rehabilitation</MenuItem>,
-											<MenuItem key="elder" value="elder-day-care">Elder Day Care</MenuItem>,
-									  ]}
+											<MenuItem key="nursing" value="nursing-care">
+												Nursing Care
+											</MenuItem>,
+											<MenuItem key="physio" value="physiotherapy">
+												Physiotherapy
+											</MenuItem>,
+											<MenuItem key="rehab" value="rehab-care">
+												Rehabilitation
+											</MenuItem>,
+											<MenuItem key="elder" value="elder-day-care">
+												Elder Day Care
+											</MenuItem>,
+										]}
 							</Select>
 						</FormControl>
 
@@ -545,12 +560,13 @@ export default function AdminAncillaryPage() {
 												borderRadius: '6px',
 												pr: 0.5,
 											},
-											'& .MuiOutlinedInput-input, & .MuiPickersOutlinedInput-input, & .MuiPickersSectionList-root': {
-												padding: '8px 2px 8px 10px !important',
-												fontSize: '0.78rem !important',
-												fontWeight: 600,
-												letterSpacing: '-0.01em',
-											},
+											'& .MuiOutlinedInput-input, & .MuiPickersOutlinedInput-input, & .MuiPickersSectionList-root':
+												{
+													padding: '8px 2px 8px 10px !important',
+													fontSize: '0.78rem !important',
+													fontWeight: 600,
+													letterSpacing: '-0.01em',
+												},
 											'& .MuiPickersSectionList-sectionContent': {
 												fontSize: '0.78rem !important',
 											},
@@ -560,7 +576,11 @@ export default function AdminAncillaryPage() {
 										}}
 									/>
 								</Box>
-								<Typography variant="body2" color="text.secondary" sx={{ fontWeight: 700, px: 0.25, fontSize: '0.8rem' }}>
+								<Typography
+									variant="body2"
+									color="text.secondary"
+									sx={{ fontWeight: 700, px: 0.25, fontSize: '0.8rem' }}
+								>
 									To
 								</Typography>
 								<Box sx={{ width: 145 }}>
@@ -578,12 +598,13 @@ export default function AdminAncillaryPage() {
 												borderRadius: '6px',
 												pr: 0.5,
 											},
-											'& .MuiOutlinedInput-input, & .MuiPickersOutlinedInput-input, & .MuiPickersSectionList-root': {
-												padding: '8px 2px 8px 10px !important',
-												fontSize: '0.78rem !important',
-												fontWeight: 600,
-												letterSpacing: '-0.01em',
-											},
+											'& .MuiOutlinedInput-input, & .MuiPickersOutlinedInput-input, & .MuiPickersSectionList-root':
+												{
+													padding: '8px 2px 8px 10px !important',
+													fontSize: '0.78rem !important',
+													fontWeight: 600,
+													letterSpacing: '-0.01em',
+												},
 											'& .MuiPickersSectionList-sectionContent': {
 												fontSize: '0.78rem !important',
 											},
@@ -804,7 +825,8 @@ export default function AdminAncillaryPage() {
 				rowSx={(row) => {
 					const isSearching = isSearchingStatus(row.status)
 					const waitingMins = isSearching ? getWaitingDurationMinutes(row.created_at) : null
-					const isLongWaiting = isSearching && waitingMins !== null && waitingMins >= SEARCHING_WARNING_THRESHOLD_MINUTES
+					const isLongWaiting =
+						isSearching && waitingMins !== null && waitingMins >= SEARCHING_WARNING_THRESHOLD_MINUTES
 
 					if (isLongWaiting) {
 						return {

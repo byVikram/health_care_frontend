@@ -79,7 +79,15 @@ export const PROFILE_FIELD_SX = {
 	'& .MuiTypography-caption': { fontSize: 13, fontWeight: 700, color: DESK.ink },
 } as const
 
-function RailRow({ item, active, onSelect }: { item: ProfileNavItem; active: boolean; onSelect: (id: string) => void }) {
+function RailRow({
+	item,
+	active,
+	onSelect,
+}: {
+	item: ProfileNavItem
+	active: boolean
+	onSelect: (id: string) => void
+}) {
 	return (
 		<Box
 			component="button"
@@ -107,7 +115,15 @@ function RailRow({ item, active, onSelect }: { item: ProfileNavItem; active: boo
 			<Box
 				component="span"
 				aria-hidden="true"
-				sx={{ position: 'absolute', left: 0, top: 12, bottom: 12, width: 3, borderRadius: '9999px', bgcolor: active ? DESK.primary : 'transparent' }}
+				sx={{
+					position: 'absolute',
+					left: 0,
+					top: 12,
+					bottom: 12,
+					width: 3,
+					borderRadius: '9999px',
+					bgcolor: active ? DESK.primary : 'transparent',
+				}}
 			/>
 			<Box
 				component="span"
@@ -130,13 +146,36 @@ function RailRow({ item, active, onSelect }: { item: ProfileNavItem; active: boo
 					{item.label}
 				</Box>
 				{item.sub ? (
-					<Box component="span" sx={{ fontSize: 12, lineHeight: '16px', color: DESK.muted, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+					<Box
+						component="span"
+						sx={{
+							fontSize: 12,
+							lineHeight: '16px',
+							color: DESK.muted,
+							whiteSpace: 'nowrap',
+							overflow: 'hidden',
+							textOverflow: 'ellipsis',
+						}}
+					>
 						{item.sub}
 					</Box>
 				) : null}
 			</Box>
 			{item.badge ? (
-				<Box component="span" sx={{ flexShrink: 0, px: '8px', py: '2px', borderRadius: '6px', bgcolor: DESK.warningSoft, color: DESK.warning, fontSize: 11, fontWeight: 800, whiteSpace: 'nowrap' }}>
+				<Box
+					component="span"
+					sx={{
+						flexShrink: 0,
+						px: '8px',
+						py: '2px',
+						borderRadius: '6px',
+						bgcolor: DESK.warningSoft,
+						color: DESK.warning,
+						fontSize: 11,
+						fontWeight: 800,
+						whiteSpace: 'nowrap',
+					}}
+				>
 					{item.badge}
 				</Box>
 			) : null}
@@ -152,27 +191,83 @@ function RailRow({ item, active, onSelect }: { item: ProfileNavItem; active: boo
 /** The first letter of a name, for the photo tile when there is no photo. */
 export const initialOf = (name?: string) => (name ?? '').trim().slice(0, 1).toUpperCase()
 
-export default function ProfileShell({ identity, groups, activeId, onSelect, onLogout, crumbs, title, subtitle, back, onHome, children }: ProfileShellProps) {
+export default function ProfileShell({
+	identity,
+	groups,
+	activeId,
+	onSelect,
+	onLogout,
+	crumbs,
+	title,
+	subtitle,
+	back,
+	onHome,
+	children,
+}: ProfileShellProps) {
 	const pct = Math.max(0, Math.min(100, Math.round(identity.completion)))
 	return (
 		<Box sx={{ bgcolor: DESK.page, minHeight: 'calc(100vh - 64px)', color: DESK.ink, py: 3, px: { xs: 2, md: 3 } }}>
 			<Box sx={{ maxWidth: 1200, mx: 'auto', display: 'flex', flexDirection: 'column', gap: '18px' }}>
-				<Box component="nav" aria-label="Breadcrumb" sx={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: 13, color: DESK.muted }}>
-					<Box component="button" type="button" onClick={onHome} sx={{ p: 0, border: 0, bgcolor: 'transparent', color: DESK.muted, font: 'inherit', cursor: onHome ? 'pointer' : 'default' }}>
+				<Box
+					component="nav"
+					aria-label="Breadcrumb"
+					sx={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: 13, color: DESK.muted }}
+				>
+					<Box
+						component="button"
+						type="button"
+						onClick={onHome}
+						sx={{
+							p: 0,
+							border: 0,
+							bgcolor: 'transparent',
+							color: DESK.muted,
+							font: 'inherit',
+							cursor: onHome ? 'pointer' : 'default',
+						}}
+					>
 						Home
 					</Box>
 					{crumbs.map((c, i) => (
-						<Box key={`${c}-${i}`} component="span" sx={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+						<Box
+							key={`${c}-${i}`}
+							component="span"
+							sx={{ display: 'flex', alignItems: 'center', gap: '6px' }}
+						>
 							<DeskIcon d={PROFILE_ICONS.chevR} size={14} />
-							<Box component="span" sx={{ fontWeight: i === crumbs.length - 1 ? 800 : 400, color: i === crumbs.length - 1 ? DESK.ink : DESK.muted }}>
+							<Box
+								component="span"
+								sx={{
+									fontWeight: i === crumbs.length - 1 ? 800 : 400,
+									color: i === crumbs.length - 1 ? DESK.ink : DESK.muted,
+								}}
+							>
 								{c}
 							</Box>
 						</Box>
 					))}
 				</Box>
 
-				<Box sx={{ display: 'flex', gap: '28px', alignItems: 'flex-start', flexDirection: { xs: 'column', md: 'row' } }}>
-					<Box component="aside" sx={{ flexShrink: 0, width: { xs: '100%', md: 330 }, display: 'flex', flexDirection: 'column', gap: '16px', position: { md: 'sticky' }, top: { md: 88 } }}>
+				<Box
+					sx={{
+						display: 'flex',
+						gap: '28px',
+						alignItems: 'flex-start',
+						flexDirection: { xs: 'column', md: 'row' },
+					}}
+				>
+					<Box
+						component="aside"
+						sx={{
+							flexShrink: 0,
+							width: { xs: '100%', md: 330 },
+							display: 'flex',
+							flexDirection: 'column',
+							gap: '16px',
+							position: { md: 'sticky' },
+							top: { md: 88 },
+						}}
+					>
 						<Box
 							component="section"
 							aria-label="Your profile"
@@ -187,11 +282,34 @@ export default function ProfileShell({ identity, groups, activeId, onSelect, onL
 							}}
 						>
 							<Box sx={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-								<Box sx={{ flexShrink: 0, borderRadius: '9999px', boxShadow: `0 0 0 2px ${DESK.mint}`, display: 'flex' }}>
-									<AvatarTile src={identity.avatar} initials={initialOf(identity.name)} size={64} radius="round" />
+								<Box
+									sx={{
+										flexShrink: 0,
+										borderRadius: '9999px',
+										boxShadow: `0 0 0 2px ${DESK.mint}`,
+										display: 'flex',
+									}}
+								>
+									<AvatarTile
+										src={identity.avatar}
+										initials={initialOf(identity.name)}
+										size={64}
+										radius="round"
+									/>
 								</Box>
-								<Box sx={{ flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '4px' }}>
-									<Box component="b" sx={{ fontSize: 20, lineHeight: '26px', overflowWrap: 'anywhere' }}>
+								<Box
+									sx={{
+										flexGrow: 1,
+										minWidth: 0,
+										display: 'flex',
+										flexDirection: 'column',
+										gap: '4px',
+									}}
+								>
+									<Box
+										component="b"
+										sx={{ fontSize: 20, lineHeight: '26px', overflowWrap: 'anywhere' }}
+									>
 										{identity.name || '—'}
 									</Box>
 									{identity.line ? (
@@ -202,31 +320,101 @@ export default function ProfileShell({ identity, groups, activeId, onSelect, onL
 									{identity.verified ? (
 										<Box
 											component="span"
-											sx={{ alignSelf: 'flex-start', display: 'inline-flex', alignItems: 'center', gap: '4px', height: 22, px: '8px', borderRadius: '6px', bgcolor: DESK.successSoft, color: DESK.success, fontSize: 11, fontWeight: 800 }}
+											sx={{
+												alignSelf: 'flex-start',
+												display: 'inline-flex',
+												alignItems: 'center',
+												gap: '4px',
+												height: 22,
+												px: '8px',
+												borderRadius: '6px',
+												bgcolor: DESK.successSoft,
+												color: DESK.success,
+												fontSize: 11,
+												fontWeight: 800,
+											}}
 										>
-											<DeskIcon d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6zM8.5 12l2.5 2.5 4.5-4.5" size={12} strokeWidth={2.4} />
+											<DeskIcon
+												d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6zM8.5 12l2.5 2.5 4.5-4.5"
+												size={12}
+												strokeWidth={2.4}
+											/>
 											{identity.verified}
 										</Box>
 									) : null}
 								</Box>
 							</Box>
-							<Box sx={{ p: '12px', borderRadius: '12px', bgcolor: '#FFFFFF14', display: 'flex', flexDirection: 'column', gap: '8px' }}>
-								<Box sx={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, fontWeight: 700 }}>
+							<Box
+								sx={{
+									p: '12px',
+									borderRadius: '12px',
+									bgcolor: '#FFFFFF14',
+									display: 'flex',
+									flexDirection: 'column',
+									gap: '8px',
+								}}
+							>
+								<Box
+									sx={{
+										display: 'flex',
+										justifyContent: 'space-between',
+										fontSize: 13,
+										fontWeight: 700,
+									}}
+								>
 									<span>Profile {pct}% complete</span>
 									<Box component="span" sx={{ color: DESK.mint }}>
-										{identity.completionHint ?? (pct >= 100 ? 'All done' : pct >= 80 ? 'Almost done' : 'Keep going')}
+										{identity.completionHint ??
+											(pct >= 100 ? 'All done' : pct >= 80 ? 'Almost done' : 'Keep going')}
 									</Box>
 								</Box>
 								<Box sx={{ height: 6, borderRadius: '9999px', bgcolor: '#FFFFFF2E' }}>
-									<Box sx={{ width: `${pct}%`, height: '100%', borderRadius: '9999px', bgcolor: DESK.mint }} />
+									<Box
+										sx={{
+											width: `${pct}%`,
+											height: '100%',
+											borderRadius: '9999px',
+											bgcolor: DESK.mint,
+										}}
+									/>
 								</Box>
 							</Box>
 						</Box>
 
-						<Box component="nav" aria-label="Profile sections" sx={{ bgcolor: DESK.raised, border: `1px solid ${DESK.line}`, borderRadius: '16px', p: '8px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
+						<Box
+							component="nav"
+							aria-label="Profile sections"
+							sx={{
+								bgcolor: DESK.raised,
+								border: `1px solid ${DESK.line}`,
+								borderRadius: '16px',
+								p: '8px',
+								display: 'flex',
+								flexDirection: 'column',
+								gap: '6px',
+							}}
+						>
 							{groups.map((g) => (
-								<Box key={g.title} sx={{ display: 'flex', flexDirection: 'column', gap: '2px', pb: '4px', borderBottom: `1px solid ${DESK.lineSoft}` }}>
-									<Box component="span" sx={{ p: '8px 12px 4px', fontSize: 11, fontWeight: 800, letterSpacing: '0.06em', color: DESK.muted }}>
+								<Box
+									key={g.title}
+									sx={{
+										display: 'flex',
+										flexDirection: 'column',
+										gap: '2px',
+										pb: '4px',
+										borderBottom: `1px solid ${DESK.lineSoft}`,
+									}}
+								>
+									<Box
+										component="span"
+										sx={{
+											p: '8px 12px 4px',
+											fontSize: 11,
+											fontWeight: 800,
+											letterSpacing: '0.06em',
+											color: DESK.muted,
+										}}
+									>
 										{g.title}
 									</Box>
 									{g.items.map((n) => (
@@ -265,20 +453,53 @@ export default function ProfileShell({ identity, groups, activeId, onSelect, onL
 						</Box>
 					</Box>
 
-					<Box component="main" sx={{ flexGrow: 1, minWidth: 0, width: '100%', display: 'flex', flexDirection: 'column', gap: '18px', ...PROFILE_FIELD_SX }}>
+					<Box
+						component="main"
+						sx={{
+							flexGrow: 1,
+							minWidth: 0,
+							width: '100%',
+							display: 'flex',
+							flexDirection: 'column',
+							gap: '18px',
+							...PROFILE_FIELD_SX,
+						}}
+					>
 						<Box sx={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
 							{back ? (
 								<Box
 									component="button"
 									type="button"
 									onClick={back.onClick}
-									sx={{ alignSelf: 'flex-start', display: 'inline-flex', alignItems: 'center', gap: '4px', p: 0, border: 0, bgcolor: 'transparent', fontFamily: 'inherit', fontSize: 13, fontWeight: 700, color: DESK.primary, cursor: 'pointer' }}
+									sx={{
+										alignSelf: 'flex-start',
+										display: 'inline-flex',
+										alignItems: 'center',
+										gap: '4px',
+										p: 0,
+										border: 0,
+										bgcolor: 'transparent',
+										fontFamily: 'inherit',
+										fontSize: 13,
+										fontWeight: 700,
+										color: DESK.primary,
+										cursor: 'pointer',
+									}}
 								>
 									<DeskIcon d={PROFILE_ICONS.chevL} size={14} strokeWidth={2.4} />
 									{back.label}
 								</Box>
 							) : null}
-							<Box component="h1" sx={{ m: 0, fontSize: 26, lineHeight: '32px', fontWeight: 800, letterSpacing: '-0.01em' }}>
+							<Box
+								component="h1"
+								sx={{
+									m: 0,
+									fontSize: 26,
+									lineHeight: '32px',
+									fontWeight: 800,
+									letterSpacing: '-0.01em',
+								}}
+							>
 								{title}
 							</Box>
 							{subtitle ? (

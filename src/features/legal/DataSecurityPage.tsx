@@ -21,7 +21,17 @@ const PATHS = {
 
 function Icon({ d, size, stroke = 2 }: { d: string; size: number; stroke?: number }) {
 	return (
-		<svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={stroke} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+		<svg
+			width={size}
+			height={size}
+			viewBox="0 0 24 24"
+			fill="none"
+			stroke="currentColor"
+			strokeWidth={stroke}
+			strokeLinecap="round"
+			strokeLinejoin="round"
+			aria-hidden="true"
+		>
 			<path d={d} />
 		</svg>
 	)
@@ -30,13 +40,29 @@ function Icon({ d, size, stroke = 2 }: { d: string; size: number; stroke?: numbe
 const eyebrowSx = { fontSize: 13, fontWeight: 800, letterSpacing: '0.1em', color: DESK.primary } as const
 const wrapSx = { maxWidth: 1200, mx: 'auto', px: { xs: 2, md: 0 } } as const
 
-const PROMISES = ['We never sell your data', 'Support staff can’t open your medical records', 'You can download or delete everything, any time']
+const PROMISES = [
+	'We never sell your data',
+	'Support staff can’t open your medical records',
+	'You can download or delete everything, any time',
+]
 
 const STEPS = [
 	{ icon: PATHS.person, title: 'You add a record', text: 'A report, prescription or note, from the app or website.' },
-	{ icon: PATHS.lock, title: 'Encrypted instantly', text: 'Locked with AES-256 before it leaves your device’s connection (TLS 1.2+).' },
-	{ icon: PATHS.server, title: 'Stored securely', text: 'Kept on protected servers in [India], with encrypted backups.' },
-	{ icon: PATHS.steth, title: 'Shared only with your care team', text: 'Only the doctor, lab or nurse you book — and only when you allow it.' },
+	{
+		icon: PATHS.lock,
+		title: 'Encrypted instantly',
+		text: 'Locked with AES-256 before it leaves your device’s connection (TLS 1.2+).',
+	},
+	{
+		icon: PATHS.server,
+		title: 'Stored securely',
+		text: 'Kept on protected servers in [India], with encrypted backups.',
+	},
+	{
+		icon: PATHS.steth,
+		title: 'Shared only with your care team',
+		text: 'Only the doctor, lab or nurse you book — and only when you allow it.',
+	},
 ]
 
 const ALWAYS = [
@@ -77,7 +103,17 @@ function Corner({ d, sx }: { d: string; sx: object }) {
 	)
 }
 
-function ChecklistCard({ title, items, tone, mark }: { title: string; items: string[]; tone: { bg: string; ink: string }; mark: ReactNode }) {
+function ChecklistCard({
+	title,
+	items,
+	tone,
+	mark,
+}: {
+	title: string
+	items: string[]
+	tone: { bg: string; ink: string }
+	mark: ReactNode
+}) {
 	return (
 		<Box sx={{ p: 4, borderRadius: '24px', bgcolor: tone.bg, display: 'flex', flexDirection: 'column', gap: 2 }}>
 			<Typography sx={{ fontSize: 22, fontWeight: 700, color: tone.ink }}>{title}</Typography>
@@ -109,23 +145,68 @@ export default function DataSecurityPage() {
 				>
 					<Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
 						<Box sx={{ display: 'flex', gap: 0.75, fontSize: 13, color: DESK.muted }}>
-							<Box component={RouterLink} to={ROUTES.ROOT} sx={{ color: DESK.primary, fontWeight: 700, textDecoration: 'none' }}>
+							<Box
+								component={RouterLink}
+								to={ROUTES.ROOT}
+								sx={{ color: DESK.primary, fontWeight: 700, textDecoration: 'none' }}
+							>
 								Home
 							</Box>
 							<span aria-hidden="true">/</span>
 							<span aria-current="page">Data security</span>
 						</Box>
 						<Typography sx={{ ...eyebrowSx, mt: 2.5 }}>DATA SECURITY</Typography>
-						<Typography component="h1" sx={{ fontSize: { xs: 34, md: 50 }, lineHeight: { xs: '42px', md: '58px' }, fontWeight: 800, letterSpacing: '-0.02em' }}>
+						<Typography
+							component="h1"
+							sx={{
+								fontSize: { xs: 34, md: 50 },
+								lineHeight: { xs: '42px', md: '58px' },
+								fontWeight: 800,
+								letterSpacing: '-0.02em',
+							}}
+						>
 							Safe by design. Private by default.
 						</Typography>
 						<Typography sx={{ fontSize: 18, lineHeight: '28px', color: DESK.inkSoft }}>
-							We built Karolahealth so your health information is protected at every step {'—'} and only ever seen by the people you choose.
+							We built Karolahealth so your health information is protected at every step {'—'} and only
+							ever seen by the people you choose.
 						</Typography>
-						<Box component="ul" sx={{ m: 0, mt: 1, p: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 1.25 }}>
+						<Box
+							component="ul"
+							sx={{
+								m: 0,
+								mt: 1,
+								p: 0,
+								listStyle: 'none',
+								display: 'flex',
+								flexDirection: 'column',
+								gap: 1.25,
+							}}
+						>
 							{PROMISES.map((t) => (
-								<Box component="li" key={t} sx={{ display: 'flex', alignItems: 'center', gap: 1.25, fontSize: 16, fontWeight: 600 }}>
-									<Box sx={{ width: 26, height: 26, borderRadius: '9999px', bgcolor: DESK.successSoft, color: DESK.success, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+								<Box
+									component="li"
+									key={t}
+									sx={{
+										display: 'flex',
+										alignItems: 'center',
+										gap: 1.25,
+										fontSize: 16,
+										fontWeight: 600,
+									}}
+								>
+									<Box
+										sx={{
+											width: 26,
+											height: 26,
+											borderRadius: '9999px',
+											bgcolor: DESK.successSoft,
+											color: DESK.success,
+											display: 'flex',
+											alignItems: 'center',
+											justifyContent: 'center',
+										}}
+									>
 										<Icon d={PATHS.check} size={14} stroke={3} />
 									</Box>
 									{t}
@@ -134,8 +215,28 @@ export default function DataSecurityPage() {
 						</Box>
 					</Box>
 
-					<Box aria-hidden="true" sx={{ height: 360, borderRadius: '32px', bgcolor: DESK.primarySoft, position: 'relative', overflow: 'hidden' }}>
-						<Box sx={{ position: 'absolute', left: '50%', top: '50%', transform: 'translate(-50%, -50%)', width: 260, height: 260, borderRadius: '9999px', border: `2px dashed ${DESK.mint}` }} />
+					<Box
+						aria-hidden="true"
+						sx={{
+							height: 360,
+							borderRadius: '32px',
+							bgcolor: DESK.primarySoft,
+							position: 'relative',
+							overflow: 'hidden',
+						}}
+					>
+						<Box
+							sx={{
+								position: 'absolute',
+								left: '50%',
+								top: '50%',
+								transform: 'translate(-50%, -50%)',
+								width: 260,
+								height: 260,
+								borderRadius: '9999px',
+								border: `2px dashed ${DESK.mint}`,
+							}}
+						/>
 						<Box
 							sx={{
 								position: 'absolute',
@@ -165,17 +266,60 @@ export default function DataSecurityPage() {
 			{/* The journey of your data */}
 			<Box sx={{ bgcolor: DESK.page }}>
 				<Box sx={{ ...wrapSx, py: { xs: 5, md: 10 }, display: 'flex', flexDirection: 'column', gap: 4 }}>
-					<Box sx={{ textAlign: 'center', display: 'flex', flexDirection: 'column', gap: 1.25, alignItems: 'center' }}>
+					<Box
+						sx={{
+							textAlign: 'center',
+							display: 'flex',
+							flexDirection: 'column',
+							gap: 1.25,
+							alignItems: 'center',
+						}}
+					>
 						<Typography sx={eyebrowSx}>THE JOURNEY OF YOUR DATA</Typography>
-						<Typography component="h2" sx={{ fontSize: { xs: 26, md: 32 }, lineHeight: { xs: '34px', md: '40px' }, fontWeight: 800, letterSpacing: '-0.015em' }}>
+						<Typography
+							component="h2"
+							sx={{
+								fontSize: { xs: 26, md: 32 },
+								lineHeight: { xs: '34px', md: '40px' },
+								fontWeight: 800,
+								letterSpacing: '-0.015em',
+							}}
+						>
 							What happens to a report you upload
 						</Typography>
 					</Box>
-					<Box component="ol" sx={{ m: 0, p: 0, listStyle: 'none', display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))', md: 'repeat(4, minmax(0, 1fr))' }, rowGap: 4 }}>
+					<Box
+						component="ol"
+						sx={{
+							m: 0,
+							p: 0,
+							listStyle: 'none',
+							display: 'grid',
+							gridTemplateColumns: {
+								xs: '1fr',
+								sm: 'repeat(2, minmax(0, 1fr))',
+								md: 'repeat(4, minmax(0, 1fr))',
+							},
+							rowGap: 4,
+						}}
+					>
 						{STEPS.map((s, i) => (
-							<Box component="li" key={s.title} sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1.75, textAlign: 'center', px: 2 }}>
+							<Box
+								component="li"
+								key={s.title}
+								sx={{
+									display: 'flex',
+									flexDirection: 'column',
+									alignItems: 'center',
+									gap: 1.75,
+									textAlign: 'center',
+									px: 2,
+								}}
+							>
 								<Box sx={{ display: 'flex', alignItems: 'center', width: '100%' }}>
-									<Box sx={{ flexGrow: 1, height: 2, bgcolor: i === 0 ? 'transparent' : DESK.mint }} />
+									<Box
+										sx={{ flexGrow: 1, height: 2, bgcolor: i === 0 ? 'transparent' : DESK.mint }}
+									/>
 									<Box
 										sx={{
 											flexShrink: 0,
@@ -192,15 +336,35 @@ export default function DataSecurityPage() {
 									>
 										<Icon d={s.icon} size={30} />
 									</Box>
-									<Box sx={{ flexGrow: 1, height: 2, bgcolor: i === STEPS.length - 1 ? 'transparent' : DESK.mint }} />
+									<Box
+										sx={{
+											flexGrow: 1,
+											height: 2,
+											bgcolor: i === STEPS.length - 1 ? 'transparent' : DESK.mint,
+										}}
+									/>
 								</Box>
-								<Box sx={{ height: 26, px: 1.25, borderRadius: '9999px', bgcolor: DESK.primary, color: '#FFFFFF', fontSize: 12, fontWeight: 800, display: 'inline-flex', alignItems: 'center' }}>
+								<Box
+									sx={{
+										height: 26,
+										px: 1.25,
+										borderRadius: '9999px',
+										bgcolor: DESK.primary,
+										color: '#FFFFFF',
+										fontSize: 12,
+										fontWeight: 800,
+										display: 'inline-flex',
+										alignItems: 'center',
+									}}
+								>
 									Step {i + 1}
 								</Box>
 								<Typography component="b" sx={{ fontSize: 18, fontWeight: 700 }}>
 									{s.title}
 								</Typography>
-								<Typography sx={{ fontSize: 14, lineHeight: '21px', color: DESK.muted }}>{s.text}</Typography>
+								<Typography sx={{ fontSize: 14, lineHeight: '21px', color: DESK.muted }}>
+									{s.text}
+								</Typography>
 							</Box>
 						))}
 					</Box>
@@ -209,7 +373,15 @@ export default function DataSecurityPage() {
 
 			{/* Always / never */}
 			<Box sx={{ bgcolor: '#FFFFFF' }}>
-				<Box sx={{ ...wrapSx, py: { xs: 5, md: 10 }, display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 3 }}>
+				<Box
+					sx={{
+						...wrapSx,
+						py: { xs: 5, md: 10 },
+						display: 'grid',
+						gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' },
+						gap: 3,
+					}}
+				>
 					<ChecklistCard
 						title="What we always do"
 						items={ALWAYS}
@@ -240,7 +412,18 @@ export default function DataSecurityPage() {
 							alignItems: 'center',
 						}}
 					>
-						<Box sx={{ width: 88, height: 88, borderRadius: '26px', bgcolor: DESK.primary, color: '#FFFFFF', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+						<Box
+							sx={{
+								width: 88,
+								height: 88,
+								borderRadius: '26px',
+								bgcolor: DESK.primary,
+								color: '#FFFFFF',
+								display: 'flex',
+								alignItems: 'center',
+								justifyContent: 'center',
+							}}
+						>
 							<Icon d={PATHS.sliders} size={42} />
 						</Box>
 						<Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.75 }}>
@@ -249,7 +432,8 @@ export default function DataSecurityPage() {
 								You{'’'}re in control
 							</Typography>
 							<Typography sx={{ fontSize: 15, lineHeight: '24px', color: DESK.inkSoft }}>
-								Read our privacy policy to see what information we collect, why we need it, and how we keep it safe.
+								Read our privacy policy to see what information we collect, why we need it, and how we
+								keep it safe.
 							</Typography>
 						</Box>
 						<Box

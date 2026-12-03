@@ -30,12 +30,7 @@ import AdminEmptyState from '../../../components/admin/AdminEmptyState'
 import StatusBadge from '../../../components/admin/StatusBadge'
 import PaginationBar from '../../../pagination/Pagination'
 import { toast } from 'react-toastify'
-import {
-	listReviews,
-	updateReviewStatus,
-	AdminReviewItem,
-	ReviewStatus,
-} from '../adminService'
+import { listReviews, updateReviewStatus, AdminReviewItem, ReviewStatus } from '../adminService'
 
 const STATUS_TABS: { label: string; value: ReviewStatus | '' }[] = [
 	{ label: 'All', value: '' },
@@ -103,7 +98,13 @@ function ReviewCard({
 				<Box sx={{ textAlign: 'right', flexShrink: 0 }}>
 					<Rating value={review.rating} readOnly size="small" />
 					<Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.25 }}>
-						{review.review_date ? new Date(review.review_date).toLocaleDateString('en-IN', { day: '2-digit', month: '2-digit', year: 'numeric' }) : ''}
+						{review.review_date
+							? new Date(review.review_date).toLocaleDateString('en-IN', {
+									day: '2-digit',
+									month: '2-digit',
+									year: 'numeric',
+								})
+							: ''}
 					</Typography>
 				</Box>
 			</Stack>
@@ -125,7 +126,13 @@ function ReviewCard({
 			>
 				<Typography
 					variant="caption"
-					sx={{ fontWeight: 700, color: '#94a3b8', letterSpacing: '0.08em', textTransform: 'uppercase', fontSize: '0.65rem' }}
+					sx={{
+						fontWeight: 700,
+						color: '#94a3b8',
+						letterSpacing: '0.08em',
+						textTransform: 'uppercase',
+						fontSize: '0.65rem',
+					}}
 				>
 					Moderation Actions
 				</Typography>
@@ -134,7 +141,13 @@ function ReviewCard({
 						size="small"
 						onClick={() => handleAction('approved')}
 						disabled={review.status === 'approved' || actingStatus !== null}
-						startIcon={actingStatus === 'approved' ? <CircularProgress size={12} sx={{ color: 'inherit' }} /> : <CheckCircleOutlineIcon sx={{ fontSize: 15 }} />}
+						startIcon={
+							actingStatus === 'approved' ? (
+								<CircularProgress size={12} sx={{ color: 'inherit' }} />
+							) : (
+								<CheckCircleOutlineIcon sx={{ fontSize: 15 }} />
+							)
+						}
 						sx={{
 							textTransform: 'none',
 							fontSize: 12,
@@ -153,7 +166,13 @@ function ReviewCard({
 						size="small"
 						onClick={() => handleAction('hidden')}
 						disabled={isRejected || actingStatus !== null}
-						startIcon={actingStatus === 'hidden' ? <CircularProgress size={12} sx={{ color: 'inherit' }} /> : <HighlightOffIcon sx={{ fontSize: 15 }} />}
+						startIcon={
+							actingStatus === 'hidden' ? (
+								<CircularProgress size={12} sx={{ color: 'inherit' }} />
+							) : (
+								<HighlightOffIcon sx={{ fontSize: 15 }} />
+							)
+						}
 						sx={{
 							textTransform: 'none',
 							fontSize: 12,
@@ -226,7 +245,6 @@ export default function AdminReviewsPage() {
 		return () => {
 			if (debounceRef.current) clearTimeout(debounceRef.current)
 		}
-		
 	}, [searchInput])
 
 	const handleUpdateStatus = async (id: string, status: ReviewStatus) => {
@@ -314,7 +332,13 @@ export default function AdminReviewsPage() {
 					}}
 					sx={{
 						minHeight: 38,
-						'& .MuiTab-root': { textTransform: 'none', fontWeight: 600, fontSize: 13, minHeight: 38, py: 0 },
+						'& .MuiTab-root': {
+							textTransform: 'none',
+							fontWeight: 600,
+							fontSize: 13,
+							minHeight: 38,
+							py: 0,
+						},
 						'& .Mui-selected': { color: '#0d9488 !important' },
 						'& .MuiTabs-indicator': { bgcolor: '#0d9488', height: 2 },
 					}}
@@ -324,7 +348,12 @@ export default function AdminReviewsPage() {
 					))}
 				</Tabs>
 
-				<Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} alignItems="center" justifyContent="space-between">
+				<Stack
+					direction={{ xs: 'column', sm: 'row' }}
+					spacing={1.5}
+					alignItems="center"
+					justifyContent="space-between"
+				>
 					<Box sx={{ maxWidth: 360, width: '100%' }}>
 						<AppInput
 							fullWidth

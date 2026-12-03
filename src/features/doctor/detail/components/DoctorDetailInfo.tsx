@@ -24,12 +24,18 @@ interface DoctorDetailInfoProps {
 	showLocation?: boolean
 }
 
-export default function DoctorDetailInfo({ doctor, selectedHospitalId = '', alwaysShowAchievements = false, showLocation = true }: DoctorDetailInfoProps) {
+export default function DoctorDetailInfo({
+	doctor,
+	selectedHospitalId = '',
+	alwaysShowAchievements = false,
+	showLocation = true,
+}: DoctorDetailInfoProps) {
 	const [showFullAbout, setShowFullAbout] = useState(false)
 	const [selectedAchievement, setSelectedAchievement] = useState<AchievementCardData | null>(null)
 	const [detailsModalOpen, setDetailsModalOpen] = useState(false)
 
-	const primaryHospital = doctor.hospitals.find((h) => h.is_primary) || (doctor.hospitals.length ? doctor.hospitals[0] : null)
+	const primaryHospital =
+		doctor.hospitals.find((h) => h.is_primary) || (doctor.hospitals.length ? doctor.hospitals[0] : null)
 	const hospitalId = selectedHospitalId || primaryHospital?.hospital.id || ''
 	const selectedHospitalEntry = doctor.hospitals.find((h) => h.hospital.id === hospitalId) || primaryHospital
 
@@ -76,91 +82,96 @@ export default function DoctorDetailInfo({ doctor, selectedHospitalId = '', alwa
 							No achievements added yet.
 						</Typography>
 					) : (
-					<HorizontalCardCarousel gap={2} ariaLabel="doctor-achievements">
-						{doctor.achievements.map((achievement) => (
-							<AchievementCard
-								key={achievement.id}
-								achievement={achievement}
-								onClick={(ach) => {
-									setSelectedAchievement(ach)
-									setDetailsModalOpen(true)
-								}}
-							/>
-						))}
-					</HorizontalCardCarousel>
+						<HorizontalCardCarousel gap={2} ariaLabel="doctor-achievements">
+							{doctor.achievements.map((achievement) => (
+								<AchievementCard
+									key={achievement.id}
+									achievement={achievement}
+									onClick={(ach) => {
+										setSelectedAchievement(ach)
+										setDetailsModalOpen(true)
+									}}
+								/>
+							))}
+						</HorizontalCardCarousel>
 					)}
 				</Box>
 			)}
 
 			{/* Location */}
 			{showLocation && (
-<Box sx={{ ...customCardStyle, p: 3 }}>
-				<Typography variant="h5" sx={{ mb: 2 }}>
-					Location
-				</Typography>
-				{selectedHospitalEntry?.hospital ? (
-					<Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-						<Box sx={{ display: 'flex', gap: 1.5, alignItems: 'flex-start' }}>
+				<Box sx={{ ...customCardStyle, p: 3 }}>
+					<Typography variant="h5" sx={{ mb: 2 }}>
+						Location
+					</Typography>
+					{selectedHospitalEntry?.hospital ? (
+						<Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+							<Box sx={{ display: 'flex', gap: 1.5, alignItems: 'flex-start' }}>
+								<Box
+									sx={{
+										bgcolor: 'rgba(43,111,113,0.08)',
+										color: 'primary.main',
+										p: 1,
+										borderRadius: '8px',
+										display: 'flex',
+										alignItems: 'center',
+										justifyContent: 'center',
+										flexShrink: 0,
+									}}
+								>
+									<PlaceOutlinedIcon sx={{ fontSize: 22 }} />
+								</Box>
+								<Box>
+									<Typography
+										variant="subtitle1"
+										sx={{ fontWeight: 600, color: 'text.primary', mb: 0.5 }}
+									>
+										{selectedHospitalEntry.hospital.name}
+									</Typography>
+									<Typography variant="body2" sx={{ color: 'text.secondary', lineHeight: 1.6 }}>
+										{selectedHospitalEntry.hospital.address || 'No address details available.'}
+									</Typography>
+								</Box>
+							</Box>
+
+							{/* Embedded map */}
 							<Box
 								sx={{
-									bgcolor: 'rgba(43,111,113,0.08)',
-									color: 'primary.main',
-									p: 1,
-									borderRadius: '8px',
-									display: 'flex',
-									alignItems: 'center',
-									justifyContent: 'center',
-									flexShrink: 0,
+									width: '100%',
+									height: 250,
+									borderRadius: '12px',
+									overflow: 'hidden',
+									border: '1px solid',
+									borderColor: 'divider',
+									bgcolor: 'action.hover',
 								}}
 							>
-								<PlaceOutlinedIcon sx={{ fontSize: 22 }} />
-							</Box>
-							<Box>
-								<Typography variant="subtitle1" sx={{ fontWeight: 600, color: 'text.primary', mb: 0.5 }}>
-									{selectedHospitalEntry.hospital.name}
-								</Typography>
-								<Typography variant="body2" sx={{ color: 'text.secondary', lineHeight: 1.6 }}>
-									{selectedHospitalEntry.hospital.address || 'No address details available.'}
-								</Typography>
+								<iframe
+									title={`Map of ${selectedHospitalEntry.hospital.name}`}
+									width="100%"
+									height="100%"
+									style={{ border: 0 }}
+									src={
+										selectedHospitalEntry.hospital.latitude &&
+										selectedHospitalEntry.hospital.longitude
+											? `https://maps.google.com/maps?q=${selectedHospitalEntry.hospital.latitude},${selectedHospitalEntry.hospital.longitude}&z=15&output=embed`
+											: `https://maps.google.com/maps?q=${encodeURIComponent(
+													selectedHospitalEntry.hospital.address ||
+														selectedHospitalEntry.hospital.name
+												)}&z=15&output=embed`
+									}
+									allowFullScreen
+									loading="lazy"
+								/>
 							</Box>
 						</Box>
-
-						{/* Embedded map */}
-						<Box
-							sx={{
-								width: '100%',
-								height: 250,
-								borderRadius: '12px',
-								overflow: 'hidden',
-								border: '1px solid',
-								borderColor: 'divider',
-								bgcolor: 'action.hover',
-							}}
-						>
-							<iframe
-								title={`Map of ${selectedHospitalEntry.hospital.name}`}
-								width="100%"
-								height="100%"
-								style={{ border: 0 }}
-								src={
-									selectedHospitalEntry.hospital.latitude && selectedHospitalEntry.hospital.longitude
-										? `https://maps.google.com/maps?q=${selectedHospitalEntry.hospital.latitude},${selectedHospitalEntry.hospital.longitude}&z=15&output=embed`
-										: `https://maps.google.com/maps?q=${encodeURIComponent(
-												selectedHospitalEntry.hospital.address || selectedHospitalEntry.hospital.name
-											)}&z=15&output=embed`
-								}
-								allowFullScreen
-								loading="lazy"
-							/>
-						</Box>
-					</Box>
-				) : (
-					<Typography variant="body2" sx={{ color: 'text.secondary', fontStyle: 'italic' }}>
-						No location details available. Please select a hospital.
-					</Typography>
-				)}
-			</Box>
-)}
+					) : (
+						<Typography variant="body2" sx={{ color: 'text.secondary', fontStyle: 'italic' }}>
+							No location details available. Please select a hospital.
+						</Typography>
+					)}
+				</Box>
+			)}
 
 			<AchievementDetailsModal
 				open={detailsModalOpen}

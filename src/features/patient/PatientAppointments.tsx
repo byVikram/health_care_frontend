@@ -7,7 +7,12 @@ import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ROUTES } from '../../constants/routes'
-import { getAppointments, getDoctorAvailability, getDoctorById, getAvailabilityModeBlocks } from '../doctor/doctorService'
+import {
+	getAppointments,
+	getDoctorAvailability,
+	getDoctorById,
+	getAvailabilityModeBlocks,
+} from '../doctor/doctorService'
 import { Appointment } from '../../types/appointment'
 // import drImage from '../../assets/Services/doctors-service.png'
 import RescheduleDrawer from '../doctor/search/components/RescheduleDrawer'
@@ -24,7 +29,6 @@ import { customScrollbar } from '../../styles/commonStyles'
 import AppSkeleton from '../../components/common/Skeleton/AppSkeleton'
 import { buildS3Url } from '../../utils/s3'
 import StatusReasonNote from '../appointments/components/StatusReasonNote'
-
 
 const STATUS_STYLES: Record<string, { color: string; bgColor: string; text: string }> = {
 	confirmed: { color: '#10b981', bgColor: 'rgba(16, 185, 129, 0.1)', text: 'Confirmed' },
@@ -164,7 +168,7 @@ export function PatientAppointments() {
 		}
 
 		fetchSlots()
-	}, [rescheduleDate, rescheduleOpen, rescheduleAppt, rescheduleHospitalId,appointmentType])
+	}, [rescheduleDate, rescheduleOpen, rescheduleAppt, rescheduleHospitalId, appointmentType])
 
 	const statusOf = (appt: Appointment) =>
 		localStatuses[appt.id] ||
@@ -207,7 +211,7 @@ export function PatientAppointments() {
 				const currentStatus = statusOf(rescheduleAppt)
 				const nextStatus = currentStatus === 'pending' ? 'pending' : 'rescheduled'
 				setLocalStatuses((prev) => ({ ...prev, [rescheduleAppt.id]: nextStatus }))
-				
+
 				setAppointments((prev) =>
 					prev.map((a) =>
 						a.id === rescheduleAppt.id
@@ -218,11 +222,15 @@ export function PatientAppointments() {
 									hospital: rescheduleHospitalId
 										? {
 												id: rescheduleHospitalId,
-												name: rescheduleHospitals.find((h) => h.id === rescheduleHospitalId)?.label || a.hospital?.name || '',
+												name:
+													rescheduleHospitals.find((h) => h.id === rescheduleHospitalId)
+														?.label ||
+													a.hospital?.name ||
+													'',
 												address: a.hospital?.address || '',
-										  }
+											}
 										: a.hospital,
-							  }
+								}
 							: a
 					)
 				)
@@ -316,7 +324,12 @@ export function PatientAppointments() {
 								height: '24px',
 							}}
 						/>
-						<Typography sx={{ fontSize: '12px', color: '#0c7c7c', fontWeight: 500, cursor: 'pointer' }} onClick={() => navigate(ROUTES.BOOKINGS)}>See All</Typography>
+						<Typography
+							sx={{ fontSize: '12px', color: '#0c7c7c', fontWeight: 500, cursor: 'pointer' }}
+							onClick={() => navigate(ROUTES.BOOKINGS)}
+						>
+							See All
+						</Typography>
 					</Box>
 				</Box>
 				<Typography variant="caption" sx={{ color: 'text.secondary', fontSize: '11px' }}>
@@ -347,7 +360,7 @@ export function PatientAppointments() {
 						{appointments.map((appt) => {
 							const status = statusOf(appt)
 							const style = getStatusStyle(status)
-							const isVirtual  = appt.appointment_mode === 'video call'
+							const isVirtual = appt.appointment_mode === 'video call'
 							const canJoin = isVirtual && status === 'confirmed'
 							const canAct = status !== 'cancelled' && status !== 'completed'
 
@@ -383,7 +396,6 @@ export function PatientAppointments() {
 													height: 48,
 													borderRadius: '50%',
 													overflow: 'hidden',
-
 
 													flexShrink: 0,
 												}}
@@ -432,7 +444,12 @@ export function PatientAppointments() {
 											</Box>
 										</Box>
 
-										<StatusReasonNote status={status} title={appt.status_reason_title} reason={appt.status_reason} compact />
+										<StatusReasonNote
+											status={status}
+											title={appt.status_reason_title}
+											reason={appt.status_reason}
+											compact
+										/>
 										<Box
 											sx={{
 												display: 'flex',

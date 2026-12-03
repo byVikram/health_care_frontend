@@ -74,16 +74,33 @@ export default function LabBookingSummary({
 			<Box component="b" sx={{ fontSize: 18 }}>
 				Booking summary
 			</Box>
-			<Box sx={{ display: 'flex', flexDirection: 'column', borderRadius: '14px', bgcolor: DESK.page, overflow: 'hidden' }}>
+			<Box
+				sx={{
+					display: 'flex',
+					flexDirection: 'column',
+					borderRadius: '14px',
+					bgcolor: DESK.page,
+					overflow: 'hidden',
+				}}
+			>
 				{rows.map((r, i) => (
 					<Box
 						key={r.label}
-						sx={{ display: 'flex', alignItems: 'center', gap: '12px', p: '12px 14px', borderTop: i > 0 ? `1px solid ${DESK.raised}` : 0 }}
+						sx={{
+							display: 'flex',
+							alignItems: 'center',
+							gap: '12px',
+							p: '12px 14px',
+							borderTop: i > 0 ? `1px solid ${DESK.raised}` : 0,
+						}}
 					>
 						<Box component="span" sx={{ display: 'flex', color: DESK.primary }}>
 							<DeskIcon d={r.icon} size={18} />
 						</Box>
-						<Box component="span" sx={{ flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
+						<Box
+							component="span"
+							sx={{ flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}
+						>
 							<Box component="span" sx={{ fontSize: 12, color: DESK.muted }}>
 								{r.label}
 							</Box>
@@ -100,7 +117,10 @@ export default function LabBookingSummary({
 					{savings > 0 ? <s>{inr(mrp)}</s> : <span>{inr(mrp)}</span>}
 				</Box>
 				{savings > 0 ? (
-					<Box component="span" sx={{ display: 'flex', justifyContent: 'space-between', color: DESK.success }}>
+					<Box
+						component="span"
+						sx={{ display: 'flex', justifyContent: 'space-between', color: DESK.success }}
+					>
 						<span>Discount</span>
 						<b>−{inr(savings)}</b>
 					</Box>
@@ -115,7 +135,13 @@ export default function LabBookingSummary({
 				) : null}
 				<Box
 					component="span"
-					sx={{ display: 'flex', justifyContent: 'space-between', pt: '10px', borderTop: `1px dashed ${DESK.lineStrong}`, fontSize: 17 }}
+					sx={{
+						display: 'flex',
+						justifyContent: 'space-between',
+						pt: '10px',
+						borderTop: `1px dashed ${DESK.lineStrong}`,
+						fontSize: 17,
+					}}
 				>
 					<b>To pay</b>
 					<b>{inr(total)}</b>

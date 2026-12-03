@@ -12,7 +12,13 @@ import MedicalTab from './components/MedicalTab'
 import LifeStyleTab from './components/LifeStyleTab'
 import { BodyBloodCard, EmergencyContactCard } from './components/BodyBloodCards'
 import { Patient, PatientPersonal, PatientMedical, PatientLifeStyle } from '../../types/patient'
-import { updatePatientProfile, getPatientDetails, updateFamilyMember, createFamilyMember, removeFamilyMember } from './patientService'
+import {
+	updatePatientProfile,
+	getPatientDetails,
+	updateFamilyMember,
+	createFamilyMember,
+	removeFamilyMember,
+} from './patientService'
 import { messageOf, numberOrUndefined, relationLabel } from './familyMemberForm'
 import { uploadAvatar } from '../../services/avatarService'
 import { validatePersonal } from './personalValidation'
@@ -104,22 +110,24 @@ const TITLES: Record<Section, { title: string; sub: string }> = {
 
 function calcCompletion(patient: Patient): number {
 	const personalFields = Object.entries(patient.personal)
-		.filter(([key]) => !['contact_verified', 'email_verified', 'avatar', 'emergency_contact', 'emergency_contacts'].includes(key))
+		.filter(
+			([key]) =>
+				!['contact_verified', 'email_verified', 'avatar', 'emergency_contact', 'emergency_contacts'].includes(
+					key
+				)
+		)
 		.map(([, val]) => val as string)
 	const contacts = patient.personal.emergency_contacts ?? []
-	const ecFields = contacts.length ? [contacts[0].name, contacts[0].phone] : [patient.personal.emergency_contact.name, patient.personal.emergency_contact.number]
+	const ecFields = contacts.length
+		? [contacts[0].name, contacts[0].phone]
+		: [patient.personal.emergency_contact.name, patient.personal.emergency_contact.number]
 
 	// For medical fields (string[]), count as filled if the array has at least one entry
 	const medicalValues = Object.values(patient.medical).map((arr) =>
 		Array.isArray(arr) ? (arr.length > 0 ? 'filled' : '') : arr
 	)
 
-	const allFields = [
-		...personalFields,
-		...ecFields,
-		...medicalValues,
-		...Object.values(patient.lifestyle),
-	]
+	const allFields = [...personalFields, ...ecFields, ...medicalValues, ...Object.values(patient.lifestyle)]
 	const filled = allFields.filter((v) => v && String(v).trim()).length
 	return Math.round((filled / allFields.length) * 100)
 }
@@ -254,7 +262,11 @@ export default function PatientProfilePage() {
 		handleLifeStyleDirtyChange(updated)
 	}
 
-	const { change: handleAvatarChange, remove: handleAvatarRemove, busy: avatarBusy } = useAvatarChange({
+	const {
+		change: handleAvatarChange,
+		remove: handleAvatarRemove,
+		busy: avatarBusy,
+	} = useAvatarChange({
 		current: patient.personal.avatar ?? '',
 		patientId: memberId,
 		onChanged: (avatar) => setPatient((prev) => ({ ...prev, personal: { ...prev.personal, avatar } })),
@@ -290,7 +302,9 @@ export default function PatientProfilePage() {
 		if (memberId && (relationDirty || 'contact_number' in dirtyPersonal)) {
 			await updateFamilyMember(memberId, {
 				...(relationDirty ? { relation } : {}),
-				...('contact_number' in dirtyPersonal ? { contact_number: String(contact_number ?? '').trim() || null } : {}),
+				...('contact_number' in dirtyPersonal
+					? { contact_number: String(contact_number ?? '').trim() || null }
+					: {}),
 			})
 			announceFamilyMembersChanged()
 		}
@@ -317,8 +331,7 @@ export default function PatientProfilePage() {
 	}
 
 	// the Health screen has one save for the personal record and the medical cards; Lifestyle has its own
-	const healthDirty =
-		Object.keys(dirtyMedical).length > 0 || Object.keys(dirtyPersonal).length > 0
+	const healthDirty = Object.keys(dirtyMedical).length > 0 || Object.keys(dirtyPersonal).length > 0
 	const [healthSaving, setHealthSaving] = useState(false)
 	const handleHealthSave = async () => {
 		setHealthSaving(true)
@@ -430,9 +443,30 @@ export default function PatientProfilePage() {
 		{
 			title: 'ABOUT YOU',
 			items: [
-				{ id: 'personal', label: 'Personal details', sub: 'Name, date of birth, contact', icon: PROFILE_ICONS.user, tileBg: RAIL_TONES.teal[0], tileInk: RAIL_TONES.teal[1] },
-				{ id: 'health', label: 'Health details', sub: 'Allergies, conditions, medicines, emergency contacts', icon: PROFILE_ICONS.heart, tileBg: RAIL_TONES.peach[0], tileInk: RAIL_TONES.peach[1] },
-				{ id: 'lifestyle', label: 'Lifestyle', sub: 'Smoking, alcohol, activity, sleep', icon: PROFILE_ICONS.pulse, tileBg: RAIL_TONES.blue[0], tileInk: RAIL_TONES.blue[1] },
+				{
+					id: 'personal',
+					label: 'Personal details',
+					sub: 'Name, date of birth, contact',
+					icon: PROFILE_ICONS.user,
+					tileBg: RAIL_TONES.teal[0],
+					tileInk: RAIL_TONES.teal[1],
+				},
+				{
+					id: 'health',
+					label: 'Health details',
+					sub: 'Allergies, conditions, medicines, emergency contacts',
+					icon: PROFILE_ICONS.heart,
+					tileBg: RAIL_TONES.peach[0],
+					tileInk: RAIL_TONES.peach[1],
+				},
+				{
+					id: 'lifestyle',
+					label: 'Lifestyle',
+					sub: 'Smoking, alcohol, activity, sleep',
+					icon: PROFILE_ICONS.pulse,
+					tileBg: RAIL_TONES.blue[0],
+					tileInk: RAIL_TONES.blue[1],
+				},
 				{
 					id: 'family',
 					label: 'Family members',
@@ -442,14 +476,35 @@ export default function PatientProfilePage() {
 					tileInk: RAIL_TONES.lilac[1],
 					badge: incompleteCount ? `${incompleteCount} incomplete` : undefined,
 				},
-				{ id: 'addr', label: 'Saved addresses', sub: 'For home visits and sample pickup', icon: PROFILE_ICONS.home, tileBg: RAIL_TONES.green[0], tileInk: RAIL_TONES.green[1] },
+				{
+					id: 'addr',
+					label: 'Saved addresses',
+					sub: 'For home visits and sample pickup',
+					icon: PROFILE_ICONS.home,
+					tileBg: RAIL_TONES.green[0],
+					tileInk: RAIL_TONES.green[1],
+				},
 			],
 		},
 		{
 			title: 'APP',
 			items: [
-				{ id: 'settings', label: 'Settings', sub: 'Notifications, language, privacy', icon: PROFILE_ICONS.gear, tileBg: RAIL_TONES.blue[0], tileInk: RAIL_TONES.blue[1] },
-				{ id: 'security', label: 'Login & security', sub: 'Logged-in devices', icon: PROFILE_ICONS.lock, tileBg: RAIL_TONES.green[0], tileInk: RAIL_TONES.green[1] },
+				{
+					id: 'settings',
+					label: 'Settings',
+					sub: 'Notifications, language, privacy',
+					icon: PROFILE_ICONS.gear,
+					tileBg: RAIL_TONES.blue[0],
+					tileInk: RAIL_TONES.blue[1],
+				},
+				{
+					id: 'security',
+					label: 'Login & security',
+					sub: 'Logged-in devices',
+					icon: PROFILE_ICONS.lock,
+					tileBg: RAIL_TONES.green[0],
+					tileInk: RAIL_TONES.green[1],
+				},
 			],
 		},
 	]
@@ -507,7 +562,11 @@ export default function PatientProfilePage() {
 						hideSaveBar
 						member={showingMember}
 						before={<BodyBloodCard data={patient.personal} onChange={handlePersonalChange} />}
-						after={showingMember ? null : <EmergencyContactCard data={patient.personal} onChange={handlePersonalChange} />}
+						after={
+							showingMember ? null : (
+								<EmergencyContactCard data={patient.personal} onChange={handlePersonalChange} />
+							)
+						}
 					/>
 					<SaveBar dirty={healthDirty} saving={healthSaving} onSave={() => void handleHealthSave()} />
 				</ProfileCard>
@@ -518,7 +577,11 @@ export default function PatientProfilePage() {
 			<ProfileGrid>
 				<ProfileCard>
 					<LifeStyleTab data={patient.lifestyle} onChange={handleLifeStyleUpdate} />
-					<SaveBar dirty={lifestyleDirty} saving={lifestyleSaving} onSave={() => void handleLifestyleSave()} />
+					<SaveBar
+						dirty={lifestyleDirty}
+						saving={lifestyleSaving}
+						onSave={() => void handleLifestyleSave()}
+					/>
 				</ProfileCard>
 			</ProfileGrid>
 		)
@@ -552,7 +615,12 @@ export default function PatientProfilePage() {
 								handleSave={() => undefined}
 								hideSaveBar
 								member
-								before={<BodyBloodCard data={newMember} onChange={(updated) => setNewMember((prev) => ({ ...prev, ...updated }))} />}
+								before={
+									<BodyBloodCard
+										data={newMember}
+										onChange={(updated) => setNewMember((prev) => ({ ...prev, ...updated }))}
+									/>
+								}
 							/>
 							<SaveBar dirty={addHealthDirty} saving={addSaving} onSave={() => void handleAddMember()} />
 						</ProfileCard>
@@ -616,10 +684,44 @@ export default function PatientProfilePage() {
 				onSelect={selectSection}
 				onLogout={() => void handleLogout()}
 				onHome={() => navigate(homePath)}
-				crumbs={showingAddress ? ['My profile', 'Saved addresses', addressScreen?.id ? 'Edit address' : 'Add address'] : showingNew ? ['My profile', 'Family members', 'Add family member'] : showingMember ? ['My profile', 'Family members', subject] : ['My profile', section.title]}
-				title={showingAddress ? (addressScreen?.id ? 'Edit address' : 'Add address') : showingNew ? 'Add family member' : showingMember ? subject : section.title}
-				subtitle={showingAddress ? 'Home, work or a family member\'s place.' : showingNew ? 'Parents, spouse, children or anyone you care for.' : showingMember ? `${member?.relationship ?? ''} · some details may be missing` : section.sub}
-				back={showingAddress ? { label: 'All saved addresses', onClick: () => setAddressScreen(null) } : showingNew ? { label: 'All family members', onClick: () => setAddingMember(false) } : showingMember ? { label: 'All family members', onClick: () => setSelectedPatientId('') } : undefined}
+				crumbs={
+					showingAddress
+						? ['My profile', 'Saved addresses', addressScreen?.id ? 'Edit address' : 'Add address']
+						: showingNew
+							? ['My profile', 'Family members', 'Add family member']
+							: showingMember
+								? ['My profile', 'Family members', subject]
+								: ['My profile', section.title]
+				}
+				title={
+					showingAddress
+						? addressScreen?.id
+							? 'Edit address'
+							: 'Add address'
+						: showingNew
+							? 'Add family member'
+							: showingMember
+								? subject
+								: section.title
+				}
+				subtitle={
+					showingAddress
+						? "Home, work or a family member's place."
+						: showingNew
+							? 'Parents, spouse, children or anyone you care for.'
+							: showingMember
+								? `${member?.relationship ?? ''} · some details may be missing`
+								: section.sub
+				}
+				back={
+					showingAddress
+						? { label: 'All saved addresses', onClick: () => setAddressScreen(null) }
+						: showingNew
+							? { label: 'All family members', onClick: () => setAddingMember(false) }
+							: showingMember
+								? { label: 'All family members', onClick: () => setSelectedPatientId('') }
+								: undefined
+				}
 			>
 				<Box sx={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>{renderBody()}</Box>
 			</ProfileShell>

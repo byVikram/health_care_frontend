@@ -87,7 +87,9 @@ export default function LabReviewPage() {
 			setProblem({ message: labErrorMessage(err), conflict })
 			// 409: the time, the lab or the price changed. When the time is gone the pick is cleared (the cart page then shows the new times),
 			// asked of the server rather than read from the message; the cart is kept either way.
-			const code = axios.isAxiosError(err) ? (err.response?.data as { code?: string } | undefined)?.code : undefined
+			const code = axios.isAxiosError(err)
+				? (err.response?.data as { code?: string } | undefined)?.code
+				: undefined
 			const gone = code === 'SLOT_UNAVAILABLE' || (code == null && !(await slotStillOffered(labBooking.get())))
 			if (conflict && gone) {
 				toast.error(labErrorMessage(err))
@@ -120,7 +122,14 @@ export default function LabReviewPage() {
 				</Box>
 			</Box>
 
-			<Box sx={{ display: 'flex', flexDirection: { xs: 'column', lg: 'row' }, gap: '28px', alignItems: { xs: 'stretch', lg: 'flex-start' } }}>
+			<Box
+				sx={{
+					display: 'flex',
+					flexDirection: { xs: 'column', lg: 'row' },
+					gap: '28px',
+					alignItems: { xs: 'stretch', lg: 'flex-start' },
+				}}
+			>
 				<Box
 					component="section"
 					sx={{
@@ -141,7 +150,12 @@ export default function LabReviewPage() {
 					<Box
 						role="radiogroup"
 						aria-label="Payment method"
-						sx={{ borderRadius: '14px', border: `1.5px solid ${DESK.primary}`, bgcolor: '#FBFDFD', overflow: 'hidden' }}
+						sx={{
+							borderRadius: '14px',
+							border: `1.5px solid ${DESK.primary}`,
+							bgcolor: '#FBFDFD',
+							overflow: 'hidden',
+						}}
 					>
 						<Box
 							role="radio"
@@ -173,15 +187,34 @@ export default function LabReviewPage() {
 							</Box>
 							<Box
 								component="span"
-								sx={{ width: 22, height: 22, boxSizing: 'border-box', borderRadius: '9999px', border: `6px solid ${DESK.primary}` }}
+								sx={{
+									width: 22,
+									height: 22,
+									boxSizing: 'border-box',
+									borderRadius: '9999px',
+									border: `6px solid ${DESK.primary}`,
+								}}
 							/>
 						</Box>
-						<Box component="p" sx={{ m: 0, p: '0 16px 18px 72px', fontSize: 14, lineHeight: '20px', color: DESK.muted }}>
+						<Box
+							component="p"
+							sx={{ m: 0, p: '0 16px 18px 72px', fontSize: 14, lineHeight: '20px', color: DESK.muted }}
+						>
 							{payNote}
 						</Box>
 					</Box>
 
-					<Box component="label" sx={{ mt: '8px', display: 'flex', flexDirection: 'column', gap: '6px', fontSize: 13, fontWeight: 700 }}>
+					<Box
+						component="label"
+						sx={{
+							mt: '8px',
+							display: 'flex',
+							flexDirection: 'column',
+							gap: '6px',
+							fontSize: 13,
+							fontWeight: 700,
+						}}
+					>
 						Note for the {isHome ? 'phlebotomist' : 'lab'} (optional)
 						<Box
 							component="textarea"
@@ -189,7 +222,11 @@ export default function LabReviewPage() {
 							maxLength={NOTE_MAX}
 							value={note}
 							onChange={(e: ChangeEvent<HTMLTextAreaElement>) => setNote(e.target.value)}
-							placeholder={isHome ? 'e.g. Ring the bell twice, third floor' : 'e.g. I need a wheelchair at the entrance'}
+							placeholder={
+								isHome
+									? 'e.g. Ring the bell twice, third floor'
+									: 'e.g. I need a wheelchair at the entrance'
+							}
 							sx={{
 								boxSizing: 'border-box',
 								width: '100%',
@@ -211,7 +248,15 @@ export default function LabReviewPage() {
 
 				<Box
 					component="aside"
-					sx={{ position: 'sticky', top: 88, width: 400, flexShrink: 0, display: 'flex', flexDirection: 'column', gap: '14px' }}
+					sx={{
+						position: 'sticky',
+						top: 88,
+						width: 400,
+						flexShrink: 0,
+						display: 'flex',
+						flexDirection: 'column',
+						gap: '14px',
+					}}
 				>
 					<LabReviewSummary
 						total={total}
@@ -252,7 +297,12 @@ export default function LabReviewPage() {
 								<Box
 									component={Link}
 									to={ROUTES.LAB.CART}
-									sx={{ color: DESK.danger, fontWeight: 800, textDecoration: 'underline', alignSelf: 'flex-start' }}
+									sx={{
+										color: DESK.danger,
+										fontWeight: 800,
+										textDecoration: 'underline',
+										alignSelf: 'flex-start',
+									}}
 								>
 									Back to cart &amp; slot
 								</Box>

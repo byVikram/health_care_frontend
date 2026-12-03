@@ -48,7 +48,9 @@ export function NursingCancelVisitsDialog({ open, visits, policy, busy, onClose,
 	const open_ = visits.filter(isOpenVisit)
 	const cancellable = open_.filter((v) => v.can_cancel !== false)
 	// The page mounts the dialog only while it is open, so each opening starts from here.
-	const [picked, setPicked] = useState<string[]>(() => (cancellable.length === 1 ? [cancellable[0].visit_public_id] : []))
+	const [picked, setPicked] = useState<string[]>(() =>
+		cancellable.length === 1 ? [cancellable[0].visit_public_id] : []
+	)
 	const [reason, setReason] = useState('')
 
 	const toggle = (id: string) => setPicked((cur) => (cur.includes(id) ? cur.filter((c) => c !== id) : [...cur, id]))
@@ -72,9 +74,25 @@ export function NursingCancelVisitsDialog({ open, visits, policy, busy, onClose,
 				{cancellable.length > 1 ? (
 					<Box
 						component="label"
-						sx={{ display: 'flex', alignItems: 'center', gap: '10px', p: '10px 12px', borderRadius: '10px', bgcolor: DESK.page, fontSize: 14, fontWeight: 800, cursor: 'pointer' }}
+						sx={{
+							display: 'flex',
+							alignItems: 'center',
+							gap: '10px',
+							p: '10px 12px',
+							borderRadius: '10px',
+							bgcolor: DESK.page,
+							fontSize: 14,
+							fontWeight: 800,
+							cursor: 'pointer',
+						}}
 					>
-						<Box component="input" type="checkbox" checked={allPicked} onChange={() => setPicked(allPicked ? [] : cancellable.map((v) => v.visit_public_id))} sx={{ width: 18, height: 18, m: 0, accentColor: DESK.primary }} />
+						<Box
+							component="input"
+							type="checkbox"
+							checked={allPicked}
+							onChange={() => setPicked(allPicked ? [] : cancellable.map((v) => v.visit_public_id))}
+							sx={{ width: 18, height: 18, m: 0, accentColor: DESK.primary }}
+						/>
 						All remaining visits
 					</Box>
 				) : null}
@@ -84,15 +102,33 @@ export function NursingCancelVisitsDialog({ open, visits, policy, busy, onClose,
 						<Box
 							key={v.visit_public_id}
 							component="label"
-							sx={{ display: 'flex', alignItems: 'center', gap: '10px', p: '10px 12px', borderRadius: '10px', border: `1px solid ${DESK.lineSoft}`, opacity: locked ? 0.6 : 1, cursor: locked ? 'not-allowed' : 'pointer' }}
+							sx={{
+								display: 'flex',
+								alignItems: 'center',
+								gap: '10px',
+								p: '10px 12px',
+								borderRadius: '10px',
+								border: `1px solid ${DESK.lineSoft}`,
+								opacity: locked ? 0.6 : 1,
+								cursor: locked ? 'not-allowed' : 'pointer',
+							}}
 						>
-							<Box component="input" type="checkbox" disabled={locked} checked={picked.includes(v.visit_public_id)} onChange={() => toggle(v.visit_public_id)} sx={{ width: 18, height: 18, m: 0, accentColor: DESK.primary }} />
+							<Box
+								component="input"
+								type="checkbox"
+								disabled={locked}
+								checked={picked.includes(v.visit_public_id)}
+								onChange={() => toggle(v.visit_public_id)}
+								sx={{ width: 18, height: 18, m: 0, accentColor: DESK.primary }}
+							/>
 							<Box component="span" sx={{ display: 'flex', flexDirection: 'column' }}>
 								<Box component="b" sx={{ fontSize: 14 }}>
 									{visitTitle(v, i)}
 								</Box>
 								<Box component="span" sx={{ fontSize: 12, color: DESK.muted }}>
-									{locked ? lockedReason(v.status, !!v.provider, policy.cancelCutoffMinutes, care.noun) : rangeLabel(v.start_time, v.end_time)}
+									{locked
+										? lockedReason(v.status, !!v.provider, policy.cancelCutoffMinutes, care.noun)
+										: rangeLabel(v.start_time, v.end_time)}
 								</Box>
 							</Box>
 						</Box>
@@ -105,7 +141,14 @@ export function NursingCancelVisitsDialog({ open, visits, policy, busy, onClose,
 				</Box>
 				<Box sx={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
 					{VISIT_CANCEL_REASONS.map((r) => (
-						<Box key={r} component="button" type="button" aria-pressed={reason === r} onClick={() => setReason(r)} sx={chipSx(reason === r)}>
+						<Box
+							key={r}
+							component="button"
+							type="button"
+							aria-pressed={reason === r}
+							onClick={() => setReason(r)}
+							sx={chipSx(reason === r)}
+						>
 							{r}
 						</Box>
 					))}
@@ -129,7 +172,15 @@ interface RescheduleDialogProps {
 	onConfirm: (date: string, time: string) => void
 }
 
-export function NursingRescheduleDialog({ open, visit, visits, policy, busy, onClose, onConfirm }: RescheduleDialogProps) {
+export function NursingRescheduleDialog({
+	open,
+	visit,
+	visits,
+	policy,
+	busy,
+	onClose,
+	onConfirm,
+}: RescheduleDialogProps) {
 	// The page mounts the dialog only while it is open, so each opening starts from here.
 	const [date, setDate] = useState<string | null>(null)
 	const [time, setTime] = useState<string | null>(null)
@@ -141,14 +192,20 @@ export function NursingRescheduleDialog({ open, visit, visits, policy, busy, onC
 		return () => clearInterval(id)
 	}, [])
 
-	const usedDays = new Set(visits.filter((v) => isOpenVisit(v) && v.visit_public_id !== visit?.visit_public_id).map((v) => v.date))
+	const usedDays = new Set(
+		visits.filter((v) => isOpenVisit(v) && v.visit_public_id !== visit?.visit_public_id).map((v) => v.date)
+	)
 	const days = bookingDays(now)
 
 	return (
 		<DeskDialog
 			open={open && !!visit}
 			title="Reschedule visit"
-			sub={visit ? `Now: ${dayLabel(visit.date)} · ${rangeLabel(visit.start_time, visit.end_time)}. The visit keeps its length.` : undefined}
+			sub={
+				visit
+					? `Now: ${dayLabel(visit.date)} · ${rangeLabel(visit.start_time, visit.end_time)}. The visit keeps its length.`
+					: undefined
+			}
 			okLabel="Move visit"
 			busy={busy}
 			okDisabled={!date || !time}
@@ -156,7 +213,11 @@ export function NursingRescheduleDialog({ open, visit, visits, policy, busy, onC
 			onClose={onClose}
 			onOk={() => date && time && onConfirm(date, time)}
 		>
-			<Box role="group" aria-label="Days" sx={{ display: 'grid', gridTemplateColumns: 'repeat(7, minmax(0, 1fr))', gap: '6px' }}>
+			<Box
+				role="group"
+				aria-label="Days"
+				sx={{ display: 'grid', gridTemplateColumns: 'repeat(7, minmax(0, 1fr))', gap: '6px' }}
+			>
 				{days.map((iso, i) => {
 					const used = usedDays.has(iso)
 					const on = date === iso
@@ -203,10 +264,25 @@ export function NursingRescheduleDialog({ open, visit, visits, policy, busy, onC
 							<Box sx={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
 								{group.slots.map((slot) => {
 									// too soon, or the visit's own day and time (moving a visit to where it already is does nothing)
-									const current = !!visit && date === visit.date && minutesOf(slot) === minutesOf(visit.start_time)
-									const soon = current || slotTooSoon(date, minutesOf(slot), policy.assignLeadMinutes, now)
+									const current =
+										!!visit &&
+										date === visit.date &&
+										minutesOf(slot) === minutesOf(visit.start_time)
+									const soon =
+										current || slotTooSoon(date, minutesOf(slot), policy.assignLeadMinutes, now)
 									return (
-										<Box key={slot} component="button" type="button" disabled={soon} aria-pressed={time === slot} onClick={() => setTime(slot)} sx={{ ...chipSx(time === slot, soon), textDecoration: soon ? 'line-through' : 'none' }}>
+										<Box
+											key={slot}
+											component="button"
+											type="button"
+											disabled={soon}
+											aria-pressed={time === slot}
+											onClick={() => setTime(slot)}
+											sx={{
+												...chipSx(time === slot, soon),
+												textDecoration: soon ? 'line-through' : 'none',
+											}}
+										>
 											{chipTime(slot)}
 										</Box>
 									)

@@ -9,7 +9,14 @@ import { Autocomplete, Box, TextField } from '@mui/material'
 import AppInput from '../../../components/common/Input/AppInput'
 import DeskButton from '../../../components/common/Button/DeskButton'
 import DeskIcon from '../../../components/common/Icon/DeskIcon'
-import { FormSection, FieldGrid, FieldCell, SaveFooter, IconAction, Notice } from '../../../components/common/ProfileShell/ProfileCard'
+import {
+	FormSection,
+	FieldGrid,
+	FieldCell,
+	SaveFooter,
+	IconAction,
+	Notice,
+} from '../../../components/common/ProfileShell/ProfileCard'
 import { PROFILE_ICONS } from '../../../components/common/ProfileShell/profileIcons'
 import { DESK } from '../../../styles/deskTokens'
 import { ALLERGY_OPTIONS, CONDITION_OPTIONS } from '../familyMemberForm'
@@ -47,7 +54,10 @@ const CONDITION_LIST = CONDITION_OPTIONS.map((o) => o.value)
 
 /** The picked chips of a list (the same look as the other pick-lists of the profile). */
 const chipSlot = {
-	chip: { size: 'small' as const, sx: { bgcolor: DESK.primarySoft, color: DESK.primary, fontWeight: 700, borderRadius: '8px' } },
+	chip: {
+		size: 'small' as const,
+		sx: { bgcolor: DESK.primarySoft, color: DESK.primary, fontWeight: 700, borderRadius: '8px' },
+	},
 }
 
 interface MedicineForm {
@@ -57,7 +67,15 @@ interface MedicineForm {
 	tried: boolean
 }
 
-export default function MedicalTab({ data, onChange, handleSave, hideSaveBar = false, before, after, member = false }: MedicalTabProps) {
+export default function MedicalTab({
+	data,
+	onChange,
+	handleSave,
+	hideSaveBar = false,
+	before,
+	after,
+	member = false,
+}: MedicalTabProps) {
 	const [isDirty, setIsDirty] = useState(false)
 	const [saving, setSaving] = useState(false)
 	const [medicine, setMedicine] = useState<MedicineForm | null>(null)
@@ -81,7 +99,11 @@ export default function MedicalTab({ data, onChange, handleSave, hideSaveBar = f
 	const family = splitFamilyHistory(data.family_history)
 
 	const startMedicine = (index: number | null) =>
-		setMedicine({ index, draft: index === null ? { name: '', dose: '', frequency: '' } : medications[index], tried: false })
+		setMedicine({
+			index,
+			draft: index === null ? { name: '', dose: '', frequency: '' } : medications[index],
+			tried: false,
+		})
 
 	const submitMedicine = () => {
 		if (!medicine) return
@@ -89,7 +111,11 @@ export default function MedicalTab({ data, onChange, handleSave, hideSaveBar = f
 			setMedicine({ ...medicine, tried: true })
 			return
 		}
-		const item = { name: medicine.draft.name.trim(), dose: medicine.draft.dose.trim(), frequency: medicine.draft.frequency.trim() }
+		const item = {
+			name: medicine.draft.name.trim(),
+			dose: medicine.draft.dose.trim(),
+			frequency: medicine.draft.frequency.trim(),
+		}
 		const list = [...medications]
 		if (medicine.index === null) list.push(item)
 		else list[medicine.index] = item
@@ -103,7 +129,13 @@ export default function MedicalTab({ data, onChange, handleSave, hideSaveBar = f
 	}
 
 	/** A pick-list that also takes what you type (Enter). */
-	const pickList = (label: string, options: string[], value: string[], set: (next: string[]) => void, placeholder: string) => (
+	const pickList = (
+		label: string,
+		options: string[],
+		value: string[],
+		set: (next: string[]) => void,
+		placeholder: string
+	) => (
 		<Box sx={{ display: 'flex', flexDirection: 'column', gap: '6px', minWidth: 0 }}>
 			<Box component="span" sx={{ fontSize: 13, fontWeight: 700, color: DESK.ink }}>
 				{label}
@@ -136,7 +168,13 @@ export default function MedicalTab({ data, onChange, handleSave, hideSaveBar = f
 			{before}
 
 			<FormSection title="Allergies & conditions">
-				{pickList('Allergies', ALLERGY_LIST, data.allergies ?? [], (next) => change({ allergies: next }), 'Select or type an allergy')}
+				{pickList(
+					'Allergies',
+					ALLERGY_LIST,
+					data.allergies ?? [],
+					(next) => change({ allergies: next }),
+					'Select or type an allergy'
+				)}
 				{pickList(
 					'Long-term conditions',
 					CONDITION_LIST,
@@ -148,14 +186,32 @@ export default function MedicalTab({ data, onChange, handleSave, hideSaveBar = f
 
 			<FormSection
 				title="Current medicines"
-				action={<DeskButton label="Add" kind="secondary" size="md" icon={PROFILE_ICONS.plus} fullWidth={false} onClick={() => startMedicine(null)} />}
+				action={
+					<DeskButton
+						label="Add"
+						kind="secondary"
+						size="md"
+						icon={PROFILE_ICONS.plus}
+						fullWidth={false}
+						onClick={() => startMedicine(null)}
+					/>
+				}
 			>
-				{medications.length === 0 && !medicine ? <Box sx={{ fontSize: 13, color: DESK.muted }}>No medicines added.</Box> : null}
+				{medications.length === 0 && !medicine ? (
+					<Box sx={{ fontSize: 13, color: DESK.muted }}>No medicines added.</Box>
+				) : null}
 
 				{medications.map((m, idx) => (
 					<Box
 						key={`${m.name}-${idx}`}
-						sx={{ display: 'flex', alignItems: 'center', gap: '12px', p: '12px 14px', border: `1px solid ${DESK.line}`, borderRadius: '12px' }}
+						sx={{
+							display: 'flex',
+							alignItems: 'center',
+							gap: '12px',
+							p: '12px 14px',
+							border: `1px solid ${DESK.line}`,
+							borderRadius: '12px',
+						}}
 					>
 						<Box
 							sx={{
@@ -180,13 +236,31 @@ export default function MedicalTab({ data, onChange, handleSave, hideSaveBar = f
 								{[m.dose, m.frequency].filter(Boolean).join(' · ')}
 							</Box>
 						</Box>
-						<IconAction icon={PROFILE_ICONS.edit} label={`Edit ${m.name}`} onClick={() => startMedicine(idx)} />
-						<IconAction icon={PROFILE_ICONS.trash} label={`Remove ${m.name}`} danger onClick={() => removeMedicine(idx)} />
+						<IconAction
+							icon={PROFILE_ICONS.edit}
+							label={`Edit ${m.name}`}
+							onClick={() => startMedicine(idx)}
+						/>
+						<IconAction
+							icon={PROFILE_ICONS.trash}
+							label={`Remove ${m.name}`}
+							danger
+							onClick={() => removeMedicine(idx)}
+						/>
 					</Box>
 				))}
 
 				{medicine ? (
-					<Box sx={{ display: 'flex', flexDirection: 'column', gap: '14px', p: '14px', border: `1px dashed ${DESK.line}`, borderRadius: '12px' }}>
+					<Box
+						sx={{
+							display: 'flex',
+							flexDirection: 'column',
+							gap: '14px',
+							p: '14px',
+							border: `1px dashed ${DESK.line}`,
+							borderRadius: '12px',
+						}}
+					>
 						<FieldGrid>
 							<FieldCell full>
 								<AppInput
@@ -194,9 +268,15 @@ export default function MedicalTab({ data, onChange, handleSave, hideSaveBar = f
 									value={medicine.draft.name}
 									placeholder="e.g. Metformin 500 mg"
 									error={medicine.tried && Boolean(medicineNameError(medicine.draft.name))}
-									helperText={medicine.tried ? (medicineNameError(medicine.draft.name) ?? undefined) : undefined}
+									helperText={
+										medicine.tried
+											? (medicineNameError(medicine.draft.name) ?? undefined)
+											: undefined
+									}
 									slotProps={{ htmlInput: { maxLength: 200 } }}
-									onChange={(e) => setMedicine({ ...medicine, draft: { ...medicine.draft, name: e.target.value } })}
+									onChange={(e) =>
+										setMedicine({ ...medicine, draft: { ...medicine.draft, name: e.target.value } })
+									}
 								/>
 							</FieldCell>
 							<FieldCell>
@@ -205,7 +285,9 @@ export default function MedicalTab({ data, onChange, handleSave, hideSaveBar = f
 									value={medicine.draft.dose}
 									placeholder="e.g. 1 tablet"
 									slotProps={{ htmlInput: { maxLength: 100 } }}
-									onChange={(e) => setMedicine({ ...medicine, draft: { ...medicine.draft, dose: e.target.value } })}
+									onChange={(e) =>
+										setMedicine({ ...medicine, draft: { ...medicine.draft, dose: e.target.value } })
+									}
 								/>
 							</FieldCell>
 							<FieldCell>
@@ -214,20 +296,40 @@ export default function MedicalTab({ data, onChange, handleSave, hideSaveBar = f
 									value={medicine.draft.frequency}
 									placeholder="e.g. Morning, after food"
 									slotProps={{ htmlInput: { maxLength: 100 } }}
-									onChange={(e) => setMedicine({ ...medicine, draft: { ...medicine.draft, frequency: e.target.value } })}
+									onChange={(e) =>
+										setMedicine({
+											...medicine,
+											draft: { ...medicine.draft, frequency: e.target.value },
+										})
+									}
 								/>
 							</FieldCell>
 						</FieldGrid>
 						<Box sx={{ display: 'flex', gap: '8px' }}>
-							<DeskButton label={medicine.index === null ? 'Add' : 'Save'} kind="primary" size="md" fullWidth={false} onClick={submitMedicine} />
-							<DeskButton label="Cancel" kind="secondary" size="md" fullWidth={false} onClick={() => setMedicine(null)} />
+							<DeskButton
+								label={medicine.index === null ? 'Add' : 'Save'}
+								kind="primary"
+								size="md"
+								fullWidth={false}
+								onClick={submitMedicine}
+							/>
+							<DeskButton
+								label="Cancel"
+								kind="secondary"
+								size="md"
+								fullWidth={false}
+								onClick={() => setMedicine(null)}
+							/>
 						</Box>
 					</Box>
 				) : null}
 			</FormSection>
 
 			{!member && (
-				<FormSection title="Family history" sub="Conditions that run in your family help doctors assess your risk.">
+				<FormSection
+					title="Family history"
+					sub="Conditions that run in your family help doctors assess your risk."
+				>
 					<Box sx={{ display: 'flex', flexDirection: 'column', gap: '6px', minWidth: 0 }}>
 						<Box component="span" sx={{ fontSize: 13, fontWeight: 700, color: DESK.ink }}>
 							Conditions in your family
@@ -237,7 +339,9 @@ export default function MedicalTab({ data, onChange, handleSave, hideSaveBar = f
 							options={FAMILY_HISTORY_OPTIONS}
 							value={family.chips}
 							onChange={(_, next) => change({ family_history: joinFamilyHistory(next, family.note) })}
-							renderInput={(params) => <TextField {...params} placeholder={family.chips.length ? '' : 'Select conditions'} />}
+							renderInput={(params) => (
+								<TextField {...params} placeholder={family.chips.length ? '' : 'Select conditions'} />
+							)}
 							slotProps={chipSlot}
 						/>
 					</Box>

@@ -79,8 +79,12 @@ export default function DoctorExpertiseFields({ data, onChange }: DoctorExpertis
 			{field('Areas of expertise', 'Add an area of expertise', areas, data.areas_of_expertise || [], (next) =>
 				onChange({ areas_of_expertise: next })
 			)}
-			{field('Treatments & procedures', 'Add a treatment or procedure', treatments, data.treatments || [], (next) =>
-				onChange({ treatments: next })
+			{field(
+				'Treatments & procedures',
+				'Add a treatment or procedure',
+				treatments,
+				data.treatments || [],
+				(next) => onChange({ treatments: next })
 			)}
 		</>
 	)

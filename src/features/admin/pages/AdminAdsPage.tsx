@@ -107,15 +107,27 @@ export default function AdminAdsPage() {
 		}
 	}
 
-	useEffect(() => { fetchData() }, [])
+	useEffect(() => {
+		fetchData()
+	}, [])
 
 	const handleOpenCreateCampaign = () => {
-		setEditingAd(null); setAdTitle(''); setImageUrl(''); setTargetUrl(''); setStartDate(''); setEndDate(''); setAdIsActive(true)
+		setEditingAd(null)
+		setAdTitle('')
+		setImageUrl('')
+		setTargetUrl('')
+		setStartDate('')
+		setEndDate('')
+		setAdIsActive(true)
 		setCampaignOpen(true)
 	}
 
 	const handleOpenEditCampaign = (ad: AdminAdItem) => {
-		setEditingAd(ad); setAdTitle(ad.title); setImageUrl(ad.image_url); setTargetUrl(ad.target_url); setAdIsActive(ad.is_active)
+		setEditingAd(ad)
+		setAdTitle(ad.title)
+		setImageUrl(ad.image_url)
+		setTargetUrl(ad.target_url)
+		setAdIsActive(ad.is_active)
 		setStartDate(ad.start_date ? ad.start_date.substring(0, 16) : '')
 		setEndDate(ad.end_date ? ad.end_date.substring(0, 16) : '')
 		setCampaignOpen(true)
@@ -123,16 +135,33 @@ export default function AdminAdsPage() {
 
 	const handleSaveCampaign = async () => {
 		if (!adTitle.trim() || !imageUrl.trim() || !targetUrl.trim()) {
-			toast.warning('Please complete Title, Banner Image, and Target URL'); return
+			toast.warning('Please complete Title, Banner Image, and Target URL')
+			return
 		}
 		setSaving(true)
-		const payload = { title: adTitle, image_url: imageUrl, target_url: targetUrl, is_active: adIsActive, start_date: startDate ? new Date(startDate).toISOString() : undefined, end_date: endDate ? new Date(endDate).toISOString() : undefined }
+		const payload = {
+			title: adTitle,
+			image_url: imageUrl,
+			target_url: targetUrl,
+			is_active: adIsActive,
+			start_date: startDate ? new Date(startDate).toISOString() : undefined,
+			end_date: endDate ? new Date(endDate).toISOString() : undefined,
+		}
 		try {
-			if (editingAd) { await updateAd(editingAd.id, payload); toast.success('Ad campaign updated successfully!') }
-			else { await createAd(payload); toast.success('Ad campaign created successfully!') }
-			setCampaignOpen(false); await fetchData()
-		} catch (err) { console.error('Error saving ad campaign:', err) }
-		finally { setSaving(false) }
+			if (editingAd) {
+				await updateAd(editingAd.id, payload)
+				toast.success('Ad campaign updated successfully!')
+			} else {
+				await createAd(payload)
+				toast.success('Ad campaign created successfully!')
+			}
+			setCampaignOpen(false)
+			await fetchData()
+		} catch (err) {
+			console.error('Error saving ad campaign:', err)
+		} finally {
+			setSaving(false)
+		}
 	}
 
 	const handleConfirmDeleteCampaign = async () => {
@@ -152,8 +181,15 @@ export default function AdminAdsPage() {
 	}
 
 	const handleOpenPlacement = () => {
-		if (ads.length === 0) { toast.warning('Create an ad campaign first'); return }
-		setSelectedAdId(ads[0].id); setPageRoute('*'); setPlacementKey('sidebar'); setParagraphIndex(''); setAdCategory('')
+		if (ads.length === 0) {
+			toast.warning('Create an ad campaign first')
+			return
+		}
+		setSelectedAdId(ads[0].id)
+		setPageRoute('*')
+		setPlacementKey('sidebar')
+		setParagraphIndex('')
+		setAdCategory('')
 		setPlacementOpen(true)
 	}
 
@@ -206,8 +242,20 @@ export default function AdminAdsPage() {
 			label: 'Campaign',
 			render: (_, ad) => (
 				<Box>
-					<Typography variant="body2" fontWeight={700} color="#0f172a">{ad.title}</Typography>
-					<Typography variant="caption" color="text.secondary" sx={{ maxWidth: 220, display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+					<Typography variant="body2" fontWeight={700} color="#0f172a">
+						{ad.title}
+					</Typography>
+					<Typography
+						variant="caption"
+						color="text.secondary"
+						sx={{
+							maxWidth: 220,
+							display: 'block',
+							overflow: 'hidden',
+							textOverflow: 'ellipsis',
+							whiteSpace: 'nowrap',
+						}}
+					>
 						{ad.target_url}
 					</Typography>
 				</Box>
@@ -217,14 +265,18 @@ export default function AdminAdsPage() {
 			field: 'impressions',
 			label: 'Impressions',
 			render: (_, ad) => (
-				<Typography variant="body2" fontWeight={700} color="#0f172a">{ad.impressions.toLocaleString()}</Typography>
+				<Typography variant="body2" fontWeight={700} color="#0f172a">
+					{ad.impressions.toLocaleString()}
+				</Typography>
 			),
 		},
 		{
 			field: 'clicks',
 			label: 'Clicks',
 			render: (_, ad) => (
-				<Typography variant="body2" fontWeight={700} color="#0f172a">{ad.clicks.toLocaleString()}</Typography>
+				<Typography variant="body2" fontWeight={700} color="#0f172a">
+					{ad.clicks.toLocaleString()}
+				</Typography>
 			),
 		},
 		{
@@ -234,7 +286,14 @@ export default function AdminAdsPage() {
 				<Chip
 					label={`${ad.ctr}%`}
 					size="small"
-					sx={{ bgcolor: '#dcfce7', color: '#15803d', fontWeight: 700, fontSize: '0.68rem', borderRadius: '6px', height: 22 }}
+					sx={{
+						bgcolor: '#dcfce7',
+						color: '#15803d',
+						fontWeight: 700,
+						fontSize: '0.68rem',
+						borderRadius: '6px',
+						height: 22,
+					}}
 				/>
 			),
 		},
@@ -243,14 +302,20 @@ export default function AdminAdsPage() {
 			label: 'Status',
 			render: (_, ad) => (
 				<Stack direction="row" spacing={1} alignItems="center">
-					<Tooltip title={ad.is_active ? 'Campaign Active (Click to pause)' : 'Campaign Inactive (Click to activate)'}>
+					<Tooltip
+						title={
+							ad.is_active ? 'Campaign Active (Click to pause)' : 'Campaign Inactive (Click to activate)'
+						}
+					>
 						<span>
 							<AppSwitch
 								checked={ad.is_active}
 								onChange={async () => {
 									try {
 										await updateAd(ad.id, { is_active: !ad.is_active })
-										toast.success(`Campaign "${ad.title}" ${!ad.is_active ? 'activated' : 'paused'}`)
+										toast.success(
+											`Campaign "${ad.title}" ${!ad.is_active ? 'activated' : 'paused'}`
+										)
 										fetchData()
 									} catch {
 										toast.error('Failed to update campaign status.')
@@ -259,7 +324,10 @@ export default function AdminAdsPage() {
 							/>
 						</span>
 					</Tooltip>
-					<StatusBadge status={ad.is_active ? 'active' : 'draft'} label={ad.is_active ? 'Active' : 'Inactive'} />
+					<StatusBadge
+						status={ad.is_active ? 'active' : 'draft'}
+						label={ad.is_active ? 'Active' : 'Inactive'}
+					/>
 				</Stack>
 			),
 		},
@@ -270,12 +338,31 @@ export default function AdminAdsPage() {
 			render: (_, ad) => (
 				<Stack direction="row" spacing={0.75} justifyContent="flex-end">
 					<Tooltip title="Edit campaign">
-						<IconButton size="small" onClick={() => handleOpenEditCampaign(ad)} sx={{ border: '1px solid #e2e8f0', borderRadius: 1.5, color: '#0d9488', '&:hover': { bgcolor: 'rgba(13,148,136,0.06)' } }}>
+						<IconButton
+							size="small"
+							onClick={() => handleOpenEditCampaign(ad)}
+							sx={{
+								border: '1px solid #e2e8f0',
+								borderRadius: 1.5,
+								color: '#0d9488',
+								'&:hover': { bgcolor: 'rgba(13,148,136,0.06)' },
+							}}
+						>
 							<EditIcon sx={{ fontSize: 16 }} />
 						</IconButton>
 					</Tooltip>
 					<Tooltip title="Delete campaign">
-						<IconButton size="small" onClick={() => setAdPendingDelete(ad)} sx={{ border: '1px solid #fecaca', borderRadius: 1.5, color: '#dc2626', bgcolor: '#fff1f2', '&:hover': { bgcolor: '#fee2e2' } }}>
+						<IconButton
+							size="small"
+							onClick={() => setAdPendingDelete(ad)}
+							sx={{
+								border: '1px solid #fecaca',
+								borderRadius: 1.5,
+								color: '#dc2626',
+								bgcolor: '#fff1f2',
+								'&:hover': { bgcolor: '#fee2e2' },
+							}}
+						>
 							<DeleteIcon sx={{ fontSize: 16 }} />
 						</IconButton>
 					</Tooltip>
@@ -289,14 +376,27 @@ export default function AdminAdsPage() {
 			field: 'ad',
 			label: 'Campaign',
 			render: (_, p) => (
-				<Typography variant="body2" fontWeight={700} color="#0f172a">{p.ad.title}</Typography>
+				<Typography variant="body2" fontWeight={700} color="#0f172a">
+					{p.ad.title}
+				</Typography>
 			),
 		},
 		{
 			field: 'page_route',
 			label: 'Route',
 			render: (_, p) => (
-				<Typography variant="caption" sx={{ fontFamily: 'monospace', color: '#475569', bgcolor: '#f8fafc', px: 1, py: 0.5, borderRadius: 1, border: '1px solid #e2e8f0' }}>
+				<Typography
+					variant="caption"
+					sx={{
+						fontFamily: 'monospace',
+						color: '#475569',
+						bgcolor: '#f8fafc',
+						px: 1,
+						py: 0.5,
+						borderRadius: 1,
+						border: '1px solid #e2e8f0',
+					}}
+				>
 					{p.page_route}
 				</Typography>
 			),
@@ -305,7 +405,18 @@ export default function AdminAdsPage() {
 			field: 'placement_key',
 			label: 'Location',
 			render: (_, p) => (
-				<Chip label={p.placement_key.toUpperCase()} size="small" sx={{ bgcolor: '#eff6ff', color: '#1e40af', fontWeight: 700, fontSize: '0.65rem', borderRadius: '6px', height: 22 }} />
+				<Chip
+					label={p.placement_key.toUpperCase()}
+					size="small"
+					sx={{
+						bgcolor: '#eff6ff',
+						color: '#1e40af',
+						fontWeight: 700,
+						fontSize: '0.65rem',
+						borderRadius: '6px',
+						height: 22,
+					}}
+				/>
 			),
 		},
 		{
@@ -313,18 +424,34 @@ export default function AdminAdsPage() {
 			label: 'Paragraph',
 			render: (_, p) => (
 				<Typography variant="caption" color="text.secondary">
-					{p.paragraph_index !== undefined && p.paragraph_index !== null ? `After para ${p.paragraph_index}` : '—'}
+					{p.paragraph_index !== undefined && p.paragraph_index !== null
+						? `After para ${p.paragraph_index}`
+						: '—'}
 				</Typography>
 			),
 		},
 		{
 			field: 'category',
 			label: 'Category',
-			render: (_, p) => p.category ? (
-				<Chip label={p.category} size="small" sx={{ bgcolor: '#f0fdf4', color: '#15803d', fontWeight: 600, fontSize: '0.68rem', borderRadius: '6px', height: 22 }} />
-			) : (
-				<Typography variant="caption" color="text.secondary">Global / Any</Typography>
-			),
+			render: (_, p) =>
+				p.category ? (
+					<Chip
+						label={p.category}
+						size="small"
+						sx={{
+							bgcolor: '#f0fdf4',
+							color: '#15803d',
+							fontWeight: 600,
+							fontSize: '0.68rem',
+							borderRadius: '6px',
+							height: 22,
+						}}
+					/>
+				) : (
+					<Typography variant="caption" color="text.secondary">
+						Global / Any
+					</Typography>
+				),
 		},
 		{
 			field: 'actions',
@@ -332,7 +459,17 @@ export default function AdminAdsPage() {
 			align: 'right',
 			render: (_, p) => (
 				<Tooltip title="Remove placement">
-					<IconButton size="small" onClick={() => setPlacementPendingDelete(p)} sx={{ border: '1px solid #fecaca', borderRadius: 1.5, color: '#dc2626', bgcolor: '#fff1f2', '&:hover': { bgcolor: '#fee2e2' } }}>
+					<IconButton
+						size="small"
+						onClick={() => setPlacementPendingDelete(p)}
+						sx={{
+							border: '1px solid #fecaca',
+							borderRadius: 1.5,
+							color: '#dc2626',
+							bgcolor: '#fff1f2',
+							'&:hover': { bgcolor: '#fee2e2' },
+						}}
+					>
 						<DeleteIcon sx={{ fontSize: 16 }} />
 					</IconButton>
 				</Tooltip>
@@ -352,25 +489,54 @@ export default function AdminAdsPage() {
 			{/* KPI Stats */}
 			<Grid container spacing={2.5} sx={{ mb: 3.5 }}>
 				<Grid size={{ xs: 12, sm: 4 }}>
-					<AdminStatCard label="Total Impressions" value={totalImpressions.toLocaleString()} icon={<VisibilityIcon />} iconColor="#0d9488" iconBg="rgba(13,148,136,0.12)" description="Across all campaigns" />
+					<AdminStatCard
+						label="Total Impressions"
+						value={totalImpressions.toLocaleString()}
+						icon={<VisibilityIcon />}
+						iconColor="#0d9488"
+						iconBg="rgba(13,148,136,0.12)"
+						description="Across all campaigns"
+					/>
 				</Grid>
 				<Grid size={{ xs: 12, sm: 4 }}>
-					<AdminStatCard label="Total Clicks" value={totalClicks.toLocaleString()} icon={<MouseIcon />} iconColor="#f59e0b" iconBg="rgba(245,158,11,0.12)" description="User click interactions" />
+					<AdminStatCard
+						label="Total Clicks"
+						value={totalClicks.toLocaleString()}
+						icon={<MouseIcon />}
+						iconColor="#f59e0b"
+						iconBg="rgba(245,158,11,0.12)"
+						description="User click interactions"
+					/>
 				</Grid>
 				<Grid size={{ xs: 12, sm: 4 }}>
-					<AdminStatCard label="Avg. Click-Through Rate" value={`${averageCtr.toFixed(2)}%`} icon={<TrendingUpIcon />} iconColor="#10b981" iconBg="rgba(16,185,129,0.12)" description="CTR across all campaigns" />
+					<AdminStatCard
+						label="Avg. Click-Through Rate"
+						value={`${averageCtr.toFixed(2)}%`}
+						icon={<TrendingUpIcon />}
+						iconColor="#10b981"
+						iconBg="rgba(16,185,129,0.12)"
+						description="CTR across all campaigns"
+					/>
 				</Grid>
 			</Grid>
 
 			{loading ? (
 				<Stack alignItems="center" justifyContent="center" sx={{ py: 10 }}>
 					<CircularProgress sx={{ color: '#0d9488' }} />
-					<Typography variant="body2" sx={{ color: '#64748b', mt: 2 }}>Loading advertisement data...</Typography>
+					<Typography variant="body2" sx={{ color: '#64748b', mt: 2 }}>
+						Loading advertisement data...
+					</Typography>
 				</Stack>
 			) : (
 				<Box>
 					{/* Tab Switcher & Header Action */}
-					<Stack direction={{ xs: 'column', sm: 'row' }} justifyContent="space-between" alignItems={{ sm: 'center' }} spacing={2} sx={{ mb: 2.5 }}>
+					<Stack
+						direction={{ xs: 'column', sm: 'row' }}
+						justifyContent="space-between"
+						alignItems={{ sm: 'center' }}
+						spacing={2}
+						sx={{ mb: 2.5 }}
+					>
 						<Tabs
 							value={activeTab}
 							onChange={(_, v) => setActiveTab(v)}
@@ -380,8 +546,18 @@ export default function AdminAdsPage() {
 								'& .MuiTabs-indicator': { bgcolor: '#0d9488', height: 3 },
 							}}
 						>
-							<Tab value="campaigns" label={`Campaigns (${ads.length})`} icon={<CampaignIcon sx={{ fontSize: 16 }} />} iconPosition="start" />
-							<Tab value="placements" label={`Placements (${placements.length})`} icon={<DynamicFeedIcon sx={{ fontSize: 16 }} />} iconPosition="start" />
+							<Tab
+								value="campaigns"
+								label={`Campaigns (${ads.length})`}
+								icon={<CampaignIcon sx={{ fontSize: 16 }} />}
+								iconPosition="start"
+							/>
+							<Tab
+								value="placements"
+								label={`Placements (${placements.length})`}
+								icon={<DynamicFeedIcon sx={{ fontSize: 16 }} />}
+								iconPosition="start"
+							/>
 						</Tabs>
 
 						<Box>
@@ -406,43 +582,114 @@ export default function AdminAdsPage() {
 					</Stack>
 
 					{activeTab === 'campaigns' ? (
-						<AppTable<AdminAdItem> columns={campaignColumns} rows={ads} emptyMessage="No campaigns created yet. Create one to get started." />
+						<AppTable<AdminAdItem>
+							columns={campaignColumns}
+							rows={ads}
+							emptyMessage="No campaigns created yet. Create one to get started."
+						/>
 					) : (
-						<AppTable<AdminAdPlacementItem> columns={placementColumns} rows={placements} emptyMessage="No placement configurations yet. Add one to route ads to specific pages." />
+						<AppTable<AdminAdPlacementItem>
+							columns={placementColumns}
+							rows={placements}
+							emptyMessage="No placement configurations yet. Add one to route ads to specific pages."
+						/>
 					)}
 				</Box>
 			)}
 
 			{/* Campaign Dialog */}
-			<Dialog open={campaignOpen} onClose={() => setCampaignOpen(false)} maxWidth="sm" fullWidth PaperProps={{ sx: { borderRadius: 2 } }}>
-				<DialogTitle sx={{ fontWeight: 800, color: '#0f172a' }}>{editingAd ? 'Edit Campaign Creative' : 'New Campaign Creative'}</DialogTitle>
+			<Dialog
+				open={campaignOpen}
+				onClose={() => setCampaignOpen(false)}
+				maxWidth="sm"
+				fullWidth
+				PaperProps={{ sx: { borderRadius: 2 } }}
+			>
+				<DialogTitle sx={{ fontWeight: 800, color: '#0f172a' }}>
+					{editingAd ? 'Edit Campaign Creative' : 'New Campaign Creative'}
+				</DialogTitle>
 				<DialogContent>
 					<Stack spacing={2.5} sx={{ pt: 1.5 }}>
-						<AppInput fullWidth label="Campaign Title" value={adTitle} onChange={(e) => setAdTitle(e.target.value)} placeholder="E.g., Elder Mobility Wheelchair Rentals" />
-						<ContentImageField label="Creative Banner Image" kind="ads" value={imageUrl} onChange={setImageUrl} disabled={saving} previewHeight={140} />
-						<AppInput fullWidth label="Click Redirect Destination URL" value={targetUrl} onChange={(e) => setTargetUrl(e.target.value)} placeholder="E.g., /doctors or https://example.com" />
+						<AppInput
+							fullWidth
+							label="Campaign Title"
+							value={adTitle}
+							onChange={(e) => setAdTitle(e.target.value)}
+							placeholder="E.g., Elder Mobility Wheelchair Rentals"
+						/>
+						<ContentImageField
+							label="Creative Banner Image"
+							kind="ads"
+							value={imageUrl}
+							onChange={setImageUrl}
+							disabled={saving}
+							previewHeight={140}
+						/>
+						<AppInput
+							fullWidth
+							label="Click Redirect Destination URL"
+							value={targetUrl}
+							onChange={(e) => setTargetUrl(e.target.value)}
+							placeholder="E.g., /doctors or https://example.com"
+						/>
 						<Grid container spacing={2}>
 							<Grid size={{ xs: 6 }}>
-								<AppInput fullWidth label="Start Date" type="datetime-local" InputLabelProps={{ shrink: true }} value={startDate} onChange={(e) => setStartDate(e.target.value)} />
+								<AppInput
+									fullWidth
+									label="Start Date"
+									type="datetime-local"
+									InputLabelProps={{ shrink: true }}
+									value={startDate}
+									onChange={(e) => setStartDate(e.target.value)}
+								/>
 							</Grid>
 							<Grid size={{ xs: 6 }}>
-								<AppInput fullWidth label="End Date" type="datetime-local" InputLabelProps={{ shrink: true }} value={endDate} onChange={(e) => setEndDate(e.target.value)} />
+								<AppInput
+									fullWidth
+									label="End Date"
+									type="datetime-local"
+									InputLabelProps={{ shrink: true }}
+									value={endDate}
+									onChange={(e) => setEndDate(e.target.value)}
+								/>
 							</Grid>
 						</Grid>
 						<FormControlLabel
-							control={<AppSwitch checked={adIsActive} onChange={(e) => setAdIsActive(e.target.checked)} />}
-							label={<Typography variant="body2" fontWeight={600}>Set Campaign Active & Live</Typography>}
+							control={
+								<AppSwitch checked={adIsActive} onChange={(e) => setAdIsActive(e.target.checked)} />
+							}
+							label={
+								<Typography variant="body2" fontWeight={600}>
+									Set Campaign Active & Live
+								</Typography>
+							}
 						/>
 					</Stack>
 				</DialogContent>
 				<DialogActions sx={{ p: 3, pt: 1.5, gap: 1 }}>
-					<AppButton variant="text" onClick={() => setCampaignOpen(false)} label="Cancel" sx={{ color: '#64748b' }} />
-					<AppButton variant="contained" onClick={handleSaveCampaign} label="Save Campaign" sx={{ bgcolor: '#0d9488', fontWeight: 700, '&:hover': { bgcolor: '#0f766e' } }} />
+					<AppButton
+						variant="text"
+						onClick={() => setCampaignOpen(false)}
+						label="Cancel"
+						sx={{ color: '#64748b' }}
+					/>
+					<AppButton
+						variant="contained"
+						onClick={handleSaveCampaign}
+						label="Save Campaign"
+						sx={{ bgcolor: '#0d9488', fontWeight: 700, '&:hover': { bgcolor: '#0f766e' } }}
+					/>
 				</DialogActions>
 			</Dialog>
 
 			{/* Placement Dialog */}
-			<Dialog open={placementOpen} onClose={() => setPlacementOpen(false)} maxWidth="xs" fullWidth PaperProps={{ sx: { borderRadius: 2 } }}>
+			<Dialog
+				open={placementOpen}
+				onClose={() => setPlacementOpen(false)}
+				maxWidth="xs"
+				fullWidth
+				PaperProps={{ sx: { borderRadius: 2 } }}
+			>
 				<DialogTitle sx={{ fontWeight: 800, color: '#0f172a' }}>Configure Placement Rules</DialogTitle>
 				<DialogContent>
 					<Stack spacing={2.5} sx={{ pt: 1.5 }}>
@@ -468,7 +715,14 @@ export default function AdminAdsPage() {
 							options={PLACEMENT_KEYS.map((key) => ({ value: key, label: key.toUpperCase() }))}
 						/>
 						{placementKey === 'in-feed' && (
-							<AppInput fullWidth label="Paragraph Offset Index" type="number" placeholder="E.g., 2 (inserts after paragraph 2)" value={paragraphIndex} onChange={(e) => setParagraphIndex(e.target.value !== '' ? Number(e.target.value) : '')} />
+							<AppInput
+								fullWidth
+								label="Paragraph Offset Index"
+								type="number"
+								placeholder="E.g., 2 (inserts after paragraph 2)"
+								value={paragraphIndex}
+								onChange={(e) => setParagraphIndex(e.target.value !== '' ? Number(e.target.value) : '')}
+							/>
 						)}
 						<AppSelect
 							fullWidth
@@ -477,15 +731,28 @@ export default function AdminAdsPage() {
 							onChange={(e) => setAdCategory(e.target.value)}
 							options={[
 								{ value: '', label: 'Global / Any Category' },
-								...AD_CATEGORIES.filter((cat) => cat !== 'All').map((cat) => ({ value: cat, label: cat }))
+								...AD_CATEGORIES.filter((cat) => cat !== 'All').map((cat) => ({
+									value: cat,
+									label: cat,
+								})),
 							]}
 							helperText="Matches ad to articles/posts of this medical specialty."
 						/>
 					</Stack>
 				</DialogContent>
 				<DialogActions sx={{ p: 3, pt: 1.5, gap: 1 }}>
-					<AppButton variant="text" onClick={() => setPlacementOpen(false)} label="Cancel" sx={{ color: '#64748b' }} />
-					<AppButton variant="contained" onClick={handleSavePlacement} label="Add Rule" sx={{ bgcolor: '#0d9488', fontWeight: 700, '&:hover': { bgcolor: '#0f766e' } }} />
+					<AppButton
+						variant="text"
+						onClick={() => setPlacementOpen(false)}
+						label="Cancel"
+						sx={{ color: '#64748b' }}
+					/>
+					<AppButton
+						variant="contained"
+						onClick={handleSavePlacement}
+						label="Add Rule"
+						sx={{ bgcolor: '#0d9488', fontWeight: 700, '&:hover': { bgcolor: '#0f766e' } }}
+					/>
 				</DialogActions>
 			</Dialog>
 

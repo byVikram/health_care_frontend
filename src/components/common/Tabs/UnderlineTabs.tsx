@@ -16,7 +16,12 @@ interface UnderlineTabsProps<T extends string> {
 	ariaLabel?: string
 }
 
-export default function UnderlineTabs<T extends string>({ value, options, onChange, ariaLabel }: UnderlineTabsProps<T>) {
+export default function UnderlineTabs<T extends string>({
+	value,
+	options,
+	onChange,
+	ariaLabel,
+}: UnderlineTabsProps<T>) {
 	return (
 		<Box
 			role="tablist"

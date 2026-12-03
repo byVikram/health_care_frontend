@@ -1,11 +1,7 @@
 // src/services/chatbotService.ts
 import ApiService from './apiService'
 import { API_ENDPOINTS } from '../constants/apiUrls'
-import {
-	ChatSessionResponse,
-	ChatMessageResponse,
-	ChatTurnResponse
-} from '../types/chatbot'
+import { ChatSessionResponse, ChatMessageResponse, ChatTurnResponse } from '../types/chatbot'
 
 interface ApiResponseWrapper<T> {
 	success: boolean
@@ -17,10 +13,9 @@ interface ApiResponseWrapper<T> {
  * Create a new chatbot conversation session.
  */
 export async function createSession(title?: string): Promise<ChatSessionResponse> {
-	const res = await ApiService.post<ApiResponseWrapper<ChatSessionResponse>>(
-		API_ENDPOINTS.CHATBOT.SESSIONS,
-		{ title }
-	)
+	const res = await ApiService.post<ApiResponseWrapper<ChatSessionResponse>>(API_ENDPOINTS.CHATBOT.SESSIONS, {
+		title,
+	})
 	return res.data.data
 }
 
@@ -28,9 +23,7 @@ export async function createSession(title?: string): Promise<ChatSessionResponse
  * List all chatbot sessions for the authenticated user.
  */
 export async function listSessions(): Promise<ChatSessionResponse[]> {
-	const res = await ApiService.get<ApiResponseWrapper<ChatSessionResponse[]>>(
-		API_ENDPOINTS.CHATBOT.SESSIONS
-	)
+	const res = await ApiService.get<ApiResponseWrapper<ChatSessionResponse[]>>(API_ENDPOINTS.CHATBOT.SESSIONS)
 	return res.data.data
 }
 
@@ -38,9 +31,7 @@ export async function listSessions(): Promise<ChatSessionResponse[]> {
  * Get a single chatbot session's details and message history.
  */
 export async function getSession(id: string): Promise<ChatSessionResponse> {
-	const res = await ApiService.get<ApiResponseWrapper<ChatSessionResponse>>(
-		API_ENDPOINTS.CHATBOT.SESSION_DETAIL(id)
-	)
+	const res = await ApiService.get<ApiResponseWrapper<ChatSessionResponse>>(API_ENDPOINTS.CHATBOT.SESSION_DETAIL(id))
 	return res.data.data
 }
 

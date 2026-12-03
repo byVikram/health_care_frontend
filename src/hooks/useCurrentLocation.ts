@@ -10,7 +10,11 @@ export type Coords = { latitude: number; longitude: number }
 
 export type PositionResult =
 	| { coords: Coords; denied: false; unsupported: false }
-	| { coords: null; /** the user (or the browser settings) refused */ denied: boolean; /** the browser has no geolocation */ unsupported: boolean }
+	| {
+			coords: null
+			/** the user (or the browser settings) refused */ denied: boolean
+			/** the browser has no geolocation */ unsupported: boolean
+	  }
 
 /** Asks the browser for its position once. It never rejects: it says why there is none (refused, unsupported or timed out). */
 export const getBrowserPosition = (options: PositionOptions = { timeout: 10_000 }): Promise<PositionResult> =>
@@ -20,14 +24,20 @@ export const getBrowserPosition = (options: PositionOptions = { timeout: 10_000 
 			return
 		}
 		navigator.geolocation.getCurrentPosition(
-			(position) => resolve({ coords: { latitude: position.coords.latitude, longitude: position.coords.longitude }, denied: false, unsupported: false }),
+			(position) =>
+				resolve({
+					coords: { latitude: position.coords.latitude, longitude: position.coords.longitude },
+					denied: false,
+					unsupported: false,
+				}),
 			(err) => resolve({ coords: null, denied: err.code === err.PERMISSION_DENIED, unsupported: false }),
 			options
 		)
 	})
 
 /** The browser's position, or null when it is unavailable or refused. */
-export const locate = async (options?: PositionOptions): Promise<Coords | null> => (await getBrowserPosition(options)).coords
+export const locate = async (options?: PositionOptions): Promise<Coords | null> =>
+	(await getBrowserPosition(options)).coords
 
 /** "Use current location": the position starts a new address (the street and PIN code are still typed). */
 export function useCurrentLocation(onFound: (coords: Coords) => void) {

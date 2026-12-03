@@ -50,7 +50,9 @@ export function initFirebase() {
 			messaging = getMessaging(app)
 			console.log('[FCM AUDIT] Firebase Messaging initialized successfully.')
 		} else {
-			console.error('[FCM AUDIT ERROR] Notification or ServiceWorker API not supported in this browser environment.')
+			console.error(
+				'[FCM AUDIT ERROR] Notification or ServiceWorker API not supported in this browser environment.'
+			)
 		}
 		return messaging
 	} catch (error: any) {
@@ -128,7 +130,10 @@ export async function getFcmToken(): Promise<string | null> {
 	}
 
 	try {
-		console.log('[FCM AUDIT] Executing Firebase getToken() with VAPID key:', vapidKey ? `${vapidKey.substring(0, 10)}...` : '(empty)')
+		console.log(
+			'[FCM AUDIT] Executing Firebase getToken() with VAPID key:',
+			vapidKey ? `${vapidKey.substring(0, 10)}...` : '(empty)'
+		)
 		const token = await getToken(messaging, {
 			serviceWorkerRegistration: swRegistration,
 			vapidKey: vapidKey || undefined,

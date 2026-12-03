@@ -129,7 +129,7 @@ export default function AuthorInfoCard({ author, title = 'About the Author' }: A
 									color: '#334155',
 									fontSize: '0.875rem',
 									lineHeight: 1.6,
-									mt: (author.designation || author.specialty) ? 0.5 : 1,
+									mt: author.designation || author.specialty ? 0.5 : 1,
 								}}
 							>
 								{author.bio}

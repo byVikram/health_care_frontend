@@ -17,7 +17,14 @@ interface SearchFieldProps {
 	voice?: boolean
 }
 
-export default function SearchField({ value, onChange, placeholder, ariaLabel, width = 320, voice = false }: SearchFieldProps) {
+export default function SearchField({
+	value,
+	onChange,
+	placeholder,
+	ariaLabel,
+	width = 320,
+	voice = false,
+}: SearchFieldProps) {
 	return (
 		<Box
 			component="label"

@@ -1,16 +1,6 @@
 // src/features/referrals/NotificationPanel.tsx
 import { useState, useEffect, useRef, useCallback } from 'react'
-import {
-	Box,
-	Typography,
-	IconButton,
-	Badge,
-	Popper,
-	Paper,
-	Grow,
-	ClickAwayListener,
-	Divider,
-} from '@mui/material'
+import { Box, Typography, IconButton, Badge, Popper, Paper, Grow, ClickAwayListener, Divider } from '@mui/material'
 import NotificationsNoneIcon from '@mui/icons-material/NotificationsNone'
 import DoneAllIcon from '@mui/icons-material/DoneAll'
 import CallMadeIcon from '@mui/icons-material/CallMade'
@@ -151,16 +141,12 @@ export default function NotificationPanel({ iconColor = 'inherit' }: Props) {
 
 	const handleRead = async (notification: AppNotification) => {
 		// Optimistically mark as read
-		setNotifications((prev) =>
-			prev.map((n) => (n.id === notification.id ? { ...n, is_read: true } : n))
-		)
+		setNotifications((prev) => prev.map((n) => (n.id === notification.id ? { ...n, is_read: true } : n)))
 		try {
 			await markNotificationRead(notification.id)
 		} catch {
 			// Revert on failure
-			setNotifications((prev) =>
-				prev.map((n) => (n.id === notification.id ? { ...n, is_read: false } : n))
-			)
+			setNotifications((prev) => prev.map((n) => (n.id === notification.id ? { ...n, is_read: false } : n)))
 		}
 
 		// Navigate based on redirect_type/redirect_id set by the backend
@@ -171,7 +157,9 @@ export default function NotificationPanel({ iconColor = 'inherit' }: Props) {
 				params.set('referral_id', notification.reference_id)
 			}
 			const query = params.toString()
-			const url = query ? '/doctors/' + notification.redirect_id + '?' + query : '/doctors/' + notification.redirect_id
+			const url = query
+				? '/doctors/' + notification.redirect_id + '?' + query
+				: '/doctors/' + notification.redirect_id
 			navigate(url)
 		} else if (notification.redirect_type === 'radiology' && notification.redirect_id) {
 			navigate(`/radiology/search?open_radiology_id=${notification.redirect_id}`)
@@ -278,7 +266,9 @@ export default function NotificationPanel({ iconColor = 'inherit' }: Props) {
 											<Box
 												onClick={async () => {
 													// Mark all as read optimistically
-													setNotifications((prev) => prev.map((n) => ({ ...n, is_read: true })))
+													setNotifications((prev) =>
+														prev.map((n) => ({ ...n, is_read: true }))
+													)
 													try {
 														await Promise.all(
 															notifications
@@ -318,8 +308,16 @@ export default function NotificationPanel({ iconColor = 'inherit' }: Props) {
 										{loading ? (
 											<Box sx={{ p: 2, display: 'flex', flexDirection: 'column', gap: 1 }}>
 												{[1, 2, 3].map((i) => (
-													<Box key={i} sx={{ display: 'flex', gap: 1.5, alignItems: 'center' }}>
-														<AppSkeleton variant="rectangular" width={36} height={36} sx={{ borderRadius: '10px', flexShrink: 0 }} />
+													<Box
+														key={i}
+														sx={{ display: 'flex', gap: 1.5, alignItems: 'center' }}
+													>
+														<AppSkeleton
+															variant="rectangular"
+															width={36}
+															height={36}
+															sx={{ borderRadius: '10px', flexShrink: 0 }}
+														/>
 														<Box sx={{ flex: 1 }}>
 															<AppSkeleton width="55%" height={14} sx={{ mb: 0.5 }} />
 															<AppSkeleton width="80%" height={12} />
@@ -329,7 +327,9 @@ export default function NotificationPanel({ iconColor = 'inherit' }: Props) {
 											</Box>
 										) : notifications.length === 0 ? (
 											<Box sx={{ textAlign: 'center', py: 5 }}>
-												<NotificationsNoneIcon sx={{ fontSize: 40, color: 'text.disabled', mb: 1 }} />
+												<NotificationsNoneIcon
+													sx={{ fontSize: 40, color: 'text.disabled', mb: 1 }}
+												/>
 												<Typography variant="body2" color="text.disabled">
 													No notifications yet
 												</Typography>

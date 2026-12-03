@@ -18,7 +18,11 @@ interface CartSectionProps {
 
 export default function CartSection({ step, title, sub, right, children }: CartSectionProps) {
 	return (
-		<Box component="section" aria-label={title} sx={{ ...BOOKING_CARD, p: '22px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
+		<Box
+			component="section"
+			aria-label={title}
+			sx={{ ...BOOKING_CARD, p: '22px', display: 'flex', flexDirection: 'column', gap: '16px' }}
+		>
 			<Box sx={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
 				{step ? (
 					<Box

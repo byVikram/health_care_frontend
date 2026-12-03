@@ -35,13 +35,7 @@ import AppSelect from '../../../components/common/Select/AppSelect'
 import ConfirmModal from '../../../components/common/Modal/ConfirmModal'
 import ContentImageField from '../../../components/admin/ContentImageField'
 
-import {
-	listAdminEvents,
-	createAdminEvent,
-	updateAdminEvent,
-	deleteAdminEvent,
-	AdminEventItem,
-} from '../adminService'
+import { listAdminEvents, createAdminEvent, updateAdminEvent, deleteAdminEvent, AdminEventItem } from '../adminService'
 import { toast } from 'react-toastify'
 
 const EVENT_CATEGORIES = [
@@ -58,11 +52,11 @@ const EVENT_CATEGORIES = [
 ]
 
 const CATEGORY_COLORS: Record<string, { bg: string; color: string }> = {
-	health_camp:       { bg: '#dbeafe', color: '#1d4ed8' },
-	webinar:           { bg: '#fee2e2', color: '#dc2626' },
-	workshop:          { bg: '#fef9c3', color: '#a16207' },
-	seminar:           { bg: '#f3e8ff', color: '#7e22ce' },
-	health_awareness:  { bg: '#ccfbf1', color: '#0f766e' },
+	health_camp: { bg: '#dbeafe', color: '#1d4ed8' },
+	webinar: { bg: '#fee2e2', color: '#dc2626' },
+	workshop: { bg: '#fef9c3', color: '#a16207' },
+	seminar: { bg: '#f3e8ff', color: '#7e22ce' },
+	health_awareness: { bg: '#ccfbf1', color: '#0f766e' },
 }
 
 export default function AdminEventsPage() {
@@ -137,16 +131,27 @@ export default function AdminEventsPage() {
 	}
 
 	const handleSubmit = async () => {
-		if (!title.trim()) { toast.warning('Title is required'); return }
-		if (!category) { toast.warning('Category is required'); return }
-		if (!eventDate || !eventTime || !endTime) { toast.warning('Date and Times are required'); return }
-		
+		if (!title.trim()) {
+			toast.warning('Title is required')
+			return
+		}
+		if (!category) {
+			toast.warning('Category is required')
+			return
+		}
+		if (!eventDate || !eventTime || !endTime) {
+			toast.warning('Date and Times are required')
+			return
+		}
+
 		const trimmedLocation = location.trim()
 		if (locationType === 'online' && !registrationLink.trim()) {
-			toast.warning('Registration Link is required for online events'); return
+			toast.warning('Registration Link is required for online events')
+			return
 		}
 		if (locationType === 'offline' && !trimmedLocation) {
-			toast.warning('Location is required for offline events'); return
+			toast.warning('Location is required for offline events')
+			return
 		}
 
 		try {
@@ -155,8 +160,8 @@ export default function AdminEventsPage() {
 				description,
 				category,
 				event_date: eventDate,
-				event_time: eventTime.length === 5 ? eventTime + ":00" : eventTime,
-				end_time: endTime.length === 5 ? endTime + ":00" : endTime,
+				event_time: eventTime.length === 5 ? eventTime + ':00' : eventTime,
+				end_time: endTime.length === 5 ? endTime + ':00' : endTime,
 				registration_link: locationType === 'online' ? registrationLink : undefined,
 				cover_image_url: coverImageUrl,
 				status,
@@ -214,9 +219,7 @@ export default function AdminEventsPage() {
 				const style = CATEGORY_COLORS[evt.category] ?? { bg: '#f1f5f9', color: '#475569' }
 				return (
 					<Stack direction="row" spacing={1.5} alignItems="center">
-						<Avatar
-							sx={{ width: 36, height: 36, bgcolor: style.bg, color: style.color, flexShrink: 0 }}
-						>
+						<Avatar sx={{ width: 36, height: 36, bgcolor: style.bg, color: style.color, flexShrink: 0 }}>
 							<EventIcon sx={{ fontSize: 18 }} />
 						</Avatar>
 						<Box sx={{ minWidth: 0 }}>
@@ -226,14 +229,29 @@ export default function AdminEventsPage() {
 								</Typography>
 								{evt.status === 'published' && (
 									<Chip
-										icon={<StarIcon sx={{ fontSize: '11px !important', color: '#16a34a !important' }} />}
+										icon={
+											<StarIcon
+												sx={{ fontSize: '11px !important', color: '#16a34a !important' }}
+											/>
+										}
 										label="Published"
 										size="small"
-										sx={{ bgcolor: '#dcfce7', color: '#16a34a', fontWeight: 700, fontSize: '0.6rem', height: 18 }}
+										sx={{
+											bgcolor: '#dcfce7',
+											color: '#16a34a',
+											fontWeight: 700,
+											fontSize: '0.6rem',
+											height: 18,
+										}}
 									/>
 								)}
 							</Stack>
-							<Typography variant="caption" color="text.secondary" noWrap sx={{ maxWidth: 260, display: 'block' }}>
+							<Typography
+								variant="caption"
+								color="text.secondary"
+								noWrap
+								sx={{ maxWidth: 260, display: 'block' }}
+							>
 								{evt.event_date} | {evt.event_time} - {evt.end_time}
 							</Typography>
 						</Box>
@@ -246,12 +264,19 @@ export default function AdminEventsPage() {
 			label: 'Category',
 			render: (_, evt) => {
 				const style = CATEGORY_COLORS[evt.category] ?? { bg: '#f1f5f9', color: '#475569' }
-				const label = EVENT_CATEGORIES.find(c => c.value === evt.category)?.label || evt.category
+				const label = EVENT_CATEGORIES.find((c) => c.value === evt.category)?.label || evt.category
 				return (
 					<Chip
 						label={label}
 						size="small"
-						sx={{ bgcolor: style.bg, color: style.color, fontWeight: 700, fontSize: '0.68rem', borderRadius: '6px', height: 22 }}
+						sx={{
+							bgcolor: style.bg,
+							color: style.color,
+							fontWeight: 700,
+							fontSize: '0.68rem',
+							borderRadius: '6px',
+							height: 22,
+						}}
 					/>
 				)
 			},
@@ -262,10 +287,17 @@ export default function AdminEventsPage() {
 			render: (_, evt) => (
 				<Typography variant="caption" sx={{ color: evt.registration_link ? '#0d9488' : '#64748b' }}>
 					{evt.registration_link ? (
-						<a href={evt.registration_link} target="_blank" rel="noreferrer" style={{ color: 'inherit', textDecoration: 'none' }}>
+						<a
+							href={evt.registration_link}
+							target="_blank"
+							rel="noreferrer"
+							style={{ color: 'inherit', textDecoration: 'none' }}
+						>
 							View Link
 						</a>
-					) : 'None'}
+					) : (
+						'None'
+					)}
 				</Typography>
 			),
 		},
@@ -275,13 +307,14 @@ export default function AdminEventsPage() {
 			render: (_, evt) => (
 				<FormControlLabel
 					control={
-						<AppSwitch
-							checked={evt.status === 'published'}
-							onChange={() => handleToggleStatus(evt)}
-						/>
+						<AppSwitch checked={evt.status === 'published'} onChange={() => handleToggleStatus(evt)} />
 					}
 					label={
-						<Typography variant="caption" fontWeight={600} color={evt.status === 'published' ? '#0d9488' : 'text.secondary'}>
+						<Typography
+							variant="caption"
+							fontWeight={600}
+							color={evt.status === 'published' ? '#0d9488' : 'text.secondary'}
+						>
 							{evt.status === 'published' ? 'Yes' : 'No'}
 						</Typography>
 					}
@@ -299,7 +332,12 @@ export default function AdminEventsPage() {
 						<IconButton
 							size="small"
 							onClick={() => handleOpenEdit(evt)}
-							sx={{ border: '1px solid #e2e8f0', borderRadius: 1.5, color: '#0d9488', '&:hover': { bgcolor: 'rgba(13,148,136,0.06)' } }}
+							sx={{
+								border: '1px solid #e2e8f0',
+								borderRadius: 1.5,
+								color: '#0d9488',
+								'&:hover': { bgcolor: 'rgba(13,148,136,0.06)' },
+							}}
 						>
 							<EditIcon sx={{ fontSize: 16 }} />
 						</IconButton>
@@ -308,7 +346,13 @@ export default function AdminEventsPage() {
 						<IconButton
 							size="small"
 							onClick={() => setEventPendingDelete(evt)}
-							sx={{ border: '1px solid #fecaca', borderRadius: 1.5, color: '#dc2626', bgcolor: '#fff1f2', '&:hover': { bgcolor: '#fee2e2' } }}
+							sx={{
+								border: '1px solid #fecaca',
+								borderRadius: 1.5,
+								color: '#dc2626',
+								bgcolor: '#fff1f2',
+								'&:hover': { bgcolor: '#fee2e2' },
+							}}
 						>
 							<DeleteIcon sx={{ fontSize: 16 }} />
 						</IconButton>
@@ -330,7 +374,12 @@ export default function AdminEventsPage() {
 						<Tooltip title="Refresh list">
 							<IconButton
 								onClick={fetchEvents}
-								sx={{ border: '1px solid #e2e8f0', borderRadius: 1.5, color: '#64748b', '&:hover': { color: '#0f172a' } }}
+								sx={{
+									border: '1px solid #e2e8f0',
+									borderRadius: 1.5,
+									color: '#64748b',
+									'&:hover': { color: '#0f172a' },
+								}}
 							>
 								<RefreshIcon fontSize="small" />
 							</IconButton>
@@ -349,23 +398,35 @@ export default function AdminEventsPage() {
 			{loading ? (
 				<Stack alignItems="center" justifyContent="center" sx={{ py: 8 }}>
 					<CircularProgress sx={{ color: '#0d9488' }} />
-					<Typography variant="body2" sx={{ color: '#64748b', mt: 2 }}>Loading events...</Typography>
+					<Typography variant="body2" sx={{ color: '#64748b', mt: 2 }}>
+						Loading events...
+					</Typography>
 				</Stack>
 			) : (
 				<>
 					<Box sx={{ borderBottom: 1, borderColor: 'divider', mb: 3 }}>
-						<Tabs 
-							value={statusFilter} 
+						<Tabs
+							value={statusFilter}
 							onChange={(_, v) => setStatusFilter(v)}
 							sx={{
 								'& .MuiTabs-indicator': { bgcolor: '#0d9488' },
-								'& .MuiTab-root': { textTransform: 'none', fontWeight: 600, '&.Mui-selected': { color: '#0d9488' } }
+								'& .MuiTab-root': {
+									textTransform: 'none',
+									fontWeight: 600,
+									'&.Mui-selected': { color: '#0d9488' },
+								},
 							}}
 						>
-							<Tab label={`All (${events.filter(e => !e.is_expired).length})`} value="all" />
-							<Tab label={`Published (${events.filter(e => e.status === 'published' && !e.is_expired).length})`} value="published" />
-							<Tab label={`Drafts (${events.filter(e => e.status === 'draft' && !e.is_expired).length})`} value="draft" />
-							<Tab label={`Expired (${events.filter(e => e.is_expired).length})`} value="expired" />
+							<Tab label={`All (${events.filter((e) => !e.is_expired).length})`} value="all" />
+							<Tab
+								label={`Published (${events.filter((e) => e.status === 'published' && !e.is_expired).length})`}
+								value="published"
+							/>
+							<Tab
+								label={`Drafts (${events.filter((e) => e.status === 'draft' && !e.is_expired).length})`}
+								value="draft"
+							/>
+							<Tab label={`Expired (${events.filter((e) => e.is_expired).length})`} value="expired" />
 						</Tabs>
 					</Box>
 					<AppTable<AdminEventItem>
@@ -384,13 +445,25 @@ export default function AdminEventsPage() {
 			)}
 
 			{/* Create/Edit Dialog */}
-			<Dialog open={dialogOpen} onClose={() => setDialogOpen(false)} maxWidth="md" fullWidth PaperProps={{ sx: { borderRadius: 2 } }}>
+			<Dialog
+				open={dialogOpen}
+				onClose={() => setDialogOpen(false)}
+				maxWidth="md"
+				fullWidth
+				PaperProps={{ sx: { borderRadius: 2 } }}
+			>
 				<DialogTitle sx={{ fontWeight: 800, color: '#0f172a', pb: 1 }}>
 					{editingEvent ? 'Edit Event' : 'Create New Event'}
 				</DialogTitle>
 				<DialogContent>
 					<Stack spacing={2.5} sx={{ pt: 1.5 }}>
-						<AppInput fullWidth label="Event Title" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="E.g., Free Cardiac Health Camp" />
+						<AppInput
+							fullWidth
+							label="Event Title"
+							value={title}
+							onChange={(e) => setTitle(e.target.value)}
+							placeholder="E.g., Free Cardiac Health Camp"
+						/>
 						<Grid container spacing={2}>
 							<Grid size={{ xs: 12, sm: 4 }}>
 								<AppSelect
@@ -402,30 +475,30 @@ export default function AdminEventsPage() {
 								/>
 							</Grid>
 							<Grid size={{ xs: 12, sm: 4 }}>
-								<AppInput 
-									fullWidth 
-									type="date" 
-									label="Date" 
-									value={eventDate} 
-									onChange={(e) => setEventDate(e.target.value)} 
+								<AppInput
+									fullWidth
+									type="date"
+									label="Date"
+									value={eventDate}
+									onChange={(e) => setEventDate(e.target.value)}
 								/>
 							</Grid>
 							<Grid size={{ xs: 6, sm: 2 }}>
-								<AppInput 
-									fullWidth 
-									type="time" 
-									label="Start Time" 
-									value={eventTime} 
-									onChange={(e) => setEventTime(e.target.value)} 
+								<AppInput
+									fullWidth
+									type="time"
+									label="Start Time"
+									value={eventTime}
+									onChange={(e) => setEventTime(e.target.value)}
 								/>
 							</Grid>
 							<Grid size={{ xs: 6, sm: 2 }}>
-								<AppInput 
-									fullWidth 
-									type="time" 
-									label="End Time" 
-									value={endTime} 
-									onChange={(e) => setEndTime(e.target.value)} 
+								<AppInput
+									fullWidth
+									type="time"
+									label="End Time"
+									value={endTime}
+									onChange={(e) => setEndTime(e.target.value)}
 								/>
 							</Grid>
 						</Grid>
@@ -455,20 +528,55 @@ export default function AdminEventsPage() {
 							)}
 						</Grid>
 						{locationType === 'online' && (
-							<AppInput fullWidth label="Registration / Meeting Link" placeholder="https://..." value={registrationLink} onChange={(e) => setRegistrationLink(e.target.value)} />
+							<AppInput
+								fullWidth
+								label="Registration / Meeting Link"
+								placeholder="https://..."
+								value={registrationLink}
+								onChange={(e) => setRegistrationLink(e.target.value)}
+							/>
 						)}
-						<ContentImageField label="Cover Image (Optional)" kind="events" value={coverImageUrl} onChange={setCoverImageUrl} previewHeight={140} />
-						<AppInput fullWidth multiline rows={4} label="Description" placeholder="Detailed event description..." value={description} onChange={(e) => setDescription(e.target.value)} />
-						
+						<ContentImageField
+							label="Cover Image (Optional)"
+							kind="events"
+							value={coverImageUrl}
+							onChange={setCoverImageUrl}
+							previewHeight={140}
+						/>
+						<AppInput
+							fullWidth
+							multiline
+							rows={4}
+							label="Description"
+							placeholder="Detailed event description..."
+							value={description}
+							onChange={(e) => setDescription(e.target.value)}
+						/>
+
 						<FormControlLabel
-							control={<AppSwitch checked={status === 'published'} onChange={(e) => setStatus(e.target.checked ? 'published' : 'draft')} />}
+							control={
+								<AppSwitch
+									checked={status === 'published'}
+									onChange={(e) => setStatus(e.target.checked ? 'published' : 'draft')}
+								/>
+							}
 							label={<Typography variant="body2">Publish Event (Make visible to users)</Typography>}
 						/>
 					</Stack>
 				</DialogContent>
 				<DialogActions sx={{ p: 3, pt: 1.5, gap: 1 }}>
-					<AppButton variant="text" onClick={() => setDialogOpen(false)} label="Cancel" sx={{ color: '#64748b' }} />
-					<AppButton variant="contained" onClick={handleSubmit} label={editingEvent ? 'Save Changes' : 'Create Event'} sx={{ bgcolor: '#0d9488', fontWeight: 700, '&:hover': { bgcolor: '#0f766e' } }} />
+					<AppButton
+						variant="text"
+						onClick={() => setDialogOpen(false)}
+						label="Cancel"
+						sx={{ color: '#64748b' }}
+					/>
+					<AppButton
+						variant="contained"
+						onClick={handleSubmit}
+						label={editingEvent ? 'Save Changes' : 'Create Event'}
+						sx={{ bgcolor: '#0d9488', fontWeight: 700, '&:hover': { bgcolor: '#0f766e' } }}
+					/>
 				</DialogActions>
 			</Dialog>
 

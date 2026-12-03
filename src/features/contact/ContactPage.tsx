@@ -40,7 +40,11 @@ const INFO: { icon: ElementType; title: string; line: string; note: string; to?:
 type Errors = Partial<Record<'name' | 'email' | 'mobile' | 'topic' | 'message', string>>
 
 const fieldSx = {
-	'& .MuiOutlinedInput-root': { borderRadius: '12px', bgcolor: '#fff', '& fieldset': { borderColor: DESK.lineStrong } },
+	'& .MuiOutlinedInput-root': {
+		borderRadius: '12px',
+		bgcolor: '#fff',
+		'& fieldset': { borderColor: DESK.lineStrong },
+	},
 	'& .MuiOutlinedInput-root.Mui-focused fieldset': { borderColor: DESK.primary },
 }
 
@@ -143,7 +147,11 @@ export default function ContactPage() {
 			>
 				<Container maxWidth="lg">
 					<Box sx={{ display: 'flex', gap: 1, fontSize: 14, color: DESK.muted, mb: 2 }}>
-						<Box component={RouterLink} to={ROUTES.ROOT} sx={{ color: DESK.primary, fontWeight: 600, textDecoration: 'none' }}>
+						<Box
+							component={RouterLink}
+							to={ROUTES.ROOT}
+							sx={{ color: DESK.primary, fontWeight: 600, textDecoration: 'none' }}
+						>
 							Home
 						</Box>
 						<span>/</span>
@@ -153,15 +161,30 @@ export default function ContactPage() {
 						Contact us
 					</Typography>
 					<Typography sx={{ color: DESK.muted, mt: 1 }}>
-						Have a question, an idea or want to work with us? Send us a message and our team will get back to you.
+						Have a question, an idea or want to work with us? Send us a message and our team will get back
+						to you.
 					</Typography>
 				</Container>
 			</Box>
 
 			<Container maxWidth="lg" sx={{ pt: { xs: 3, md: 4 }, pb: { xs: 4, md: 6 } }}>
-				<Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '2.4fr 1fr' }, gap: 3, alignItems: 'start' }}>
+				<Box
+					sx={{
+						display: 'grid',
+						gridTemplateColumns: { xs: '1fr', md: '2.4fr 1fr' },
+						gap: 3,
+						alignItems: 'start',
+					}}
+				>
 					{/* Form */}
-					<Box sx={{ border: `1px solid ${DESK.lineStrong}`, borderRadius: '24px', p: { xs: 3, md: 6 }, boxShadow: '0 4px 20px rgba(16,24,40,0.06)' }}>
+					<Box
+						sx={{
+							border: `1px solid ${DESK.lineStrong}`,
+							borderRadius: '24px',
+							p: { xs: 3, md: 6 },
+							boxShadow: '0 4px 20px rgba(16,24,40,0.06)',
+						}}
+					>
 						<Typography component="h2" sx={{ fontWeight: 800, fontSize: 26, color: DESK.ink, mb: 3 }}>
 							Send us a message
 						</Typography>
@@ -191,7 +214,14 @@ export default function ContactPage() {
 							})}
 						</Box>
 
-						<Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 2.5, mb: 2.5 }}>
+						<Box
+							sx={{
+								display: 'grid',
+								gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' },
+								gap: 2.5,
+								mb: 2.5,
+							}}
+						>
 							<Box>
 								<Label required>Full name</Label>
 								<TextField
@@ -266,7 +296,12 @@ export default function ContactPage() {
 									slotProps={{
 										select: {
 											displayEmpty: true,
-											renderValue: (v) => (v ? String(v) : <span style={{ color: DESK.muted }}>Choose a topic</span>),
+											renderValue: (v) =>
+												v ? (
+													String(v)
+												) : (
+													<span style={{ color: DESK.muted }}>Choose a topic</span>
+												),
 										},
 									}}
 								>
@@ -297,10 +332,15 @@ export default function ContactPage() {
 							sx={fieldSx}
 						/>
 						<Typography sx={{ fontSize: 13, color: DESK.muted, mt: 1, mb: 4 }}>
-							Please don’t share medical reports or card numbers here. Our team will ask for them securely if needed.
+							Please don’t share medical reports or card numbers here. Our team will ask for them securely
+							if needed.
 						</Typography>
 
-						<SolidButton label={sending ? 'Sending…' : 'Send message'} onClick={submit} disabled={sending} />
+						<SolidButton
+							label={sending ? 'Sending…' : 'Send message'}
+							onClick={submit}
+							disabled={sending}
+						/>
 					</Box>
 
 					{/* Info card */}
@@ -319,7 +359,12 @@ export default function ContactPage() {
 						{INFO.map((item, i) => (
 							<Box
 								key={item.title}
-								sx={{ display: 'flex', gap: 2, py: 2.25, borderTop: i ? `1px solid ${DESK.lineSoft}` : 'none' }}
+								sx={{
+									display: 'flex',
+									gap: 2,
+									py: 2.25,
+									borderTop: i ? `1px solid ${DESK.lineSoft}` : 'none',
+								}}
 							>
 								<Box
 									sx={{
@@ -350,7 +395,9 @@ export default function ContactPage() {
 			<Dialog
 				open={!!sent}
 				onClose={() => setSent(null)}
-				slotProps={{ paper: { sx: { borderRadius: '24px', p: 3, maxWidth: 480, width: '100%', textAlign: 'center' } } }}
+				slotProps={{
+					paper: { sx: { borderRadius: '24px', p: 3, maxWidth: 480, width: '100%', textAlign: 'center' } },
+				}}
 			>
 				<IconButton
 					aria-label="Close"
@@ -377,7 +424,7 @@ export default function ContactPage() {
 				</Box>
 				<Typography sx={{ fontWeight: 800, fontSize: 28, color: DESK.ink, mb: 1.5 }}>Message sent</Typography>
 				<Typography sx={{ color: DESK.muted, lineHeight: 1.6, mb: 3 }}>
-						Thanks, {firstName}. We’ve emailed a copy of your message to {sent?.email}.
+					Thanks, {firstName}. We’ve emailed a copy of your message to {sent?.email}.
 				</Typography>
 				<Box sx={{ display: 'flex', gap: 1.5 }}>
 					<ButtonBase
@@ -385,13 +432,28 @@ export default function ContactPage() {
 							reset()
 							setSent(null)
 						}}
-						sx={{ flex: 1, py: 1.75, borderRadius: '12px', border: `1px solid ${DESK.lineStrong}`, fontWeight: 700, color: DESK.ink }}
+						sx={{
+							flex: 1,
+							py: 1.75,
+							borderRadius: '12px',
+							border: `1px solid ${DESK.lineStrong}`,
+							fontWeight: 700,
+							color: DESK.ink,
+						}}
 					>
 						Send another
 					</ButtonBase>
 					<ButtonBase
 						onClick={() => navigate(ROUTES.ROOT)}
-						sx={{ flex: 1, py: 1.75, borderRadius: '12px', bgcolor: DESK.primary, color: '#fff', fontWeight: 700, '&:hover': { bgcolor: DESK.primaryDark } }}
+						sx={{
+							flex: 1,
+							py: 1.75,
+							borderRadius: '12px',
+							bgcolor: DESK.primary,
+							color: '#fff',
+							fontWeight: 700,
+							'&:hover': { bgcolor: DESK.primaryDark },
+						}}
 					>
 						Back to home
 					</ButtonBase>

@@ -35,7 +35,6 @@ const verifiedAdornment = (
 	</InputAdornment>
 )
 
-
 export default function RadiologyPersonalTab({ data, onChange }: RadiologyPersonalTabProps) {
 	const [saved, setSaved] = useState(data)
 	// the photo is saved by its own upload, not by this form

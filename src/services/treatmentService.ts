@@ -78,9 +78,12 @@ export async function submitConsultationNotes(appointmentId: string, payload: Su
 export async function saveFollowUpDate(appointmentId: string, followUpDate: string): Promise<Treatment> {
 	const existing = await getTreatmentByAppointment(appointmentId)
 	if (existing) {
-		const res = await ApiService.patch<TreatmentResponse>(API_ENDPOINTS.TREATMENTS.GET_BY_APPOINTMENT(appointmentId), {
-			follow_up_date: followUpDate,
-		})
+		const res = await ApiService.patch<TreatmentResponse>(
+			API_ENDPOINTS.TREATMENTS.GET_BY_APPOINTMENT(appointmentId),
+			{
+				follow_up_date: followUpDate,
+			}
+		)
 		return res.data.data
 	}
 	const res = await ApiService.post<TreatmentResponse>(API_ENDPOINTS.TREATMENTS.CREATE, {
