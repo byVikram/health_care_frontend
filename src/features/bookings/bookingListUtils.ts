@@ -89,8 +89,36 @@ export const patientLabel = (item: BookingItem): string | undefined => {
 	return rel && rel.toLowerCase() !== 'self' ? `For ${p.name} (${rel})` : `For ${p.name}`
 }
 
-/** "For you" for the account holder's own booking (the server sends no patient), else "For Asha (Daughter)": the list card's line. */
-export const listPatientLabel = (item: BookingItem): string => patientLabel(item) ?? 'For you'
+const titleCase = (value: string) => value.charAt(0).toUpperCase() + value.slice(1).toLowerCase()
+
+/** "Raghav Kumar" -> "Raghav K.": first name and the initial of the last one. */
+export const shortName = (name: string): string => {
+	const parts = name.trim().split(/\s+/)
+	return parts.length > 1 ? `${parts[0]} ${parts[parts.length - 1].charAt(0).toUpperCase()}.` : parts[0]
+}
+
+/** The list card's "For" line: "you" for the account holder's own booking (the server sends no patient), else "Raghav K." + "Father". */
+export const listPatient = (item: BookingItem): { name: string; relation?: string; publicId?: string } => {
+	const p = item.patient
+	if (!p?.name) return { name: 'you' }
+	const rel = p.relation?.trim()
+	return {
+		name: shortName(p.name),
+		relation: rel && rel.toLowerCase() !== 'self' ? titleCase(rel) : undefined,
+		publicId: p.public_id,
+	}
+}
+
+/**
+ * The detail panel's "For" value, from the same data as the card: "Priya K. (Wife)" for a family member, "Vikram K. (you)" for the
+ * account holder (named from `people`, the one with relationship 'Self'; just "You" until the list is there).
+ */
+export const forValue = (item: BookingItem, people: { name: string; relationship: string }[] = []): string => {
+	const who = listPatient(item)
+	if (who.publicId) return who.relation ? `${who.name} (${who.relation})` : who.name
+	const self = people.find((p) => p.relationship === 'Self')
+	return self?.name ? `${shortName(self.name)} (you)` : 'You'
+}
 
 export type BookingSection = { title: string; data: BookingItem[] }
 

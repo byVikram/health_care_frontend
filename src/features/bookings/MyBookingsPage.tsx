@@ -345,6 +345,7 @@ function PatientBookings() {
 											<BookingListItem
 												key={bookingKey(item)}
 												item={item}
+												people={members}
 												selected={selected ? bookingKey(selected) === bookingKey(item) : false}
 												onSelect={() => setSelectedKey(bookingKey(item))}
 											/>
@@ -369,6 +370,7 @@ function PatientBookings() {
 					{!loading && !error && selected ? (
 						<BookingDetailPanel
 							item={selected}
+							people={members}
 							actions={actions.actionsFor(selected)}
 							onViewDetails={actions.detailLinkFor(selected)}
 						/>
