@@ -4,7 +4,6 @@
 // pharmacy orders, the signed-in patient's and their family members', merged, sorted and paged by the backend (the same list the
 // mobile app's Bookings tab shows). Radiology is not part of it.
 
-export type BookingsWhen = 'upcoming' | 'past'
 export type BookingCategory = 'doctor' | 'ancillary' | 'lab' | 'pharmacy'
 export type BookingsCategoryFilter = 'all' | BookingCategory
 /** The server's tone for a status: ok (green), wait (amber), move (blue), done (grey, every closed booking). */

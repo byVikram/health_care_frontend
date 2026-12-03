@@ -1,9 +1,9 @@
 // src/features/bookings/bookingListUtils.ts
 //
-// Pure helpers for the My bookings page: grouping (upcoming by day bucket, past by month), the "when" line, the status tone, the
+// Pure helpers for the My bookings page: grouping (open bookings by day bucket, closed ones by month), the "when" line, the status tone, the
 // category tiles and the doctor-appointment rules. Ported from the mobile app's bookingListUtils.
 import { DESK_ICONS, DESK_TILES, type DeskTone } from '../../styles/deskTokens'
-import type { BookingCategory, BookingItem, BookingsCategoryFilter, BookingsWhen } from './bookingsTypes'
+import type { BookingCategory, BookingItem, BookingsCategoryFilter } from './bookingsTypes'
 import { IST_OFFSET_MS } from '../../utils/istTime'
 
 const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
@@ -89,9 +89,42 @@ export const patientLabel = (item: BookingItem): string | undefined => {
 	return rel && rel.toLowerCase() !== 'self' ? `For ${p.name} (${rel})` : `For ${p.name}`
 }
 
+const titleCase = (value: string) => value.charAt(0).toUpperCase() + value.slice(1).toLowerCase()
+
+/** "Raghav Kumar" -> "Raghav K.": first name and the initial of the last one. */
+export const shortName = (name: string): string => {
+	const parts = name.trim().split(/\s+/)
+	return parts.length > 1 ? `${parts[0]} ${parts[parts.length - 1].charAt(0).toUpperCase()}.` : parts[0]
+}
+
+/** The list card's "For" line: "you" for the account holder's own booking (the server sends no patient), else "Raghav K." + "Father". */
+export const listPatient = (item: BookingItem): { name: string; relation?: string; publicId?: string } => {
+	const p = item.patient
+	if (!p?.name) return { name: 'you' }
+	const rel = p.relation?.trim()
+	return {
+		name: shortName(p.name),
+		relation: rel && rel.toLowerCase() !== 'self' ? titleCase(rel) : undefined,
+		publicId: p.public_id,
+	}
+}
+
+/**
+ * The detail panel's "For" value, from the same data as the card: "Priya K. (Wife)" for a family member, "Vikram K. (you)" for the
+ * account holder (named from `people`, the one with relationship 'Self'; just "You" until the list is there).
+ */
+export const forValue = (item: BookingItem, people: { name: string; relationship: string }[] = []): string => {
+	const who = listPatient(item)
+	if (who.publicId) return who.relation ? `${who.name} (${who.relation})` : who.name
+	const self = people.find((p) => p.relationship === 'Self')
+	return self?.name ? `${shortName(self.name)} (you)` : 'You'
+}
+
 export type BookingSection = { title: string; data: BookingItem[] }
 
 const UPCOMING_ORDER = ['TODAY', 'TOMORROW', 'LATER THIS WEEK', 'LATER', 'IN PROGRESS']
+
+const isClosed = (item: BookingItem) => item.status.tone === 'done'
 
 const upcomingBucket = (item: BookingItem, now: Date) => {
 	const start = parseStartsAt(item.starts_at)
@@ -111,22 +144,24 @@ const pastBucket = (item: BookingItem) => {
 }
 
 /**
- * Upcoming: TODAY / TOMORROW / LATER THIS WEEK (next 2-6 days) / LATER, and IN PROGRESS for items without a time. Past: one section
- * per month ("SEPTEMBER 2026"), newest first as the server sorts them; EARLIER last.
+ * One list, as the server sorts it (open bookings first, then closed ones newest first). Open bookings: TODAY / TOMORROW / LATER THIS
+ * WEEK (next 2-6 days) / LATER, and IN PROGRESS for items without a time. Closed ones (completed, cancelled, missed): one section per
+ * month ("SEPTEMBER 2026"); EARLIER last.
  */
-export function groupBookings(items: BookingItem[], when: BookingsWhen, now = new Date()): BookingSection[] {
+export function groupBookings(items: BookingItem[], now = new Date()): BookingSection[] {
 	const map = new Map<string, BookingItem[]>()
 	for (const item of items) {
-		const title = when === 'upcoming' ? upcomingBucket(item, now) : pastBucket(item)
+		const title = isClosed(item) ? pastBucket(item) : upcomingBucket(item, now)
 		const list = map.get(title)
 		if (list) list.push(item)
 		else map.set(title, [item])
 	}
-	const keys = [...map.keys()]
-	const titles =
-		when === 'upcoming'
-			? UPCOMING_ORDER.filter((t) => map.has(t))
-			: [...keys.filter((t) => t !== 'EARLIER'), ...keys.filter((t) => t === 'EARLIER')]
+	const keys = [...map.keys()].filter((t) => !UPCOMING_ORDER.includes(t))
+	const titles = [
+		...UPCOMING_ORDER.filter((t) => map.has(t)),
+		...keys.filter((t) => t !== 'EARLIER'),
+		...keys.filter((t) => t === 'EARLIER'),
+	]
 	return titles.map((title) => ({ title, data: map.get(title) ?? [] }))
 }
 

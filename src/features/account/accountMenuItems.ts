@@ -25,7 +25,7 @@ export function targetOf(key: string, role: string): string | null {
 		case 'home_care_orders':
 			return doctor ? null : `${ROUTES.BOOKINGS}?category=ancillary`
 		case 'treatment_history':
-			return doctor ? null : `${ROUTES.BOOKINGS}?when=past&category=doctor`
+			return doctor ? null : `${ROUTES.BOOKINGS}?category=doctor`
 		case 'radiology_bookings':
 			return doctor ? null : ROUTES.RADIOLOGY.BOOKINGS
 		case 'doctor_availability':
