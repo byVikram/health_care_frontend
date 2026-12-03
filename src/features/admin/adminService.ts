@@ -338,7 +338,8 @@ export interface BillingTransactionItem {
 
 export interface OperationalLogItem {
 	id: number | string
-	admin_user_id: number
+	/** null on a row about a person's data or made by a non-admin: those rows come back as ids only */
+	admin_user_id: number | null
 	admin_name?: string | null
 	admin_email?: string | null
 	admin_role?: string | null
@@ -354,6 +355,20 @@ export interface OperationalLogItem {
 	new_value?: Record<string, unknown> | null
 	state_change?: string | null
 	notes?: string | null
+	/** patient | doctor | provider | admin | system */
+	actor_role?: string
+	/** change = a write, access = a read of someone else's data */
+	event_type?: 'change' | 'access'
+	/** ok | denied (a refused attempt) */
+	outcome?: 'ok' | 'denied'
+	/** the NAMES of the fields that changed, never their values */
+	changed_fields?: string[]
+	ip_address?: string | null
+	/** only on rows by a non-admin or about a person: public ids, never a name or an email */
+	actor_public_id?: string | null
+	actor_deleted?: boolean
+	subject_user_public_id?: string | null
+	subject_patient_public_id?: string | null
 	created_at: string
 }
 
@@ -368,6 +383,16 @@ export interface OperationalLogListParams {
 	startDate?: string
 	endDate?: string
 	search?: string
+	/** patient | doctor | provider | admin | system | all. The server default is admin. */
+	actorRole?: string
+	/** change | access | all. The server default is change. */
+	eventType?: string
+	/** ok | denied */
+	outcome?: string
+	/** Whose data: the account owner's id or public id. A subject filter switches the actor role / event type defaults off. */
+	subjectUserId?: number | string
+	/** Whose data: a patient profile's id or public id */
+	subjectPatientId?: number | string
 }
 
 export interface OperationalLogListResult {
@@ -781,6 +806,11 @@ export const getOperationalLogs = async (params: OperationalLogListParams = {}) 
 			start_date: params.startDate || undefined,
 			end_date: params.endDate || undefined,
 			search: params.search || undefined,
+			actor_role: params.actorRole || undefined,
+			event_type: params.eventType || undefined,
+			outcome: params.outcome || undefined,
+			subject_user_id: params.subjectUserId || undefined,
+			subject_patient_id: params.subjectPatientId || undefined,
 		},
 	})
 	return res.data
