@@ -25,7 +25,7 @@ import StatusPill from '../../../../components/common/StatusPill/StatusPill'
 import { DESK } from '../../../../styles/deskTokens'
 import { ProfileRowsSkeleton } from '../../../../components/common/ProfileShell/ProfileSkeleton'
 import DoctorExpertiseFields from './DoctorExpertiseFields'
-import { getSpecialities, getProfessionalDetails, updateProfessionalDetails } from '../../doctorService'
+import { getProfessionalDetails, updateProfessionalDetails } from '../../doctorService'
 import type { ProfessionalDetailsServer } from '../../doctorService'
 import { toast } from 'react-toastify'
 import 'react-toastify/dist/ReactToastify.css'
@@ -60,16 +60,6 @@ const EXPERIENCE_OPTIONS = Array.from({ length: 30 }, (_, i) => ({
 	value: String(i + 1),
 	label: `${i + 1} ${i + 1 === 1 ? 'year' : 'years'}`,
 }))
-
-type SpecialityId = {
-	id: string
-	label: string
-}
-
-type SpecialityValue = {
-	value: string
-	label: string
-}
 
 const labelOf = (options: { value: string; label: string }[], value?: string) =>
 	options.find((o) => o.value === value)?.label ?? value ?? ''
@@ -178,7 +168,6 @@ export default function DoctorProfessionalTab({
 	const [isSaving, setIsSaving] = useState(false)
 	const [saved, setSaved] = useState(data)
 	const [savedAdditional, setSavedAdditional] = useState(additional?.data)
-	const [specialities, setSpecialities] = useState<SpecialityValue[]>([])
 	// the qualification open in the edit window; `original` is what it was before (null for a new one), to restore on Cancel
 	const [editing, setEditing] = useState<{ index: number; original: DoctorDegree | null } | null>(null)
 	// what the server holds for the documents (ID files and review states), and the ID files picked and not saved yet
@@ -192,22 +181,6 @@ export default function DoctorProfessionalTab({
 	const additionalDirty = !!additional && JSON.stringify(additional.data) !== JSON.stringify(savedAdditional)
 	const idDirty = Object.keys(idFiles).length > 0
 	const isDirty = professionalDirty || additionalDirty || idDirty
-
-	useEffect(() => {
-		const fetchSpecialities = async () => {
-			try {
-				const res = await getSpecialities()
-				const formattedRoles = res.data.map((role: SpecialityId) => ({
-					value: role.id,
-					label: role.label,
-				}))
-				setSpecialities(formattedRoles)
-			} catch (err) {
-				console.log(err)
-			}
-		}
-		fetchSpecialities()
-	}, [])
 
 	useEffect(() => {
 		const loadServer = async () => {
@@ -402,21 +375,12 @@ export default function DoctorProfessionalTab({
 				<FormSection title="Practice">
 					<FieldGrid>
 						<FieldCell full>
-							<AppSelect
+							{/* chosen at registration and fixed: a change goes through the admin, so it is shown as text, not a list */}
+							<AppInput
 								label="Specialisation *"
-								value={data.specialization_id || ''}
-								options={specialities}
-								placeholder="Select your specialization"
-								// set at registration: the server does not take a change here (the app shows it read-only too)
+								value={data.specialization_label || ''}
 								disabled
-								onChange={(e) => {
-									const selected = specialities.find((s) => s.value === e.target.value)
-
-									onChange({
-										specialization_id: selected?.value || '',
-										specialization_label: selected?.label || '',
-									})
-								}}
+								helperText="Set when you registered. To change it, please contact the admin."
 							/>
 						</FieldCell>
 						{additional && (

@@ -115,6 +115,26 @@ function AddressForm({ initial, isFirst, onSaved }: AddressFormProps) {
 		}
 	}
 
+	// puts every field back as it was when the screen opened
+	const handleCancel = () => {
+		setFlat(initial ? initial.flat || (initial.area || initial.landmark ? '' : initial.address_line) : '')
+		setArea(initial?.area ?? '')
+		setLandmark(initial?.landmark ?? '')
+		setCity(initial?.city ?? '')
+		setPincode(initial?.pincode ?? '')
+		setContactName(initial?.contact_name ?? '')
+		setContactPhone(initial?.contact_phone ?? '')
+		setTag(preset ?? 'Other')
+		setCustomLabel(initial && !preset ? initial.label : '')
+		setIsDefault(initial ? initial.is_default : isFirst)
+		setCoords(
+			initial?.latitude != null && initial?.longitude != null
+				? { latitude: initial.latitude, longitude: initial.longitude }
+				: null
+		)
+		setTried(false)
+	}
+
 	const handleSubmit = async () => {
 		setTried(true)
 		if (Object.keys(problems).length) {
@@ -268,7 +288,10 @@ function AddressForm({ initial, isFirst, onSaved }: AddressFormProps) {
 					</FormSection>
 
 					<FormSection title="Save as">
-						<AppSegmentedToggle value={tag} onChange={setTag} options={TAG_OPTIONS} fullWidth={false} />
+						{/* only as wide as its three options, not stretched across the card */}
+						<Box sx={{ width: 'fit-content' }}>
+							<AppSegmentedToggle value={tag} onChange={setTag} options={TAG_OPTIONS} fullWidth={false} />
+						</Box>
 						{tag === 'Other' ? (
 							<FieldGrid>
 								<FieldCell>
@@ -309,6 +332,7 @@ function AddressForm({ initial, isFirst, onSaved }: AddressFormProps) {
 						dirty
 						saving={submitting}
 						onSave={() => void handleSubmit()}
+						onCancel={handleCancel}
 						onDiscard={initial ? () => setConfirmDelete(true) : undefined}
 						discardLabel="Delete"
 						discardKind="danger"
