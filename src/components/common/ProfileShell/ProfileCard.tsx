@@ -26,7 +26,7 @@ interface ProfileCardProps {
 	tone?: 'default' | 'dashed'
 	/** Highlight border (the default address). */
 	accent?: boolean
-	/** The card sits right under the first of a row of FolderTabs: its top-left corner is square. */
+	/** The card sits right under a row of FolderTabs: the chosen tab curves into the card, so nothing changes in the card itself. */
 	joinTabs?: boolean
 	/** The whole card opens something when clicked (it gets a pointer, a hover border and keyboard focus). */
 	onClick?: () => void
@@ -41,8 +41,8 @@ export default function ProfileCard({
 	span = 2,
 	tone = 'default',
 	accent = false,
-	joinTabs = false,
 	onClick,
+	joinTabs = false,
 	children,
 }: ProfileCardProps) {
 	return (
@@ -70,7 +70,8 @@ export default function ProfileCard({
 				border:
 					tone === 'dashed' ? `1.5px dashed ${DESK.field}` : `1px solid ${accent ? DESK.primary : DESK.line}`,
 				borderRadius: '16px',
-				...(joinTabs ? { borderTopLeftRadius: 0 } : {}),
+				// under the folder tabs the top edge is straight and open, the chosen tab flows into it
+				...(joinTabs ? { borderTopLeftRadius: 0, borderTopRightRadius: 0, borderTop: 'none' } : {}),
 				p: '24px',
 				display: 'flex',
 				flexDirection: 'column',

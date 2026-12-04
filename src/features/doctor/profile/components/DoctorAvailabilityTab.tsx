@@ -469,13 +469,22 @@ export default function DoctorAvailabilityTab({
 						display: 'grid',
 						gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'repeat(2, minmax(0, 1fr))' },
 						gap: '18px',
-						bgcolor: DESK.segmentTrack,
-						border: `1px solid ${DESK.line}`,
-						borderRadius: '16px',
-						p: '12px 18px 18px',
 					}}
 				>
-					<Box sx={{ gridColumn: 'span 2', mb: '-19px', position: 'relative', zIndex: 1 }}>
+					<Box
+						sx={{
+							gridColumn: 'span 2',
+							mb: '-18px',
+							position: 'relative',
+							zIndex: 1,
+							// only the tab bar is grey; the chosen tab is white and flows into the white card below
+							bgcolor: DESK.segmentTrack,
+							border: `1px solid ${DESK.line}`,
+							borderBottom: 'none',
+							borderRadius: '16px 16px 0 0',
+							pt: '8px',
+						}}
+					>
 						<FolderTabs
 							value={activeView === 'dates' ? 'special' : activeView}
 							onChange={(v) => setActiveView(v as AvailabilityView)}

@@ -3,14 +3,13 @@
 // and fills nothing in: a day or session without hours stays empty until the doctor adds a block. The hours at the doctor's
 // OTHER hospitals are passed in too, so a block that overlaps one of them (one clinic at a time) is flagged while it is edited,
 // before the save would refuse it.
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import { Box } from '@mui/material'
 import { toast } from 'react-toastify'
 import DeskButton from '../../../../components/common/Button/DeskButton'
 import ProfileCard from '../../../../components/common/ProfileShell/ProfileCard'
 import { DESK } from '../../../../styles/deskTokens'
 import AppSelect from '../../../../components/common/Select/AppSelect'
-import AppSegmentedToggle, { type SegmentedToggleOption } from '../../../../components/common/Switch/AppSegmentedToggle'
 import type {
 	AppointmentType,
 	DoctorHospitalHours,
@@ -39,10 +38,6 @@ const snapToStep = (time: string, stepMins: number): string => toTime(Math.round
 const overlaps = (a: TimeSlot, b: TimeSlot) =>
 	toMinutes(a.start) < toMinutes(b.end) && toMinutes(b.start) < toMinutes(a.end)
 
-const APPOINTMENT_TYPE_OPTIONS: SegmentedToggleOption<AppointmentType>[] = [
-	{ value: 'clinic', label: 'Clinic Visit' },
-	{ value: 'video', label: 'Video Call', disabled: true },
-]
 const APPOINTMENT_TYPES: AppointmentType[] = ['clinic', 'video']
 
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
@@ -103,19 +98,8 @@ export default function WorkingHoursScheduler({ hospital, others, onSaved }: Wor
 	const isSameDay = (a: Date, b: Date) =>
 		a.getDate() === b.getDate() && a.getMonth() === b.getMonth() && a.getFullYear() === b.getFullYear()
 
-	const [selectedAppointmentType, setSelectedAppointmentType] = useState<AppointmentType>('clinic')
-
-	// Clinic / Video switch: the hours change at once, so a short skeleton makes the change visible to the doctor.
-	const [isSwitching, setIsSwitching] = useState(false)
-	const switchTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
-	useEffect(() => () => clearTimeout(switchTimer.current), [])
-	const handleAppointmentTypeChange = (type: AppointmentType) => {
-		if (type === selectedAppointmentType) return
-		setSelectedAppointmentType(type)
-		setIsSwitching(true)
-		clearTimeout(switchTimer.current)
-		switchTimer.current = setTimeout(() => setIsSwitching(false), 300)
-	}
+	// Only clinic visits are edited here for now (video calls are switched off), so there is no Clinic / Video switch.
+	const selectedAppointmentType: AppointmentType = 'clinic'
 
 	const selectedDay = selectedDate.getDay()
 	const selectedWorkingHours = weeklyAvailability[selectedDay][selectedAppointmentType]
@@ -226,6 +210,10 @@ export default function WorkingHoursScheduler({ hospital, others, onSaved }: Wor
 			.sort((a, b) => a.start.localeCompare(b.start))
 
 	const selectedBlocks = dayBlocks(selectedDay)
+	const slotCount = selectedBlocks.reduce(
+		(total, b) => total + Math.floor((toMinutes(b.end) - toMinutes(b.start)) / selectedWorkingHours.slotDuration),
+		0
+	)
 
 	return (
 		<>
@@ -243,13 +231,6 @@ export default function WorkingHoursScheduler({ hospital, others, onSaved }: Wor
 							justifyContent: 'flex-end',
 						}}
 					>
-						<AppSegmentedToggle
-							variant="pill"
-							fullWidth={false}
-							value={selectedAppointmentType}
-							onChange={handleAppointmentTypeChange}
-							options={APPOINTMENT_TYPE_OPTIONS}
-						/>
 						<Box sx={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
 							<Box
 								component="span"
@@ -335,8 +316,8 @@ export default function WorkingHoursScheduler({ hospital, others, onSaved }: Wor
 										flexDirection: 'column',
 										alignItems: 'center',
 										justifyContent: 'center',
-										gap: '2px',
-										height: 64,
+										gap: '3px',
+										height: 46,
 										borderRadius: '12px',
 										border: `1px solid ${isSelected ? DESK.primary : DESK.lineStrong}`,
 										bgcolor: isSelected ? DESK.primary : DESK.raised,
@@ -348,17 +329,9 @@ export default function WorkingHoursScheduler({ hospital, others, onSaved }: Wor
 								>
 									<Box
 										component="span"
-										sx={{
-											fontSize: 10,
-											fontWeight: 800,
-											letterSpacing: '0.06em',
-											textTransform: 'uppercase',
-											opacity: isSelected ? 0.85 : 0.65,
-										}}
+										title={DAY_NAMES[dayVal]}
+										sx={{ fontSize: 15, fontWeight: 800, lineHeight: '18px' }}
 									>
-										{DAYS[dayVal]}
-									</Box>
-									<Box component="span" sx={{ fontSize: 17, fontWeight: 800, lineHeight: '20px' }}>
 										{DAYS[dayVal].charAt(0)}
 									</Box>
 									<Box
@@ -402,7 +375,7 @@ export default function WorkingHoursScheduler({ hospital, others, onSaved }: Wor
 							{DAY_NAMES[selectedDay]}
 						</Box>
 						{selectedBlocks.length > 0
-							? ` · ${selectedBlocks.map((b) => `${formatTime(b.start)} – ${formatTime(b.end)}`).join(', ')}`
+							? ` · ${selectedBlocks.map((b) => `${formatTime(b.start)} – ${formatTime(b.end)}`).join(', ')} · ${slotCount} ${slotCount === 1 ? 'slot' : 'slots'}`
 							: ' · not available'}
 					</Box>
 					{selectedBlocks.length > 0 && (
@@ -432,7 +405,6 @@ export default function WorkingHoursScheduler({ hospital, others, onSaved }: Wor
 					key={selectedAppointmentType}
 					sections={selectedWorkingHours.sections}
 					slotDuration={selectedWorkingHours.slotDuration}
-					loading={isSwitching}
 					clashFor={(block) => describeClashes(block, selectedDay, selectedAppointmentType)}
 					onChange={(next) => updateMode((current) => ({ ...current, sections: next }))}
 				/>
