@@ -384,7 +384,8 @@ export default function DoctorSearchPage() {
 					}}
 				>
 					{/* LEFT: Filters */}
-					<Box sx={{ position: { lg: 'sticky' }, top: { lg: 20 }, flexShrink: 0 }}>
+					{/* top: 64px navbar + 20px gap */}
+					<Box sx={{ position: { lg: 'sticky' }, top: { lg: 84 }, flexShrink: 0 }}>
 						<SearchFilters
 							filters={filters}
 							hasFilters={hasFilters}
