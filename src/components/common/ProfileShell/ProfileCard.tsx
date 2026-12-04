@@ -192,6 +192,7 @@ export function SaveBar({
 	saving,
 	onSave,
 	onDiscard,
+	onCancel,
 	label = 'Save',
 	bare = false,
 	discardLabel = 'Discard',
@@ -202,6 +203,8 @@ export function SaveBar({
 	saving?: boolean
 	onSave: () => void
 	onDiscard?: () => void
+	/** Puts the fields back as they were (a "Cancel" next to Save). */
+	onCancel?: () => void
 	label?: string
 	/** The text and look of the button next to Save (a screen of an existing item offers "Delete"). */ discardLabel?: string
 	discardKind?: 'secondary' | 'danger'
@@ -223,6 +226,7 @@ export function SaveBar({
 				{dirty ? 'Unsaved changes' : 'No changes'}
 			</Box>
 			<Box sx={{ display: 'flex', gap: '8px' }}>
+				{onCancel ? <DeskButton label="Cancel" kind="secondary" onClick={onCancel} /> : null}
 				{onDiscard && (dirty || discardKind === 'danger') ? (
 					<DeskButton label={discardLabel} kind={discardKind} onClick={onDiscard} />
 				) : null}
