@@ -28,6 +28,7 @@ import ConsultationPage from '../features/consultation/ConsultationPage'
 import DoctorAccountDetailsPage from '../features/auth/DoctorAccountDetailsPage'
 import PortalPage from '../features/portal/PortalPage'
 import MyBookingsPage from '../features/bookings/MyBookingsPage'
+import MedicalRecordsPage from '../features/medical-records/MedicalRecordsPage'
 import SchedulePage from '../features/schedule/SchedulePage'
 import LabBrowsePage from '../features/lab/LabBrowsePage'
 import NursingBrowsePage from '../features/nursing/NursingBrowsePage'
@@ -246,6 +247,7 @@ export default function AppRoutes() {
 						<Route path={ROUTES.PORTAL.HOME} element={<PortalPage />} />
 						<Route path={ROUTES.APPOINTMENTS} element={<AppointmentsRedirect />} />
 						<Route path={ROUTES.BOOKINGS} element={<MyBookingsPage />} />
+						<Route path={ROUTES.MEDICAL_RECORDS} element={<MedicalRecordsPage />} />
 						<Route path={ROUTES.LAB.HOME} element={<LabBrowsePage />} />
 						<Route path={ROUTES.LAB.CART} element={<LabCartPage />} />
 						<Route path={ROUTES.LAB.REVIEW} element={<LabReviewPage />} />

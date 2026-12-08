@@ -83,6 +83,8 @@ export const ROUTES = {
 
 	/** The patient's My bookings page (doctor visits, home care, lab and pharmacy in one list). */
 	BOOKINGS: '/bookings',
+	/** The patient's medical records: prescriptions, lab reports and their own uploads, for them and their family. */
+	MEDICAL_RECORDS: '/medical-records',
 	/** The patient's lab tests: browse, cart and slot, review, booked, one order and its report. */
 	LAB: {
 		HOME: '/lab-tests',

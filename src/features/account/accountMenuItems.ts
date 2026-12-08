@@ -26,6 +26,8 @@ export function targetOf(key: string, role: string): string | null {
 			return doctor ? null : `${ROUTES.BOOKINGS}?category=ancillary`
 		case 'treatment_history':
 			return doctor ? null : `${ROUTES.BOOKINGS}?category=doctor`
+		case 'medical_records':
+			return doctor ? null : ROUTES.MEDICAL_RECORDS
 		case 'radiology_bookings':
 			return doctor ? null : ROUTES.RADIOLOGY.BOOKINGS
 		case 'doctor_availability':
@@ -50,6 +52,7 @@ export const DEFAULT_ROWS: Record<string, NavigationRow[]> = {
 		{ key: 'home_care_orders', label: 'Home Care Orders', icon: 'home-care', group: 'BOOKINGS & ORDERS' },
 		{ key: 'care_ai', label: 'Care AI', icon: 'care-ai', group: 'HEALTH' },
 		{ key: 'treatment_history', label: 'Treatment History', icon: 'treatment', group: 'HEALTH' },
+		{ key: 'medical_records', label: 'Medical records', icon: 'treatment', group: 'HEALTH' },
 		{ key: 'help', label: 'Help & Support', icon: 'help', group: 'SUPPORT' },
 		{ key: 'settings', label: 'Settings', icon: 'settings', group: 'SUPPORT' },
 	],
@@ -61,6 +64,24 @@ export const DEFAULT_ROWS: Record<string, NavigationRow[]> = {
 		{ key: 'help', label: 'Help & Support', icon: 'help', group: null },
 		{ key: 'settings', label: 'Settings', icon: 'settings', group: null },
 	],
+}
+
+/**
+ * Rows the web adds itself because the server's menu has no such row yet (the mobile app does the same for "Medical records"): a patient's
+ * Medical records goes under Treatment History, in the HEALTH group. A key the server sends is never added twice, so when the backend
+ * adds the row this can go.
+ */
+export function withClientRows(rows: NavigationRow[], role: string): NavigationRow[] {
+	if (role !== USER_ROLES.PATIENT || rows.some((row) => row.key === 'medical_records')) return rows
+	const after = rows.findIndex((row) => row.key === 'treatment_history')
+	if (after < 0) return rows
+	const added: NavigationRow = {
+		key: 'medical_records',
+		label: 'Medical records',
+		icon: 'treatment',
+		group: rows[after].group,
+	}
+	return [...rows.slice(0, after + 1), added, ...rows.slice(after + 1)]
 }
 
 /** The icon key -> SVG path (24x24) table: the paths of the design's menu, the rest drawn in the same style. */

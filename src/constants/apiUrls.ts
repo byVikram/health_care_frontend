@@ -70,6 +70,10 @@ export const API_ENDPOINTS = {
 		FAMILY_MEMBER_BY_ID: (id: string) => `/api/patients/family-members/${id}`,
 		FAMILY_MEMBER_IDENTITY_DOCUMENT: (id: string) => `/api/patients/family-members/${id}/identity-document`,
 		GET_BY_ID: (id: string) => `/api/patients/${id}/details`,
+		/** The medical records: GET a person's list (uploads and visit prescriptions), POST an upload (multipart). */
+		RECORDS: '/api/patients/records',
+		/** GET one record with a signed link to its file; DELETE one the patient uploaded. */
+		RECORD_BY_ID: (id: string) => `/api/patients/records/${id}`,
 		ADDRESSES: '/api/patients/me/addresses',
 		ADDRESS_UPDATE: (id: string) => `/api/patients/me/addresses/${id}`,
 		VITALS_CREATE: '/api/patients/vitals',
