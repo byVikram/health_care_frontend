@@ -20,12 +20,23 @@ export interface PersonOption {
 	relationship: string
 	/** A photo link; the initials show when there is none. */
 	avatar?: string
+	/** The line under the name in the list, instead of the relationship (e.g. "5 records"). */
+	note?: string
 }
 
 interface PersonFilterProps {
 	people: PersonOption[]
 	value: string
 	onChange: (value: string) => void
+	/** The word before the chosen name on the button. Defaults to "For". */
+	label?: string
+	/** Spoken name of the button, e.g. "Show records for". Defaults to "Show bookings for". */
+	ariaLabel?: string
+	/** Offer "Everyone" as a choice (the list pages). A page that always shows one person turns it off. Defaults to true. */
+	everyone?: boolean
+	/** The last row of the list ("Add a family member"); left out when not given. */
+	onAdd?: () => void
+	addLabel?: string
 }
 
 const initialsOf = (name: string) =>
@@ -60,7 +71,16 @@ function Person({ person, index, size }: { person: PersonOption; index: number; 
 	)
 }
 
-export default function PersonFilter({ people, value, onChange }: PersonFilterProps) {
+export default function PersonFilter({
+	people,
+	value,
+	onChange,
+	label = 'For',
+	ariaLabel = 'Show bookings for',
+	everyone = true,
+	onAdd,
+	addLabel = 'Add a family member',
+}: PersonFilterProps) {
 	const [anchor, setAnchor] = useState<HTMLElement | null>(null)
 	if (people.length < 2) return null
 
@@ -95,7 +115,7 @@ export default function PersonFilter({ people, value, onChange }: PersonFilterPr
 				onClick={open}
 				aria-haspopup="menu"
 				aria-expanded={!!anchor}
-				aria-label={`Show bookings for: ${chosen ? chosen.name : 'everyone'}`}
+				aria-label={`${ariaLabel}: ${chosen ? chosen.name : 'everyone'}`}
 				sx={{
 					height: 42,
 					boxSizing: 'border-box',
@@ -131,7 +151,7 @@ export default function PersonFilter({ people, value, onChange }: PersonFilterPr
 					))}
 				</Box>
 				<Box component="span" sx={{ color: DESK.muted }}>
-					For
+					{label}
 				</Box>
 				<Box component="b" sx={{ fontWeight: 800 }}>
 					{chosen ? firstName(chosen.name) : 'Everyone'}
@@ -158,40 +178,42 @@ export default function PersonFilter({ people, value, onChange }: PersonFilterPr
 					list: { sx: { p: 0, display: 'flex', flexDirection: 'column', gap: '2px' } },
 				}}
 			>
-				<Box
-					component="button"
-					type="button"
-					role="menuitemradio"
-					aria-checked={!chosen}
-					onClick={() => pick(ALL_PEOPLE)}
-					sx={row(!chosen)}
-				>
+				{everyone ? (
 					<Box
-						component="span"
-						sx={{
-							flexShrink: 0,
-							width: 32,
-							height: 32,
-							borderRadius: '9999px',
-							bgcolor: DESK.primarySoft,
-							color: DESK.primary,
-							display: 'flex',
-							alignItems: 'center',
-							justifyContent: 'center',
-						}}
+						component="button"
+						type="button"
+						role="menuitemradio"
+						aria-checked={!chosen}
+						onClick={() => pick(ALL_PEOPLE)}
+						sx={row(!chosen)}
 					>
-						<DeskIcon d={DESK_ICONS.users} size={16} />
-					</Box>
-					<Box component="span" sx={{ display: 'flex', flexDirection: 'column', flexGrow: 1 }}>
-						<Box component="b" sx={{ fontSize: 13 }}>
-							Everyone
+						<Box
+							component="span"
+							sx={{
+								flexShrink: 0,
+								width: 32,
+								height: 32,
+								borderRadius: '9999px',
+								bgcolor: DESK.primarySoft,
+								color: DESK.primary,
+								display: 'flex',
+								alignItems: 'center',
+								justifyContent: 'center',
+							}}
+						>
+							<DeskIcon d={DESK_ICONS.users} size={16} />
 						</Box>
-						<Box component="span" sx={{ fontSize: 11, color: DESK.muted }}>
-							You and your family
+						<Box component="span" sx={{ display: 'flex', flexDirection: 'column', flexGrow: 1 }}>
+							<Box component="b" sx={{ fontSize: 13 }}>
+								Everyone
+							</Box>
+							<Box component="span" sx={{ fontSize: 11, color: DESK.muted }}>
+								You and your family
+							</Box>
 						</Box>
+						{!chosen ? <DeskIcon d={DESK_ICONS.check} size={16} strokeWidth={2.4} /> : null}
 					</Box>
-					{!chosen ? <DeskIcon d={DESK_ICONS.check} size={16} strokeWidth={2.4} /> : null}
-				</Box>
+				) : null}
 				{people.map((person, index) => {
 					const selected = person.id === value
 					return (
@@ -213,13 +235,35 @@ export default function PersonFilter({ people, value, onChange }: PersonFilterPr
 									{person.name}
 								</Box>
 								<Box component="span" sx={{ fontSize: 11, color: DESK.muted }}>
-									{person.relationship}
+									{person.note ?? person.relationship}
 								</Box>
 							</Box>
 							{selected ? <DeskIcon d={DESK_ICONS.check} size={16} strokeWidth={2.4} /> : null}
 						</Box>
 					)
 				})}
+				{onAdd ? (
+					<Box
+						component="button"
+						type="button"
+						role="menuitem"
+						onClick={() => {
+							close()
+							onAdd()
+						}}
+						sx={{
+							...row(false),
+							mt: '2px',
+							borderTop: `1px solid ${DESK.lineSoft}`,
+							borderRadius: '0 0 8px 8px',
+							color: DESK.primary,
+							fontSize: 13,
+							fontWeight: 800,
+						}}
+					>
+						+ {addLabel}
+					</Box>
+				) : null}
 			</Menu>
 		</>
 	)
