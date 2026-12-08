@@ -1,5 +1,5 @@
 // src/features/doctor/DoctorDetailPage.tsx
-import { useEffect, useState, type MouseEvent } from 'react'
+import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import { Link, useParams, useNavigate, useSearchParams } from 'react-router-dom'
 import { Alert, Box, Typography } from '@mui/material'
 // import ApartmentOutlinedIcon from '@mui/icons-material/ApartmentOutlined'
@@ -29,8 +29,8 @@ import { useAuth } from '../../../hooks/useAuth'
 import { BOOKING_WINDOW_DAYS } from '../../../constants/constants'
 import { useFamilyMembers } from '../../../hooks/useFamilyMembers'
 import type { AchievementCardData } from '../../../components/common/Card/AchievementCard'
-import { EducationCard, ServicesCard } from './components/ProfessionalDetailsSection'
-import { daysLabel, normalizeAvailabilityByMode, servicesOf } from './doctorDetailHelpers'
+import { EducationCard } from './components/ProfessionalDetailsSection'
+import { daysLabel, normalizeAvailabilityByMode } from './doctorDetailHelpers'
 import AchievementDetailsModal from '../../../components/common/Modal/AchievementDetailsModal'
 import { buildS3Url } from '../../../utils/s3'
 
@@ -38,6 +38,12 @@ import { buildS3Url } from '../../../utils/s3'
 const AWARD_ICON = 'M12 15a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM8.5 14l-1.5 7 5-3 5 3-1.5-7'
 
 type DetailTab = 'about' | 'services' | 'clinics' | 'awards'
+const TAB_ORDER: DetailTab[] = ['about', 'services', 'clinics', 'awards']
+
+// The navbar is fixed (64px) and the tab bar sticks right under it, so a section scrolled to must clear both.
+const NAVBAR_H = 64
+const TAB_BAR_H = 72
+const SECTION_TOP = NAVBAR_H + TAB_BAR_H + 8
 
 /** 'HH:MM' (24 hour) as '6:30 PM'. */
 const timeLabel = (hhmm: string) => {
@@ -71,6 +77,26 @@ export default function DoctorDetailPage() {
 	)
 	const [showFullAbout, setShowFullAbout] = useState(false)
 	const [tab, setTab] = useState<DetailTab>('about')
+	// Like the mobile profile: all sections sit on one page; the tabs jump to a section and follow the scroll.
+	const sectionRefs = useRef<Record<DetailTab, HTMLElement | null>>({
+		about: null,
+		services: null,
+		clinics: null,
+		awards: null,
+	})
+	const jumpingRef = useRef(false)
+	const jumpTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+	const handleTabClick = (next: DetailTab) => {
+		setTab(next)
+		// Ignore scroll events while the smooth scroll runs, so the highlight doesn't flicker through the tabs in between
+		jumpingRef.current = true
+		if (jumpTimeoutRef.current) clearTimeout(jumpTimeoutRef.current)
+		jumpTimeoutRef.current = setTimeout(() => {
+			jumpingRef.current = false
+		}, 800)
+		sectionRefs.current[next]?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+	}
 	const [selectedAchievement, setSelectedAchievement] = useState<AchievementCardData | null>(null)
 	const [detailsModalOpen, setDetailsModalOpen] = useState(false)
 
@@ -122,6 +148,27 @@ export default function DoctorDetailPage() {
 			active = false
 		}
 	}, [accessToken, role])
+
+	// Scroll-spy: the active tab is the last section whose top has passed under the sticky tab bar (the last tab at the page bottom).
+	const detailLoaded = !!doctorDetail
+	useEffect(() => {
+		if (!detailLoaded) return
+		const onScroll = () => {
+			if (jumpingRef.current) return
+			let next: DetailTab = 'about'
+			TAB_ORDER.forEach((key) => {
+				const el = sectionRefs.current[key]
+				if (el && el.getBoundingClientRect().top <= SECTION_TOP + 40) next = key
+			})
+			if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) next = 'awards'
+			setTab((prev) => (prev === next ? prev : next))
+		}
+		window.addEventListener('scroll', onScroll, { passive: true })
+		return () => {
+			window.removeEventListener('scroll', onScroll)
+			if (jumpTimeoutRef.current) clearTimeout(jumpTimeoutRef.current)
+		}
+	}, [detailLoaded])
 
 	const selectedPatient = patientProfiles.find((p) => p.id === selectedPatientId) || patientProfiles[0]
 
@@ -310,9 +357,20 @@ export default function DoctorDetailPage() {
 	}
 
 	const linkSx = { color: DESK.primary, fontWeight: 700, textDecoration: 'none' } as const
-	const cardSx = { ...BOOKING_CARD, p: '26px', display: 'flex', flexDirection: 'column', gap: '16px' } as const
+	const cardSx = { ...BOOKING_CARD, borderRadius: '12px', p: '24px', display: 'flex', flexDirection: 'column', gap: '16px' } as const
+	// The pill of the Treats card: Areas of expertise and Treatments & services use it too
+	const chipSx = { height: 40, px: '16px', borderRadius: '9999px', border: `1px solid ${DESK.lineStrong}`, bgcolor: DESK.chip, fontSize: 14, fontWeight: 600, display: 'flex', alignItems: 'center' } as const
 
-	const hasServices = !!doctorDetail && servicesOf(doctorDetail).length > 0
+	// One wrapper per tab: the scroll target, with room above it for the navbar and the sticky tab bar.
+	const sectionProps = (key: DetailTab) => ({
+		ref: (el: HTMLElement | null) => {
+			sectionRefs.current[key] = el
+		},
+		sx: { scrollMarginTop: `${SECTION_TOP}px`, display: 'flex', flexDirection: 'column', gap: '16px' } as const,
+	})
+
+	const areasOfExpertise = doctorDetail?.additionalDetail?.areas_of_expertise ?? []
+	const treatments = doctorDetail?.additionalDetail?.treatments ?? []
 	const tabs: { id: DetailTab; label: string }[] = [
 		{ id: 'about', label: 'About' },
 		{ id: 'services', label: 'Services' },
@@ -342,11 +400,11 @@ export default function DoctorDetailPage() {
 				sx={{
 					maxWidth: 1240,
 					mx: 'auto',
-					pt: '22px',
+					pt: '24px',
 					pb: '56px',
 					display: 'flex',
 					flexDirection: 'column',
-					gap: '18px',
+					gap: '16px',
 				}}
 			>
 				<Box component="nav" aria-label="Breadcrumb" sx={{ fontSize: 13, color: DESK.muted }}>
@@ -369,12 +427,12 @@ export default function DoctorDetailPage() {
 					sx={{
 						display: 'flex',
 						flexDirection: { xs: 'column', lg: 'row' },
-						gap: '26px',
+						gap: '24px',
 						alignItems: { xs: 'stretch', lg: 'flex-start' },
 					}}
 				>
 					{/* -- LEFT COLUMN -- */}
-					<Box sx={{ flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '18px' }}>
+					<Box sx={{ flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '16px' }}>
 						{loading ? (
 							<>
 								<AppSkeleton height={250} sx={{ borderRadius: '18px', transform: 'none' }} />
@@ -386,10 +444,23 @@ export default function DoctorDetailPage() {
 							<>
 								<DoctorProfileCard doctor={doctorDetail} />
 
+								{/* Sticky under the navbar, like the mobile profile's tab bar */}
 								<Box
 									role="tablist"
 									aria-label="Doctor details"
-									sx={{ display: 'flex', flexWrap: 'wrap', gap: '12px' }}
+									sx={{
+										position: 'sticky',
+										top: NAVBAR_H,
+										zIndex: 10,
+										height: TAB_BAR_H,
+										boxSizing: 'border-box',
+										display: 'flex',
+										alignItems: 'center',
+										flexWrap: 'nowrap',
+										overflowX: 'auto',
+										gap: '8px',
+										bgcolor: DESK.page,
+									}}
 								>
 									{tabs.map((t) => {
 										const on = tab === t.id
@@ -400,11 +471,12 @@ export default function DoctorDetailPage() {
 												type="button"
 												role="tab"
 												aria-selected={on}
-												onClick={() => setTab(t.id)}
+												onClick={() => handleTabClick(t.id)}
 												sx={{
-													height: 46,
+													height: 48,
 													minWidth: 114,
-													px: '28px',
+													flexShrink: 0,
+													px: '24px',
 													borderRadius: '12px',
 													border: `1px solid ${on ? DESK.primary : DESK.cardLine}`,
 													bgcolor: on ? DESK.primary : DESK.raised,
@@ -421,7 +493,7 @@ export default function DoctorDetailPage() {
 									})}
 								</Box>
 
-								{tab === 'about' && (
+								<Box {...sectionProps('about')}>
 									<>
 										<Box component="section" sx={cardSx}>
 											<Box component="h2" sx={BOOKING_H2}>
@@ -435,7 +507,7 @@ export default function DoctorDetailPage() {
 														type="button"
 														onClick={() => setShowFullAbout(!showFullAbout)}
 														sx={{
-															ml: '6px',
+															ml: '8px',
 															p: 0,
 															border: 0,
 															bgcolor: 'transparent',
@@ -451,72 +523,65 @@ export default function DoctorDetailPage() {
 												) : null}
 											</Box>
 										</Box>
-										<ServicesCard doctor={doctorDetail} />
-										<EducationCard doctor={doctorDetail} />
 									</>
-								)}
+								</Box>
 
-								{tab === 'services' && (
-									<Box component="section" sx={cardSx}>
-										<Box component="h2" sx={BOOKING_H2}>
-											Services
-										</Box>
-										{hasServices ? (
-											<Box
-												sx={{
-													display: 'grid',
-													gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' },
-													gap: '12px',
-												}}
-											>
-												{servicesOf(doctorDetail).map((label) => (
-													<Box
-														key={label}
-														sx={{
-															p: '14px 16px',
-															borderRadius: '12px',
-															bgcolor: DESK.page,
-															display: 'flex',
-															alignItems: 'center',
-															gap: '12px',
-														}}
-													>
-														<Box
-															component="span"
-															sx={{
-																width: 28,
-																height: 28,
-																borderRadius: '9999px',
-																bgcolor: DESK.primarySoft,
-																color: DESK.primary,
-																display: 'flex',
-																alignItems: 'center',
-																justifyContent: 'center',
-																flexShrink: 0,
-															}}
-														>
-															<DeskIcon
-																d={DESK_ICONS.check}
-																size={15}
-																strokeWidth={2.6}
-															/>
-														</Box>
-														<Box component="b" sx={{ fontSize: 15 }}>
-															{label}
-														</Box>
-													</Box>
-												))}
+								<Box {...sectionProps('services')}>
+									{areasOfExpertise.length === 0 && treatments.length === 0 ? (
+										<Box component="section" sx={cardSx}>
+											<Box component="h2" sx={BOOKING_H2}>
+												Services
 											</Box>
-										) : (
 											<Box component="span" sx={{ fontSize: 14, color: DESK.muted }}>
 												This doctor has not listed services yet.
 											</Box>
-										)}
-									</Box>
-								)}
+										</Box>
+									) : null}
 
-								{tab === 'clinics' && (
-									<Box sx={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+									{areasOfExpertise.length > 0 ? (
+										<Box component="section" sx={cardSx}>
+											<Box component="h2" sx={BOOKING_H2}>
+												Areas of expertise
+											</Box>
+											<Box sx={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+												{areasOfExpertise.map((item) => (
+													<Box key={item.id} component="span" sx={chipSx}>
+														{item.label}
+													</Box>
+												))}
+											</Box>
+										</Box>
+									) : null}
+
+									{treatments.length > 0 ? (
+										<Box component="section" sx={cardSx}>
+											<Box component="h2" sx={BOOKING_H2}>
+												Treatments &amp; services
+											</Box>
+											<Box sx={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+												{treatments.map((item) => (
+													<Box key={item.id} component="span" sx={chipSx}>
+														{item.label}
+													</Box>
+												))}
+											</Box>
+										</Box>
+									) : null}
+								</Box>
+
+								<Box {...sectionProps('clinics')}>
+									<Box sx={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+										<Box sx={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: '16px' }}>
+											<Box component="h2" sx={BOOKING_H2}>
+												Practises at
+											</Box>
+											{doctorDetail.hospitals.length > 0 ? (
+												<Box component="span" sx={{ fontSize: 13, color: DESK.muted }}>
+													{doctorDetail.hospitals.length}{' '}
+													{doctorDetail.hospitals.length === 1 ? 'clinic' : 'clinics'}
+												</Box>
+											) : null}
+										</Box>
 										{doctorDetail.hospitals.length === 0 ? (
 											<Box component="section" sx={cardSx}>
 												<Box component="span" sx={{ fontSize: 14, color: DESK.muted }}>
@@ -542,9 +607,9 @@ export default function DoctorDetailPage() {
 													component="article"
 													onClick={() => setSelectedHospital(h.hospital.id)}
 													sx={{
-														...BOOKING_CARD,
+														...BOOKING_CARD, borderRadius: '12px',
 														border: `1.5px solid ${on ? DESK.primary : DESK.cardLine}`,
-														p: '20px 22px',
+														p: '24px',
 														display: 'flex',
 														alignItems: 'center',
 														gap: '16px',
@@ -573,7 +638,7 @@ export default function DoctorDetailPage() {
 															minWidth: 0,
 															display: 'flex',
 															flexDirection: 'column',
-															gap: '3px',
+															gap: '4px',
 														}}
 													>
 														<Box component="b" sx={{ fontSize: 17 }}>
@@ -631,12 +696,12 @@ export default function DoctorDetailPage() {
 											)
 										})}
 									</Box>
-								)}
+								</Box>
 
-								{tab === 'awards' && (
+								<Box {...sectionProps('awards')}>
 									<Box component="section" sx={cardSx}>
 										<Box component="h2" sx={BOOKING_H2}>
-											Awards &amp; recognition
+											Achievements &amp; recognition
 										</Box>
 										{doctorDetail.achievements?.length ? (
 											<Box sx={{ display: 'flex', flexDirection: 'column' }}>
@@ -664,7 +729,7 @@ export default function DoctorDetailPage() {
 																cursor: 'pointer',
 																display: 'flex',
 																alignItems: 'center',
-																gap: '14px',
+																gap: '16px',
 															}}
 														>
 															<Box
@@ -690,7 +755,7 @@ export default function DoctorDetailPage() {
 																	minWidth: 0,
 																	display: 'flex',
 																	flexDirection: 'column',
-																	gap: '2px',
+																	gap: '4px',
 																}}
 															>
 																<Box component="b" sx={{ fontSize: 16 }}>
@@ -720,7 +785,8 @@ export default function DoctorDetailPage() {
 											</Box>
 										)}
 									</Box>
-								)}
+									<EducationCard doctor={doctorDetail} />
+								</Box>
 							</>
 						) : null}
 					</Box>
@@ -730,7 +796,7 @@ export default function DoctorDetailPage() {
 						component="aside"
 						aria-label="Book an appointment"
 						sx={{
-							...BOOKING_CARD,
+							...BOOKING_CARD, borderRadius: '12px',
 							width: { xs: '100%', lg: 468 },
 							flexShrink: 0,
 							boxSizing: 'border-box',

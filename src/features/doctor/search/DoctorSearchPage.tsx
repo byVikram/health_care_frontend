@@ -3,7 +3,7 @@
 // Find doctors: hero with the search box, the filter card and the doctor rows. Every filter is a parameter of the search endpoint (see
 // doctorSearchFilters.ts), so the server returns the filtered list; it is loaded lazily, the next batch when the end of the list scrolls
 // into view.
-import { useState, useEffect, useMemo, useRef, type ChangeEvent, type FormEvent } from 'react'
+import { useState, useEffect, useMemo, useRef } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { Box } from '@mui/material'
 import DoctorResultCard from './components/DoctorResultCard'
@@ -23,7 +23,7 @@ import {
 } from './doctorSearchFilters'
 import DeskIcon from '../../../components/common/Icon/DeskIcon'
 import DeskButton from '../../../components/common/Button/DeskButton'
-import VoiceMicButton from '../../../components/common/Voice/VoiceMicButton'
+import HeroSearchBox from '../../dashboard/HeroSearchBox'
 import AppSkeleton from '../../../components/common/Skeleton/AppSkeleton'
 import AppSelect from '../../../components/common/Select/AppSelect'
 import { ROUTES } from '../../../constants/routes'
@@ -238,8 +238,7 @@ export default function DoctorSearchPage() {
 			if (filters.speciality) dropSpeciality()
 		})
 
-	const commitSearch = (event?: FormEvent) => {
-		event?.preventDefault()
+	const commitSearch = () => {
 		restart(() => setSearchQuery(searchInput))
 	}
 
@@ -295,77 +294,15 @@ export default function DoctorSearchPage() {
 							{subtitle}
 						</Box>
 					</Box>
-					<Box
-						component="form"
-						role="search"
-						onSubmit={commitSearch}
-						sx={{
-							width: { xs: '100%', md: 612 },
-							maxWidth: '100%',
-							flexShrink: 0,
-							height: 62,
-							boxSizing: 'border-box',
-							pl: '18px',
-							pr: '8px',
-							borderRadius: '16px',
-							bgcolor: DESK.raised,
-							boxShadow: '0 6px 20px #12373E1A',
-							display: 'flex',
-							alignItems: 'center',
-							gap: '10px',
-						}}
-					>
-						<Box component="span" sx={{ display: 'flex', color: DESK.muted }}>
-							<DeskIcon d={DESK_ICONS.search} size={20} />
-						</Box>
-						<Box
-							component="input"
-							type="search"
-							value={searchInput}
-							onChange={(e: ChangeEvent<HTMLInputElement>) => setSearchInput(e.target.value)}
+					{/* the same search box (with live suggestions) as the dashboard */}
+					<Box sx={{ width: { xs: '100%', md: 612 }, maxWidth: '100%', flexShrink: 0 }}>
+						<HeroSearchBox
+							query={searchInput}
+							onQueryChange={setSearchInput}
+							onSubmit={commitSearch}
+							mode="doctors"
 							placeholder="Search by doctor name, speciality, clinic..."
-							aria-label="Search doctors"
-							sx={{
-								flexGrow: 1,
-								minWidth: 0,
-								height: 48,
-								border: 0,
-								outline: 0,
-								bgcolor: 'transparent',
-								fontFamily: 'inherit',
-								fontSize: 17,
-								fontWeight: 600,
-								color: DESK.ink,
-								'&::placeholder': { color: DESK.faint, fontWeight: 400 },
-								'&::-webkit-search-cancel-button': { display: 'none' },
-							}}
 						/>
-						<VoiceMicButton
-							onResult={(text) =>
-								restart(() => {
-									setSearchInput(text)
-									setSearchQuery(text)
-								})
-							}
-						/>
-						<Box
-							component="button"
-							type="submit"
-							sx={{
-								height: 46,
-								px: '24px',
-								border: 0,
-								borderRadius: '12px',
-								bgcolor: DESK.primary,
-								color: '#FFFFFF',
-								fontFamily: 'inherit',
-								fontSize: 16,
-								fontWeight: 800,
-								cursor: 'pointer',
-							}}
-						>
-							Search
-						</Box>
 					</Box>
 				</Box>
 			</Box>
