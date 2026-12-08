@@ -16,6 +16,9 @@ import LoginPage from '../features/auth/LoginPage'
 import RegisterPage from '../features/auth/RegisterPage'
 import WelcomePage from '../features/auth/WelcomePage'
 import DashboardPage from '../features/dashboard/DashboardPage'
+import AllSpecialitiesPageV2 from '../features/dashboard/AllSpecialitiesPageV2'
+import AllSymptomsPageV2 from '../features/dashboard/AllSymptomsPageV2'
+import DashboardPageV2 from '../features/dashboard/DashboardPageV2'
 import DoctorDetailPage from '../features/doctor/detail/DoctorDetailPage'
 import DoctorSearchPage from '../features/doctor/search/DoctorSearchPage'
 import PaymentPage from '../features/appointments/PaymentPage'
@@ -175,6 +178,9 @@ export default function AppRoutes() {
 
 				<Route element={<PublicOrAuthenticatedLayout />}>
 					<Route path={ROUTES.ROOT} element={<HomeRoute />} />
+					<Route path={ROUTES.HOME_V2} element={<DashboardPageV2 />} />
+					<Route path={ROUTES.SPECIALITIES_V2} element={<AllSpecialitiesPageV2 />} />
+					<Route path={ROUTES.SYMPTOMS_V2} element={<AllSymptomsPageV2 />} />
 					<Route path={ROUTES.PUBLIC.HEALTH_QUESTIONS} element={<HealthQuestionsPage />} />
 					<Route path={ROUTES.PUBLIC.HEALTH_QUESTION_DETAIL} element={<QuestionDetailPage />} />
 					<Route path={ROUTES.PUBLIC.ABOUT} element={<AboutPage />} />

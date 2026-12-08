@@ -38,8 +38,9 @@ export default function NursingBrowsePage() {
 		nursingBooking.useService(care.key)
 	}, [care.key])
 
-	const [search, setSearch] = useState('')
-	const [term, setTerm] = useState('')
+	// A search from the landing page arrives as ?search=
+	const [search, setSearch] = useState(() => new URLSearchParams(window.location.search).get('search')?.trim() ?? '')
+	const [term, setTerm] = useState(() => new URLSearchParams(window.location.search).get('search')?.trim() ?? '')
 	const [type, setType] = useState<NursingTypeId>('all')
 	const [categoryId, setCategoryId] = useState<string | null>(null)
 	const [opened, setOpened] = useState<NursingItem | undefined>(undefined)

@@ -7,6 +7,9 @@ import { Box, Snackbar, Tooltip } from '@mui/material'
 import FavoriteBorderIcon from '@mui/icons-material/FavoriteBorder'
 import FavoriteIcon from '@mui/icons-material/Favorite'
 import ShareIcon from '@mui/icons-material/Share'
+import InstagramIcon from '@mui/icons-material/Instagram'
+import FacebookIcon from '@mui/icons-material/Facebook'
+import TwitterIcon from '@mui/icons-material/Twitter'
 import { toast } from 'react-toastify'
 import AvatarTile from '../../../../components/common/Avatar/AvatarTile'
 import DeskIcon from '../../../../components/common/Icon/DeskIcon'
@@ -14,6 +17,7 @@ import { useAuth } from '../../../../hooks/useAuth'
 import { DESK, DESK_ICONS } from '../../../../styles/deskTokens'
 import type { DoctorDetailData } from '../../../../types/doctor-detail'
 import { buildS3Url } from '../../../../utils/s3'
+import { formatINR } from '../../../../utils/Utils'
 import { BOOKING_CARD } from '../../../booking/bookingStyles'
 import { getPatientFavouriteDoctors, togglePatientFavouriteDoctor } from '../../doctorService'
 import { degreesOf } from '../doctorDetailHelpers'
@@ -33,28 +37,44 @@ const initialsOf = (name: string) =>
 const iconButtonSx = {
 	width: 38,
 	height: 38,
-	border: `1px solid ${DESK.lineStrong}`,
-	borderRadius: '10px',
-	bgcolor: DESK.raised,
+	border: 0,
+	borderRadius: '8px',
+	bgcolor: 'transparent',
+	p: 0,
 	color: DESK.muted,
 	display: 'flex',
 	alignItems: 'center',
 	justifyContent: 'center',
 	cursor: 'pointer',
-	'&:hover': { color: DESK.primary, borderColor: DESK.primary },
+	'&:hover': { color: DESK.primary },
 } as const
+
+const SOCIALS = [
+	{ key: 'instagram', label: 'Instagram', base: 'https://instagram.com/', Icon: InstagramIcon },
+	{ key: 'facebook', label: 'Facebook', base: 'https://facebook.com/', Icon: FacebookIcon },
+	{ key: 'twitter', label: 'Twitter', base: 'https://twitter.com/', Icon: TwitterIcon },
+] as const
+
+/** What the doctor typed becomes a link: a full address is kept, a bare handle ("@name") is added to the site's address. */
+const socialUrl = (value: string, base: string) => {
+	const v = value.trim()
+	if (!v) return ''
+	if (/^https?:\/\//i.test(v)) return v
+	if (/^(www\.)?[\w-]+\.[a-z]{2,}\//i.test(v)) return `https://${v}`
+	return `${base}${v.replace(/^@/, '')}`
+}
 
 function Stat({ label, value }: { label: string; value: string }) {
 	return (
 		<Box
 			sx={{
-				minWidth: 140,
-				p: '14px 18px',
+				minWidth: 0,
+				p: '16px',
 				borderRadius: '12px',
 				bgcolor: DESK.page,
 				display: 'flex',
 				flexDirection: 'column',
-				gap: '2px',
+				gap: '4px',
 			}}
 		>
 			<Box component="span" sx={{ fontSize: 13, color: DESK.muted }}>
@@ -126,165 +146,227 @@ export default function DoctorProfileCard({ doctor }: DoctorProfileCardProps) {
 	const offersClinic = doctor.hospitals.some((h) => Number(h.offline_consultation_fee) > 0)
 	const offersVideo = doctor.hospitals.some((h) => Number(h.video_consultation_fee) > 0)
 	const avatar = buildS3Url(doctor.details.avatar_s3_key) || undefined
+	// Fees of the primary clinic (the same ones the mobile profile shows)
+	const primary = doctor.hospitals.find((h) => h.is_primary) ?? doctor.hospitals[0]
+	const clinicFee = Number(primary?.offline_consultation_fee) || 0
+	const videoFee = Number(primary?.video_consultation_fee) || 0
+	const handles = doctor.details.social_media_handles ?? {}
+	const socials = SOCIALS.map((x) => ({ ...x, url: socialUrl(handles[x.key] ?? '', x.base) })).filter((x) => x.url)
+	const feeText = (fee: number) => (fee > 0 ? formatINR(fee).replace(/\.00$/, '') : '—')
 
 	return (
 		<>
-			<Box
-				component="section"
-				sx={{ ...BOOKING_CARD, p: '28px', display: 'flex', flexDirection: 'column', gap: '22px' }}
-			>
-				<Box sx={{ display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, gap: '26px' }}>
-					<AvatarTile
-						src={avatar}
-						alt={doctor.name}
-						initials={initialsOf(doctor.name)}
-						size={140}
-						radius={20}
-						bg={DESK.lilacSoft}
-						ink={DESK.lilac}
-					/>
-					<Box sx={{ flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '8px' }}>
-						<Box sx={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
-							<Box
-								component="h1"
-								sx={{
-									m: 0,
-									fontSize: 32,
-									lineHeight: '38px',
-									fontWeight: 800,
-									letterSpacing: '-0.01em',
-								}}
-							>
-								{doctor.name}
-							</Box>
-							{doctor.is_verified ? (
+				<Box
+					component="section"
+					sx={{
+						...BOOKING_CARD,
+						borderRadius: '12px',
+						p: '24px',
+						display: 'flex',
+						flexDirection: 'column',
+						gap: '24px',
+					}}
+				>
+					<Box sx={{ display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, gap: '24px' }}>
+						<AvatarTile
+							src={avatar}
+							alt={doctor.name}
+							initials={initialsOf(doctor.name)}
+							size={140}
+							radius={12}
+							bg={DESK.lilacSoft}
+							ink={DESK.lilac}
+						/>
+						<Box sx={{ flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '8px' }}>
+							<Box sx={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
 								<Box
-									component="span"
+									component="h1"
 									sx={{
-										height: 26,
-										px: '10px',
-										borderRadius: '9999px',
-										bgcolor: DESK.successSoft,
-										color: DESK.success,
-										fontSize: 13,
+										m: 0,
+										fontSize: 32,
+										lineHeight: '38px',
 										fontWeight: 800,
-										display: 'flex',
-										alignItems: 'center',
-										gap: '4px',
+										letterSpacing: '-0.01em',
 									}}
 								>
-									<DeskIcon d={DESK_ICONS.check} size={13} strokeWidth={2.8} />
-									Verified
+									{doctor.name}
 								</Box>
-							) : null}
-							<Box sx={{ ml: 'auto', display: 'flex', gap: '8px' }}>
-								{role !== 'doctor' && (
-									<Tooltip title={isFavourited ? 'Remove from favourites' : 'Add to favourites'}>
+								{doctor.is_verified ? (
+									<Box
+										component="span"
+										sx={{
+											height: 26,
+											px: '8px',
+											borderRadius: '9999px',
+											bgcolor: DESK.successSoft,
+											color: DESK.success,
+											fontSize: 13,
+											fontWeight: 800,
+											display: 'flex',
+											alignItems: 'center',
+											gap: '4px',
+										}}
+									>
+										<DeskIcon d={DESK_ICONS.check} size={13} strokeWidth={2.8} />
+										Verified
+									</Box>
+								) : null}
+								<Box sx={{ ml: 'auto', display: 'flex', gap: '8px' }}>
+									{role !== 'doctor' && (
+										<Tooltip title={isFavourited ? 'Remove from favourites' : 'Add to favourites'}>
+											<Box
+												component="button"
+												type="button"
+												aria-label={isFavourited ? 'Remove from favourites' : 'Add to favourites'}
+												onClick={() => void handleFavourite()}
+												sx={{ ...iconButtonSx, color: isFavourited ? DESK.danger : DESK.muted }}
+											>
+												{isFavourited ? (
+													<FavoriteIcon sx={{ fontSize: 20 }} />
+												) : (
+													<FavoriteBorderIcon sx={{ fontSize: 20 }} />
+												)}
+											</Box>
+										</Tooltip>
+									)}
+									<Tooltip title="Copy profile link">
 										<Box
 											component="button"
 											type="button"
-											aria-label={isFavourited ? 'Remove from favourites' : 'Add to favourites'}
-											onClick={() => void handleFavourite()}
-											sx={{ ...iconButtonSx, color: isFavourited ? DESK.danger : DESK.muted }}
+											aria-label="Copy profile link"
+											onClick={() => void handleShare()}
+											sx={iconButtonSx}
 										>
-											{isFavourited ? (
-												<FavoriteIcon sx={{ fontSize: 20 }} />
-											) : (
-												<FavoriteBorderIcon sx={{ fontSize: 20 }} />
-											)}
+											<ShareIcon sx={{ fontSize: 19 }} />
 										</Box>
 									</Tooltip>
-								)}
-								<Tooltip title="Copy profile link">
-									<Box
-										component="button"
-										type="button"
-										aria-label="Copy profile link"
-										onClick={() => void handleShare()}
-										sx={iconButtonSx}
-									>
-										<ShareIcon sx={{ fontSize: 19 }} />
-									</Box>
-								</Tooltip>
+								</Box>
 							</Box>
+							<Box component="span" sx={{ fontSize: 17, fontWeight: 800 }}>
+								{speciality} · {experience} yrs experience
+							</Box>
+							{qualification ? (
+								<Box component="span" sx={{ fontSize: 14, color: DESK.muted }}>
+									{qualification}
+								</Box>
+							) : null}
+							{registration || socials.length ? (
+								<Box
+									sx={{
+										display: 'flex',
+										alignItems: 'center',
+										flexWrap: 'wrap',
+										gap: '8px',
+										fontSize: 13,
+										color: DESK.faint,
+									}}
+								>
+									{registration ? <Box component="span">Reg. no. {registration}</Box> : null}
+									{registration && socials.length ? (
+										<Box
+											component="span"
+											aria-hidden
+											sx={{ width: '1px', height: 16, bgcolor: DESK.lineStrong }}
+										/>
+									) : null}
+									{socials.length ? (
+										<Box sx={{ display: 'flex', gap: '4px' }}>
+											{socials.map(({ key, label, url, Icon }) => (
+												<Tooltip key={key} title={label}>
+													<Box
+														component="a"
+														href={url}
+														target="_blank"
+														rel="noopener noreferrer"
+														aria-label={`${label} profile`}
+														onClick={(e: React.MouseEvent) => e.stopPropagation()}
+														sx={{
+															...iconButtonSx,
+															width: 24,
+															height: 24,
+															textDecoration: 'none',
+														}}
+													>
+														<Icon sx={{ fontSize: 18 }} />
+													</Box>
+												</Tooltip>
+											))}
+										</Box>
+									) : null}
+								</Box>
+							) : null}
+							{offersClinic || offersVideo || languages.length ? (
+								<Box sx={{ mt: '4px', display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+									{offersClinic ? (
+										<Box
+											component="span"
+											sx={{
+												height: 26,
+												px: '8px',
+												borderRadius: '9999px',
+												bgcolor: DESK.primarySoft,
+												color: DESK.primary,
+												fontSize: 12,
+												fontWeight: 800,
+												display: 'flex',
+												alignItems: 'center',
+											}}
+										>
+											Clinic visit
+										</Box>
+									) : null}
+									{offersVideo ? (
+										<Box
+											component="span"
+											sx={{
+												height: 26,
+												px: '8px',
+												borderRadius: '9999px',
+												bgcolor: DESK.infoSoft,
+												color: DESK.info,
+												fontSize: 12,
+												fontWeight: 800,
+												display: 'flex',
+												alignItems: 'center',
+											}}
+										>
+											Video consult
+										</Box>
+									) : null}
+									{languages.length ? (
+										<Box
+											component="span"
+											sx={{
+												height: 26,
+												px: '8px',
+												borderRadius: '9999px',
+												border: `1px solid ${DESK.lineStrong}`,
+												fontSize: 12,
+												fontWeight: 800,
+												display: 'flex',
+												alignItems: 'center',
+											}}
+										>
+											{languages.join(' · ')}
+										</Box>
+									) : null}
+								</Box>
+							) : null}
 						</Box>
-						<Box component="span" sx={{ fontSize: 17, fontWeight: 800 }}>
-							{speciality} · {experience} yrs experience
-						</Box>
-						{qualification ? (
-							<Box component="span" sx={{ fontSize: 14, color: DESK.muted }}>
-								{qualification}
-							</Box>
-						) : null}
-						{registration ? (
-							<Box component="span" sx={{ fontSize: 13, color: DESK.faint }}>
-								Reg. no. {registration}
-							</Box>
-						) : null}
-						{offersClinic || offersVideo || languages.length ? (
-							<Box sx={{ mt: '4px', display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
-								{offersClinic ? (
-									<Box
-										component="span"
-										sx={{
-											height: 26,
-											px: '10px',
-											borderRadius: '9999px',
-											bgcolor: DESK.primarySoft,
-											color: DESK.primary,
-											fontSize: 12,
-											fontWeight: 800,
-											display: 'flex',
-											alignItems: 'center',
-										}}
-									>
-										Clinic visit
-									</Box>
-								) : null}
-								{offersVideo ? (
-									<Box
-										component="span"
-										sx={{
-											height: 26,
-											px: '10px',
-											borderRadius: '9999px',
-											bgcolor: DESK.infoSoft,
-											color: DESK.info,
-											fontSize: 12,
-											fontWeight: 800,
-											display: 'flex',
-											alignItems: 'center',
-										}}
-									>
-										Video consult
-									</Box>
-								) : null}
-								{languages.length ? (
-									<Box
-										component="span"
-										sx={{
-											height: 26,
-											px: '10px',
-											borderRadius: '9999px',
-											border: `1px solid ${DESK.lineStrong}`,
-											fontSize: 12,
-											fontWeight: 800,
-											display: 'flex',
-											alignItems: 'center',
-										}}
-									>
-										{languages.join(' · ')}
-									</Box>
-								) : null}
-							</Box>
-						) : null}
+					</Box>
+					<Box
+						sx={{
+							display: 'grid',
+							gridTemplateColumns: { xs: 'repeat(2, 1fr)', md: 'repeat(4, 1fr)' },
+							gap: '16px',
+						}}
+					>
+						<Stat label="Experience" value={`${experience} yrs`} />
+						<Stat label="Clinics" value={String(doctor.hospitals.length)} />
+						<Stat label="Clinic visit" value={feeText(clinicFee)} />
+						<Stat label="Video call" value={feeText(videoFee)} />
 					</Box>
 				</Box>
-				<Box sx={{ display: 'flex', flexWrap: 'wrap', gap: '12px' }}>
-					<Stat label="Experience" value={`${experience} yrs`} />
-					<Stat label="Clinics" value={String(doctor.hospitals.length)} />
-				</Box>
-			</Box>
 
 			<Snackbar
 				open={snackbarOpen}

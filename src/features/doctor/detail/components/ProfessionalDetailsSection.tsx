@@ -8,7 +8,7 @@ import type { DoctorDetailData } from '../../../../types/doctor-detail'
 import { BOOKING_CARD, BOOKING_H2 } from '../../../booking/bookingStyles'
 import { degreesOf, servicesOf } from '../doctorDetailHelpers'
 
-const cardSx = { ...BOOKING_CARD, p: '26px', display: 'flex', flexDirection: 'column', gap: '16px' } as const
+const cardSx = { ...BOOKING_CARD, borderRadius: '12px', p: '26px', display: 'flex', flexDirection: 'column', gap: '16px' } as const
 
 const chipSx = {
 	height: 38,
@@ -47,7 +47,7 @@ export function EducationCard({ doctor }: { doctor: DoctorDetailData }) {
 	return (
 		<Box component="section" sx={cardSx}>
 			<Box component="h2" sx={BOOKING_H2}>
-				Education
+				Education &amp; training
 			</Box>
 			<Box
 				component="ul"

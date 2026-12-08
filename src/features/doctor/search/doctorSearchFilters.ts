@@ -8,7 +8,7 @@ export interface FilterState {
 	speciality: string
 	consultationType: 'all' | 'clinic' | 'video'
 	/** Only doctors with a bookable slot then: today, tomorrow or on any of the next 7 days; '' = any. */
-	available: '' | 'today' | 'tomorrow' | 'week'
+	available: '' | 'today' | 'tomorrow'
 	/** Fee bands as the endpoint writes them: '0-499', '500-800', '801-'. */
 	feeBands: string[]
 	/** 0 = any. */
@@ -32,7 +32,7 @@ export const filtersFromUrl = (params: URLSearchParams): FilterState => {
 	return {
 		speciality: params.get('speciality_id') || '',
 		consultationType: type === 'clinic' || type === 'video' ? type : 'all',
-		available: available === 'today' || available === 'tomorrow' || available === 'week' ? available : '',
+		available: available === 'today' || available === 'tomorrow' ? available : '',
 		feeBands: (params.get('fee_range') || '').split(',').filter(Boolean),
 		minExperience: Number(params.get('min_experience')) || 0,
 		gender: gender === 'female' || gender === 'male' ? gender : '',
