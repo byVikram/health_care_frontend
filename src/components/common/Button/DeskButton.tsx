@@ -16,6 +16,8 @@ interface DeskButtonProps {
 	size?: 'lg' | 'md' | 'sm'
 	/** SVG path of a leading icon (DESK_ICONS). */
 	icon?: string
+	/** A square button with only the icon; `label` becomes its spoken name and tooltip. Needs `icon`. */
+	iconOnly?: boolean
 	onClick?: (event: MouseEvent<HTMLElement>) => void
 	href?: string
 	/** Opens the link in a new tab. */
@@ -40,6 +42,7 @@ export default function DeskButton({
 	kind = 'secondary',
 	size = 'lg',
 	icon,
+	iconOnly = false,
 	onClick,
 	href,
 	external = false,
@@ -48,9 +51,10 @@ export default function DeskButton({
 	fullWidth = true,
 }: DeskButtonProps) {
 	const palette = PALETTE[kind]
+	const square = iconOnly && !!icon
 	const sx = {
 		height: HEIGHT[size],
-		px: size === 'lg' ? '14px' : '16px',
+		...(square ? { width: HEIGHT[size], flexShrink: 0, px: 0 } : { px: size === 'lg' ? '14px' : '16px' }),
 		borderRadius: '10px',
 		border: `1px solid ${palette.border}`,
 		bgcolor: palette.bg,
@@ -72,8 +76,8 @@ export default function DeskButton({
 		<CircularProgress size={16} thickness={5} sx={{ color: 'inherit' }} />
 	) : (
 		<>
-			{icon ? <DeskIcon d={icon} size={size === 'sm' ? 14 : 15} strokeWidth={2.4} /> : null}
-			{label}
+			{icon ? <DeskIcon d={icon} size={square ? 18 : size === 'sm' ? 14 : 15} strokeWidth={2.4} /> : null}
+			{square ? null : label}
 		</>
 	)
 	if (href && !disabled) {
@@ -83,6 +87,8 @@ export default function DeskButton({
 				href={href}
 				target={external ? '_blank' : undefined}
 				rel={external ? 'noopener noreferrer' : undefined}
+				aria-label={square ? label : undefined}
+				title={square ? label : undefined}
 				sx={sx}
 			>
 				{content}
@@ -95,6 +101,8 @@ export default function DeskButton({
 			type="button"
 			onClick={disabled || loading ? undefined : onClick}
 			aria-disabled={disabled || undefined}
+			aria-label={square ? label : undefined}
+			title={square ? label : undefined}
 			sx={sx}
 		>
 			{content}

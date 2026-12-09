@@ -35,8 +35,11 @@ let refreshPromise: Promise<string | null> | null = null
 let isRedirecting = false
 
 const handleAuthFailure = () => {
+	// A visitor who never signed in (public pages such as /home-v2) has no session to lose:
+	// a 401 there just leaves that list empty instead of sending them to the login page.
+	const wasSignedIn = Boolean(localStorage.getItem('access_token') || getRefreshToken())
 	clearAuth()
-	if (!isRedirecting) {
+	if (wasSignedIn && !isRedirecting) {
 		isRedirecting = true
 		if (typeof window !== 'undefined' && window.location.pathname !== '/login') {
 			window.location.href = '/login'

@@ -25,7 +25,6 @@ const CONSULT_TYPES: { id: FilterState['consultationType']; label: string }[] = 
 const AVAILABILITY: { id: FilterState['available']; label: string }[] = [
 	{ id: 'today', label: 'Today' },
 	{ id: 'tomorrow', label: 'Tomorrow' },
-	{ id: 'week', label: 'Next 7 days' },
 ]
 
 const FEE_BANDS = [

@@ -67,6 +67,26 @@ export default function ChatWindow({
 		if (open) messageEndRef.current?.scrollIntoView({ behavior: 'smooth' })
 	}, [messages, isLoading, open])
 
+	// Close when the user clicks/taps anywhere outside the panel. Clicks inside MUI portals opened from the
+	// chat (dialogs, menus, popovers, toasts) render outside the panel's DOM node, so they are ignored.
+	const windowRef = useRef<HTMLDivElement>(null)
+	const onCloseRef = useRef(onClose)
+	useEffect(() => {
+		onCloseRef.current = onClose
+	}, [onClose])
+
+	useEffect(() => {
+		if (!open) return
+		const handlePointerDown = (event: PointerEvent) => {
+			const target = event.target as Node | null
+			if (!target || windowRef.current?.contains(target)) return
+			if (target instanceof Element && target.closest('.MuiModal-root, .MuiPopover-root, .MuiPopper-root, .Toastify')) return
+			onCloseRef.current()
+		}
+		document.addEventListener('pointerdown', handlePointerDown)
+		return () => document.removeEventListener('pointerdown', handlePointerDown)
+	}, [open])
+
 	const groups = useMemo(() => {
 		const q = query.trim().toLowerCase()
 		const matches = q
@@ -98,6 +118,7 @@ export default function ChatWindow({
 
 	return (
 		<Box
+			ref={windowRef}
 			sx={{
 				position: 'fixed',
 				bottom: 24,

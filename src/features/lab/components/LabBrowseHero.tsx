@@ -2,12 +2,11 @@
 //
 // The dark band at the top of the browse page: breadcrumb, title, the free-collection line, the search box and the four trust tiles.
 import { Box } from '@mui/material'
-import type { ChangeEvent } from 'react'
 import { Link } from 'react-router-dom'
 import DeskIcon from '../../../components/common/Icon/DeskIcon'
 import { ROUTES } from '../../../constants/routes'
 import { DESK, DESK_ICONS } from '../../../styles/deskTokens'
-import VoiceMicButton from '../../../components/common/Voice/VoiceMicButton'
+import HeroSearchBox from '../../dashboard/HeroSearchBox'
 
 const TRUCK = 'M3 6h11v10H3zM14 9h4l3 3v4h-7M7 19a2 2 0 1 0 0-.01M17 19a2 2 0 1 0 0-.01'
 const REPORT = 'M6 3h9l4 4v14H6zM14 3v5h5M9 13h6M9 17h4'
@@ -30,7 +29,8 @@ export default function LabBrowseHero({ search, onSearch }: LabBrowseHeroProps) 
 			component="section"
 			sx={{
 				position: 'relative',
-				overflow: 'hidden',
+				// Above the sticky filter/cart cards below, and not clipped, so the search dropdown can overlay them.
+				zIndex: 5,
 				color: '#FFFFFF',
 				bgcolor: DESK.primary,
 			}}
@@ -77,69 +77,15 @@ export default function LabBrowseHero({ search, onSearch }: LabBrowseHeroProps) 
 						</Box>
 						Free home sample collection · Pick a day and time that suits you
 					</Box>
-					<Box
-						component="label"
-						sx={{
-							mt: '8px',
-							width: 680,
-							maxWidth: '100%',
-							height: 56,
-							boxSizing: 'border-box',
-							pl: '16px',
-							pr: '8px',
-							borderRadius: '14px',
-							bgcolor: DESK.raised,
-							color: DESK.muted,
-							display: 'flex',
-							alignItems: 'center',
-							gap: '10px',
-						}}
-					>
-						<DeskIcon d={DESK_ICONS.search} size={20} />
-						<Box
-							component="input"
-							type="search"
-							value={search}
-							onChange={(e: ChangeEvent<HTMLInputElement>) => onSearch(e.target.value)}
-							placeholder="Search tests, packages or health concerns — e.g. thyroid, HbA1c, vitamin D"
-							aria-label="Search lab tests and packages"
-							sx={{
-								flexGrow: 1,
-								minWidth: 0,
-								height: 48,
-								border: 0,
-								outline: 0,
-								bgcolor: 'transparent',
-								fontFamily: 'inherit',
-								fontSize: 16,
-								color: DESK.ink,
-								'&::placeholder': { color: DESK.faint },
-								'&::-webkit-search-cancel-button': { display: 'none' },
-							}}
+					<Box sx={{ mt: '8px', width: 680, maxWidth: '100%' }}>
+						<HeroSearchBox
+							query={search}
+							onQueryChange={onSearch}
+							onSubmit={() => onSearch(search)}
+							onPickItem={onSearch}
+							mode="lab"
+							placeholder="Search tests, packages or health concerns, e.g. thyroid, HbA1c, vitamin D"
 						/>
-						<VoiceMicButton onResult={onSearch} />
-						{search ? (
-							<Box
-								component="button"
-								type="button"
-								onClick={() => onSearch('')}
-								aria-label="Clear search"
-								sx={{
-									width: 32,
-									height: 32,
-									border: 0,
-									borderRadius: '8px',
-									bgcolor: DESK.chip,
-									color: DESK.inkSoft,
-									display: 'flex',
-									alignItems: 'center',
-									justifyContent: 'center',
-									cursor: 'pointer',
-								}}
-							>
-								<DeskIcon d={DESK_ICONS.close} size={14} strokeWidth={2.4} />
-							</Box>
-						) : null}
 					</Box>
 				</Box>
 				<Box

@@ -16,6 +16,9 @@ import LoginPage from '../features/auth/LoginPage'
 import RegisterPage from '../features/auth/RegisterPage'
 import WelcomePage from '../features/auth/WelcomePage'
 import DashboardPage from '../features/dashboard/DashboardPage'
+import AllSpecialitiesPageV2 from '../features/dashboard/AllSpecialitiesPageV2'
+import AllSymptomsPageV2 from '../features/dashboard/AllSymptomsPageV2'
+import DashboardPageV2 from '../features/dashboard/DashboardPageV2'
 import DoctorDetailPage from '../features/doctor/detail/DoctorDetailPage'
 import DoctorSearchPage from '../features/doctor/search/DoctorSearchPage'
 import PaymentPage from '../features/appointments/PaymentPage'
@@ -25,6 +28,7 @@ import ConsultationPage from '../features/consultation/ConsultationPage'
 import DoctorAccountDetailsPage from '../features/auth/DoctorAccountDetailsPage'
 import PortalPage from '../features/portal/PortalPage'
 import MyBookingsPage from '../features/bookings/MyBookingsPage'
+import MedicalRecordsPage from '../features/medical-records/MedicalRecordsPage'
 import SchedulePage from '../features/schedule/SchedulePage'
 import LabBrowsePage from '../features/lab/LabBrowsePage'
 import NursingBrowsePage from '../features/nursing/NursingBrowsePage'
@@ -174,6 +178,9 @@ export default function AppRoutes() {
 
 				<Route element={<PublicOrAuthenticatedLayout />}>
 					<Route path={ROUTES.ROOT} element={<HomeRoute />} />
+					<Route path={ROUTES.HOME_V2} element={<DashboardPageV2 />} />
+					<Route path={ROUTES.SPECIALITIES_V2} element={<AllSpecialitiesPageV2 />} />
+					<Route path={ROUTES.SYMPTOMS_V2} element={<AllSymptomsPageV2 />} />
 					<Route path={ROUTES.PUBLIC.HEALTH_QUESTIONS} element={<HealthQuestionsPage />} />
 					<Route path={ROUTES.PUBLIC.HEALTH_QUESTION_DETAIL} element={<QuestionDetailPage />} />
 					<Route path={ROUTES.PUBLIC.ABOUT} element={<AboutPage />} />
@@ -240,6 +247,7 @@ export default function AppRoutes() {
 						<Route path={ROUTES.PORTAL.HOME} element={<PortalPage />} />
 						<Route path={ROUTES.APPOINTMENTS} element={<AppointmentsRedirect />} />
 						<Route path={ROUTES.BOOKINGS} element={<MyBookingsPage />} />
+						<Route path={ROUTES.MEDICAL_RECORDS} element={<MedicalRecordsPage />} />
 						<Route path={ROUTES.LAB.HOME} element={<LabBrowsePage />} />
 						<Route path={ROUTES.LAB.CART} element={<LabCartPage />} />
 						<Route path={ROUTES.LAB.REVIEW} element={<LabReviewPage />} />

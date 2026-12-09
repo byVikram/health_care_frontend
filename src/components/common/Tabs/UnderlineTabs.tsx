@@ -7,6 +7,8 @@ import { DESK } from '../../../styles/deskTokens'
 export interface TabOption<T extends string = string> {
 	value: T
 	label: string
+	/** A small number after the label (how many items are under it); SegmentTabs shows it, UnderlineTabs does not. */
+	count?: number
 }
 
 interface UnderlineTabsProps<T extends string> {

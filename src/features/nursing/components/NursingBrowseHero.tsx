@@ -50,7 +50,7 @@ export default function NursingBrowseHero({ search, onSearch }: NursingBrowseHer
 						>
 							Home
 						</Box>{' '}
-						/ <Box component="span">Care at home</Box> /{' '}
+						/{' '}
 						<Box component="span" sx={{ color: '#FFFFFF' }}>
 							{care.sentence}
 						</Box>
