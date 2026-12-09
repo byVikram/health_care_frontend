@@ -85,9 +85,6 @@ function UrgentCard() {
 			role="alert"
 			sx={{ ...cardSx, border: `1px solid ${CARE_AI.urgentBorder}`, bgcolor: DESK.dangerSoft, p: 1.75, display: 'flex', gap: 1.25 }}
 		>
-			<Box sx={{ color: DESK.danger, mt: '1px' }}>
-				<PathIcon d={CARE_AI_ICONS.warning} size={20} color={DESK.danger} />
-			</Box>
 			<Box>
 				<Typography sx={{ fontSize: 15, lineHeight: '20px', fontWeight: 800, color: DESK.danger }}>
 					This needs urgent care
@@ -107,9 +104,6 @@ function NoteCallout({ text }: { text: string }) {
 			role="alert"
 			sx={{ py: 1.25, px: 1.5, borderRadius: '12px', display: 'flex', gap: 1, bgcolor: '#FBEFD5' }}
 		>
-			<Box sx={{ mt: '1px' }}>
-				<PathIcon d={CARE_AI_ICONS.info} size={16} strokeWidth={2.2} color={DESK.warning} />
-			</Box>
 			<Typography sx={{ flex: 1, fontSize: 13, lineHeight: '19px', color: CARE_AI.noteText }}>{text}</Typography>
 		</Box>
 	)
