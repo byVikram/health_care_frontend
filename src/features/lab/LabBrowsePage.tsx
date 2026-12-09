@@ -4,7 +4,9 @@
 // (design: Desktop 1b, "with images"). The catalogue comes from the API for the pincode of the patient's address (only what the labs there
 // offer is listed); search and the concerns are server searches, so what shows is not limited to the first page.
 import { Box } from '@mui/material'
-import { useEffect, useMemo, useState, type ChangeEvent } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import ConfirmModal from '../../components/common/Modal/ConfirmModal'
+import AppSelect from '../../components/common/Select/AppSelect'
 import AppSkeleton from '../../components/common/Skeleton/AppSkeleton'
 import DeskButton from '../../components/common/Button/DeskButton'
 import DeskIcon from '../../components/common/Icon/DeskIcon'
@@ -15,7 +17,7 @@ import LabDetailsDrawer from './components/LabDetailsDrawer'
 import LabFilters from './components/LabFilters'
 import { LabPackageCard, LabTestCard } from './components/LabItemCards'
 import LabPromoCards from './components/LabPromoCards'
-import { concernCounts as countConcerns, matchesConcerns, useLabCatalogue } from './labCatalogue'
+import { concernCounts as countConcerns, labItemById, matchesConcerns, useLabCatalogue } from './labCatalogue'
 import { MAX_LAB_ITEMS, labBooking, useLabBooking } from './labBookingStore'
 import { LAB_CONCERNS, type LabItem, type LabTypeId } from './labConstants'
 import { BOOKING_CARD, BOOKING_H2 } from '../booking/bookingStyles'
@@ -23,6 +25,12 @@ import PatientPageShell from '../../components/layout/PatientPageShell'
 import { useBookingAddresses } from '../booking/useBookingAddresses'
 
 type SortId = 'pop' | 'low' | 'high'
+
+const SORT_OPTIONS: { value: SortId; label: string }[] = [
+	{ value: 'pop', label: 'Most booked' },
+	{ value: 'low', label: 'Price: low to high' },
+	{ value: 'high', label: 'Price: high to low' },
+]
 
 const sortItems = (items: LabItem[], sort: SortId) => {
 	if (sort === 'pop') return items
@@ -42,6 +50,8 @@ export default function LabBrowsePage() {
 	const [sort, setSort] = useState<SortId>('pop')
 	const [opened, setOpened] = useState<LabItem | undefined>(undefined)
 	const [counts, setCounts] = useState<Record<string, number>>({})
+	// a package is booked on its own: adding across kinds asks to replace what is in the cart
+	const [replacing, setReplacing] = useState<LabItem[] | null>(null)
 	const [countedFrom, setCountedFrom] = useState<LabItem[] | null>(null)
 
 	// Search the server once the patient pauses typing.
@@ -91,9 +101,29 @@ export default function LabBrowsePage() {
 	const shown = (showPackages ? visiblePackages.length : 0) + (showTests ? visibleTests.length : 0)
 	const hasFilters = type !== 'all' || chosen.length > 0 || !!search.trim()
 
+	const cartHasPackage = () => booking.cart.some((id) => labItemById(id)?.kind === 'package')
+
+	const conflictsWith = (items: LabItem[]) => {
+		const fresh = items.filter((i) => !booking.cart.includes(i.id))
+		if (fresh.length === 0 || booking.cart.length === 0) return false
+		return fresh.some((i) => i.kind === 'package') || cartHasPackage()
+	}
+
+	const replaceWith = (items: LabItem[]) => {
+		labBooking.set({ cart: items.map((i) => i.id) })
+	}
+
 	const toggleItem = (item: LabItem) => {
-		const inCart = booking.cart.includes(item.id)
-		if (!inCart && booking.cart.length >= MAX_LAB_ITEMS) {
+		if (booking.cart.includes(item.id)) {
+			labBooking.removeItem(item.id)
+			return
+		}
+		if (conflictsWith([item])) {
+			setReplacing([item])
+			return
+		}
+		const cart = booking.cart
+		if (cart.length >= MAX_LAB_ITEMS) {
 			labBooking.addItem(item.id) // says why it cannot be added
 			return
 		}
@@ -104,6 +134,10 @@ export default function LabBrowsePage() {
 		const allIn = items.every((i) => booking.cart.includes(i.id))
 		if (allIn) {
 			items.forEach((i) => labBooking.removeItem(i.id))
+			return
+		}
+		if (conflictsWith(items)) {
+			setReplacing(items)
 			return
 		}
 		items.filter((i) => !booking.cart.includes(i.id)).forEach((i) => labBooking.addItem(i.id))
@@ -152,31 +186,16 @@ export default function LabBrowsePage() {
 					sx={{ flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '22px' }}
 				>
 					<Box sx={{ display: 'flex', alignItems: 'center', gap: '12px', justifyContent: 'flex-end' }}>
-						<Box
-							component="label"
-							sx={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: 14, color: DESK.muted }}
-						>
+						<Box sx={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: 14, color: DESK.muted }}>
 							Sort by
-							<Box
-								component="select"
+							<AppSelect
 								value={sort}
-								onChange={(e: ChangeEvent<HTMLSelectElement>) => setSort(e.target.value as SortId)}
-								sx={{
-									height: 38,
-									px: '10px',
-									border: `1.5px solid ${DESK.lineStrong}`,
-									borderRadius: '10px',
-									bgcolor: DESK.raised,
-									color: DESK.ink,
-									fontFamily: 'inherit',
-									fontSize: 14,
-									fontWeight: 700,
-								}}
-							>
-								<option value="pop">Most booked</option>
-								<option value="low">Price: low to high</option>
-								<option value="high">Price: high to low</option>
-							</Box>
+								onChange={(e) => setSort(e.target.value as SortId)}
+								options={SORT_OPTIONS}
+								fullWidth={false}
+								inputProps={{ 'aria-label': 'Sort by' }}
+								sx={{ minWidth: 190, '& .MuiSelect-select': { fontWeight: 700, fontSize: 14 } }}
+							/>
 						</Box>
 					</Box>
 
@@ -368,6 +387,22 @@ export default function LabBrowsePage() {
 				added={!!opened && booking.cart.includes(opened.id)}
 				onToggle={toggleItem}
 				onClose={() => setOpened(undefined)}
+			/>
+			<ConfirmModal
+				open={!!replacing}
+				onClose={() => setReplacing(null)}
+				onConfirm={() => {
+					if (replacing) replaceWith(replacing)
+					setReplacing(null)
+				}}
+				variant="confirm"
+				title="Replace your booking?"
+				description={
+					replacing?.some((i) => i.kind === 'package')
+						? 'A health package is booked on its own. Adding it replaces the items in your booking.'
+						: 'A health package is booked on its own. Adding a test replaces the package in your booking.'
+				}
+				confirmLabel="Replace"
 			/>
 		</PatientPageShell>
 	)

@@ -35,7 +35,7 @@ function Panel({ item, variant }: { item: LabItem; variant: 'side' | 'top' }) {
 				color: media.ink,
 				...(side
 					? { width: 170, m: '-20px 0 -20px -20px', borderRadius: '16px 0 0 16px' }
-					: { height: 112, m: '-18px -18px 4px', borderRadius: '16px 16px 0 0' }),
+					: { height: 160, m: '-18px -18px 4px', borderRadius: '16px 16px 0 0' }),
 			}}
 		>
 			<Box
@@ -289,6 +289,12 @@ export function LabTestCard({ item, added, onToggle, onOpen }: LabItemCardProps)
 		>
 			<Panel item={item} variant="top" />
 			<Box
+				component="span"
+				sx={{ fontSize: 11, lineHeight: '14px', fontWeight: 800, letterSpacing: '0.06em', color: DESK.primary }}
+			>
+				LAB TEST
+			</Box>
+			<Box
 				component="button"
 				type="button"
 				onClick={() => onOpen(item)}
@@ -309,11 +315,17 @@ export function LabTestCard({ item, added, onToggle, onOpen }: LabItemCardProps)
 					gap: '8px',
 				}}
 			>
-				<Box sx={{ flexGrow: 1 }}>
+				<Box
+					sx={{
+						flexGrow: 1,
+						display: 'flex',
+						flexDirection: 'column',
+						alignItems: 'flex-start',
+						gap: '4px',
+						mt: '-6px',
+					}}
+				>
 					<Price item={item} size={18} />
-				</Box>
-				<Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '6px' }}>
-					<AddToggleButton added={added} onClick={() => onToggle(item)} name={item.name} />
 					<Box
 						component="button"
 						type="button"
@@ -332,6 +344,7 @@ export function LabTestCard({ item, added, onToggle, onOpen }: LabItemCardProps)
 						View details
 					</Box>
 				</Box>
+				<AddToggleButton added={added} onClick={() => onToggle(item)} name={item.name} />
 			</Box>
 		</Box>
 	)

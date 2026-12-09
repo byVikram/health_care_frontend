@@ -28,11 +28,9 @@ const groupSx = { m: 0, p: '14px 0', border: 0, borderTop: `1px solid ${DESK.lin
 export default function NursingFilters({
 	type,
 	onType,
-	typeCounts,
 	categories,
 	categoryId,
 	onCategory,
-	categoryCounts,
 	hasFilters,
 	onClear,
 }: NursingFiltersProps) {
@@ -111,9 +109,6 @@ export default function NursingFilters({
 								<Box component="span" sx={{ flexGrow: 1, textAlign: 'left' }}>
 									{t.label}
 								</Box>
-								<Box component="span" sx={{ fontSize: 12, color: DESK.muted }}>
-									{typeCounts[t.id]}
-								</Box>
 							</Box>
 						)
 					})}
@@ -171,18 +166,6 @@ export default function NursingFilters({
 									</Box>
 									<Box component="span" sx={{ flexGrow: 1, minWidth: 0 }}>
 										{c.label}
-									</Box>
-									<Box
-										component="span"
-										sx={{
-											flexShrink: 0,
-											minWidth: 14,
-											textAlign: 'right',
-											fontSize: 12,
-											color: DESK.muted,
-										}}
-									>
-										{categoryCounts[c.id] ? categoryCounts[c.id] : ''}
 									</Box>
 								</Box>
 							)
