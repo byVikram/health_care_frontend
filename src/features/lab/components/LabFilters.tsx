@@ -26,10 +26,8 @@ const groupSx = { m: 0, p: '14px 0', border: 0, borderTop: `1px solid ${DESK.lin
 export default function LabFilters({
 	type,
 	onType,
-	typeCounts,
 	concerns,
 	onToggleConcern,
-	concernCounts,
 	hasFilters,
 	onClear,
 }: LabFiltersProps) {
@@ -108,9 +106,6 @@ export default function LabFilters({
 								<Box component="span" sx={{ flexGrow: 1, textAlign: 'left' }}>
 									{t.label}
 								</Box>
-								<Box component="span" sx={{ fontSize: 12, color: DESK.muted }}>
-									{typeCounts[t.id]}
-								</Box>
 							</Box>
 						)
 					})}
@@ -162,9 +157,6 @@ export default function LabFilters({
 							</Box>
 							<Box component="span" sx={{ flexGrow: 1, minWidth: 0 }}>
 								{c.label}
-							</Box>
-							<Box component="span" sx={{ fontSize: 12, color: DESK.muted }}>
-								{concernCounts[c.id] ? concernCounts[c.id] : ''}
 							</Box>
 						</Box>
 					))}
