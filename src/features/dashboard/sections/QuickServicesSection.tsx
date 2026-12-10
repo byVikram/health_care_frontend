@@ -2,12 +2,10 @@
 import { useState } from 'react'
 import { Box, Typography, Grid } from '@mui/material'
 import { toast } from 'react-toastify'
-import ScanTypeSelectorModal from '../selectors/ScanTypeSelectorModal'
 import AncillarySelectorModal from '../selectors/AncillarySelectorModal'
 import AlliedSelectorModal from '../selectors/AlliedSelectorModal'
 import TherapeuticSelectorModal from '../selectors/TherapeuticSelectorModal'
 import PharmacyIcon from '../../../assets/quick-services/pharmacy.svg'
-import RadiologyIcon from '../../../assets/quick-services/radiology.svg'
 import AncilaryIcon from '../../../assets/quick-services/ancilary.svg'
 import AmbulanceIcon from '../../../assets/quick-services/ambulance.svg'
 import BloodBankIcon from '../../../assets/quick-services/blood-bank.svg'
@@ -16,11 +14,10 @@ import EmergencyIcon from '../../../assets/quick-services/emergency.svg'
 import AlliedIcon from '../../../assets/quick-services/allied.png'
 import TherapeuticIcon from '../../../assets/quick-services/therapeutic.png'
 
-// Row 1: Pharmacy, Radiology, Ancillary, Allied
+// Row 1: Pharmacy, Ancillary, Allied
 // Row 2: Ambulance, Blood Bank, ICU, Emergency, Therapeutic
 const ROW_1 = [
 	{ id: 1, title: 'Pharmacy', image: PharmacyIcon },
-	{ id: 2, title: 'Radiology', image: RadiologyIcon },
 	{ id: 3, title: 'Ancillary', image: AncilaryIcon },
 	{ id: 5, title: 'Allied', image: AlliedIcon },
 ]
@@ -83,15 +80,12 @@ function ServiceIcon({ service, onClick }: ServiceIconProps) {
 }
 
 export default function QuickServicesSection() {
-	const [scanPickerOpen, setScanPickerOpen] = useState(false)
 	const [ancillaryPickerOpen, setAncillaryPickerOpen] = useState(false)
 	const [alliedPickerOpen, setAlliedPickerOpen] = useState(false)
 	const [therapeuticPickerOpen, setTherapeuticPickerOpen] = useState(false)
 
 	const handleServiceClick = (title: string) => {
-		if (title === 'Radiology') {
-			setScanPickerOpen(true)
-		} else if (title === 'Ancillary') {
+		if (title === 'Ancillary') {
 			setAncillaryPickerOpen(true)
 		} else if (title === 'Allied') {
 			setAlliedPickerOpen(true)
@@ -119,7 +113,6 @@ export default function QuickServicesSection() {
 			</Grid>
 
 			{/* Modals */}
-			<ScanTypeSelectorModal open={scanPickerOpen} onClose={() => setScanPickerOpen(false)} />
 			<AncillarySelectorModal open={ancillaryPickerOpen} onClose={() => setAncillaryPickerOpen(false)} />
 			<AlliedSelectorModal open={alliedPickerOpen} onClose={() => setAlliedPickerOpen(false)} />
 			<TherapeuticSelectorModal open={therapeuticPickerOpen} onClose={() => setTherapeuticPickerOpen(false)} />
