@@ -55,14 +55,6 @@ export default function NursingBrowsePage() {
 	const { packages, procedures, loading, error, retry } = useNursingCatalogue(care.key, term)
 	const cart = useMemo(() => booking.items.map((i) => i.id), [booking.items])
 
-	const categoryCounts = useMemo(() => {
-		const counts: Record<string, number> = {}
-		procedures.forEach((p) => {
-			if (p.categoryId) counts[p.categoryId] = (counts[p.categoryId] ?? 0) + 1
-		})
-		return counts
-	}, [procedures])
-
 	// A "Care for" group narrows the procedures to it; packages are not grouped, so they are left out while one is chosen.
 	const visiblePackages = useMemo(() => (categoryId ? [] : packages), [packages, categoryId])
 	const visibleProcedures = useMemo(
@@ -94,12 +86,6 @@ export default function NursingBrowsePage() {
 		setCategoryId(null)
 	}
 
-	const typeCounts: Record<NursingTypeId, string> = {
-		all: loading ? '' : String(visiblePackages.length + visibleProcedures.length),
-		packages: loading ? '' : String(visiblePackages.length),
-		procedures: loading ? '' : String(visibleProcedures.length),
-	}
-
 	const goBook = (mode: BookingMode) => {
 		nursingBooking.set({ mode })
 		navigate(carePath(care.key, 'schedule'))
@@ -118,11 +104,9 @@ export default function NursingBrowsePage() {
 				<NursingFilters
 					type={type}
 					onType={setType}
-					typeCounts={typeCounts}
 					categories={categories}
 					categoryId={categoryId}
 					onCategory={setCategoryId}
-					categoryCounts={categoryCounts}
 					hasFilters={hasFilters}
 					onClear={clearAll}
 				/>

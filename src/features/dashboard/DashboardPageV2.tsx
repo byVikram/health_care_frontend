@@ -35,8 +35,8 @@ import { listCommunityGroups, type CommunityGroup } from '../../services/communi
 import { listBlogs, type BlogContentType, type BlogPost } from '../../services/blogService'
 import { useGroupJoin } from '../portal/readsHelpers'
 import type { SpecialityItem, SymptomItem } from '../../types/speciality'
-import AncillarySelectorModal from './selectors/AncillarySelectorModal'
-import AlliedSelectorModal from './selectors/AlliedSelectorModal'
+import CareAtHomeDialog from './selectors/CareAtHomeDialog'
+import MoreServicesDialog from './selectors/MoreServicesDialog'
 import TherapeuticSelectorModal from './selectors/TherapeuticSelectorModal'
 import HeroSearchBox from './HeroSearchBox'
 import { specialityPicture, symptomPicture } from './careImages'
@@ -165,7 +165,7 @@ const Face = ({ bg, skin, hair, coat }: { bg: string; skin: string; hair: string
 
 const TRUST = ['Registration-verified doctors', 'NABL-accredited labs', 'Background-checked nurses']
 
-function Hero({ onService }: { onService: (key: string) => void }) {
+function Hero({ onService }: { onService: (key: string, tile?: HTMLElement | null) => void }) {
 	const navigate = useNavigate()
 	const [tab, setTab] = useState('Doctors')
 	const [query, setQuery] = useState('')
@@ -333,14 +333,14 @@ function Hero({ onService }: { onService: (key: string) => void }) {
 					</Box>
 					<Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(3,1fr)', md: 'repeat(9,1fr)' }, gap: 2, textAlign: 'center' }}>
 						{services.map((s) => (
-							<Box key={s.key} onClick={() => onService(s.key)} sx={{ cursor: 'pointer', '&:hover > div:first-of-type': { transform: 'translateY(-3px)' } }}>
+							<Box key={s.key} onClick={(e) => onService(s.key, e.currentTarget.firstElementChild as HTMLElement | null)} sx={{ cursor: 'pointer', '&:hover > div:first-of-type': { transform: 'translateY(-3px)' } }}>
 								<Box sx={{ width: 64, height: 64, mx: 'auto', borderRadius: '12px', bgcolor: s.bg, display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'transform .15s' }}>
 									<Box component="img" src={s.icon} alt="" sx={{ width: 38, height: 38, objectFit: 'contain' }} />
 								</Box>
 								<Typography sx={{ mt: 1.25, fontSize: 13, fontWeight: 800, color: C.dark }}>{s.label}</Typography>
 							</Box>
 						))}
-						<Box onClick={() => onService('more')} sx={{ cursor: 'pointer', '&:hover > div:first-of-type': { transform: 'translateY(-3px)' } }}>
+						<Box onClick={(e) => onService('more', e.currentTarget.firstElementChild as HTMLElement | null)} sx={{ cursor: 'pointer', '&:hover > div:first-of-type': { transform: 'translateY(-3px)' } }}>
 							<Box sx={{ width: 64, height: 64, mx: 'auto', borderRadius: '12px', bgcolor: '#fff', border: `1.5px solid ${C.line}`, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 0.5, p: 0.75, transition: 'transform .15s' }}>
 								{[
 									{ bg: '#E3EEEA', icon: ancillaryIcon },
@@ -422,22 +422,22 @@ function PromoCards() {
 		<Box sx={{ bgcolor: C.paleBg, py: 5 }}>
 			<Wrap sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1.25fr 1fr 1fr' }, gap: 2 }}>
 				{/* full body checkup */}
-				<Box sx={{ ...card, overflow: 'hidden', bgcolor: '#2C6B70', color: '#fff' }}>
-					<Box sx={{ position: 'absolute', right: -40, bottom: -90, width: 230, height: 230, borderRadius: '50%', bgcolor: 'rgba(255,255,255,0.08)' }} />
-					<Box sx={{ position: 'absolute', right: 30, bottom: 28, width: 70, height: 70, borderRadius: '14px', bgcolor: 'rgba(255,255,255,0.14)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-						<AssignmentOutlinedIcon sx={{ fontSize: 32, color: 'rgba(255,255,255,0.65)' }} />
+				<Box sx={{ ...card, overflow: 'hidden', bgcolor: '#E3F2F1', color: C.ink }}>
+					<Box sx={{ position: 'absolute', right: -40, bottom: -90, width: 230, height: 230, borderRadius: '50%', bgcolor: '#CDE7E5' }} />
+					<Box sx={{ position: 'absolute', right: 30, bottom: 28, width: 70, height: 70, borderRadius: '14px', bgcolor: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+						<AssignmentOutlinedIcon sx={{ fontSize: 32, color: C.teal }} />
 					</Box>
-					{off > 0 && <Chip label={`UP TO ${off}% OFF`} size="small" sx={{ alignSelf: 'flex-start', bgcolor: '#E0602F', color: '#fff', fontWeight: 800, fontSize: 10, height: 22, borderRadius: '5px' }} />}
-					<Typography sx={{ mt: off > 0 ? 1.5 : 0, fontSize: 22, fontWeight: 800, lineHeight: 1.25 }}>Full body checkup at home</Typography>
-					<Typography sx={{ mt: 0.75, fontSize: 12, color: 'rgba(255,255,255,0.78)' }}>{sub}</Typography>
+					{off > 0 && <Chip label={`UP TO ${off}% OFF`} size="small" sx={{ alignSelf: 'flex-start', bgcolor: '#C2410C', color: '#fff', fontWeight: 800, fontSize: 10, height: 22, borderRadius: '5px' }} />}
+					<Typography sx={{ mt: off > 0 ? 1.5 : 0, fontSize: 22, fontWeight: 800, lineHeight: 1.25, color: C.ink }}>Full body checkup at home</Typography>
+					<Typography sx={{ mt: 0.75, fontSize: 12, color: C.teal }}>{sub}</Typography>
 					<Box sx={{ mt: 'auto', pt: 2, display: 'flex', alignItems: 'center', gap: 2, position: 'relative' }}>
-						<Button onClick={() => navigate(ROUTES.LAB.HOME)} variant="contained" disableElevation sx={{ bgcolor: '#fff', color: C.dark, '&:hover': { bgcolor: '#F0F4F5' }, textTransform: 'none', fontWeight: 800, fontSize: 13, borderRadius: '8px', px: 3, py: 1 }}>
+						<Button onClick={() => navigate(ROUTES.LAB.HOME)} variant="contained" disableElevation sx={{ bgcolor: C.teal, color: '#fff', '&:hover': { bgcolor: '#245C5E' }, textTransform: 'none', fontWeight: 800, fontSize: 13, borderRadius: '8px', px: 3, py: 1 }}>
 							Book now
 						</Button>
 						{price != null && (
 							<Box>
-								<Typography sx={{ fontSize: 19, fontWeight: 800, lineHeight: 1.1 }}>{inr(price)}</Typography>
-								{off > 0 && mrp != null && <Typography sx={{ fontSize: 10.5, textDecoration: 'line-through', color: 'rgba(255,255,255,0.55)' }}>{inr(mrp)}</Typography>}
+								<Typography sx={{ fontSize: 19, fontWeight: 800, lineHeight: 1.1, color: C.ink }}>{inr(price)}</Typography>
+								{off > 0 && mrp != null && <Typography sx={{ fontSize: 10.5, textDecoration: 'line-through', color: C.muted }}>{inr(mrp)}</Typography>}
 							</Box>
 						)}
 					</Box>
@@ -1131,7 +1131,9 @@ export default function DashboardPageV2() {
 	const navigate = useNavigate()
 	const [picker, setPicker] = useState<'ancillary' | 'allied' | 'therapeutic' | null>(null)
 
-	const onService = (key: string) => {
+	const [origin, setOrigin] = useState<DOMRect | null>(null)
+	const onService = (key: string, tile?: HTMLElement | null) => {
+		setOrigin(tile?.getBoundingClientRect() ?? null)
 		if (key === 'appointments') navigate(ROUTES.DOCTORS.SEARCH)
 		else if (key === 'lab') navigate(ROUTES.LAB.HOME)
 		else if (key === 'pharmacy') toast.info('Medicine delivery is coming soon in your area.')
@@ -1152,8 +1154,8 @@ export default function DashboardPageV2() {
 			<Learn />
 			<ProviderCta />
 
-			<AncillarySelectorModal open={picker === 'ancillary'} onClose={() => setPicker(null)} />
-			<AlliedSelectorModal open={picker === 'allied'} onClose={() => setPicker(null)} />
+			<CareAtHomeDialog open={picker === 'ancillary'} origin={origin} onClose={() => setPicker(null)} />
+			<MoreServicesDialog open={picker === 'allied'} origin={origin} onClose={() => setPicker(null)} />
 			<TherapeuticSelectorModal open={picker === 'therapeutic'} onClose={() => setPicker(null)} />
 		</Box>
 	)

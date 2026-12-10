@@ -10,7 +10,7 @@ import PersonSelect from '../../../components/common/PersonSelect/PersonSelect'
 import DeskIcon from '../../../components/common/Icon/DeskIcon'
 import { ROUTES } from '../../../constants/routes'
 import { DESK, DESK_ICONS } from '../../../styles/deskTokens'
-import { BOOKING_CARD, BOOKING_H2 } from '../../booking/bookingStyles'
+import { BOOKING_CARD, BOOKING_H2 as BASE_H2 } from '../../booking/bookingStyles'
 import { formatINR } from '../../../utils/Utils'
 // import AppointmentTypeSelector from './components/AppointmentTypeSelector'
 import DateSlotPicker, { type SlotGroup, type TimeSlot } from '../../../components/common/DateSlotPicker/DateSlotPicker'
@@ -42,7 +42,9 @@ const TAB_ORDER: DetailTab[] = ['about', 'services', 'clinics', 'awards']
 
 // The navbar is fixed (64px) and the tab bar sticks right under it, so a section scrolled to must clear both.
 const NAVBAR_H = 64
-const TAB_BAR_H = 72
+const TAB_BAR_H = 56
+// Section titles on this page are smaller than the shared 22px title
+const BOOKING_H2 = { ...BASE_H2, fontSize: 17, lineHeight: '22px' } as const
 const SECTION_TOP = NAVBAR_H + TAB_BAR_H + 8
 
 /** 'HH:MM' (24 hour) as '6:30 PM'. */
@@ -357,16 +359,16 @@ export default function DoctorDetailPage() {
 	}
 
 	const linkSx = { color: DESK.primary, fontWeight: 700, textDecoration: 'none' } as const
-	const cardSx = { ...BOOKING_CARD, borderRadius: '12px', p: '24px', display: 'flex', flexDirection: 'column', gap: '16px' } as const
+	const cardSx = { ...BOOKING_CARD, borderRadius: '12px', p: '16px', display: 'flex', flexDirection: 'column', gap: '10px' } as const
 	// The pill of the Treats card: Areas of expertise and Treatments & services use it too
-	const chipSx = { height: 40, px: '16px', borderRadius: '9999px', border: `1px solid ${DESK.lineStrong}`, bgcolor: DESK.chip, fontSize: 14, fontWeight: 600, display: 'flex', alignItems: 'center' } as const
+	const chipSx = { height: 30, px: '12px', borderRadius: '9999px', border: `1px solid ${DESK.lineStrong}`, bgcolor: DESK.chip, fontSize: 12.5, fontWeight: 600, display: 'flex', alignItems: 'center' } as const
 
 	// One wrapper per tab: the scroll target, with room above it for the navbar and the sticky tab bar.
 	const sectionProps = (key: DetailTab) => ({
 		ref: (el: HTMLElement | null) => {
 			sectionRefs.current[key] = el
 		},
-		sx: { scrollMarginTop: `${SECTION_TOP}px`, display: 'flex', flexDirection: 'column', gap: '16px' } as const,
+		sx: { scrollMarginTop: `${SECTION_TOP}px`, display: 'flex', flexDirection: 'column', gap: '12px' } as const,
 	})
 
 	const areasOfExpertise = doctorDetail?.additionalDetail?.areas_of_expertise ?? []
@@ -407,7 +409,7 @@ export default function DoctorDetailPage() {
 					gap: '16px',
 				}}
 			>
-				<Box component="nav" aria-label="Breadcrumb" sx={{ fontSize: 13, color: DESK.muted }}>
+				<Box component="nav" aria-label="Breadcrumb" sx={{ fontSize: 12, color: DESK.muted }}>
 					<Box component={Link} to={ROUTES.PORTAL.HOME} sx={linkSx}>
 						Home
 					</Box>{' '}
@@ -473,16 +475,16 @@ export default function DoctorDetailPage() {
 												aria-selected={on}
 												onClick={() => handleTabClick(t.id)}
 												sx={{
-													height: 48,
-													minWidth: 114,
+													height: 38,
+													minWidth: 90,
 													flexShrink: 0,
-													px: '24px',
+													px: '16px',
 													borderRadius: '12px',
 													border: `1px solid ${on ? DESK.primary : DESK.cardLine}`,
 													bgcolor: on ? DESK.primary : DESK.raised,
 													color: on ? '#FFFFFF' : DESK.ink,
 													fontFamily: 'inherit',
-													fontSize: 15,
+													fontSize: 13,
 													fontWeight: 800,
 													cursor: 'pointer',
 												}}
@@ -499,7 +501,7 @@ export default function DoctorDetailPage() {
 											<Box component="h2" sx={BOOKING_H2}>
 												About
 											</Box>
-											<Box sx={{ fontSize: 16, lineHeight: '26px', color: DESK.inkSoft }}>
+											<Box sx={{ fontSize: 14, lineHeight: '22px', color: DESK.inkSoft }}>
 												{aboutText}
 												{(doctorDetail.details?.about?.length ?? 0) > 120 ? (
 													<Box
@@ -532,7 +534,7 @@ export default function DoctorDetailPage() {
 											<Box component="h2" sx={BOOKING_H2}>
 												Services
 											</Box>
-											<Box component="span" sx={{ fontSize: 14, color: DESK.muted }}>
+											<Box component="span" sx={{ fontSize: 12.5, color: DESK.muted }}>
 												This doctor has not listed services yet.
 											</Box>
 										</Box>
@@ -584,7 +586,7 @@ export default function DoctorDetailPage() {
 										</Box>
 										{doctorDetail.hospitals.length === 0 ? (
 											<Box component="section" sx={cardSx}>
-												<Box component="span" sx={{ fontSize: 14, color: DESK.muted }}>
+												<Box component="span" sx={{ fontSize: 12.5, color: DESK.muted }}>
 													No clinic details available.
 												</Box>
 											</Box>
@@ -609,18 +611,18 @@ export default function DoctorDetailPage() {
 													sx={{
 														...BOOKING_CARD, borderRadius: '12px',
 														border: `1.5px solid ${on ? DESK.primary : DESK.cardLine}`,
-														p: '24px',
+														p: '12px 14px',
 														display: 'flex',
 														alignItems: 'center',
-														gap: '16px',
+														gap: '12px',
 														cursor: 'pointer',
 													}}
 												>
 													<Box
 														component="span"
 														sx={{
-															width: 48,
-															height: 48,
+															width: 38,
+															height: 38,
 															borderRadius: '12px',
 															bgcolor: DESK.primarySoft,
 															color: DESK.primary,
@@ -641,19 +643,19 @@ export default function DoctorDetailPage() {
 															gap: '4px',
 														}}
 													>
-														<Box component="b" sx={{ fontSize: 17 }}>
+														<Box component="b" sx={{ fontSize: 14.5 }}>
 															{h.hospital.name}
 														</Box>
 														{where ? (
 															<Box
 																component="span"
-																sx={{ fontSize: 14, color: DESK.muted }}
+																sx={{ fontSize: 12.5, color: DESK.muted }}
 															>
 																{where}
 															</Box>
 														) : null}
 														{hours ? (
-															<Box component="b" sx={{ fontSize: 14 }}>
+															<Box component="b" sx={{ fontSize: 12.5 }}>
 																{hours}
 															</Box>
 														) : null}
@@ -668,7 +670,7 @@ export default function DoctorDetailPage() {
 														}}
 													>
 														{Number(h.offline_consultation_fee) > 0 ? (
-															<Box component="b" sx={{ fontSize: 20 }}>
+															<Box component="b" sx={{ fontSize: 16 }}>
 																{formatINR(Number(h.offline_consultation_fee)).replace(
 																	/\.00$/,
 																	''
@@ -682,7 +684,7 @@ export default function DoctorDetailPage() {
 															rel="noopener noreferrer"
 															onClick={(e: MouseEvent) => e.stopPropagation()}
 															sx={{
-																fontSize: 14,
+																fontSize: 12.5,
 																fontWeight: 800,
 																color: DESK.ink,
 																textDecoration: 'none',
@@ -719,7 +721,7 @@ export default function DoctorDetailPage() {
 																setDetailsModalOpen(true)
 															}}
 															sx={{
-																p: '14px 0',
+																p: '10px 0',
 																border: 0,
 																borderTop: i === 0 ? 0 : `1px solid ${DESK.lineSoft}`,
 																bgcolor: 'transparent',
@@ -735,8 +737,8 @@ export default function DoctorDetailPage() {
 															<Box
 																component="span"
 																sx={{
-																	width: 44,
-																	height: 44,
+																	width: 36,
+																	height: 36,
 																	borderRadius: '12px',
 																	bgcolor: DESK.warningSoft,
 																	color: DESK.warning,
@@ -758,20 +760,20 @@ export default function DoctorDetailPage() {
 																	gap: '4px',
 																}}
 															>
-																<Box component="b" sx={{ fontSize: 16 }}>
+																<Box component="b" sx={{ fontSize: 14 }}>
 																	{achievement.title}
 																</Box>
 																{achievement.organization ? (
 																	<Box
 																		component="span"
-																		sx={{ fontSize: 13, color: DESK.muted }}
+																		sx={{ fontSize: 12, color: DESK.muted }}
 																	>
 																		{achievement.organization}
 																	</Box>
 																) : null}
 															</Box>
 															{year && !Number.isNaN(year) ? (
-																<Box component="b" sx={{ fontSize: 15 }}>
+																<Box component="b" sx={{ fontSize: 13 }}>
 																	{year}
 																</Box>
 															) : null}
@@ -780,7 +782,7 @@ export default function DoctorDetailPage() {
 												})}
 											</Box>
 										) : (
-											<Box component="span" sx={{ fontSize: 14, color: DESK.muted }}>
+											<Box component="span" sx={{ fontSize: 12.5, color: DESK.muted }}>
 												No awards listed yet.
 											</Box>
 										)}
@@ -802,14 +804,14 @@ export default function DoctorDetailPage() {
 							boxSizing: 'border-box',
 							position: { lg: 'sticky' },
 							top: { lg: 20 },
-							p: '24px',
+							p: '16px',
 							display: 'flex',
 							flexDirection: 'column',
-							gap: '16px',
+							gap: '12px',
 							boxShadow: '0 10px 32px #12373E14',
 						}}
 					>
-						<Box component="h2" sx={{ ...BOOKING_H2, fontSize: 22 }}>
+						<Box component="h2" sx={{ ...BOOKING_H2, fontSize: 18 }}>
 							Book an appointment
 						</Box>
 
@@ -889,7 +891,7 @@ export default function DoctorDetailPage() {
 						{/* What will be booked, and the fee */}
 						<Box
 							sx={{
-								p: '14px 16px',
+								p: '10px 12px',
 								borderRadius: '12px',
 								bgcolor: DESK.page,
 								display: 'flex',
@@ -904,7 +906,7 @@ export default function DoctorDetailPage() {
 								<Box
 									component="span"
 									sx={{
-										fontSize: 13,
+										fontSize: 12,
 										color: DESK.muted,
 										overflow: 'hidden',
 										textOverflow: 'ellipsis',
@@ -913,11 +915,11 @@ export default function DoctorDetailPage() {
 								>
 									{summaryWhere} · for {firstName}
 								</Box>
-								<Box component="b" sx={{ fontSize: 16 }}>
+								<Box component="b" sx={{ fontSize: 14 }}>
 									{slotLine}
 								</Box>
 							</Box>
-							<Box component="b" sx={{ fontSize: 26 }}>
+							<Box component="b" sx={{ fontSize: 20 }}>
 								{formatINR(fee).replace(/\.00$/, '')}
 							</Box>
 						</Box>
@@ -946,7 +948,7 @@ export default function DoctorDetailPage() {
 								alignItems: 'center',
 								justifyContent: 'center',
 								gap: '6px',
-								fontSize: 13,
+								fontSize: 12,
 								color: DESK.muted,
 							}}
 						>

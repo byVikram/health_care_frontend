@@ -69,7 +69,7 @@ function Stat({ label, value }: { label: string; value: string }) {
 		<Box
 			sx={{
 				minWidth: 0,
-				p: '16px',
+				p: '8px 12px',
 				borderRadius: '12px',
 				bgcolor: DESK.page,
 				display: 'flex',
@@ -77,10 +77,10 @@ function Stat({ label, value }: { label: string; value: string }) {
 				gap: '4px',
 			}}
 		>
-			<Box component="span" sx={{ fontSize: 13, color: DESK.muted }}>
+			<Box component="span" sx={{ fontSize: 11.5, color: DESK.muted }}>
 				{label}
 			</Box>
-			<Box component="b" sx={{ fontSize: 20 }}>
+			<Box component="b" sx={{ fontSize: 15 }}>
 				{value}
 			</Box>
 		</Box>
@@ -161,30 +161,30 @@ export default function DoctorProfileCard({ doctor }: DoctorProfileCardProps) {
 					sx={{
 						...BOOKING_CARD,
 						borderRadius: '12px',
-						p: '24px',
+						p: '14px',
 						display: 'flex',
 						flexDirection: 'column',
-						gap: '24px',
+						gap: '12px',
 					}}
 				>
-					<Box sx={{ display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, gap: '24px' }}>
+					<Box sx={{ display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, gap: '16px' }}>
 						<AvatarTile
 							src={avatar}
 							alt={doctor.name}
 							initials={initialsOf(doctor.name)}
-							size={140}
+							size={104}
 							radius={12}
 							bg={DESK.lilacSoft}
 							ink={DESK.lilac}
 						/>
-						<Box sx={{ flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '8px' }}>
+						<Box sx={{ flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '4px' }}>
 							<Box sx={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
 								<Box
 									component="h1"
 									sx={{
 										m: 0,
-										fontSize: 32,
-										lineHeight: '38px',
+										fontSize: 22,
+										lineHeight: '28px',
 										fontWeight: 800,
 										letterSpacing: '-0.01em',
 									}}
@@ -195,12 +195,12 @@ export default function DoctorProfileCard({ doctor }: DoctorProfileCardProps) {
 									<Box
 										component="span"
 										sx={{
-											height: 26,
+											height: 22,
 											px: '8px',
 											borderRadius: '9999px',
 											bgcolor: DESK.successSoft,
 											color: DESK.success,
-											fontSize: 13,
+											fontSize: 11.5,
 											fontWeight: 800,
 											display: 'flex',
 											alignItems: 'center',
@@ -242,11 +242,11 @@ export default function DoctorProfileCard({ doctor }: DoctorProfileCardProps) {
 									</Tooltip>
 								</Box>
 							</Box>
-							<Box component="span" sx={{ fontSize: 17, fontWeight: 800 }}>
+							<Box component="span" sx={{ fontSize: 14, fontWeight: 800 }}>
 								{speciality} · {experience} yrs experience
 							</Box>
 							{qualification ? (
-								<Box component="span" sx={{ fontSize: 14, color: DESK.muted }}>
+								<Box component="span" sx={{ fontSize: 12.5, color: DESK.muted }}>
 									{qualification}
 								</Box>
 							) : null}
@@ -257,7 +257,7 @@ export default function DoctorProfileCard({ doctor }: DoctorProfileCardProps) {
 										alignItems: 'center',
 										flexWrap: 'wrap',
 										gap: '8px',
-										fontSize: 13,
+										fontSize: 12,
 										color: DESK.faint,
 									}}
 								>
@@ -296,17 +296,17 @@ export default function DoctorProfileCard({ doctor }: DoctorProfileCardProps) {
 								</Box>
 							) : null}
 							{offersClinic || offersVideo || languages.length ? (
-								<Box sx={{ mt: '4px', display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+								<Box sx={{ mt: '2px', display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
 									{offersClinic ? (
 										<Box
 											component="span"
 											sx={{
-												height: 26,
+												height: 22,
 												px: '8px',
 												borderRadius: '9999px',
 												bgcolor: DESK.primarySoft,
 												color: DESK.primary,
-												fontSize: 12,
+												fontSize: 11,
 												fontWeight: 800,
 												display: 'flex',
 												alignItems: 'center',
@@ -319,12 +319,12 @@ export default function DoctorProfileCard({ doctor }: DoctorProfileCardProps) {
 										<Box
 											component="span"
 											sx={{
-												height: 26,
+												height: 22,
 												px: '8px',
 												borderRadius: '9999px',
 												bgcolor: DESK.infoSoft,
 												color: DESK.info,
-												fontSize: 12,
+												fontSize: 11,
 												fontWeight: 800,
 												display: 'flex',
 												alignItems: 'center',
@@ -337,11 +337,11 @@ export default function DoctorProfileCard({ doctor }: DoctorProfileCardProps) {
 										<Box
 											component="span"
 											sx={{
-												height: 26,
+												height: 22,
 												px: '8px',
 												borderRadius: '9999px',
 												border: `1px solid ${DESK.lineStrong}`,
-												fontSize: 12,
+												fontSize: 11,
 												fontWeight: 800,
 												display: 'flex',
 												alignItems: 'center',
@@ -358,7 +358,7 @@ export default function DoctorProfileCard({ doctor }: DoctorProfileCardProps) {
 						sx={{
 							display: 'grid',
 							gridTemplateColumns: { xs: 'repeat(2, 1fr)', md: 'repeat(4, 1fr)' },
-							gap: '16px',
+							gap: '10px',
 						}}
 					>
 						<Stat label="Experience" value={`${experience} yrs`} />
