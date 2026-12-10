@@ -71,7 +71,6 @@ function AskADoctor() {
 	const needleRef = useRef('')
 	const [loading, setLoading] = useState(true)
 	const [failed, setFailed] = useState(false)
-	const [sort, setSort] = useState<'new' | 'most'>('new')
 	const [sq, setSq] = useState('')
 	const [needle, setNeedle] = useState('')
 	const [topic, setTopic] = useState(ALL)
@@ -127,7 +126,7 @@ function AskADoctor() {
 					page,
 					PER_PAGE,
 					topic === ALL ? undefined : topic,
-					sort === 'most' ? 'most_answered' : 'newest'
+					'newest'
 				)
 				if (!active) return
 				const lastPage = Math.max(1, res.meta.pages)
@@ -148,7 +147,7 @@ function AskADoctor() {
 		return () => {
 			active = false
 		}
-	}, [needle, page, topic, sort, setPage])
+	}, [needle, page, topic, setPage])
 
 	const person = members.find((m) => m.id === forId) ?? members[0]
 	// age and gender are the only things shown with a question, so the person must have both
@@ -187,7 +186,7 @@ function AskADoctor() {
 				short_description: trimmed.length > 160 ? `${trimmed.slice(0, 157)}…` : trimmed,
 				full_description: trimmed,
 			})
-			if (page === 1 && topic === ALL && !needle && sort === 'new') {
+			if (page === 1 && topic === ALL && !needle) {
 				setQuestions((prev) => [res.data, ...prev].slice(0, PER_PAGE))
 			}
 			setSent({
@@ -239,50 +238,6 @@ function AskADoctor() {
 					<Box sx={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
 						<Box component="h2" id="qs-h" sx={{ flexGrow: 1, m: 0, fontSize: 22, fontWeight: 800 }}>
 							Health questions
-						</Box>
-						<Box
-							role="group"
-							aria-label="Sort questions"
-							sx={{
-								display: 'inline-flex',
-								p: '3px',
-								borderRadius: '9999px',
-								bgcolor: DESK.segmentTrack,
-							}}
-						>
-							{(
-								[
-									['new', 'Newest'],
-									['most', 'Most answered'],
-								] as const
-							).map(([k, label]) => (
-								<Box
-									key={k}
-									component="button"
-									type="button"
-									aria-pressed={sort === k}
-									onClick={() => {
-										setSort(k)
-										setPage(1)
-									}}
-									sx={{
-										height: 32,
-										px: '14px',
-										border: 0,
-										borderRadius: '9999px',
-										bgcolor: sort === k ? '#fff' : 'transparent',
-										color: sort === k ? DESK.ink : DESK.muted,
-										boxShadow: sort === k ? '0 1px 3px #12373E26' : 'none',
-										fontSize: 13,
-										fontWeight: 800,
-										cursor: 'pointer',
-										fontFamily: 'inherit',
-										...focusSx,
-									}}
-								>
-									{label}
-								</Box>
-							))}
 						</Box>
 					</Box>
 
@@ -465,7 +420,7 @@ function AskADoctor() {
 									note="Age and gender come from the profile. Only those are shown with your question."
 								>
 									<Box
-										sx={{ position: 'relative', zIndex: forOpen ? 40 : 1, alignSelf: 'flex-start' }}
+										sx={{ position: 'relative', zIndex: forOpen ? 40 : 1 }}
 									>
 										<Box
 											component="button"
@@ -477,7 +432,9 @@ function AskADoctor() {
 												setSpOpen(false)
 											}}
 											sx={{
-												height: 42,
+												width: '100%',
+												height: 44,
+												boxSizing: 'border-box',
 												pl: '6px',
 												pr: '12px',
 												borderRadius: '10px',
@@ -499,6 +456,7 @@ function AskADoctor() {
 											<span style={{ fontSize: 13, color: DESK.muted }}>
 												· {ageText(person.age)}, {person.gender}
 											</span>
+											<span style={{ flexGrow: 1 }} />
 											<Svg name="down" size={16} />
 										</Box>
 										{forOpen && (
@@ -509,7 +467,7 @@ function AskADoctor() {
 													position: 'absolute',
 													top: 'calc(100% + 6px)',
 													left: 0,
-													width: 280,
+													right: 0,
 													maxHeight: 320,
 													overflowY: 'auto',
 													p: '6px',

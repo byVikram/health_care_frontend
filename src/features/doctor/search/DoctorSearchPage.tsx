@@ -4,7 +4,7 @@
 // doctorSearchFilters.ts), so the server returns the filtered list; it is loaded lazily, the next batch when the end of the list scrolls
 // into view.
 import { useState, useEffect, useMemo, useRef } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { useSearchParams } from 'react-router-dom'
 import { Box } from '@mui/material'
 import DoctorResultCard from './components/DoctorResultCard'
 import SearchFilters from './components/SearchFilters'
@@ -24,9 +24,9 @@ import {
 import DeskIcon from '../../../components/common/Icon/DeskIcon'
 import DeskButton from '../../../components/common/Button/DeskButton'
 import HeroSearchBox from '../../dashboard/HeroSearchBox'
+import BrowseHero from '../../../components/common/BrowseHero/BrowseHero'
 import AppSkeleton from '../../../components/common/Skeleton/AppSkeleton'
 import AppSelect from '../../../components/common/Select/AppSelect'
-import { ROUTES } from '../../../constants/routes'
 import { DESK, DESK_ICONS } from '../../../styles/deskTokens'
 import { BOOKING_CARD } from '../../booking/bookingStyles'
 import type { DoctorSearchItem } from '../../../types/doctor-search'
@@ -61,7 +61,12 @@ function resolveLocation(): Promise<Located> {
 	)
 }
 
-const linkSx = { color: DESK.primary, fontWeight: 700, textDecoration: 'none' } as const
+const TRUST = [
+	{ icon: DESK_ICONS.shield, label: 'Verified doctors' },
+	{ icon: DESK_ICONS.clinic, label: 'Clinic visits near you' },
+	{ icon: DESK_ICONS.check, label: 'Instant slot booking' },
+	{ icon: DESK_ICONS.user, label: 'Free cancellation' },
+]
 
 export default function DoctorSearchPage() {
 	const [searchParams, setSearchParams] = useSearchParams()
@@ -247,65 +252,23 @@ export default function DoctorSearchPage() {
 
 	return (
 		<Box sx={{ bgcolor: DESK.page, color: DESK.ink, minHeight: 'calc(100vh - 64px)' }}>
-			{/* Hero: breadcrumb, title and the search box */}
-			<Box
-				component="section"
-				sx={{ background: `linear-gradient(180deg, ${DESK.primarySoft} 0%, ${DESK.page} 100%)` }}
-			>
-				<Box
-					sx={{
-						maxWidth: 1240,
-						mx: 'auto',
-						px: '24px',
-						boxSizing: 'border-box',
-						pt: '26px',
-						pb: '34px',
-						display: 'flex',
-						flexDirection: { xs: 'column', md: 'row' },
-						alignItems: { md: 'flex-end' },
-						justifyContent: 'space-between',
-						gap: '20px 40px',
-					}}
-				>
-					<Box sx={{ display: 'flex', flexDirection: 'column', gap: '10px', minWidth: 0 }}>
-						<Box component="nav" aria-label="Breadcrumb" sx={{ fontSize: 13, color: DESK.muted }}>
-							<Box component={Link} to={ROUTES.PORTAL.HOME} sx={linkSx}>
-								Home
-							</Box>{' '}
-							/{' '}
-							{specialityLabel ? (
-								<>
-									<Box component={Link} to={ROUTES.DOCTORS.SEARCH} sx={linkSx}>
-										Find doctors
-									</Box>{' '}
-									/ <span>{specialityLabel}</span>
-								</>
-							) : (
-								<span>Find doctors</span>
-							)}
-						</Box>
-						<Box
-							component="h1"
-							sx={{ m: 0, fontSize: 38, lineHeight: '46px', fontWeight: 800, letterSpacing: '-0.02em' }}
-						>
-							{title}
-						</Box>
-						<Box component="span" sx={{ fontSize: 16, color: DESK.muted }}>
-							{subtitle}
-						</Box>
-					</Box>
-					{/* the same search box (with live suggestions) as the dashboard */}
-					<Box sx={{ width: { xs: '100%', md: 612 }, maxWidth: '100%', flexShrink: 0 }}>
-						<HeroSearchBox
-							query={searchInput}
-							onQueryChange={setSearchInput}
-							onSubmit={commitSearch}
-							mode="doctors"
-							placeholder="Search by doctor name, speciality, clinic..."
-						/>
-					</Box>
-				</Box>
-			</Box>
+			{/* Hero: the same header as Lab tests and the home-care pages */}
+			<BrowseHero
+				crumb={specialityLabel || 'Find doctors'}
+				title={title}
+				subtitle={subtitle}
+				trust={TRUST}
+				search={
+					<HeroSearchBox
+						variant="hero"
+						query={searchInput}
+						onQueryChange={setSearchInput}
+						onSubmit={commitSearch}
+						mode="doctors"
+						placeholder="Search by doctor name, speciality, clinic..."
+					/>
+				}
+			/>
 
 			<Box sx={{ px: '24px' }}>
 				<Box

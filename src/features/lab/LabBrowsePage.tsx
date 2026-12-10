@@ -17,7 +17,7 @@ import LabDetailsDrawer from './components/LabDetailsDrawer'
 import LabFilters from './components/LabFilters'
 import { LabPackageCard, LabTestCard } from './components/LabItemCards'
 import LabPromoCards from './components/LabPromoCards'
-import { concernCounts as countConcerns, labItemById, matchesConcerns, useLabCatalogue } from './labCatalogue'
+import { labItemById, matchesConcerns, useLabCatalogue } from './labCatalogue'
 import { MAX_LAB_ITEMS, labBooking, useLabBooking } from './labBookingStore'
 import { LAB_CONCERNS, type LabItem, type LabTypeId } from './labConstants'
 import { BOOKING_CARD, BOOKING_H2 } from '../booking/bookingStyles'
@@ -49,10 +49,8 @@ export default function LabBrowsePage() {
 	const [chosen, setChosen] = useState<string[]>([])
 	const [sort, setSort] = useState<SortId>('pop')
 	const [opened, setOpened] = useState<LabItem | undefined>(undefined)
-	const [counts, setCounts] = useState<Record<string, number>>({})
 	// a package is booked on its own: adding across kinds asks to replace what is in the cart
 	const [replacing, setReplacing] = useState<LabItem[] | null>(null)
-	const [countedFrom, setCountedFrom] = useState<LabItem[] | null>(null)
 
 	// Search the server once the patient pauses typing.
 	useEffect(() => {
@@ -73,12 +71,6 @@ export default function LabBrowsePage() {
 	})
 
 	const unfiltered = chosen.length === 0 && !term
-	// The concern counts are from the full list; they are kept while a concern is chosen (the list is then narrowed).
-	const everything = useMemo(() => [...packages, ...tests], [packages, tests])
-	if (!loading && unfiltered && countedFrom !== everything) {
-		setCountedFrom(everything)
-		setCounts(countConcerns(everything))
-	}
 
 	const visiblePackages = useMemo(
 		() =>
@@ -153,12 +145,6 @@ export default function LabBrowsePage() {
 	const toggleConcern = (id: string) =>
 		setChosen((cur) => (cur.includes(id) ? cur.filter((c) => c !== id) : [...cur, id]))
 
-	const typeCounts: Record<LabTypeId, string> = {
-		all: loading ? '' : `${packages.length + tests.length}${hasMore ? '+' : ''}`,
-		packages: loading ? '' : String(packages.length),
-		tests: loading ? '' : `${tests.length}${hasMore ? '+' : ''}`,
-	}
-
 	const unserviceable = coverage?.serviceable === false
 
 	return (
@@ -174,10 +160,8 @@ export default function LabBrowsePage() {
 				<LabFilters
 					type={type}
 					onType={setType}
-					typeCounts={typeCounts}
 					concerns={chosen}
 					onToggleConcern={toggleConcern}
-					concernCounts={counts}
 					hasFilters={hasFilters}
 					onClear={clearAll}
 				/>

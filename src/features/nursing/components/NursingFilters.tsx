@@ -1,7 +1,7 @@
 // src/features/nursing/components/NursingFilters.tsx
 //
 // The filter card on the left of the browse page: "Show" (All / Packages / Procedures) and "Care for" (the server's categories, one chosen at a
-// time, each with the number of procedures it holds). Same card as the Lab tests filters.
+// time). Same card as the Lab tests filters.
 import { Box } from '@mui/material'
 import DeskIcon from '../../../components/common/Icon/DeskIcon'
 import { DESK } from '../../../styles/deskTokens'
@@ -12,12 +12,9 @@ import type { NursingCategory } from '../nursingService'
 interface NursingFiltersProps {
 	type: NursingTypeId
 	onType: (type: NursingTypeId) => void
-	/** Items per type ('' hides the count). */
-	typeCounts: Record<NursingTypeId, string>
 	categories: NursingCategory[]
 	categoryId: string | null
 	onCategory: (id: string | null) => void
-	categoryCounts: Record<string, number>
 	hasFilters: boolean
 	onClear: () => void
 }

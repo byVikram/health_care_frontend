@@ -2,7 +2,6 @@
 import { useState, useEffect, useRef, useMemo, useCallback } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { Box, Container, Typography, Grid, Chip, Card } from '@mui/material'
-import SearchIcon from '@mui/icons-material/Search'
 import TuneIcon from '@mui/icons-material/Tune'
 import RadiologySearchFilters, { RadiologyFilterState } from './components/RadiologySearchFilters'
 import RadiologySearchCard from './components/RadiologySearchCard'
@@ -15,6 +14,9 @@ import ArrowBackIcon from '@mui/icons-material/ArrowBack'
 import ScanTypeSelectorModal from '../../dashboard/selectors/ScanTypeSelectorModal'
 import { RadiologySearchResultItem } from '../../../types/radiology-search'
 import RadiologyBookingPage from '../bookings/RadiologyBookingPage'
+import BrowseHero from '../../../components/common/BrowseHero/BrowseHero'
+import HeroSearchBox from '../../dashboard/HeroSearchBox'
+import { DESK_ICONS } from '../../../styles/deskTokens'
 
 const SORT_OPTIONS = [
 	{ value: 'name_asc', label: 'Name: A to Z' },
@@ -106,6 +108,14 @@ export default function RadiologySearchPage() {
 			setSearchQuery(value)
 			setPage(1)
 		}, DEBOUNCE_MS)
+	}
+
+	// Enter / a quick chip: search now, without waiting for the pause.
+	const applySearch = (value: string) => {
+		if (debounceRef.current) clearTimeout(debounceRef.current)
+		setInputValue(value)
+		setSearchQuery(value)
+		setPage(1)
 	}
 
 	useEffect(() => {
@@ -317,32 +327,32 @@ export default function RadiologySearchPage() {
 						</Container>
 					</Box>
 				)}
-				{/* Search & Location bar */}
-				<Box sx={{ bgcolor: 'background.paper', py: 3, borderBottom: '1px solid', borderColor: 'divider' }}>
-					<Container maxWidth="lg">
-						<Grid container spacing={2}>
-							<Grid size={{ xs: 12, sm: 8 }}>
-								<AppInput
-									fullWidth
-									placeholder="Search by diagnostic center or scan name..."
-									value={inputValue}
-									onChange={(e) => handleSearchChange(e.target.value)}
-									size="small"
-									startIcon={<SearchIcon sx={{ color: 'text.secondary', fontSize: 20 }} />}
-									enableVoiceSearch
-									onVoiceResult={(text) => {
-										setInputValue(text)
-										setSearchQuery(text)
-										setPage(1)
-									}}
-									sx={{
-										bgcolor: 'background.paper',
-										borderRadius: '10px',
-										'& .MuiOutlinedInput-root': { borderRadius: '10px' },
-									}}
-								/>
-							</Grid>
-							<Grid size={{ xs: 12, sm: 4 }}>
+					{/* Header: title, search and quick scans */}
+					<BrowseHero
+						crumb="Radiology"
+						title="Scans & diagnostic centres"
+						subtitle="Compare diagnostic centres and book your scan in minutes."
+						trust={[
+							{ icon: DESK_ICONS.shield, label: 'Verified diagnostic centres' },
+							{ icon: DESK_ICONS.home, label: 'Centres near you' },
+						]}
+						search={
+							<HeroSearchBox
+								variant="hero"
+								mode="plain"
+								showLocation={false}
+								query={inputValue}
+								onQueryChange={handleSearchChange}
+								onSubmit={() => applySearch(inputValue)}
+								placeholder="Search by diagnostic center or scan name, e.g. MRI brain, CT chest"
+							/>
+						}
+					/>
+					{/* City filter */}
+					<Box sx={{ bgcolor: 'background.paper', py: 2, borderBottom: '1px solid', borderColor: 'divider' }}>
+						<Container maxWidth="lg">
+							<Grid container spacing={2}>
+								<Grid size={{ xs: 12, sm: 4 }}>
 								<AppInput
 									fullWidth
 									placeholder="Enter city..."
