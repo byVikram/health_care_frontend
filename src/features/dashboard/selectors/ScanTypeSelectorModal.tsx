@@ -41,14 +41,15 @@ function resolveScanVisual(scanName: string): ScanVisualConfig {
 	return SCAN_VISUAL_CONFIGS.find((cfg) => cfg.keywords.some((kw) => lower.includes(kw))) ?? DEFAULT_VISUAL
 }
 
-interface GroupedScanType {
+export interface GroupedScanType {
 	groupKey: string
 	label: string
 	icon: string
 	scanTypes: ScanType[]
 }
 
-function groupScanTypes(scanTypes: ScanType[]): GroupedScanType[] {
+// eslint-disable-next-line react-refresh/only-export-components
+export function groupScanTypes(scanTypes: ScanType[]): GroupedScanType[] {
 	const groups = new Map<string, GroupedScanType>()
 	scanTypes.forEach((st) => {
 		const visual = resolveScanVisual(st.name)

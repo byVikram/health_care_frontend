@@ -1,7 +1,7 @@
 // src/features/nursing/components/NursingFilters.tsx
 //
 // The filter card on the left of the browse page: "Show" (All / Packages / Procedures) and "Care for" (the server's categories, one chosen at a
-// time, each with the number of procedures it holds). Same card as the Lab tests filters.
+// time). Same card as the Lab tests filters.
 import { Box } from '@mui/material'
 import DeskIcon from '../../../components/common/Icon/DeskIcon'
 import { DESK } from '../../../styles/deskTokens'
@@ -12,12 +12,9 @@ import type { NursingCategory } from '../nursingService'
 interface NursingFiltersProps {
 	type: NursingTypeId
 	onType: (type: NursingTypeId) => void
-	/** Items per type ('' hides the count). */
-	typeCounts: Record<NursingTypeId, string>
 	categories: NursingCategory[]
 	categoryId: string | null
 	onCategory: (id: string | null) => void
-	categoryCounts: Record<string, number>
 	hasFilters: boolean
 	onClear: () => void
 }
@@ -28,11 +25,9 @@ const groupSx = { m: 0, p: '14px 0', border: 0, borderTop: `1px solid ${DESK.lin
 export default function NursingFilters({
 	type,
 	onType,
-	typeCounts,
 	categories,
 	categoryId,
 	onCategory,
-	categoryCounts,
 	hasFilters,
 	onClear,
 }: NursingFiltersProps) {
@@ -111,9 +106,6 @@ export default function NursingFilters({
 								<Box component="span" sx={{ flexGrow: 1, textAlign: 'left' }}>
 									{t.label}
 								</Box>
-								<Box component="span" sx={{ fontSize: 12, color: DESK.muted }}>
-									{typeCounts[t.id]}
-								</Box>
 							</Box>
 						)
 					})}
@@ -171,18 +163,6 @@ export default function NursingFilters({
 									</Box>
 									<Box component="span" sx={{ flexGrow: 1, minWidth: 0 }}>
 										{c.label}
-									</Box>
-									<Box
-										component="span"
-										sx={{
-											flexShrink: 0,
-											minWidth: 14,
-											textAlign: 'right',
-											fontSize: 12,
-											color: DESK.muted,
-										}}
-									>
-										{categoryCounts[c.id] ? categoryCounts[c.id] : ''}
 									</Box>
 								</Box>
 							)

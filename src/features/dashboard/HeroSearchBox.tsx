@@ -40,7 +40,8 @@ type Row =
 /** A lab test / package or a care service. */
 type ItemRow = { kind: 'item'; key: string; title: string; meta: string; price: number | null; to: string }
 
-type Mode = 'doctors' | 'lab' | 'care'
+/** 'plain' = no suggestions (the page filters its own list as you type). */
+type Mode = 'doctors' | 'lab' | 'care' | 'plain'
 
 const NO_ITEMS: ItemRow[] = []
 
@@ -79,6 +80,10 @@ interface HeroSearchBoxProps {
 	showButton?: boolean
 	/** A lab test / care service was picked: when given, the page handles it (with the title) instead of navigating. */
 	onPickItem?: (title: string) => void
+	/** 'hero' = the taller, shadowed search of the browse-page headers. */
+	variant?: 'default' | 'hero'
+	/** mode 'care': which home-care service's catalogue to search (the backend specialty id). Default: nursing. */
+	serviceKey?: string
 }
 
 export default function HeroSearchBox({
@@ -90,7 +95,10 @@ export default function HeroSearchBox({
 	showLocation = true,
 	showButton = false,
 	onPickItem,
+	variant = 'default',
+	serviceKey = NURSING_SERVICE_KEY,
 }: HeroSearchBoxProps) {
+	const isHero = variant === 'hero'
 	const navigate = useNavigate()
 	const rootRef = useRef<HTMLDivElement>(null)
 	const [open, setOpen] = useState(false)
@@ -152,8 +160,8 @@ export default function HeroSearchBox({
 
 	// Lab tests and care services: the catalogue search of the server, after the same pause.
 	useEffect(() => {
-		if (mode === 'doctors' || !q) return
-		const key = `${mode}:${q}`
+		if (mode === 'doctors' || mode === 'plain' || !q) return
+		const key = `${mode}:${serviceKey}:${q}`
 		let alive = true
 		const timer = setTimeout(() => {
 			const load = async () => {
@@ -176,7 +184,7 @@ export default function HeroSearchBox({
 							}
 						})
 					} else {
-						const res = await fetchCareCatalogue(NURSING_SERVICE_KEY, q)
+						const res = await fetchCareCatalogue(serviceKey, q)
 						list = [...res.packages, ...res.procedures].slice(0, MAX_DOCTORS).map((it) => ({
 							kind: 'item',
 							key: `c-${it.kind}-${it.id}`,
@@ -202,10 +210,10 @@ export default function HeroSearchBox({
 			alive = false
 			clearTimeout(timer)
 		}
-	}, [mode, q])
+	}, [mode, q, serviceKey])
 
 	const doctors = found.q === q ? found.list : NO_DOCTORS
-	const items = foundItems.key === `${mode}:${q}` ? foundItems.list : NO_ITEMS
+	const items = foundItems.key === `${mode}:${serviceKey}:${q}` ? foundItems.list : NO_ITEMS
 
 	const rows = useMemo<Row[]>(() => {
 		if (!lower) return []
@@ -271,7 +279,7 @@ export default function HeroSearchBox({
 		}
 	}
 
-	const showList = open && !!q
+	const showList = open && !!q && mode !== 'plain'
 	const doctorRows = rows.filter((r) => r.kind === 'doctor')
 	const specialityRows = rows.filter((r) => r.kind === 'speciality')
 	const symptomRows = rows.filter((r) => r.kind === 'symptom')
@@ -418,10 +426,14 @@ export default function HeroSearchBox({
 					gap: 1.25,
 					bgcolor: '#fff',
 					border: `1.5px solid ${open ? C.teal : C.line}`,
-					boxShadow: open ? '0 0 0 4px rgba(43,111,113,0.12)' : 'none',
-					borderRadius: '12px',
-					height: 48,
-					px: 1.75,
+					boxShadow: open
+						? '0 0 0 4px rgba(43,111,113,0.12)'
+						: isHero
+							? '0 6px 20px rgba(18,55,62,0.10)'
+							: 'none',
+					borderRadius: isHero ? '16px' : '12px',
+					height: isHero ? 56 : 48,
+					px: isHero ? 2.25 : 1.75,
 					transition: 'border-color .15s, box-shadow .15s',
 				}}
 			>

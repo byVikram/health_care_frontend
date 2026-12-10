@@ -1,7 +1,6 @@
 // src/features/lab/components/LabFilters.tsx
 //
-// The filter card on the left of the browse page: "Show" (All / Packages / Single tests) and the health concerns, each with a count of
-// what is loaded.
+// The filter card on the left of the browse page: "Show" (All / Packages / Single tests) and the health concerns.
 import { Box } from '@mui/material'
 import DeskIcon from '../../../components/common/Icon/DeskIcon'
 import { DESK } from '../../../styles/deskTokens'
@@ -11,11 +10,8 @@ import { BOOKING_CARD } from '../../booking/bookingStyles'
 interface LabFiltersProps {
 	type: LabTypeId
 	onType: (type: LabTypeId) => void
-	/** Items loaded per kind ('' hides the count). */
-	typeCounts: Record<LabTypeId, string>
 	concerns: string[]
 	onToggleConcern: (id: string) => void
-	concernCounts: Record<string, number>
 	hasFilters: boolean
 	onClear: () => void
 }
@@ -26,10 +22,8 @@ const groupSx = { m: 0, p: '14px 0', border: 0, borderTop: `1px solid ${DESK.lin
 export default function LabFilters({
 	type,
 	onType,
-	typeCounts,
 	concerns,
 	onToggleConcern,
-	concernCounts,
 	hasFilters,
 	onClear,
 }: LabFiltersProps) {
@@ -108,9 +102,6 @@ export default function LabFilters({
 								<Box component="span" sx={{ flexGrow: 1, textAlign: 'left' }}>
 									{t.label}
 								</Box>
-								<Box component="span" sx={{ fontSize: 12, color: DESK.muted }}>
-									{typeCounts[t.id]}
-								</Box>
 							</Box>
 						)
 					})}
@@ -162,9 +153,6 @@ export default function LabFilters({
 							</Box>
 							<Box component="span" sx={{ flexGrow: 1, minWidth: 0 }}>
 								{c.label}
-							</Box>
-							<Box component="span" sx={{ fontSize: 12, color: DESK.muted }}>
-								{concernCounts[c.id] ? concernCounts[c.id] : ''}
 							</Box>
 						</Box>
 					))}
