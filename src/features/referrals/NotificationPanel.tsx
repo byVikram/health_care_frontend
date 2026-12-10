@@ -161,8 +161,6 @@ export default function NotificationPanel({ iconColor = 'inherit' }: Props) {
 				? '/doctors/' + notification.redirect_id + '?' + query
 				: '/doctors/' + notification.redirect_id
 			navigate(url)
-		} else if (notification.redirect_type === 'radiology' && notification.redirect_id) {
-			navigate(`/radiology/search?open_radiology_id=${notification.redirect_id}`)
 		} else if (
 			(notification.redirect_type === 'appointment' ||
 				notification.redirect_type === 'appointments' ||

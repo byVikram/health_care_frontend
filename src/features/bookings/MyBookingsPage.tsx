@@ -33,7 +33,6 @@ const PAGE_SIZE = 20
 
 const NEW_LINKS = [
 	{ label: 'Find a doctor', to: ROUTES.DOCTORS.SEARCH },
-	{ label: 'Book a scan', to: ROUTES.RADIOLOGY.SEARCH },
 ]
 
 const matches = (item: BookingItem, query: string) =>
