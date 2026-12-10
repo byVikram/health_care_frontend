@@ -276,31 +276,27 @@ export default function PaymentPage() {
 
 	return (
 		<Box sx={{ bgcolor: 'background.default' }}>
-			{/* ── Top bar ── */}
-			<Box
-				sx={{
-					bgcolor: 'primary.main',
-					color: '#fff',
-					px: 2,
-					py: 1.5,
-					display: 'flex',
-					alignItems: 'center',
-					gap: 1,
-					position: 'sticky',
-					top: 0,
-					zIndex: 100,
-				}}
-			>
-				<IconButton
-					size="small"
-					onClick={() => goBack()}
-					sx={{ color: '#fff', '&:focus': { outline: 'none' } }}
+			{/* Header band: the same pale-teal gradient as the other patient screens */}
+			<Box sx={{ background: 'linear-gradient(120deg, #E3F0EF 0%, #F4F9F9 100%)', color: '#12373E' }}>
+				<Container
+					maxWidth="lg"
+					sx={{ px: { xs: 2, sm: 3 }, py: { xs: 2, md: 2.5 }, display: 'flex', alignItems: 'center', gap: 1.5 }}
 				>
-					<ArrowBack fontSize="small" />
-				</IconButton>
-				<Typography fontWeight={600} fontSize={16}>
-					Booking details
-				</Typography>
+					<IconButton
+						size="small"
+						aria-label="Back"
+						onClick={() => goBack()}
+						sx={{ color: '#2B6F71', bgcolor: '#FFFFFFB8', '&:focus': { outline: 'none' } }}
+					>
+						<ArrowBack fontSize="small" />
+					</IconButton>
+					<Box>
+						<Typography sx={{ fontSize: 13, color: '#6B7F84' }}>Find doctors / Payment</Typography>
+						<Typography component="h1" sx={{ fontSize: { xs: 22, md: 28 }, fontWeight: 800, lineHeight: 1.2 }}>
+							Booking details
+						</Typography>
+					</Box>
+				</Container>
 			</Box>
 
 			<Container maxWidth="lg" sx={{ py: 1.5, px: { xs: 2, sm: 3 } }}>
