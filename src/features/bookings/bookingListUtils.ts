@@ -203,7 +203,7 @@ export const CATEGORY_RAIL: {
 }[] = [
 	{ id: 'all', label: 'All', icon: DESK_ICONS.grid, tile: DESK_TILES.all },
 	{ id: 'doctor', label: 'Doctor', icon: DESK_ICONS.stethoscope, tile: DESK_TILES.doctor },
-	{ id: 'ancillary', label: 'Home care', icon: DESK_ICONS.homeCare, tile: DESK_TILES.care },
+	{ id: 'ancillary', label: 'Ancillary', icon: DESK_ICONS.homeCare, tile: DESK_TILES.care },
 	{ id: 'lab', label: 'Lab', icon: DESK_ICONS.lab, tile: DESK_TILES.lab },
 	{ id: 'pharmacy', label: 'Pharmacy', icon: DESK_ICONS.pill, tile: DESK_TILES.pharmacy },
 ]
