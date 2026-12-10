@@ -10,10 +10,10 @@ import { Box } from '@mui/material'
 import { useEffect, useState } from 'react'
 import DeskDialog from '../../../components/common/Modal/DeskDialog'
 import { DESK } from '../../../styles/deskTokens'
-import { dayNum, dowShort, monShort } from '../../booking/bookingFormat'
+import { dayNum, dowShort, monShort, timeLabel } from '../../booking/bookingFormat'
 import { VISIT_CANCEL_REASONS } from '../nursingConstants'
 import type { OrderVisit, VisitPolicy } from '../nursingService'
-import { SLOT_GROUPS, bookingDays, chipTime, dayLabel, minutesOf, rangeLabel, slotTooSoon } from '../nursingTime'
+import { SLOT_GROUPS, bookingDays, chipTime, dayLabel, minutesOf, slotTooSoon } from '../nursingTime'
 import { isOpenVisit, lockedReason, visitTitle } from '../nursingVisit'
 import { useCareService } from '../useCareService'
 
@@ -128,7 +128,7 @@ export function NursingCancelVisitsDialog({ open, visits, policy, busy, onClose,
 								<Box component="span" sx={{ fontSize: 12, color: DESK.muted }}>
 									{locked
 										? lockedReason(v.status, !!v.provider, policy.cancelCutoffMinutes, care.noun)
-										: rangeLabel(v.start_time, v.end_time)}
+										: timeLabel(v.start_time)}
 								</Box>
 							</Box>
 						</Box>
@@ -203,7 +203,7 @@ export function NursingRescheduleDialog({
 			title="Reschedule visit"
 			sub={
 				visit
-					? `Now: ${dayLabel(visit.date)} · ${rangeLabel(visit.start_time, visit.end_time)}. The visit keeps its length.`
+					? `Now: ${dayLabel(visit.date)} · ${timeLabel(visit.start_time)}. The visit keeps its length.`
 					: undefined
 			}
 			okLabel="Move visit"

@@ -1,19 +1,21 @@
 // src/features/nursing/NursingBookedPage.tsx
 //
-// Nursing care, step 3 "Booked" (a Later order): the visits that were booked, what happens next (a nurse is assigned an hour before each visit, a
-// start code is shown on the booking), "Add to calendar" for each visit, and the way on to the booking. The order is loaded by its id from the URL, so a refresh keeps it.
+// Nursing care, step 3 "Booked" (a Later order; design: booking confirmation.html, Desktop 3 for one visit, Desktop 6 for several): what was booked,
+// what happens next (a nurse is assigned an hour before each visit, a start code is shown on the booking), "Add to calendar" and the way on to the booking. The order is loaded by its id from the URL, so a refresh keeps it.
 import { Box } from '@mui/material'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { toast } from 'react-toastify'
+import { useNavigate, useParams } from 'react-router-dom'
 import DeskButton from '../../components/common/Button/DeskButton'
-import DeskIcon from '../../components/common/Icon/DeskIcon'
+import BookingConfirmed from '../../components/common/BookingConfirmed/BookingConfirmed'
 import AppSkeleton from '../../components/common/Skeleton/AppSkeleton'
 import { ROUTES } from '../../constants/routes'
 import { DESK, DESK_ICONS } from '../../styles/deskTokens'
 import PatientPageShell from '../../components/layout/PatientPageShell'
 import { downloadVisitCalendar } from '../booking/visitCalendar'
-import { inr, plural, timeLabel } from '../booking/bookingFormat'
+import { inr, timeLabel } from '../booking/bookingFormat'
 import { BOOKING_CARD } from '../booking/bookingStyles'
-import { dayLabel, leadText, rangeLabel } from './nursingTime'
+import { NursingVisitsBooked } from './components/NursingVisitsView'
+import { dayLabel, leadText } from './nursingTime'
 import { orderPolicyOf } from './nursingVisit'
 import { useNursingOrder } from './useNursingOrder'
 import { carePath } from './careServices'
@@ -69,147 +71,102 @@ export default function NursingBookedPage() {
 	const visits = order.visits ?? []
 	const policy = orderPolicyOf(order)
 	const serviceName = order?.package?.name ?? order?.services?.map((s) => s.name).join(', ') ?? care.sentence
+	const crumb = { section: care.title, to: carePath(care.key, 'home') }
+	const ref = `KH-${order.request_public_id
+		.replace(/[^a-z0-9]/gi, '')
+		.slice(0, 8)
+		.toUpperCase()}`
+	const patient = order.patient?.name ?? order.patientName ?? 'You'
+	const address = order.address?.street_address ?? ''
+	const openOrder = (visitId?: string) => {
+		if (!requestId) return
+		const path = carePath(care.key, 'order', requestId)
+		navigate(visitId ? `${path}?visit=${visitId}` : path)
+	}
 
+	const calendarOf = (v: (typeof visits)[number]) => ({
+		orderId: `${order.request_public_id.slice(0, 8).toUpperCase()}-${v.index}`,
+		title: `${care.sentence} visit · ${serviceName}`,
+		date: v.date,
+		time: timeLabel(v.start_time),
+		end: v.end_time ? timeLabel(v.end_time) : undefined,
+		location: address,
+		notes: `A ${care.noun} is assigned an hour before the visit. Pay after the visit.`,
+	})
+	const addAllToCalendar = () => {
+		visits.forEach((v) => downloadVisitCalendar(calendarOf(v)))
+		toast.success(visits.length > 1 ? 'Calendar files downloaded' : 'Calendar file downloaded')
+	}
+
+	if (visits.length !== 1) {
+		return (
+			<NursingVisitsBooked
+				order={order}
+				noun={care.noun}
+				crumb={crumb}
+				onViewVisit={(v) => openOrder(v.visit_public_id)}
+				onViewBooking={() => openOrder()}
+				onBackHome={() => navigate(ROUTES.ROOT)}
+				onAddAllToCalendar={addAllToCalendar}
+			/>
+		)
+	}
+
+	const visit = visits[0]
+	const perVisit = order.totals?.per_visit ?? order.totals?.total ?? 0
+	const lead = leadText(policy.assignLeadMinutes)
 	return (
-		<PatientPageShell maxWidth={820}>
-			<Box
-				component="section"
-				sx={{
-					...BOOKING_CARD,
-					p: '32px 28px',
-					display: 'flex',
-					flexDirection: 'column',
-					alignItems: 'center',
-					gap: '10px',
-					textAlign: 'center',
-				}}
-			>
-				<Box
-					component="span"
-					sx={{
-						width: 64,
-						height: 64,
-						borderRadius: '9999px',
-						bgcolor: DESK.success,
-						color: '#FFFFFF',
-						display: 'flex',
-						alignItems: 'center',
-						justifyContent: 'center',
-					}}
-				>
-					<DeskIcon d={DESK_ICONS.check} size={30} strokeWidth={3} />
-				</Box>
-				<Box component="h1" sx={{ m: 0, fontSize: 28, lineHeight: '34px', fontWeight: 800 }}>
-					{visits.length > 1 ? 'Your visits are booked' : 'Your visit is booked'}
-				</Box>
-				<Box component="span" sx={{ fontSize: 15, color: DESK.muted, maxWidth: 520 }}>
-					{serviceName}. A {care.noun} is assigned {leadText(policy.assignLeadMinutes)} before each visit, and
-					you will be told as soon as one accepts.
-				</Box>
-			</Box>
-
-			{visits.length > 0 ? (
-				<Box sx={{ ...BOOKING_CARD, p: '22px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
-					<Box component="b" sx={{ fontSize: 18 }}>
-						{plural(visits.length, 'visit', 'visits')}
-					</Box>
-					{visits.map((v) => (
-						<Box
-							key={v.visit_public_id}
-							sx={{
-								display: 'flex',
-								alignItems: 'center',
-								gap: '12px',
-								p: '12px 14px',
-								borderRadius: '12px',
-								bgcolor: DESK.page,
-							}}
-						>
-							<Box component="span" sx={{ display: 'flex', color: DESK.primary }}>
-								<DeskIcon d={DESK_ICONS.calendar} size={18} />
-							</Box>
-							<Box component="span" sx={{ flexGrow: 1, display: 'flex', flexDirection: 'column' }}>
-								<Box component="b" sx={{ fontSize: 14 }}>
-									{dayLabel(v.date)}
-								</Box>
-								<Box component="span" sx={{ fontSize: 13, color: DESK.muted }}>
-									{rangeLabel(v.start_time, v.end_time)}
-								</Box>
-							</Box>
-							<Box
-								component="button"
-								type="button"
-								onClick={() =>
-									downloadVisitCalendar({
-										orderId: `${order?.request_public_id.slice(0, 8).toUpperCase()}-${v.index}`,
-										title: `${care.sentence} visit · ${serviceName}`,
-										date: v.date,
-										time: timeLabel(v.start_time),
-										end: v.end_time ? timeLabel(v.end_time) : undefined,
-										location: order?.address?.street_address,
-										notes: `A ${care.noun} is assigned an hour before the visit. Pay after the visit.`,
-									})
-								}
-								sx={{
-									border: 0,
-									p: 0,
-									bgcolor: 'transparent',
-									color: DESK.primary,
-									fontFamily: 'inherit',
-									fontSize: 13,
-									fontWeight: 800,
-									cursor: 'pointer',
-								}}
-							>
-								Add to calendar
-							</Box>
-						</Box>
-					))}
-					{order?.totals ? (
-						<Box
-							component="span"
-							sx={{
-								display: 'flex',
-								justifyContent: 'space-between',
-								pt: '10px',
-								borderTop: `1px dashed ${DESK.lineStrong}`,
-								fontSize: 15,
-							}}
-						>
-							<b>To pay after each visit</b>
-							<b>{inr(order.totals.per_visit)}</b>
-						</Box>
-					) : null}
-					<Box component="span" sx={{ fontSize: 12, color: DESK.muted }}>
-						Nothing is charged now. Free cancellation up to {leadText(policy.cancelCutoffMinutes)} before
-						each visit.
-					</Box>
-				</Box>
-			) : null}
-
-			<Box sx={{ display: 'flex', gap: '12px', justifyContent: 'center', flexWrap: 'wrap' }}>
-				<Box sx={{ width: 220 }}>
-					<DeskButton
-						label="View booking"
-						kind="primary"
-						onClick={() => requestId && navigate(carePath(care.key, 'order', requestId))}
-					/>
-				</Box>
-				<Box sx={{ width: 220 }}>
-					<DeskButton
-						label="Book another visit"
-						kind="secondary"
-						onClick={() => navigate(carePath(care.key, 'home'))}
-					/>
-				</Box>
-			</Box>
-			<Box
-				component={Link}
-				to={`${ROUTES.BOOKINGS}?category=ancillary`}
-				sx={{ alignSelf: 'center', fontSize: 14, fontWeight: 800, color: DESK.primary, textDecoration: 'none' }}
-			>
-				Go to my bookings
-			</Box>
-		</PatientPageShell>
+		<BookingConfirmed
+			crumbs={{ ...crumb, page: 'Visit booked' }}
+			hero={{
+				eyebrow: 'VISIT BOOKED',
+				title: `Your ${care.noun === 'nurse' ? 'nursing' : care.noun} visit is booked`,
+				sub: `${dayLabel(visit.date)} at ${timeLabel(visit.start_time)}. We’ll assign a ${care.noun} ${lead} before and send their name, photo and start code.`,
+				tone: 'ok',
+				sentNote: 'Details sent by SMS and to your email',
+			}}
+			ticket={{
+				label: `${care.title} visit`,
+				icon: DESK_ICONS.homeCare,
+				title: serviceName,
+				sub: `At your home · Supplies included`,
+				chip: {
+					label: `${care.noun.charAt(0).toUpperCase()}${care.noun.slice(1)} assigned ${lead} before`,
+					tone: 'move',
+				},
+				facts: [
+					{ label: 'When', value: timeLabel(visit.start_time), sub: dayLabel(visit.date), big: true },
+					{ label: 'For', value: patient },
+					{ label: 'Where', value: order.address?.label ?? 'Home', sub: address },
+				],
+				bookingId: ref,
+				actions: [{ label: 'Add to calendar', icon: DESK_ICONS.calendar, onClick: addAllToCalendar }],
+			}}
+			stepsTitle="What happens next"
+			steps={[
+				{
+					title: `A ${care.noun} is assigned`,
+					body: `${lead} before the visit you’ll see their name, photo and rating.`,
+				},
+				{
+					title: 'Share the code',
+					body: `Tell the ${care.noun} the start code at the door so the visit can begin.`,
+				},
+				{ title: 'Pay after the visit', body: 'By UPI or cash, once the visit is done.' },
+			]}
+			payment={{
+				lines: [
+					{ label: serviceName, value: inr(perVisit) },
+					{ label: 'Visit fee', value: 'Free', good: true },
+				],
+				totalLabel: 'To pay after the visit',
+				total: inr(perVisit),
+				note: 'Nothing is charged now. Pay by UPI or cash once the visit is done.',
+			}}
+			actions={{
+				primary: { label: 'View booking', onClick: () => openOrder() },
+				secondary: { label: 'Back to home', onClick: () => navigate(ROUTES.ROOT) },
+			}}
+		/>
 	)
 }
