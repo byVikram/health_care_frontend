@@ -42,7 +42,7 @@ function Panel({ item, variant }: { item: NursingItem; variant: 'side' | 'top' }
 				color: media.ink,
 				...(side
 					? { width: 170, m: '-20px 0 -20px -20px', borderRadius: '16px 0 0 16px' }
-					: { height: 112, m: '-18px -18px 4px', borderRadius: '16px 16px 0 0' }),
+					: { height: 160, m: '-18px -18px 4px', borderRadius: '16px 16px 0 0' }),
 			}}
 		>
 			<Box
@@ -171,7 +171,6 @@ const nameButtonSx = {
 } as const
 
 export function NursingPackageCard({ item, added, onToggle, onOpen }: NursingItemCardProps) {
-	const care = useCareService()
 	const duration = durationLabel(item.durationMinutes)
 	return (
 		<Box
@@ -231,7 +230,6 @@ export function NursingPackageCard({ item, added, onToggle, onOpen }: NursingIte
 					{item.procedureCount ? (
 						<Fact icon={DESK_ICONS.check}>{plural(item.procedureCount, 'procedure', 'procedures')}</Fact>
 					) : null}
-					<Fact icon={DESK_ICONS.user}>{`${care.nounTitle} visits you at home`}</Fact>
 				</Box>
 			</Box>
 			<Box
@@ -317,11 +315,17 @@ export function NursingProcedureCard({ item, added, onToggle, onOpen }: NursingI
 					gap: '8px',
 				}}
 			>
-				<Box sx={{ flexGrow: 1 }}>
+				<Box
+					sx={{
+						flexGrow: 1,
+						display: 'flex',
+						flexDirection: 'column',
+						alignItems: 'flex-start',
+						gap: '4px',
+						mt: '-6px',
+					}}
+				>
 					<Price item={item} size={18} />
-				</Box>
-				<Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '6px' }}>
-					<AddToggleButton noun="booking" added={added} onClick={() => onToggle(item)} name={item.name} />
 					<Box
 						component="button"
 						type="button"
@@ -340,6 +344,7 @@ export function NursingProcedureCard({ item, added, onToggle, onOpen }: NursingI
 						View details
 					</Box>
 				</Box>
+				<AddToggleButton noun="booking" added={added} onClick={() => onToggle(item)} name={item.name} />
 			</Box>
 		</Box>
 	)

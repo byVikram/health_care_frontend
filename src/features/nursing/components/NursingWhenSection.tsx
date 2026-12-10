@@ -106,7 +106,9 @@ export default function NursingWhenSection({
 		() =>
 			slotGroupsFromTimes(
 				ALL_TIMES,
-				// too soon, or a visit that would run past midnight (the end time cannot be after 23:59)
+				undefined,
+				// not shown (as in the doctor booking flow): a time that has passed or is inside the lead time, and a visit that would
+				// run past midnight (the end time cannot be after 23:59)
 				(t) =>
 					minutesOf(t) + visitMinutes > 24 * 60 - 1 ||
 					tooSoonDays.some((d) => slotTooSoon(d, minutesOf(t), leadMinutes, now))
@@ -231,6 +233,13 @@ export default function NursingWhenSection({
 					{browserOutsideIndia() ? (
 						<Box component="span" sx={{ fontSize: 13, color: DESK.muted }}>
 							Times are in India Standard Time (IST), not your device's time zone.
+						</Box>
+					) : null}
+					{dates.length > 0 && slotGroups.length === 0 ? (
+						<Box component="span" sx={{ fontSize: 14, color: DESK.muted }}>
+							No times are left for this {care.noun} visit on the day
+							{dates.length > 1 && sameTime ? 's' : ''} picked: it needs at least {leadText(leadMinutes)}{' '}
+							from now and has to end by midnight. Pick another day.
 						</Box>
 					) : null}
 					{dates.length === 0 ? (

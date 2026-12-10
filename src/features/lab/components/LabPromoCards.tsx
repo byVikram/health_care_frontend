@@ -75,7 +75,7 @@ export default function LabPromoCards({ packages, tests, cart, onOpen, onToggleA
 					...cardSx,
 					position: 'relative',
 					overflow: 'hidden',
-					background: `linear-gradient(135deg, ${DESK.hero} 0%, #1E5459 100%)`,
+					background: `linear-gradient(135deg, ${DESK.primary} 0%, #3A8588 100%)`,
 					color: '#FFFFFF',
 				}}
 			>
