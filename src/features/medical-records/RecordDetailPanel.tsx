@@ -19,6 +19,8 @@ interface RecordDetailPanelProps {
 	record: MedicalRecord
 	/** Deletes a record the patient uploaded (rejects with the server's reason); the panel asks first. */
 	onDelete: (record: MedicalRecord) => Promise<void>
+	/** The panel fills its column (the doctor's consultation page) instead of the 420px side panel of the Medical records page. */
+	fullWidth?: boolean
 }
 
 type Preview =
@@ -32,12 +34,17 @@ const isPdf = (link: RecordLink) => link.contentType === 'application/pdf' || /\
 const fileName = (record: MedicalRecord, link: RecordLink) =>
 	`${record.title.replace(/[^\w.-]+/g, '_')}.${isPdf(link) ? 'pdf' : 'jpg'}`
 
-export default function RecordDetailPanel({ record, onDelete }: RecordDetailPanelProps) {
+export default function RecordDetailPanel({ record, onDelete, fullWidth = false }: RecordDetailPanelProps) {
 	const [preview, setPreview] = useState<Preview>({ state: 'loading' })
 	const [reloadKey, setReloadKey] = useState(0)
 	const [downloading, setDownloading] = useState(false)
 	const [asking, setAsking] = useState(false)
 	const [deleting, setDeleting] = useState(false)
+
+	// Only the ids start a new read: a parent that builds `record` again on every render (the consultation and appointment pages) must not
+	// make the panel ask for the link, and flash its skeleton, each time.
+	const recordId = record.id
+	const appointmentId = record.appointmentId
 
 	// A fresh signed link every time a record is chosen (a link lives about 5 minutes); only the newest answer may fill the panel.
 	useEffect(() => {
@@ -45,7 +52,7 @@ export default function RecordDetailPanel({ record, onDelete }: RecordDetailPane
 		const load = async () => {
 			setPreview({ state: 'loading' })
 			try {
-				const link = await recordFile(record)
+				const link = await recordFile({ id: recordId, appointmentId })
 				if (active) setPreview(link ? { state: 'ready', link } : { state: 'none' })
 			} catch (error) {
 				if (active) setPreview({ state: 'error', message: recordsErrorMessage(error) })
@@ -55,7 +62,7 @@ export default function RecordDetailPanel({ record, onDelete }: RecordDetailPane
 		return () => {
 			active = false
 		}
-	}, [record, reloadKey])
+	}, [recordId, appointmentId, reloadKey])
 
 	const download = useCallback(async () => {
 		if (preview.state !== 'ready') return
@@ -102,7 +109,7 @@ export default function RecordDetailPanel({ record, onDelete }: RecordDetailPane
 			aria-label="Record details"
 			sx={{
 				flexShrink: 0,
-				width: { xs: '100%', lg: 420 },
+				width: fullWidth ? '100%' : { xs: '100%', lg: 420 },
 				minHeight: 0,
 				borderRadius: '16px',
 				border: `1px solid ${DESK.cardLine}`,

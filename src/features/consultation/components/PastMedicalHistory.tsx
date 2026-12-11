@@ -124,9 +124,16 @@ export default function PastMedicalHistory({ patientPublicId }: Props) {
 	// Cache fetched results per category so switching tabs back and forth
 	// doesn't re-call laboratory-reports/radiology-reports/history APIs.
 	const historyCacheRef = useRef<Partial<Record<PastMedicalHistoryCategory, PastMedicalHistoryItem[]>>>({})
+	const cachedForRef = useRef(patientPublicId)
 
 	useEffect(() => {
 		if (!patientPublicId) return
+
+		// Another patient: what was cached belongs to the one before.
+		if (cachedForRef.current !== patientPublicId) {
+			historyCacheRef.current = {}
+			cachedForRef.current = patientPublicId
+		}
 
 		const fetcher = HISTORY_FETCHERS[activeTab]
 		if (!fetcher) {

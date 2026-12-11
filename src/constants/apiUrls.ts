@@ -70,6 +70,9 @@ export const API_ENDPOINTS = {
 		FAMILY_MEMBER_BY_ID: (id: string) => `/api/patients/family-members/${id}`,
 		FAMILY_MEMBER_IDENTITY_DOCUMENT: (id: string) => `/api/patients/family-members/${id}/identity-document`,
 		GET_BY_ID: (id: string) => `/api/patients/${id}/details`,
+		/** "Needs your action" on My bookings: what a doctor prescribed that is not ordered yet (GET the list; GET one booking's, what a click puts in the cart). */
+		PRESCRIPTION_ACTIONS: '/api/patients/me/prescription-actions',
+		PRESCRIPTION_ACTION: (appointmentId: string) => `/api/patients/me/prescription-actions/${appointmentId}`,
 		/** The medical records: GET a person's list (uploads and visit prescriptions), POST an upload (multipart). */
 		RECORDS: '/api/patients/records',
 		/** GET one record with a signed link to its file; DELETE one the patient uploaded. */
@@ -91,6 +94,10 @@ export const API_ENDPOINTS = {
 		SUMMARY: '/api/patients/me/summary',
 		/** GET ?category=all|doctor|ancillary|lab|pharmacy&page&limit: the combined bookings list (the app's Bookings tab). */
 		BOOKINGS: '/api/patients/me/bookings',
+	},
+	/** Medicines (LabStack through our backend): the doctor's search while writing a prescription. Ordering is not built on the web yet. */
+	PHARMACY: {
+		DRUG_SEARCH: '/api/pharmacy/drugs/search',
 	},
 	/** Lab tests (LabStack through our backend): the catalogue, live availability / slots / quote and the patient's orders. */
 	LABS: {
