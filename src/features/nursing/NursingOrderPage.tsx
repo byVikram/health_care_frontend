@@ -12,6 +12,7 @@ import { Box } from '@mui/material'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { toast } from 'react-toastify'
+import BookingConfirmed from '../../components/common/BookingConfirmed/BookingConfirmed'
 import DeskButton from '../../components/common/Button/DeskButton'
 import DeskIcon from '../../components/common/Icon/DeskIcon'
 import DeskDialog from '../../components/common/Modal/DeskDialog'
@@ -22,9 +23,10 @@ import StatusPill from '../../components/common/StatusPill/StatusPill'
 import { ROUTES } from '../../constants/routes'
 import { DESK, DESK_ICONS, type DeskTone } from '../../styles/deskTokens'
 import PatientPageShell from '../../components/layout/PatientPageShell'
-import { commaDate, dayNum, dowShort, inr, monShort, plural } from '../booking/bookingFormat'
+import { commaDate, dayNum, dowShort, inr, monShort, plural, timeLabel } from '../booking/bookingFormat'
 import { BOOKING_CARD } from '../booking/bookingStyles'
 import NursingStatusStrip from './components/NursingStatusStrip'
+import { NursingVisitDetail } from './components/NursingVisitsView'
 import { NursingCancelVisitsDialog, NursingRescheduleDialog } from './components/NursingVisitDialogs'
 import { nursingBooking } from './nursingBookingStore'
 import { SEARCH_CANCEL_REASONS } from './nursingConstants'
@@ -42,7 +44,7 @@ import {
 	type NursingReview,
 	type OrderVisit,
 } from './nursingService'
-import { dayLabel, rangeLabel } from './nursingTime'
+import { dayLabel } from './nursingTime'
 import {
 	assignLine,
 	currentVisitOf,
@@ -129,7 +131,7 @@ function Stars({ value, onChange }: { value: number; onChange?: (v: number) => v
 
 export default function NursingOrderPage() {
 	const { requestId } = useParams()
-	const [search] = useSearchParams()
+	const [search, setSearch] = useSearchParams()
 	const navigate = useNavigate()
 	const care = useCareService()
 	const { order, loading, error, reconnecting, reload } = useNursingOrder(requestId, {
@@ -336,6 +338,322 @@ export default function NursingOrderPage() {
 			: []),
 		...(order.note ? [{ label: 'Note', value: order.note }] : []),
 	]
+
+	const dialogs = (
+		<>
+			{cancelVisitsOpen ? (
+				<NursingCancelVisitsDialog
+					open
+					visits={visits}
+					policy={policy}
+					busy={busy}
+					onClose={() => setCancelVisitsOpen(false)}
+					onConfirm={(ids, reason) => void handleCancelVisits(ids, reason)}
+				/>
+			) : null}
+			{moving ? (
+				<NursingRescheduleDialog
+					open
+					visit={moving}
+					visits={visits}
+					policy={policy}
+					busy={busy}
+					onClose={() => setMoving(null)}
+					onConfirm={(date, time) => void handleMove(date, time)}
+				/>
+			) : null}
+			<ReasonDialog
+				open={cancelAllOpen}
+				title="Cancel this booking?"
+				sub="Nothing is charged."
+				reasons={SEARCH_CANCEL_REASONS}
+				reasonLabel="Why are you cancelling?"
+				okLabel="Cancel booking"
+				cancelLabel="Keep booking"
+				danger
+				busy={busy}
+				onClose={() => setCancelAllOpen(false)}
+				onConfirm={(reason) => void handleCancelAll(reason)}
+			/>
+			<DeskDialog
+				open={rateOpen}
+				title={`Rate your ${care.noun}`}
+				sub="Your feedback helps other patients."
+				okLabel="Submit"
+				busy={busy}
+				okDisabled={!rating}
+				onClose={() => setRateOpen(false)}
+				onOk={() => void sendRating()}
+			>
+				<Stars value={rating} onChange={setRating} />
+				<Box
+					component="textarea"
+					value={comment}
+					onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => setComment(e.target.value.slice(0, 1000))}
+					placeholder="Tell us about the visit (optional)"
+					rows={3}
+					aria-label="Comment"
+					sx={{
+						width: '100%',
+						boxSizing: 'border-box',
+						p: '12px 14px',
+						border: `1.5px solid ${DESK.lineStrong}`,
+						borderRadius: '12px',
+						fontFamily: 'inherit',
+						fontSize: 14,
+						resize: 'vertical',
+						outline: 0,
+						'&:focus': { borderColor: DESK.primary },
+					}}
+				/>
+			</DeskDialog>
+		</>
+	)
+
+	// One visit of a scheduled booking (design: booking confirmation.html, 6a / 6b / 6c): opened from the booked page or "View visit".
+	if (scheduled && focused && search.get('visit')) {
+		return (
+			<>
+				<NursingVisitDetail
+					order={order}
+					visit={focused}
+					noun={care.noun}
+					crumb={{ section: 'My bookings', to: `${ROUTES.BOOKINGS}?category=ancillary` }}
+					timeline={timeline}
+					onBack={() => navigate(-1)}
+					onViewAppointment={() => navigate(`${ROUTES.BOOKINGS}?category=ancillary`)}
+					etaMinutes={order.etaMinutes}
+				/>
+				{dialogs}
+			</>
+		)
+	}
+
+	// An instant request a nurse accepted (design 5a): who is coming, the start code and the way the visit is going.
+	const instantOn = !scheduled && !!provider && /^(ASSIGNED|NURSE_ASSIGNED|EN_ROUTE|ARRIVED)$/.test(status)
+	if (instantOn && provider) {
+		const initials = provider.name
+			.split(/\s+/)
+			.map((w) => w.charAt(0))
+			.join('')
+			.slice(0, 2)
+			.toUpperCase()
+		const first = provider.name.split(/\s+/)[0]
+		const meta = [
+			provider.rating ? `★ ${provider.rating}` : '',
+			provider.totalVisits ? `${provider.totalVisits} visits` : '',
+			provider.experienceYears ? `${provider.experienceYears} yrs experience` : '',
+		].filter(Boolean)
+		const track = [
+			['Accepted', ''],
+			['On the way', order.etaMinutes != null ? `${order.etaMinutes} min away` : ''],
+			['Arrived', 'Share start code'],
+			['Visit done', 'Pay after'],
+		]
+		const idx = status === 'ARRIVED' ? 2 : status === 'EN_ROUTE' ? 1 : 0
+		const nurseCard = (
+			<Box
+				component="section"
+				aria-label={`Your ${care.noun}`}
+				sx={{ ...BOOKING_CARD, p: '20px 24px', display: 'flex', flexDirection: 'column', gap: '18px' }}
+			>
+				<Box sx={{ display: 'flex', gap: '16px', alignItems: 'center' }}>
+					<Box
+						component="span"
+						sx={{
+							width: 56,
+							height: 56,
+							borderRadius: '9999px',
+							bgcolor: DESK.primarySoft,
+							color: DESK.primary,
+							fontSize: 19,
+							fontWeight: 800,
+							display: 'flex',
+							alignItems: 'center',
+							justifyContent: 'center',
+							overflow: 'hidden',
+							flexShrink: 0,
+						}}
+					>
+						{provider.avatar ? (
+							<Box
+								component="img"
+								src={provider.avatar}
+								alt=""
+								sx={{ width: '100%', height: '100%', objectFit: 'cover' }}
+							/>
+						) : (
+							initials
+						)}
+					</Box>
+					<Box sx={{ flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '3px' }}>
+						<Box component="b" sx={{ fontSize: 18 }}>
+							{provider.name}
+							{provider.qualifications ? `, ${provider.qualifications}` : ''}
+						</Box>
+						<Box component="span" sx={{ fontSize: 14, color: DESK.muted }}>
+							{meta.join(' · ')}
+						</Box>
+					</Box>
+					{provider.phone ? (
+						<Box sx={{ width: 110 }}>
+							<DeskButton
+								label="Call"
+								kind="secondary"
+								icon={DESK_ICONS.phone}
+								href={`tel:${provider.phone}`}
+							/>
+						</Box>
+					) : null}
+				</Box>
+				{startCode ? (
+					<Box
+						sx={{
+							p: '16px 18px',
+							borderRadius: '14px',
+							bgcolor: DESK.page,
+							display: 'flex',
+							alignItems: 'center',
+							gap: '20px',
+							flexWrap: 'wrap',
+						}}
+					>
+						<Box sx={{ flexGrow: 1, display: 'flex', flexDirection: 'column', gap: '3px', minWidth: 200 }}>
+							<Box
+								component="span"
+								sx={{ fontSize: 12, fontWeight: 800, letterSpacing: '0.06em', color: DESK.primary }}
+							>
+								START CODE
+							</Box>
+							<Box component="span" sx={{ fontSize: 14, lineHeight: '20px', color: DESK.inkSoft }}>
+								Tell the {care.noun} this code at the door. The visit starts only after they enter it.
+							</Box>
+						</Box>
+						<Box sx={{ display: 'flex', gap: '8px' }}>
+							{startCode.split('').map((c, i) => (
+								<Box
+									key={i}
+									component="span"
+									sx={{
+										width: 44,
+										height: 54,
+										borderRadius: '12px',
+										bgcolor: DESK.raised,
+										border: `1.5px solid ${DESK.primary}`,
+										fontSize: 26,
+										fontWeight: 800,
+										display: 'flex',
+										alignItems: 'center',
+										justifyContent: 'center',
+									}}
+								>
+									{c}
+								</Box>
+							))}
+						</Box>
+					</Box>
+				) : null}
+				<Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '8px' }}>
+					{track.map(([label, sub], i) => (
+						<Box key={label} sx={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+							<Box
+								component="span"
+								sx={{
+									height: 5,
+									borderRadius: '9999px',
+									bgcolor: i <= idx ? DESK.primary : DESK.cardLine,
+								}}
+							/>
+							<Box component="b" sx={{ fontSize: 14, color: i <= idx ? DESK.ink : DESK.muted }}>
+								{label}
+							</Box>
+							<Box component="span" sx={{ fontSize: 12, color: DESK.muted }}>
+								{sub}
+							</Box>
+						</Box>
+					))}
+				</Box>
+			</Box>
+		)
+		return (
+			<>
+				<BookingConfirmed
+					crumbs={{ section: care.title, to: carePath(care.key, 'home'), page: 'Instant visit' }}
+					hero={{
+						eyebrow: `${care.noun.toUpperCase()} ACCEPTED`,
+						title: `${first} is ${status === 'ARRIVED' ? 'at your door' : 'on the way'}`,
+						sub:
+							order.etaMinutes != null
+								? `They will reach your home in about ${order.etaMinutes} minutes.`
+								: 'Share the start code at the door to begin the visit.',
+						tone: 'ok',
+						sentNote: 'Details sent by SMS and to your email',
+					}}
+					top={nurseCard}
+					ticket={{
+						label: `${care.title} request`,
+						icon: DESK_ICONS.homeCare,
+						title: serviceName,
+						sub: 'Instant visit · Supplies included',
+						chip: { label: status === 'ARRIVED' ? 'Arrived' : 'On the way', tone: 'ok' },
+						facts: [
+							{
+								label: 'Requested',
+								value:
+									(order.created_at ?? order.createdAt)
+										? new Date((order.created_at ?? order.createdAt) as string).toLocaleTimeString(
+												[],
+												{ hour: 'numeric', minute: '2-digit' }
+											)
+										: 'Today',
+							},
+							{ label: 'For', value: patientName || 'You' },
+							{ label: 'Where', value: order.address?.label ?? 'Home', sub: addressText },
+						],
+						bookingId: refOf(order.request_public_id),
+						actions: canCancelInstant
+							? [
+									{
+										label: 'Cancel visit',
+										icon: DESK_ICONS.close,
+										danger: true,
+										onClick: () => setCancelAllOpen(true),
+									},
+								]
+							: [],
+						note: `A cancellation fee may apply, as the ${care.noun} is already on the way`,
+					}}
+					stepsTitle="What happens next"
+					steps={[
+						{
+							title: 'Share the code',
+							body: `Tell the start code to the ${care.noun} at the door to begin the visit.`,
+						},
+						{ title: 'Visit in progress', body: 'Track the visit and its procedures here.' },
+						{ title: 'Pay after the visit', body: 'By UPI or cash once the visit is done.' },
+					]}
+					payment={{
+						lines: [
+							{ label: 'Services', value: inr(total) },
+							...(tip > 0 ? [{ label: `Tip for the ${care.noun}`, value: inr(tip) }] : []),
+							{ label: 'Visit fee', value: 'Free', good: true },
+						],
+						totalLabel: 'To pay after the visit',
+						total: inr(totalWithTip > 0 ? totalWithTip : total + tip),
+						note: 'Pay by UPI or cash once the visit is done.',
+					}}
+					actions={{
+						primary: { label: 'Back to home', onClick: () => navigate(ROUTES.ROOT) },
+						secondary: {
+							label: 'My bookings',
+							onClick: () => navigate(`${ROUTES.BOOKINGS}?category=ancillary`),
+						},
+					}}
+				/>
+				{dialogs}
+			</>
+		)
+	}
 
 	return (
 		<PatientPageShell>
@@ -647,7 +965,7 @@ export default function NursingOrderPage() {
 										>
 											<Box sx={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
 												<Box component="b" sx={{ fontSize: 15 }}>
-													{rangeLabel(v.start_time, v.end_time)}
+													{timeLabel(v.start_time)}
 												</Box>
 												<StatusPill label={chip.label} bg={chip.bg} fg={chip.fg} />
 											</Box>
@@ -668,11 +986,13 @@ export default function NursingOrderPage() {
 											) : null}
 											<Box sx={{ width: 110 }}>
 												<DeskButton
-													label={isFocus ? 'Viewing' : 'View visit'}
+													label="View visit"
 													kind="secondary"
 													size="md"
-													disabled={isFocus}
-													onClick={() => setFocusId(v.visit_public_id)}
+													onClick={() => {
+														setFocusId(v.visit_public_id)
+														setSearch({ visit: v.visit_public_id })
+													}}
 												/>
 											</Box>
 										</Box>
@@ -861,7 +1181,7 @@ export default function NursingOrderPage() {
 					{/* a Book now order has no day or time yet: only a dated visit is shown here */}
 					{focused?.date && focused.start_time ? (
 						<Box component="span" sx={{ fontSize: 12, color: DESK.muted }}>
-							Showing {dayLabel(focused.date)} · {rangeLabel(focused.start_time, focused.end_time)}
+							Showing {dayLabel(focused.date)} · {timeLabel(focused.start_time)}
 							{(order.created_at ?? order.createdAt)
 								? ` · booked ${commaDate(String(order.created_at ?? order.createdAt).slice(0, 10))}`
 								: ''}
@@ -897,72 +1217,7 @@ export default function NursingOrderPage() {
 				</Box>
 			) : null}
 
-			{cancelVisitsOpen ? (
-				<NursingCancelVisitsDialog
-					open
-					visits={visits}
-					policy={policy}
-					busy={busy}
-					onClose={() => setCancelVisitsOpen(false)}
-					onConfirm={(ids, reason) => void handleCancelVisits(ids, reason)}
-				/>
-			) : null}
-			{moving ? (
-				<NursingRescheduleDialog
-					open
-					visit={moving}
-					visits={visits}
-					policy={policy}
-					busy={busy}
-					onClose={() => setMoving(null)}
-					onConfirm={(date, time) => void handleMove(date, time)}
-				/>
-			) : null}
-			<ReasonDialog
-				open={cancelAllOpen}
-				title="Cancel this booking?"
-				sub="Nothing is charged."
-				reasons={SEARCH_CANCEL_REASONS}
-				reasonLabel="Why are you cancelling?"
-				okLabel="Cancel booking"
-				cancelLabel="Keep booking"
-				danger
-				busy={busy}
-				onClose={() => setCancelAllOpen(false)}
-				onConfirm={(reason) => void handleCancelAll(reason)}
-			/>
-			<DeskDialog
-				open={rateOpen}
-				title={`Rate your ${care.noun}`}
-				sub="Your feedback helps other patients."
-				okLabel="Submit"
-				busy={busy}
-				okDisabled={!rating}
-				onClose={() => setRateOpen(false)}
-				onOk={() => void sendRating()}
-			>
-				<Stars value={rating} onChange={setRating} />
-				<Box
-					component="textarea"
-					value={comment}
-					onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => setComment(e.target.value.slice(0, 1000))}
-					placeholder="Tell us about the visit (optional)"
-					rows={3}
-					aria-label="Comment"
-					sx={{
-						width: '100%',
-						boxSizing: 'border-box',
-						p: '12px 14px',
-						border: `1.5px solid ${DESK.lineStrong}`,
-						borderRadius: '12px',
-						fontFamily: 'inherit',
-						fontSize: 14,
-						resize: 'vertical',
-						outline: 0,
-						'&:focus': { borderColor: DESK.primary },
-					}}
-				/>
-			</DeskDialog>
+			{dialogs}
 		</PatientPageShell>
 	)
 }
