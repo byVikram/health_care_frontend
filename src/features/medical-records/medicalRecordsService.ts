@@ -90,7 +90,7 @@ const getPrescriptionLink = async (appointmentPublicId: string): Promise<string 
 }
 
 /** The record's file with a fresh signed link (a visit's prescription image, or the upload's file), or null when it has none. */
-export async function recordFile(record: MedicalRecord): Promise<RecordLink | null> {
+export async function recordFile(record: Pick<MedicalRecord, 'id' | 'appointmentId'>): Promise<RecordLink | null> {
 	if (record.appointmentId) {
 		const url = await getPrescriptionLink(record.appointmentId)
 		return url ? { contentType: null, url } : null
