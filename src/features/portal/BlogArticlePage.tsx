@@ -30,12 +30,11 @@ import {
 	ReadsPage,
 	ReadsSubNav,
 	SideCard,
-	Spinner,
 	Svg,
 } from './readsKit'
+import { ReadsArticleSkeleton } from './readsSkeletons'
 import {
 	TONES,
-	authorOf,
 	cardSx,
 	focusSx,
 	initials,
@@ -150,9 +149,7 @@ export default function BlogArticlePage() {
 
 	if (loading) {
 		return (
-			<ReadsPage>
-				<Spinner />
-			</ReadsPage>
+			<ReadsArticleSkeleton />
 		)
 	}
 	if (!post) return null
@@ -160,7 +157,6 @@ export default function BlogArticlePage() {
 	const type = (post.content_type ?? 'blog') as SubNavKey
 	const { tone, icon } = topicStyle(post.category, post.content_type)
 	const [bg, ink] = TONES[tone]
-	const author = authorOf(post)
 	const meta = [longDate(post.published_at ?? post.created_at), readMeta(post)].filter(Boolean).join(' · ')
 	const sidebarAd = ads.find((a) => a.placement_key === 'sidebar')
 	const inFeedAd = ads.find((a) => a.placement_key === 'in-feed')
@@ -284,38 +280,7 @@ export default function BlogArticlePage() {
 							borderBottom: `1px solid ${DESK.cardLine}`,
 						}}
 					>
-						{post.author?.avatar_url ? (
-							<Box
-								component="img"
-								src={post.author.avatar_url}
-								alt=""
-								sx={{ width: 44, height: 44, borderRadius: '9999px', objectFit: 'cover' }}
-							/>
-						) : (
-							<Box
-								aria-hidden="true"
-								sx={{
-									width: 44,
-									height: 44,
-									borderRadius: '9999px',
-									bgcolor: DESK.primarySoft,
-									color: DESK.primary,
-									fontSize: 14,
-									fontWeight: 800,
-									display: 'flex',
-									alignItems: 'center',
-									justifyContent: 'center',
-								}}
-							>
-								{initials(author)}
-							</Box>
-						)}
-						<Box sx={{ flexGrow: 1, display: 'flex', flexDirection: 'column', minWidth: 0 }}>
-							<Box component="b" sx={{ fontSize: 15 }}>
-								{author}
-							</Box>
-							<Box sx={{ fontSize: 13, color: DESK.muted }}>{meta}</Box>
-						</Box>
+						<Box sx={{ flexGrow: 1, minWidth: 0, fontSize: 14, color: DESK.muted }}>{meta}</Box>
 						<Box component="button" type="button" onClick={() => void share()} sx={outlineBtnSx}>
 							<Svg name="share" size={18} />
 							{shared ? 'Link copied' : 'Share'}
@@ -379,7 +344,7 @@ export default function BlogArticlePage() {
 										topic={p.category}
 										contentType={p.content_type}
 										title={p.title}
-										meta={[authorOf(p), readMeta(p)].filter(Boolean).join(' · ')}
+										meta={readMeta(p)}
 										size={52}
 									/>
 								))}

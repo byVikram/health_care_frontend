@@ -10,6 +10,7 @@ import { useAuth } from '../../hooks/useAuth'
 import { ROUTES } from '../../constants/routes'
 import { listCommunityCategories, listCommunityGroups, type CommunityGroup } from '../../services/communityService'
 import { Chip, Column, EmptyBox, Hero, Pager, ReadsPage, ReadsSubNav, SearchPill, SideCard, Svg } from './readsKit'
+import { CommunityListSkeleton } from './readsSkeletons'
 import { TONES, cardSx, focusSx, hoverCardSx, topicStyle, useGroupJoin, useUrlPage } from './readsHelpers'
 import DeskButton from '../../components/common/Button/DeskButton'
 import { useLoginPrompt } from '../../components/common/AuthModal/useLoginPrompt'
@@ -146,7 +147,9 @@ export default function CommunityForumPage() {
 				}}
 			>
 				<Box sx={{ display: 'flex', flexDirection: 'column', gap: '28px', minWidth: 0 }}>
-					{loading ? null : failed ? (
+					{loading ? (
+						<CommunityListSkeleton />
+					) : failed ? (
 						<EmptyBox
 							title="We couldn’t load the communities"
 							text="Check your connection and try again."

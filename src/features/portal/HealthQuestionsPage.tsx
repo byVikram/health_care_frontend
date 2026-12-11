@@ -16,6 +16,7 @@ import {
 	type PatientQuestion,
 } from '../../services/qaService'
 import { Chip, Column, EmptyBox, Hero, Pager, ReadsPage, ReadsSubNav, Svg } from './readsKit'
+import { QuestionListSkeleton } from './readsSkeletons'
 import { TONES, cardSx, focusSx, hoverCardSx, timeAgo, topicStyle, useUrlPage } from './readsHelpers'
 import { useLoginPrompt } from '../../components/common/AuthModal/useLoginPrompt'
 
@@ -294,7 +295,9 @@ function AskADoctor() {
 						))}
 					</Box>
 
-					{loading ? null : failed ? (
+					{loading ? (
+						<QuestionListSkeleton />
+					) : failed ? (
 						<EmptyBox title="We couldn’t load the questions" text="Check your connection and try again." />
 					) : (
 						list.map((q) => <QuestionCard key={q.id} q={q} fresh={q.id === sent?.id} />)

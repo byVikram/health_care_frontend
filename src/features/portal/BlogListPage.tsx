@@ -22,17 +22,15 @@ import {
 	ReadsSubNav,
 	SearchPill,
 	SideCard,
-	Spinner,
 	Svg,
 } from './readsKit'
+import { ReadsListSkeleton } from './readsSkeletons'
 import {
 	TONES,
-	authorOf,
 	cardSx,
 	excerpt,
 	focusSx,
 	hoverCardSx,
-	initials,
 	outlineBtnSx,
 	readMeta,
 	topicStyle,
@@ -302,7 +300,7 @@ export default function BlogListPage() {
 					</Box>
 
 					{loading ? (
-						<Spinner />
+						<ReadsListSkeleton />
 					) : failed ? (
 						<EmptyBox
 							title="We couldn’t load the reads"
@@ -497,8 +495,7 @@ export function ReadCard({ post }: { post: BlogPost }) {
 					{excerpt(post.summary || post.content, 110)}
 				</Box>
 				<Box sx={{ mt: '4px', fontSize: 12, color: DESK.muted }}>
-					<b style={{ color: DESK.ink }}>{authorOf(post)}</b>
-					{readMeta(post) && ` · ${readMeta(post)}`}
+					{readMeta(post)}
 				</Box>
 			</Box>
 		</Box>
@@ -557,27 +554,7 @@ function EditorsPick({ post }: { post: BlogPost }) {
 					{excerpt(post.summary || post.content, 190)}
 				</Box>
 				<Box sx={{ mt: 'auto', display: 'flex', alignItems: 'center', gap: '10px' }}>
-					<Box
-						aria-hidden="true"
-						sx={{
-							width: 36,
-							height: 36,
-							borderRadius: '9999px',
-							bgcolor: DESK.primarySoft,
-							color: DESK.primary,
-							fontSize: 12,
-							fontWeight: 800,
-							display: 'flex',
-							alignItems: 'center',
-							justifyContent: 'center',
-						}}
-					>
-						{initials(authorOf(post))}
-					</Box>
-					<Box sx={{ flexGrow: 1, fontSize: 13, color: DESK.muted }}>
-						<b style={{ color: DESK.ink }}>{authorOf(post)}</b>
-						{readMeta(post) && ` · ${readMeta(post)}`}
-					</Box>
+					<Box sx={{ flexGrow: 1, fontSize: 13, color: DESK.muted }}>{readMeta(post)}</Box>
 					<Box
 						sx={{
 							height: 40,
