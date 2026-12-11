@@ -6,7 +6,7 @@
 //  - Lab tests: the matching tests and packages of the lab catalogue; a pick opens the lab page searched for it.
 //  - Care at home: the matching nursing procedures and packages; a pick opens the care page searched for it.
 // Enter without choosing a row runs the plain text search, as before.
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Box, ButtonBase, InputBase, Typography } from '@mui/material'
 import SearchIcon from '@mui/icons-material/Search'
@@ -16,6 +16,7 @@ import ChevronRightIcon from '@mui/icons-material/ChevronRight'
 import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown'
 import LocationPickerModal from '../../components/common/Navbar/LocationPickerModal'
 import ApiService from '../../services/apiService'
+import { buildS3Url } from '../../utils/s3'
 import { API_ENDPOINTS } from '../../constants/apiUrls'
 import { ROUTES } from '../../constants/routes'
 import { getSpecialities, getSymptoms } from '../doctor/doctorService'
@@ -38,7 +39,7 @@ type Row =
 	| ItemRow
 
 /** A lab test / package or a care service. */
-type ItemRow = { kind: 'item'; key: string; title: string; meta: string; price: number | null; to: string }
+type ItemRow = { kind: 'item'; key: string; title: string; meta: string; price: number | null; to: string; image?: string | null }
 
 /** 'plain' = no suggestions (the page filters its own list as you type). */
 type Mode = 'doctors' | 'lab' | 'care' | 'plain'
@@ -59,6 +60,41 @@ const initialsOf = (name: string) =>
 		.join('')
 
 const TINTS = ['#E3EFEF', '#DDEBFA', '#ECE6FA', '#FDE8DC', '#EEF2D9']
+
+/** The picture of a suggestion when it has one (and it loads); otherwise the given fallback. */
+function Thumb({ src, fallback, bg }: { src?: string | null; fallback: ReactNode; bg: string }) {
+	const [broken, setBroken] = useState(false)
+	return (
+		<Box
+			sx={{
+				width: 44,
+				height: 44,
+				borderRadius: '10px',
+				bgcolor: bg,
+				color: C.teal,
+				fontSize: 12,
+				fontWeight: 800,
+				display: 'flex',
+				alignItems: 'center',
+				justifyContent: 'center',
+				flexShrink: 0,
+				overflow: 'hidden',
+			}}
+		>
+			{src && !broken ? (
+				<Box
+					component="img"
+					src={src}
+					alt=""
+					onError={() => setBroken(true)}
+					sx={{ width: '100%', height: '100%', objectFit: 'cover' }}
+				/>
+			) : (
+				fallback
+			)}
+		</Box>
+	)
+}
 
 const SectionLabel = ({ children }: { children: string }) => (
 	<Typography sx={{ px: 2, pt: 1.5, pb: 0.5, fontSize: 10, fontWeight: 800, letterSpacing: 0.8, color: C.muted }}>
@@ -196,6 +232,7 @@ export default function HeroSearchBox({
 								.filter(Boolean)
 								.join(' · '),
 							price: it.price || null,
+							image: it.imageUrl,
 							to: `${ROUTES.NURSING.HOME}?${new URLSearchParams({ search: it.name })}`,
 						}))
 					}
@@ -314,23 +351,11 @@ export default function HeroSearchBox({
 				.join(' · ')
 			return (
 				<ButtonBase key={row.key} {...common}>
-					<Box
-						sx={{
-							width: 44,
-							height: 44,
-							borderRadius: '10px',
-							bgcolor: TINTS[d.name.length % TINTS.length],
-							color: C.teal,
-							fontSize: 12,
-							fontWeight: 800,
-							display: 'flex',
-							alignItems: 'center',
-							justifyContent: 'center',
-							flexShrink: 0,
-						}}
-					>
-						{initialsOf(d.name)}
-					</Box>
+					<Thumb
+						src={buildS3Url(d.avatar_s3_key) || null}
+						bg={TINTS[d.name.length % TINTS.length]}
+						fallback={initialsOf(d.name)}
+					/>
 					<Box sx={{ flex: 1, minWidth: 0 }}>
 						<Typography noWrap sx={{ fontSize: 16, fontWeight: 800, color: C.dark, lineHeight: 1.3 }}>
 							{d.name}
@@ -351,21 +376,7 @@ export default function HeroSearchBox({
 		if (row.kind === 'item') {
 			return (
 				<ButtonBase key={row.key} {...common}>
-					<Box
-						sx={{
-							width: 44,
-							height: 44,
-							borderRadius: '10px',
-							bgcolor: C.mint,
-							color: C.teal,
-							display: 'flex',
-							alignItems: 'center',
-							justifyContent: 'center',
-							flexShrink: 0,
-						}}
-					>
-						<SearchIcon sx={{ fontSize: 17 }} />
-					</Box>
+					<Thumb src={row.image} bg={C.mint} fallback={<SearchIcon sx={{ fontSize: 17 }} />} />
 					<Box sx={{ flex: 1, minWidth: 0 }}>
 						<Typography noWrap sx={{ fontSize: 16, fontWeight: 800, color: C.dark }}>
 							{row.title}

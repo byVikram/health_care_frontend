@@ -20,7 +20,8 @@ import {
 	type DoctorAnswerReply,
 	type PatientQuestion,
 } from '../../services/qaService'
-import { Column, Crumbs, EmptyBox, Note, PromoCard, ReadsPage, ReadsSubNav, SideCard, Spinner, Svg } from './readsKit'
+import { Column, Crumbs, EmptyBox, Note, PromoCard, ReadsPage, ReadsSubNav, SideCard, Svg } from './readsKit'
+import { QuestionDetailSkeleton } from './readsSkeletons'
 import { TONES, cardSx, focusSx, initials, outlineBtnSx, primaryBtnSx, timeAgo, topicStyle } from './readsHelpers'
 
 const MIN_ANSWER_LENGTH = 60
@@ -55,12 +56,7 @@ export default function QuestionDetailPage() {
 		void load()
 	}, [load])
 
-	if (loading)
-		return (
-			<ReadsPage>
-				<Spinner />
-			</ReadsPage>
-		)
+	if (loading) return <QuestionDetailSkeleton />
 	if (missing || !q) {
 		return (
 			<ReadsPage>

@@ -10,7 +10,6 @@ import {
 	CardMedia,
 	Chip,
 	Button,
-	CircularProgress,
 	Stack,
 	Divider,
 	TextField,
@@ -35,6 +34,7 @@ import {
 import { getActiveAds, trackAdMetric, AdPlacementConfig } from '../../services/adService'
 import { useAuth } from '../../hooks/useAuth'
 import { toast } from 'react-toastify'
+import { CommunityThreadSkeleton } from './readsSkeletons'
 
 const CommentNode = ({
 	comment,
@@ -234,11 +234,7 @@ export default function CommunityThreadPage() {
 	}
 
 	if (loading) {
-		return (
-			<Box sx={{ display: 'flex', justifyContent: 'center', py: 12 }}>
-				<CircularProgress sx={{ color: '#0d9488' }} />
-			</Box>
-		)
+		return <CommunityThreadSkeleton />
 	}
 
 	if (!post) return null
