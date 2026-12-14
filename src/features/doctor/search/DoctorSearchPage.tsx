@@ -8,6 +8,7 @@ import { useSearchParams } from 'react-router-dom'
 import { Box } from '@mui/material'
 import DoctorResultCard from './components/DoctorResultCard'
 import SearchFilters from './components/SearchFilters'
+import SortControl from '../../../components/common/FilterSheet/SortControl'
 import {
 	DEFAULT_FILTERS,
 	DEFAULT_SORT,
@@ -26,7 +27,6 @@ import DeskButton from '../../../components/common/Button/DeskButton'
 import HeroSearchBox from '../../dashboard/HeroSearchBox'
 import BrowseHero from '../../../components/common/BrowseHero/BrowseHero'
 import AppSkeleton from '../../../components/common/Skeleton/AppSkeleton'
-import AppSelect from '../../../components/common/Select/AppSelect'
 import { DESK, DESK_ICONS } from '../../../styles/deskTokens'
 import { BOOKING_CARD } from '../../booking/bookingStyles'
 import type { DoctorSearchItem } from '../../../types/doctor-search'
@@ -74,7 +74,7 @@ export default function DoctorSearchPage() {
 
 	// ── URL-persisted state ────────────────────────────────────────────────
 	const [searchQuery, setSearchQuery] = useState(searchParams.get('search') || '')
-	// What is typed in the box. It becomes `searchQuery` (and so a request) 300 ms after the last keystroke, or at once on Search / Enter.
+	// What is typed in the box. It only feeds the suggestion list; it becomes `searchQuery` (and so a request) on Search / Enter, or when the box is cleared.
 	const [searchInput, setSearchInput] = useState(searchQuery)
 	const [sortBy, setSortBy] = useState<SortKey>(() => {
 		const saved = searchParams.get('sort')
@@ -107,17 +107,6 @@ export default function DoctorSearchPage() {
 		setError(null)
 		setPage(1)
 	}
-
-	// ── Search box: ask the server after the typing stops, not on every key ─
-	useEffect(() => {
-		if (searchInput.trim() === searchQuery.trim()) return
-		const timer = window.setTimeout(() => {
-			setError(null)
-			setSearchQuery(searchInput)
-			setPage(1)
-		}, 300)
-		return () => window.clearTimeout(timer)
-	}, [searchInput, searchQuery])
 
 	// ── Sync URL params ────────────────────────────────────────────────────
 	useEffect(() => {
@@ -247,6 +236,10 @@ export default function DoctorSearchPage() {
 		restart(() => setSearchQuery(searchInput))
 	}
 
+	const sortControl = (
+		<SortControl value={sortBy} onChange={(key) => restart(() => setSortBy(key))} options={SORT_OPTIONS} />
+	)
+
 	const title = specialityLabel ? `${specialityLabel} doctors` : isNearby ? 'Doctors near you' : 'Find doctors'
 	const subtitle = 'Clinic visits and video consults'
 
@@ -262,10 +255,13 @@ export default function DoctorSearchPage() {
 					<HeroSearchBox
 						variant="hero"
 						query={searchInput}
-						onQueryChange={setSearchInput}
+						onQueryChange={(value) => {
+							setSearchInput(value)
+							if (!value.trim() && searchQuery.trim()) restart(() => setSearchQuery(''))
+						}}
 						onSubmit={commitSearch}
 						mode="doctors"
-						placeholder="Search by doctor name, speciality, clinic..."
+						placeholder="Search by doctor name, speciality..."
 					/>
 				}
 			/>
@@ -291,6 +287,7 @@ export default function DoctorSearchPage() {
 							hasFilters={hasFilters}
 							onClear={clearFilters}
 							onChange={(next) => restart(() => setFilters(next))}
+							mobileSort={sortControl}
 						/>
 					</Box>
 
@@ -340,24 +337,7 @@ export default function DoctorSearchPage() {
 									<DeskIcon d={DESK_ICONS.close} size={13} strokeWidth={2.6} />
 								</Box>
 							) : null}
-							<Box
-								sx={{
-									display: 'flex',
-									alignItems: 'center',
-									gap: '10px',
-									fontSize: 15,
-									color: DESK.muted,
-								}}
-							>
-								Sort by
-								<Box sx={{ width: 190 }}>
-									<AppSelect
-										value={sortBy}
-										onChange={(e) => restart(() => setSortBy(e.target.value as SortKey))}
-										options={SORT_OPTIONS}
-									/>
-								</Box>
-							</Box>
+							<Box sx={{ display: { xs: 'none', lg: 'block' } }}>{sortControl}</Box>
 						</Box>
 
 						{loading ? (

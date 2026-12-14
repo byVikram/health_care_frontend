@@ -7,6 +7,8 @@
 import { Box } from '@mui/material'
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { useAuth } from '../../hooks/useAuth'
+import { useLoginPrompt } from '../../components/common/AuthModal/useLoginPrompt'
 import DeskButton from '../../components/common/Button/DeskButton'
 import ConfirmModal from '../../components/common/Modal/ConfirmModal'
 import AppSkeleton from '../../components/common/Skeleton/AppSkeleton'
@@ -28,6 +30,8 @@ import { useCareService } from './useCareService'
 
 export default function NursingBrowsePage() {
 	const navigate = useNavigate()
+	const { accessToken } = useAuth()
+	const { prompt: promptLogin, modal: loginModal } = useLoginPrompt('Login to book home care')
 	const booking = useNursingBooking()
 	const care = useCareService()
 	const { helpline } = useNursingConfig()
@@ -88,11 +92,13 @@ export default function NursingBrowsePage() {
 
 	const goBook = (mode: BookingMode) => {
 		nursingBooking.set({ mode })
-		navigate(carePath(care.key, 'schedule'))
+		const toSchedule = () => navigate(carePath(care.key, 'schedule'))
+		if (accessToken) toSchedule()
+		else promptLogin(toSchedule)
 	}
 
 	return (
-		<PatientPageShell hero={<NursingBrowseHero search={search} onSearch={setSearch} />}>
+		<PatientPageShell bottomBar hero={<NursingBrowseHero search={search} onSearch={setSearch} />}>
 			<Box
 				sx={{
 					display: 'flex',
@@ -262,6 +268,7 @@ export default function NursingBrowsePage() {
 				}
 				confirmLabel="Replace"
 			/>
+			{loginModal}
 		</PatientPageShell>
 	)
 }

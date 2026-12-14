@@ -34,7 +34,12 @@ function Panel({ item, variant }: { item: LabItem; variant: 'side' | 'top' }) {
 				background: `linear-gradient(150deg, ${media.light} 0%, ${media.deep} 100%)`,
 				color: media.ink,
 				...(side
-					? { width: 170, m: '-20px 0 -20px -20px', borderRadius: '16px 0 0 16px' }
+					? {
+							width: { xs: 'auto', sm: 170 },
+							height: { xs: 120, sm: 'auto' },
+							m: { xs: '-20px -20px 0', sm: '-20px 0 -20px -20px' },
+							borderRadius: { xs: '16px 16px 0 0', sm: '16px 0 0 16px' },
+						}
 					: { height: 160, m: '-18px -18px 4px', borderRadius: '16px 16px 0 0' }),
 			}}
 		>
@@ -179,6 +184,7 @@ export function LabPackageCard({ item, added, onToggle, onOpen }: LabItemCardPro
 				p: '20px',
 				overflow: 'hidden',
 				display: 'flex',
+				flexDirection: { xs: 'column', sm: 'row' },
 				gap: '18px',
 			}}
 		>
@@ -239,10 +245,10 @@ export function LabPackageCard({ item, added, onToggle, onOpen }: LabItemCardPro
 			<Box
 				sx={{
 					flexShrink: 0,
-					width: 124,
+					width: { xs: 'auto', sm: 124 },
 					display: 'flex',
-					flexDirection: 'column',
-					alignItems: 'flex-end',
+					flexDirection: { xs: 'row', sm: 'column' },
+					alignItems: { xs: 'center', sm: 'flex-end' },
 					justifyContent: 'space-between',
 					gap: '10px',
 				}}

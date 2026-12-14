@@ -3,7 +3,8 @@
 // The sticky "Your booking" card on the right of the browse page (the design's cart): the items (remove with ×), the count, the total and the
 // saving, then "Book now" and "Schedule for later". Reads the booking store, so it stays in step with the later pages.
 import DeskButton from '../../../components/common/Button/DeskButton'
-import { Box } from '@mui/material'
+import { Box, Drawer } from '@mui/material'
+import { useState } from 'react'
 import DeskIcon from '../../../components/common/Icon/DeskIcon'
 import { DESK, DESK_ICONS } from '../../../styles/deskTokens'
 import { inr, plural } from '../../booking/bookingFormat'
@@ -22,24 +23,15 @@ export default function NursingBrowseCart({ onContinue }: NursingBrowseCartProps
 	const total = instantFee(items)
 	const hasPackage = items.some((i) => i.kind === 'package')
 	const visitFee = perVisitFee(items)
+	const [sheet, setSheet] = useState(false)
 
-	return (
-		<Box
-			component="aside"
-			aria-label="Your booking"
-			sx={{
-				...BOOKING_CARD,
-				position: { lg: 'sticky' },
-				top: 20,
-				width: { xs: '100%', lg: 320 },
-				flexShrink: 0,
-				p: '20px',
-				boxSizing: 'border-box',
-				display: 'flex',
-				flexDirection: 'column',
-				gap: '14px',
-			}}
-		>
+	const go = (mode: BookingMode) => {
+		setSheet(false)
+		onContinue(mode)
+	}
+
+	const body = (
+		<>
 			<Box sx={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
 				<Box component="b" sx={{ flexGrow: 1, fontSize: 18 }}>
 					Your booking
@@ -144,39 +136,131 @@ export default function NursingBrowseCart({ onContinue }: NursingBrowseCartProps
 							Pay after the visit. Nothing is charged now.
 						</Box>
 					</Box>
-					<DeskButton label="Book now" kind="primary" onClick={() => onContinue('now')} />
-					<DeskButton label="Schedule for later" kind="secondary" onClick={() => onContinue('later')} />
+					<DeskButton label="Book now" kind="primary" onClick={() => go('now')} />
+					<DeskButton label="Schedule for later" kind="secondary" onClick={() => go('later')} />
 				</>
 			)}
+		</>
+	)
+
+	return (
+		<>
+			{/* Desktop: the sticky card. */}
 			<Box
+				component="aside"
+				aria-label="Your booking"
 				sx={{
-					display: 'flex',
+					...BOOKING_CARD,
+					display: { xs: 'none', lg: 'flex' },
+					position: 'sticky',
+					top: 20,
+					width: 320,
+					flexShrink: 0,
+					p: '20px',
+					boxSizing: 'border-box',
 					flexDirection: 'column',
-					gap: '8px',
-					pt: '4px',
-					borderTop: `1px solid ${DESK.lineSoft}`,
+					gap: '14px',
 				}}
 			>
-				{care.trust.slice(0, 3).map((t) => (
+				{body}
+				<Box
+					sx={{
+						display: 'flex',
+						flexDirection: 'column',
+						gap: '8px',
+						pt: '4px',
+						borderTop: `1px solid ${DESK.lineSoft}`,
+					}}
+				>
+					{care.trust.slice(0, 3).map((t) => (
+						<Box
+							key={t.label}
+							component="span"
+							sx={{
+								display: 'flex',
+								alignItems: 'center',
+								gap: '8px',
+								fontSize: 12,
+								color: DESK.muted,
+								pt: '6px',
+							}}
+						>
+							<Box component="span" sx={{ display: 'flex', color: DESK.primary }}>
+								<DeskIcon d={DESK_ICONS[t.icon]} size={15} />
+							</Box>
+							{t.label}
+						</Box>
+					))}
+				</Box>
+			</Box>
+			{/* Phones and tablets: a bar fixed to the bottom; it opens the same booking in a sheet. */}
+			{items.length > 0 ? (
+				<Box
+					sx={{
+						display: { xs: 'flex', lg: 'none' },
+						position: 'fixed',
+						left: 0,
+						right: 0,
+						bottom: 0,
+						zIndex: 1100,
+						alignItems: 'center',
+						gap: '12px',
+						p: '10px 16px calc(10px + env(safe-area-inset-bottom))',
+						bgcolor: '#FFFFFF',
+						borderTop: `1px solid ${DESK.lineSoft}`,
+						boxShadow: '0 -6px 20px rgba(18, 55, 62, 0.08)',
+					}}
+				>
+					<Box component="span" sx={{ flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
+						<Box component="span" sx={{ fontSize: 12, color: DESK.muted }}>
+							{plural(items.length, 'service', 'services')}
+						</Box>
+						<Box component="b" sx={{ fontSize: 18 }}>
+							{inr(total)}
+						</Box>
+					</Box>
 					<Box
-						key={t.label}
-						component="span"
+						component="button"
+						type="button"
+						onClick={() => setSheet(true)}
+						aria-haspopup="dialog"
 						sx={{
-							display: 'flex',
-							alignItems: 'center',
-							gap: '8px',
-							fontSize: 12,
-							color: DESK.muted,
-							pt: '6px',
+							height: 48,
+							px: '22px',
+							border: 0,
+							borderRadius: '12px',
+							bgcolor: DESK.primary,
+							color: '#FFFFFF',
+							fontFamily: 'inherit',
+							fontSize: 15,
+							fontWeight: 800,
+							cursor: 'pointer',
 						}}
 					>
-						<Box component="span" sx={{ display: 'flex', color: DESK.primary }}>
-							<DeskIcon d={DESK_ICONS[t.icon]} size={15} />
-						</Box>
-						{t.label}
+						View booking
 					</Box>
-				))}
-			</Box>
-		</Box>
+				</Box>
+			) : null}
+			<Drawer
+				anchor="bottom"
+				open={sheet && items.length > 0}
+				onClose={() => setSheet(false)}
+				PaperProps={{ sx: { maxHeight: '88vh', borderRadius: '20px 20px 0 0', bgcolor: '#FFFFFF' } }}
+				sx={{ display: { lg: 'none' } }}
+			>
+				<Box
+					aria-label="Your booking"
+					sx={{
+						p: '20px 18px calc(18px + env(safe-area-inset-bottom))',
+						overflowY: 'auto',
+						display: 'flex',
+						flexDirection: 'column',
+						gap: '14px',
+					}}
+				>
+					{body}
+				</Box>
+			</Drawer>
+		</>
 	)
 }

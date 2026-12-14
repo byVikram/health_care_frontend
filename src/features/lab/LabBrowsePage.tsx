@@ -6,7 +6,6 @@
 import { Box } from '@mui/material'
 import { useEffect, useMemo, useState } from 'react'
 import ConfirmModal from '../../components/common/Modal/ConfirmModal'
-import AppSelect from '../../components/common/Select/AppSelect'
 import AppSkeleton from '../../components/common/Skeleton/AppSkeleton'
 import DeskButton from '../../components/common/Button/DeskButton'
 import DeskIcon from '../../components/common/Icon/DeskIcon'
@@ -15,6 +14,7 @@ import LabBrowseCart from './components/LabBrowseCart'
 import LabBrowseHero from './components/LabBrowseHero'
 import LabDetailsDrawer from './components/LabDetailsDrawer'
 import LabFilters from './components/LabFilters'
+import SortControl from '../../components/common/FilterSheet/SortControl'
 import { LabPackageCard, LabTestCard } from './components/LabItemCards'
 import LabPromoCards from './components/LabPromoCards'
 import { labItemById, matchesConcerns, useLabCatalogue } from './labCatalogue'
@@ -147,8 +147,10 @@ export default function LabBrowsePage() {
 
 	const unserviceable = coverage?.serviceable === false
 
+	const sortControl = <SortControl value={sort} onChange={setSort} options={SORT_OPTIONS} />
+
 	return (
-		<PatientPageShell hero={<LabBrowseHero search={search} onSearch={setSearch} />}>
+		<PatientPageShell bottomBar hero={<LabBrowseHero search={search} onSearch={setSearch} />}>
 			<Box
 				sx={{
 					display: 'flex',
@@ -164,23 +166,21 @@ export default function LabBrowsePage() {
 					onToggleConcern={toggleConcern}
 					hasFilters={hasFilters}
 					onClear={clearAll}
+					mobileSort={sortControl}
 				/>
 				<Box
 					component="section"
 					sx={{ flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '22px' }}
 				>
-					<Box sx={{ display: 'flex', alignItems: 'center', gap: '12px', justifyContent: 'flex-end' }}>
-						<Box sx={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: 14, color: DESK.muted }}>
-							Sort by
-							<AppSelect
-								value={sort}
-								onChange={(e) => setSort(e.target.value as SortId)}
-								options={SORT_OPTIONS}
-								fullWidth={false}
-								inputProps={{ 'aria-label': 'Sort by' }}
-								sx={{ minWidth: 190, '& .MuiSelect-select': { fontWeight: 700, fontSize: 14 } }}
-							/>
-						</Box>
+					<Box
+						sx={{
+							display: { xs: 'none', lg: 'flex' },
+							alignItems: 'center',
+							gap: '12px',
+							justifyContent: 'flex-end',
+						}}
+					>
+						{sortControl}
 					</Box>
 
 					{chosen.length > 0 ? (
