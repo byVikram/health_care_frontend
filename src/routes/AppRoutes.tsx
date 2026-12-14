@@ -195,6 +195,17 @@ export default function AppRoutes() {
 					{/* Doctors can be browsed without logging in; booking asks for login (DoctorDetailPage) */}
 					<Route path={ROUTES.DOCTORS.SEARCH} element={<DoctorSearchPage />} />
 					<Route path={ROUTES.DOCTORS.DETAIL} element={<DoctorDetailPage />} />
+					{/* Lab tests and home care can be browsed without logging in; booking asks for login (LabBrowseCart, NursingBrowsePage) */}
+					<Route path={ROUTES.LAB.HOME} element={<LabBrowsePage />} />
+					<Route path={ROUTES.NURSING.HOME} element={<NursingBrowsePage />} />
+					<Route
+						path={ROUTES.CARE.HOME}
+						element={
+							<CareRoute>
+								<NursingBrowsePage />
+							</CareRoute>
+						}
+					/>
 				</Route>
 
 				{/* Admin Login Route */}
@@ -246,25 +257,15 @@ export default function AppRoutes() {
 						<Route path={ROUTES.APPOINTMENTS} element={<AppointmentsRedirect />} />
 						<Route path={ROUTES.BOOKINGS} element={<MyBookingsPage />} />
 						<Route path={ROUTES.MEDICAL_RECORDS} element={<MedicalRecordsPage />} />
-						<Route path={ROUTES.LAB.HOME} element={<LabBrowsePage />} />
 						<Route path={ROUTES.LAB.CART} element={<LabCartPage />} />
 						<Route path={ROUTES.LAB.REVIEW} element={<LabReviewPage />} />
 						<Route path={ROUTES.LAB.BOOKED} element={<LabBookedPage />} />
 						<Route path={ROUTES.LAB.ORDER} element={<LabOrderPage />} />
 						<Route path={ROUTES.LAB.REPORT} element={<LabReportPage />} />
-						<Route path={ROUTES.NURSING.HOME} element={<NursingBrowsePage />} />
 						<Route path={ROUTES.NURSING.SCHEDULE} element={<NursingSchedulePage />} />
 						<Route path={ROUTES.NURSING.MATCHING} element={<NursingMatchingPage />} />
 						<Route path={ROUTES.NURSING.BOOKED} element={<NursingBookedPage />} />
 						<Route path={ROUTES.NURSING.ORDER} element={<NursingOrderPage />} />
-						<Route
-							path={ROUTES.CARE.HOME}
-							element={
-								<CareRoute>
-									<NursingBrowsePage />
-								</CareRoute>
-							}
-						/>
 						<Route
 							path={ROUTES.CARE.SCHEDULE}
 							element={

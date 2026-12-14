@@ -5,7 +5,7 @@
 import { Box } from '@mui/material'
 import DeskIcon from '../../../components/common/Icon/DeskIcon'
 import { DESK } from '../../../styles/deskTokens'
-import { BOOKING_CARD } from '../../booking/bookingStyles'
+import FilterSheet from '../../../components/common/FilterSheet/FilterSheet'
 import { CATEGORY_TINTS, NURSING_TYPES, iconFor, type NursingTypeId } from '../nursingConstants'
 import type { NursingCategory } from '../nursingService'
 
@@ -32,18 +32,9 @@ export default function NursingFilters({
 	onClear,
 }: NursingFiltersProps) {
 	return (
-		<Box
-			component="aside"
-			aria-label="Filters"
-			sx={{
-				...BOOKING_CARD,
-				position: { lg: 'sticky' },
-				top: 20,
-				width: { xs: '100%', lg: 260 },
-				flexShrink: 0,
-				p: '6px 18px 12px',
-				boxSizing: 'border-box',
-			}}
+		<FilterSheet
+			activeCount={(type === 'all' ? 0 : 1) + (categoryId ? 1 : 0)}
+			desktopSx={{ position: 'sticky', top: 20, width: 260, p: '6px 18px 12px' }}
 		>
 			<Box sx={{ display: 'flex', alignItems: 'center', py: '12px' }}>
 				<Box component="b" sx={{ flexGrow: 1, fontSize: 17 }}>
@@ -170,6 +161,6 @@ export default function NursingFilters({
 					</Box>
 				</Box>
 			) : null}
-		</Box>
+		</FilterSheet>
 	)
 }

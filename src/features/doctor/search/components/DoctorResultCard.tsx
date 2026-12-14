@@ -260,7 +260,15 @@ export default function DoctorResultCard({ doctor, mode, index }: DoctorResultCa
 				}}
 			>
 				{offersClinic || offersVideo ? (
-					<Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', minHeight: 28, mt: '-2px' }}>
+					<Box
+						sx={{
+							display: 'flex',
+							alignItems: 'center',
+							justifyContent: 'space-between',
+							minHeight: 28,
+							mt: '-2px',
+						}}
+					>
 						<Box component="span" sx={{ fontSize: 14, lineHeight: '28px', color: DESK.muted }}>
 							Consultation fee
 						</Box>
@@ -313,7 +321,7 @@ export default function DoctorResultCard({ doctor, mode, index }: DoctorResultCa
 						<DeskButton
 							label={offersClinic ? 'Book clinic visit' : 'Book appointment'}
 							kind="primary"
-								size="sm"
+							size="sm"
 							onClick={() => open(offersClinic ? 'clinic' : undefined)}
 						/>
 					) : null}
@@ -321,7 +329,7 @@ export default function DoctorResultCard({ doctor, mode, index }: DoctorResultCa
 						<DeskButton
 							label="Video consult"
 							kind="secondary"
-								size="sm"
+							size="sm"
 							icon={DESK_ICONS.video}
 							disabled
 							onClick={() => open('video')}

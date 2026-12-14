@@ -1,6 +1,7 @@
 // src/features/lab/components/LabBrowseHero.tsx
 //
 // The header of the lab browse page: the shared BrowseHero with the lab words, the search and the four trust tiles.
+import { useState } from 'react'
 import BrowseHero from '../../../components/common/BrowseHero/BrowseHero'
 import { DESK_ICONS } from '../../../styles/deskTokens'
 import HeroSearchBox from '../../dashboard/HeroSearchBox'
@@ -20,6 +21,14 @@ interface LabBrowseHeroProps {
 }
 
 export default function LabBrowseHero({ search, onSearch }: LabBrowseHeroProps) {
+	// What is typed only feeds the suggestion list; the page's list changes when a suggestion is picked, on Enter / Search, or when the box is cleared.
+	const [typed, setTyped] = useState(search)
+	// the page changed the term itself (e.g. "Clear search & filters"): show it
+	const [seen, setSeen] = useState(search)
+	if (seen !== search) {
+		setSeen(search)
+		setTyped(search)
+	}
 	return (
 		<BrowseHero
 			crumb="Lab tests"
@@ -29,9 +38,12 @@ export default function LabBrowseHero({ search, onSearch }: LabBrowseHeroProps) 
 			search={
 				<HeroSearchBox
 					variant="hero"
-					query={search}
-					onQueryChange={onSearch}
-					onSubmit={() => onSearch(search)}
+					query={typed}
+					onQueryChange={(value) => {
+						setTyped(value)
+						if (!value.trim()) onSearch('')
+					}}
+					onSubmit={() => onSearch(typed)}
 					onPickItem={onSearch}
 					mode="lab"
 					placeholder="Search tests, packages or health concerns, e.g. thyroid, HbA1c, vitamin D"

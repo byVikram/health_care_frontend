@@ -4,9 +4,10 @@
 // them is a filter the search endpoint takes (appointment_mode, available_today, fee_range, min_experience, gender), so the list
 // the server returns is already filtered.
 import { Box } from '@mui/material'
+import type { ReactNode } from 'react'
+import FilterSheet from '../../../../components/common/FilterSheet/FilterSheet'
 import { customScrollbar } from '../../../../styles/commonStyles'
 import { DESK } from '../../../../styles/deskTokens'
-import { BOOKING_CARD } from '../../../booking/bookingStyles'
 import type { FilterState } from '../doctorSearchFilters'
 
 interface SearchFiltersProps {
@@ -14,6 +15,8 @@ interface SearchFiltersProps {
 	onChange: (filters: FilterState) => void
 	onClear: () => void
 	hasFilters: boolean
+	/** The sort control, shown beside the Filters button on phones and tablets. */
+	mobileSort?: ReactNode
 }
 
 const CONSULT_TYPES: { id: FilterState['consultationType']; label: string }[] = [
@@ -90,7 +93,7 @@ function Check({ on, label, onChange }: { on: boolean; label: string; onChange: 
 	)
 }
 
-export default function SearchFilters({ filters, onChange, onClear, hasFilters }: SearchFiltersProps) {
+export default function SearchFilters({ filters, onChange, onClear, hasFilters, mobileSort }: SearchFiltersProps) {
 	const toggleFee = (id: string) =>
 		onChange({
 			...filters,
@@ -99,18 +102,23 @@ export default function SearchFilters({ filters, onChange, onClear, hasFilters }
 				: [...filters.feeBands, id],
 		})
 
+	const activeCount =
+		(filters.consultationType !== 'all' ? 1 : 0) +
+		(filters.available ? 1 : 0) +
+		filters.feeBands.length +
+		(filters.minExperience > 0 ? 1 : 0) +
+		(filters.gender ? 1 : 0)
+
 	return (
-		<Box
-			component="aside"
-			aria-label="Filters"
-			sx={{
-				...BOOKING_CARD,
-				width: { xs: '100%', lg: 306 },
-				boxSizing: 'border-box',
+		<FilterSheet
+			activeCount={activeCount}
+			sort={mobileSort}
+			desktopSx={{
+				width: 306,
 				p: '8px 22px 12px',
 				// Sticky on desktop: the card is capped to the space under the navbar and scrolls inside itself.
-				maxHeight: { lg: 'calc(100vh - 104px)' },
-				overflowY: { lg: 'auto' },
+				maxHeight: 'calc(100vh - 104px)',
+				overflowY: 'auto',
 				overscrollBehavior: 'contain',
 				...customScrollbar,
 			}}
@@ -221,6 +229,6 @@ export default function SearchFilters({ filters, onChange, onClear, hasFilters }
 					/>
 				))}
 			</Box>
-		</Box>
+		</FilterSheet>
 	)
 }

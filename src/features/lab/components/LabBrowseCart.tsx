@@ -2,8 +2,11 @@
 //
 // The sticky "Your cart" card on the right of the browse page: the items (remove with ×), the price lines, a fasting note and the
 // "Choose slot & book" button. Reads the booking store, so it stays in step with the cart page.
-import { Box } from '@mui/material'
+import { Box, Drawer } from '@mui/material'
+import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { useAuth } from '../../../hooks/useAuth'
+import { useLoginPrompt } from '../../../components/common/AuthModal/useLoginPrompt'
 import DeskIcon from '../../../components/common/Icon/DeskIcon'
 import { ROUTES } from '../../../constants/routes'
 import { DESK, DESK_ICONS } from '../../../styles/deskTokens'
@@ -14,27 +17,22 @@ import { fastingKnown } from '../labStyles'
 
 export default function LabBrowseCart() {
 	const navigate = useNavigate()
+	const { accessToken } = useAuth()
+	const { prompt: promptLogin, modal: loginModal } = useLoginPrompt('Login to book a lab test')
 	const booking = useLabBooking()
 	const { items, total, mrp, savings } = totalsOf(booking)
 	const fasting = items.filter((i) => fastingKnown(i) && i.fasting)
 
-	return (
-		<Box
-			component="aside"
-			aria-label="Your cart"
-			sx={{
-				...BOOKING_CARD,
-				position: 'sticky',
-				top: 20,
-				width: { xs: '100%', lg: 320 },
-				flexShrink: 0,
-				p: '20px',
-				boxSizing: 'border-box',
-				display: 'flex',
-				flexDirection: 'column',
-				gap: '14px',
-			}}
-		>
+	const [sheet, setSheet] = useState(false)
+
+	const goBook = () => {
+		setSheet(false)
+		if (accessToken) navigate(ROUTES.LAB.CART)
+		else promptLogin(() => navigate(ROUTES.LAB.CART))
+	}
+
+	const body = (
+		<>
 			<Box sx={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
 				<Box component="b" sx={{ flexGrow: 1, fontSize: 18 }}>
 					Your cart
@@ -186,7 +184,7 @@ export default function LabBrowseCart() {
 					<Box
 						component="button"
 						type="button"
-						onClick={() => navigate(ROUTES.LAB.CART)}
+						onClick={goBook}
 						sx={{
 							height: 50,
 							px: '20px',
@@ -207,6 +205,7 @@ export default function LabBrowseCart() {
 					>
 						Choose slot &amp; book
 					</Box>
+					{loginModal}
 					{savings > 0 ? (
 						<Box
 							component="span"
@@ -217,6 +216,99 @@ export default function LabBrowseCart() {
 					) : null}
 				</>
 			)}
-		</Box>
+		</>
+	)
+
+	return (
+		<>
+			{loginModal}
+			{/* Desktop: the sticky card. */}
+			<Box
+				component="aside"
+				aria-label="Your cart"
+				sx={{
+					...BOOKING_CARD,
+					display: { xs: 'none', lg: 'flex' },
+					position: 'sticky',
+					top: 20,
+					width: 320,
+					flexShrink: 0,
+					p: '20px',
+					boxSizing: 'border-box',
+					flexDirection: 'column',
+					gap: '14px',
+				}}
+			>
+				{body}
+			</Box>
+			{/* Phones and tablets: a bar fixed to the bottom; it opens the same cart in a sheet. */}
+			{items.length > 0 ? (
+				<Box
+					sx={{
+						display: { xs: 'flex', lg: 'none' },
+						position: 'fixed',
+						left: 0,
+						right: 0,
+						bottom: 0,
+						zIndex: 1100,
+						alignItems: 'center',
+						gap: '12px',
+						p: '10px 16px calc(10px + env(safe-area-inset-bottom))',
+						bgcolor: '#FFFFFF',
+						borderTop: `1px solid ${DESK.lineSoft}`,
+						boxShadow: '0 -6px 20px rgba(18, 55, 62, 0.08)',
+					}}
+				>
+					<Box component="span" sx={{ flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
+						<Box component="span" sx={{ fontSize: 12, color: DESK.muted }}>
+							{plural(items.length, 'item', 'items')}
+						</Box>
+						<Box component="b" sx={{ fontSize: 18 }}>
+							{inr(total)}
+						</Box>
+					</Box>
+					<Box
+						component="button"
+						type="button"
+						onClick={() => setSheet(true)}
+						aria-haspopup="dialog"
+						sx={{
+							height: 48,
+							px: '22px',
+							border: 0,
+							borderRadius: '12px',
+							bgcolor: DESK.primary,
+							color: '#FFFFFF',
+							fontFamily: 'inherit',
+							fontSize: 15,
+							fontWeight: 800,
+							cursor: 'pointer',
+						}}
+					>
+						View cart
+					</Box>
+				</Box>
+			) : null}
+			<Drawer
+				anchor="bottom"
+				open={sheet && items.length > 0}
+				onClose={() => setSheet(false)}
+				PaperProps={{ sx: { maxHeight: '88vh', borderRadius: '20px 20px 0 0', bgcolor: '#FFFFFF' } }}
+				sx={{ display: { lg: 'none' } }}
+			>
+				<Box
+					aria-label="Your cart"
+					sx={{
+						p: '20px 18px calc(18px + env(safe-area-inset-bottom))',
+						overflowY: 'auto',
+						display: 'flex',
+						flexDirection: 'column',
+						gap: '14px',
+					}}
+				>
+					{body}
+				</Box>
+			</Drawer>
+		</>
 	)
 }

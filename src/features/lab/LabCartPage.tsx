@@ -286,7 +286,7 @@ export default function LabCartPage() {
 	}
 
 	return (
-		<PatientPageShell>
+		<PatientPageShell bottomBar>
 			<Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>{backLink}</Box>
 			<Box
 				sx={{
