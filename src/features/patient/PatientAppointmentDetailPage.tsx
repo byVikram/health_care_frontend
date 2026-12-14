@@ -44,6 +44,7 @@ import { getTreatmentByAppointment, Treatment } from '../../services/treatmentSe
 import { Appointment } from '../../types/appointment'
 import { ConsultationDoctor } from '../../types/consultation'
 import PrescriptionView from '../consultation/components/PrescriptionView'
+import RecordDetailPanel from '../medical-records/RecordDetailPanel'
 import { buildS3Url } from '../../utils/s3'
 import { customScrollbar } from '../../styles/commonStyles'
 import StatusReasonNote from '../appointments/components/StatusReasonNote'
@@ -258,6 +259,8 @@ export default function PatientAppointmentDetailPage() {
 	const symptoms = appt?.pre_intake?.symptoms || appt?.symptoms || null
 
 	const consultationDoctor: ConsultationDoctor | null = appt ? buildConsultationDoctor(appt) : null
+	// A submitted prescription (the page the server drew) is shown with the Medical records panel.
+	const showPrescriptionPanel = !treatmentLoading && !!treatment?.notes_submitted_at
 
 	// ── Loading ──────────────────────────────────────────────────────────────────
 
@@ -594,20 +597,52 @@ export default function PatientAppointmentDetailPage() {
 						{/* On desktop the card is taken out of the flow and stretched over the column, so the column is exactly as tall as the left cards and a long prescription scrolls inside the card */}
 						{consultationDoctor && (
 							<Box
-								sx={{
-									position: { xs: 'static', md: 'absolute' },
-									inset: 0,
-									minHeight: { xs: 420, md: 0 },
-									display: 'flex',
-									flexDirection: 'column',
-								}}
+								sx={
+									showPrescriptionPanel
+										? // As on the Medical records page: the panel has the height of the window and scrolls inside (the title stays at the
+											// top and the Download / Open full size buttons stay at the bottom). A row, so the panel fills that height.
+											{
+												display: 'flex',
+												height: { xs: 'auto', md: 'calc(100vh - 200px)' },
+												minHeight: { md: 480 },
+												position: { md: 'sticky' },
+												top: { md: 88 },
+											}
+										: {
+												position: { xs: 'static', md: 'absolute' },
+												inset: 0,
+												minHeight: { xs: 420, md: 0 },
+												display: 'flex',
+												flexDirection: 'column',
+											}
+								}
 							>
-								<PrescriptionView
-									doctor={consultationDoctor}
-									treatment={treatment}
-									loading={treatmentLoading}
-									appointmentId={appointmentId}
-								/>
+								{/* A submitted prescription is shown with the Medical records page's panel (the prescription page, Download,
+								    Open full size); a visit without one keeps the older card (the "nothing yet" line, the follow-up date). */}
+								{showPrescriptionPanel && appointmentId && appt ? (
+									<RecordDetailPanel
+										fullWidth
+										record={{
+											id: appointmentId,
+											memberId: '',
+											type: 'rx',
+											kind: 'prescription',
+											title: consultationDoctor.name,
+											subtitle: consultationDoctor.clinicName || undefined,
+											date: appt.appointment_date,
+											appointmentId,
+										}}
+										// A visit's prescription cannot be deleted (only a patient's own upload can): the panel never offers it.
+										onDelete={async () => {}}
+									/>
+								) : (
+									<PrescriptionView
+										doctor={consultationDoctor}
+										treatment={treatment}
+										loading={treatmentLoading}
+										appointmentId={appointmentId}
+									/>
+								)}
 							</Box>
 						)}
 					</Grid>

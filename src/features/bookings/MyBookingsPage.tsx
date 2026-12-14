@@ -6,7 +6,7 @@
 // buttons that work on the web (see useBookingActions). A doctor who lands here is sent to the Schedule page.
 import { Box } from '@mui/material'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Link, Navigate, useSearchParams } from 'react-router-dom'
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import { toast } from 'react-toastify'
 import AppSkeleton from '../../components/common/Skeleton/AppSkeleton'
 import DeskButton from '../../components/common/Button/DeskButton'
@@ -28,12 +28,13 @@ import { CATEGORY_RAIL, bookingKey, groupBookings, whenLabel } from './bookingLi
 import { getMyBookings } from './bookingsService'
 import type { BookingItem, BookingsCategoryFilter, BookingsPage } from './bookingsTypes'
 import { CANCEL_REASONS, useBookingActions } from './useBookingActions'
+import NeedsYourAction, { type NeedsActionKind } from './NeedsYourAction'
+import { getPrescriptionActions, type PrescriptionAction } from './prescriptionActionsService'
+import { orderPrescribedLabTests, orderPrescribedMedicines } from './prescriptionOrders'
 
 const PAGE_SIZE = 20
 
-const NEW_LINKS = [
-	{ label: 'Find a doctor', to: ROUTES.DOCTORS.SEARCH },
-]
+const NEW_LINKS = [{ label: 'Find a doctor', to: ROUTES.DOCTORS.SEARCH }]
 
 const matches = (item: BookingItem, query: string) =>
 	[item.title, item.subtitle, item.ref, item.kind_label].some((text) => (text ?? '').toLowerCase().includes(query))
@@ -44,6 +45,7 @@ const categoryFromParam = (value: string | null): BookingsCategoryFilter | null 
 
 function PatientBookings() {
 	const [searchParams] = useSearchParams()
+	const navigate = useNavigate()
 	const linkedId = searchParams.get('appointment_id') || searchParams.get('open_appointment_id')
 
 	// A link can open the page on a category (?category=lab: the account menu's Lab Bookings row). An old ?when= is ignored.
@@ -66,6 +68,10 @@ function PatientBookings() {
 	const [reloadKey, setReloadKey] = useState(0)
 	// Only the newest request may fill the page (a tab or category change while one is still on its way).
 	const requestRef = useRef(0)
+	// "Needs your action": what the doctor prescribed and is not ordered yet, and the row (`appointmentId:kind`) being turned into a cart.
+	const [rxActions, setRxActions] = useState<PrescriptionAction[]>([])
+	const [rxBusyKey, setRxBusyKey] = useState<string | null>(null)
+	const rxRequestRef = useRef(0)
 	const linkApplied = useRef<string | null>(null)
 
 	// The page is already open and another link to it is followed (a different row of the account menu): take that category.
@@ -109,6 +115,39 @@ function PatientBookings() {
 	useEffect(() => {
 		void load(1)
 	}, [load, reloadKey])
+
+	// A failed read keeps what is shown (or nothing): the section is extra, the bookings below it do not wait for it. Only the newest
+	// request writes (a slow older one must not bring back a row that was just ordered).
+	const refreshRxActions = useCallback(async () => {
+		const request = ++rxRequestRef.current
+		try {
+			const items = await getPrescriptionActions(patientId)
+			if (request === rxRequestRef.current) setRxActions(items)
+		} catch (error) {
+			if (request === rxRequestRef.current) setRxActions([])
+			console.warn('[My bookings] prescription actions failed', error)
+		}
+	}, [patientId])
+
+	useEffect(() => {
+		void refreshRxActions()
+	}, [refreshRxActions, reloadKey])
+
+	// A click on a "Needs your action" row: this booking's prescription goes into the existing cart and the cart opens.
+	const orderFromPrescription = async (action: PrescriptionAction, kind: NeedsActionKind) => {
+		if (rxBusyKey) return
+		setRxBusyKey(`${action.appointment_id}:${kind}`)
+		try {
+			const opened =
+				kind === 'lab'
+					? await orderPrescribedLabTests(navigate, action.appointment_id)
+					: orderPrescribedMedicines()
+			// Nothing left to order (it was booked since): drop the row.
+			if (!opened && kind === 'lab') void refreshRxActions()
+		} finally {
+			setRxBusyKey(null)
+		}
+	}
 
 	// A different account (or a family member's switch) was chosen: read the list again.
 	useEffect(() => {
@@ -287,6 +326,17 @@ function PatientBookings() {
 							gap: '10px',
 						}}
 					>
+						<NeedsYourAction
+							actions={rxActions}
+							category={category}
+							busyKey={rxBusyKey}
+							onOrder={(action, kind) => void orderFromPrescription(action, kind)}
+							onViewRx={(action) =>
+								navigate(
+									ROUTES.PORTAL.APPOINTMENT_DETAIL.replace(':appointmentId', action.appointment_id)
+								)
+							}
+						/>
 						{loading ? (
 							[0, 1, 2, 3].map((n) => (
 								<AppSkeleton key={n} variant="rounded" height={76} sx={{ borderRadius: '14px' }} />

@@ -58,6 +58,8 @@ export interface DoctorSearchParams {
 	longitude?: number
 	nearby?: boolean
 	radius?: number
+	/** Leave the signed-in doctor out of the list (the refer picker). */
+	exclude_self?: boolean
 }
 
 export interface CreateAppointmentPayload {
@@ -474,13 +476,22 @@ export interface ToggleFavouriteResponse {
 	}
 }
 
-export const getFavouriteDoctors = async (): Promise<FavouritesResponse> => {
-	const res = await ApiService.get<FavouritesResponse>(API_ENDPOINTS.DOCTORS_FAVOURITES.GET)
+/** The signed-in doctor's saved doctors. `quiet`: a failure shows no error toast (the caller copes without them). */
+export const getFavouriteDoctors = async (quiet = false): Promise<FavouritesResponse> => {
+	const res = await ApiService.get<FavouritesResponse>(
+		API_ENDPOINTS.DOCTORS_FAVOURITES.GET,
+		quiet ? { suppressErrorToast: true } : undefined
+	)
 	return res.data
 }
 
-export const toggleFavouriteDoctor = async (publicId: string): Promise<ToggleFavouriteResponse> => {
-	const res = await ApiService.post<ToggleFavouriteResponse>(API_ENDPOINTS.DOCTORS_FAVOURITES.TOGGLE(publicId), {})
+/** Adds the doctor to the signed-in doctor's saved doctors, or removes them. `quiet`: a failure shows no error toast (the caller shows it). */
+export const toggleFavouriteDoctor = async (publicId: string, quiet = false): Promise<ToggleFavouriteResponse> => {
+	const res = await ApiService.post<ToggleFavouriteResponse>(
+		API_ENDPOINTS.DOCTORS_FAVOURITES.TOGGLE(publicId),
+		{},
+		quiet ? { suppressErrorToast: true } : undefined
+	)
 	return res.data
 }
 
