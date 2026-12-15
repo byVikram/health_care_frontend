@@ -20,7 +20,6 @@ import ScienceOutlinedIcon from '@mui/icons-material/ScienceOutlined'
 import VaccinesOutlinedIcon from '@mui/icons-material/VaccinesOutlined'
 import VideocamOutlinedIcon from '@mui/icons-material/VideocamOutlined'
 import AssignmentOutlinedIcon from '@mui/icons-material/AssignmentOutlined'
-import PersonOutlineIcon from '@mui/icons-material/PersonOutline'
 import GroupsOutlinedIcon from '@mui/icons-material/GroupsOutlined'
 import WarningAmberRoundedIcon from '@mui/icons-material/WarningAmberRounded'
 
@@ -45,6 +44,12 @@ import { SPECIALITY_TONES, SYMPTOM_TONES, iconFor } from './v2Shared'
 import appointmentsIcon from '../../assets/quick-services/appointments.svg'
 import labIcon from '../../assets/quick-services/lab.svg'
 import pharmacyIcon from '../../assets/quick-services/pharmacy.svg'
+import acupunctureIcon from '../../assets/allied-health/acupuncture.png'
+import ayurvedaIcon from '../../assets/allied-health/ayurveda.png'
+import homeopathyIcon from '../../assets/allied-health/homeopathy.png'
+import therapeuticIcon from '../../assets/quick-services/therapeutic.png'
+import reviewData from './reviews.json'
+import { SPECS } from '../../constants/askSpecs'
 import ancillaryIcon from '../../assets/quick-services/ancilary.svg'
 import icuIcon from '../../assets/quick-services/icu.svg'
 import bloodBankIcon from '../../assets/quick-services/blood-bank.svg'
@@ -339,10 +344,10 @@ function Hero({ onService }: { onService: (key: string, tile?: HTMLElement | nul
 						<Box onClick={(e) => onService('more', e.currentTarget.firstElementChild as HTMLElement | null)} sx={{ cursor: 'pointer', '&:hover > div:first-of-type': { transform: 'translateY(-3px)' } }}>
 							<Box sx={{ width: 64, height: 64, mx: 'auto', borderRadius: '12px', bgcolor: '#fff', border: `1.5px solid ${C.line}`, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 0.5, p: 0.75, transition: 'transform .15s' }}>
 								{[
-									{ bg: '#E3EEEA', icon: ancillaryIcon },
-									{ bg: '#FDEBD6', icon: ancillaryIcon },
-									{ bg: '#EEF2D8', icon: ancillaryIcon },
-									{ bg: '#DCEAF7', icon: appointmentsIcon },
+									{ bg: '#E3F1EE', icon: acupunctureIcon },
+									{ bg: '#EEF2D9', icon: ayurvedaIcon },
+									{ bg: '#FDEBD6', icon: homeopathyIcon },
+									{ bg: '#E6E0F4', icon: therapeuticIcon },
 								].map(({ bg, icon }, i) => (
 									<Box key={i} sx={{ borderRadius: '6px', bgcolor: bg, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
 										<Box component="img" src={icon} alt="" sx={{ width: 20, height: 20, objectFit: 'contain' }} />
@@ -434,18 +439,18 @@ function PromoCards() {
 				</Box>
 
 				{/* care at home */}
-				<Box sx={{ ...card, bgcolor: '#FCE6D9' }}>
-					<Box sx={{ ...iconCircle, color: C.orange }}><VaccinesOutlinedIcon sx={{ fontSize: 22 }} /></Box>
-					<Typography sx={{ fontSize: 10, fontWeight: 800, letterSpacing: 1, color: C.orange }}>CARE AT HOME</Typography>
+				<Box sx={{ ...card, bgcolor: '#ECE6F7' }}>
+					<Box sx={{ ...iconCircle, color: '#6B4FB3' }}><VaccinesOutlinedIcon sx={{ fontSize: 22 }} /></Box>
+					<Typography sx={{ fontSize: 10, fontWeight: 800, letterSpacing: 1, color: '#6B4FB3' }}>CARE AT HOME</Typography>
 					<Typography sx={{ mt: 1.25, fontSize: 21, fontWeight: 800, color: C.dark, lineHeight: 1.25, maxWidth: 220 }}>A nurse at your door in about 15 min</Typography>
 					<Typography sx={{ mt: 1, fontSize: 12, color: C.muted }}>
 						Injections, dressing, IV{careFrom[0] != null ? ` · From ${inr(careFrom[0])}` : ''}
 					</Typography>
 					<Box sx={{ mt: 'auto', pt: 2, display: 'flex', gap: 1 }}>
-						<Button onClick={() => navigate(ROUTES.NURSING.HOME)} variant="contained" disableElevation sx={{ bgcolor: '#B5471C', color: '#fff', '&:hover': { bgcolor: '#99390F' }, textTransform: 'none', fontWeight: 800, fontSize: 13, borderRadius: '8px', px: 2.5, py: 1 }}>
+						<Button onClick={() => navigate(ROUTES.NURSING.HOME)} variant="contained" disableElevation sx={{ bgcolor: '#6B4FB3', color: '#fff', '&:hover': { bgcolor: '#573D96' }, textTransform: 'none', fontWeight: 800, fontSize: 13, borderRadius: '8px', px: 2.5, py: 1 }}>
 							Book now
 						</Button>
-						<Button onClick={() => navigate(ROUTES.NURSING.HOME)} variant="outlined" sx={{ color: '#B5471C', borderColor: '#E8B99F', bgcolor: 'rgba(255,255,255,0.35)', textTransform: 'none', fontWeight: 800, fontSize: 13, borderRadius: '8px', px: 2.5, py: 1 }}>
+						<Button onClick={() => navigate(ROUTES.NURSING.HOME)} variant="outlined" sx={{ color: '#6B4FB3', borderColor: '#CBBDE8', bgcolor: 'rgba(255,255,255,0.35)', textTransform: 'none', fontWeight: 800, fontSize: 13, borderRadius: '8px', px: 2.5, py: 1 }}>
 							Schedule later
 						</Button>
 					</Box>
@@ -737,20 +742,16 @@ function LabTests() {
 	)
 }
 
-const STAT_PLACEHOLDER = '[count]+'
-const REVIEW_PLACEHOLDERS = [
-	{ text: '[Real patient review about Nursing at home]', who: '[Patient name]', sub: '[Area] · Nursing at home' },
-	{ text: '[Real patient review about Lab test at home]', who: '[Patient name]', sub: '[Area] · Lab test at home' },
-	{ text: '[Real patient review about Doctor consultation]', who: '[Patient name]', sub: '[Area] · Doctor consultation' },
+const REVIEWS = reviewData.reviews
+// illustrated faces for a review without a photo (the review's `photo` in reviews.json, a full image URL, wins)
+const REVIEW_FACES = [
+	{ bg: '#D6E6F7', skin: '#B9805C', hair: '#2A1E18', coat: '#3F6FA8' },
+	{ bg: '#FBE3D6', skin: '#E9C3A4', hair: '#3A2A22', coat: '#C2541A' },
+	{ bg: '#E6DDF5', skin: '#8A5A3E', hair: '#1E1613', coat: '#6B4FB3' },
 ]
 
 function Trust() {
-	const stats = [
-		{ label: 'Verified doctors', value: STAT_PLACEHOLDER },
-		{ label: 'Partner labs', value: STAT_PLACEHOLDER },
-		{ label: 'Home visits done', value: STAT_PLACEHOLDER },
-		{ label: 'Average rating', value: '[rating] ★' },
-	]
+	const stats = reviewData.stats
 	return (
 		<Box sx={{ bgcolor: '#fff', py: 6 }}>
 			<Wrap>
@@ -765,7 +766,7 @@ function Trust() {
 					))}
 				</Box>
 				<Box sx={{ mt: 2, display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(3,1fr)' }, gap: 2 }}>
-					{REVIEW_PLACEHOLDERS.map((r) => (
+					{REVIEWS.map((r) => (
 						<Box key={r.sub} sx={{ border: '1px solid #E9EFF0', borderRadius: '14px', p: 2.25, boxShadow: '0 1px 3px rgba(18,55,62,0.04)' }}>
 							<Box sx={{ display: 'flex', color: '#E0A400' }}>
 								{[0, 1, 2, 3, 4].map((i) => (
@@ -774,7 +775,11 @@ function Trust() {
 							</Box>
 							<Typography sx={{ mt: 1, fontSize: 13, color: C.dark }}>{r.text}</Typography>
 							<Box sx={{ mt: 1.75, display: 'flex', alignItems: 'center', gap: 1 }}>
-								<IconBubble bg="#E3ECEE" color={C.muted} size={28}><PersonOutlineIcon /></IconBubble>
+								{r.photo ? (
+										<Box component="img" src={r.photo} alt="" sx={{ width: 34, height: 34, borderRadius: '50%', objectFit: 'cover' }} />
+									) : (
+										<Face {...REVIEW_FACES[REVIEWS.indexOf(r) % REVIEW_FACES.length]} />
+									)}
 								<Box>
 									<Typography sx={{ fontSize: 12, fontWeight: 800, color: C.dark, lineHeight: 1.2 }}>{r.who}</Typography>
 									<Typography sx={{ fontSize: 10.5, color: C.muted }}>{r.sub}</Typography>
@@ -810,6 +815,8 @@ function AskDoctor() {
 	const navigate = useNavigate()
 	const { items: questions, loading } = useList<PatientQuestion>(async () => (await listHealthQuestions(undefined, 1, 3)).data)
 	const [text, setText] = useState('')
+	const [tag, setTag] = useState('')
+	const [spOpen, setSpOpen] = useState(false)
 	// the first question starts opened (its first doctor answer shows); a row opens or closes on click
 	const [openId, setOpenId] = useState<string | null | undefined>(undefined)
 	const [helpful, setHelpful] = useState<Set<string>>(new Set())
@@ -847,7 +854,46 @@ function AskDoctor() {
 					<Box sx={{ bgcolor: '#fff', borderRadius: '16px', p: 3, boxShadow: cardShadow }}>
 						<Typography sx={{ fontSize: 17, fontWeight: 800, color: C.dark }}>Ask your question</Typography>
 						<Typography sx={{ fontSize: 11.5, color: C.muted }}>Free · answered by verified doctors</Typography>
-						<Box sx={{ mt: 2, bgcolor: '#F3F7F7', border: '1px solid #E4ECEC', borderRadius: '12px', px: 2, pt: 1.5, pb: 1 }}>
+							<Box sx={{ mt: 2, position: 'relative', zIndex: spOpen ? 30 : 1 }}>
+								<Box
+									component="button"
+									type="button"
+									aria-haspopup="listbox"
+									aria-expanded={spOpen}
+									onClick={() => setSpOpen(!spOpen)}
+									sx={{ width: '100%', height: 44, boxSizing: 'border-box', pl: '14px', pr: '12px', borderRadius: '10px', border: `1px solid ${spOpen || tag ? C.teal : '#D5E0E1'}`, bgcolor: tag ? C.mint : '#fff', color: C.dark, display: 'flex', alignItems: 'center', gap: 1, cursor: 'pointer', textAlign: 'left', fontFamily: 'inherit' }}
+								>
+									<Box component="span" sx={{ flexGrow: 1, minWidth: 0, fontSize: 14, fontWeight: 700, color: tag ? C.dark : C.muted, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+										{SPECS.find((x) => x.tag === tag)?.name ?? 'Select a specialization'}
+									</Box>
+									<KeyboardArrowDownIcon sx={{ fontSize: 20, color: C.muted, transform: spOpen ? 'rotate(180deg)' : 'none', transition: 'transform .15s' }} />
+								</Box>
+								{spOpen && (
+									<>
+										<Box onClick={() => setSpOpen(false)} sx={{ position: 'fixed', inset: 0, zIndex: -1 }} />
+										<Box role="listbox" sx={{ position: 'absolute', top: 'calc(100% + 6px)', left: 0, right: 0, maxHeight: 300, overflowY: 'auto', p: '6px', borderRadius: '12px', bgcolor: '#fff', border: '1px solid #E3EBEC', boxShadow: '0 12px 28px rgba(18,55,62,0.14)', display: 'flex', flexDirection: 'column', gap: '2px' }}>
+											{SPECS.map((x) => (
+												<Box
+													key={x.tag}
+													component="button"
+													type="button"
+													role="option"
+													aria-selected={x.tag === tag}
+													onClick={() => {
+														setTag(x.tag)
+														setSpOpen(false)
+													}}
+													sx={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', minHeight: 40, px: '10px', py: '6px', border: 0, borderRadius: '8px', bgcolor: x.tag === tag ? C.mint : 'transparent', color: C.dark, textAlign: 'left', cursor: 'pointer', fontFamily: 'inherit', '&:hover': { bgcolor: '#F3F8F8' } }}
+												>
+													<Box component="span" sx={{ fontSize: 14, lineHeight: '18px', fontWeight: x.tag === tag ? 800 : 600 }}>{x.name}</Box>
+													<Box component="span" sx={{ fontSize: 11, lineHeight: '14px', color: C.muted }}>{x.sub}</Box>
+												</Box>
+											))}
+										</Box>
+									</>
+								)}
+							</Box>
+						<Box sx={{ mt: 1.5, bgcolor: '#F3F7F7', border: '1px solid #E4ECEC', borderRadius: '12px', px: 2, pt: 1.5, pb: 1 }}>
 							<InputBase multiline minRows={2} fullWidth value={text} onChange={(e) => setText(e.target.value)} placeholder="Describe your health question" sx={{ fontSize: 13 }} />
 							<Typography sx={{ textAlign: 'right', fontSize: 10.5, color: C.muted }}>
 								{remaining > 0 ? `${remaining} more characters` : 'Ready to post'}
@@ -856,8 +902,8 @@ function AskDoctor() {
 						<Box sx={{ mt: 2, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2 }}>
 							<Typography sx={{ fontSize: 9.5, color: C.muted, lineHeight: 1.4 }}>Not for emergencies. For urgent help, use Emergency · SOS.</Typography>
 							<Button
-								disabled={remaining > 0}
-								onClick={() => navigate(ROUTES.PUBLIC.HEALTH_QUESTIONS)}
+								disabled={remaining > 0 || !tag}
+								onClick={() => navigate(ROUTES.PUBLIC.HEALTH_QUESTIONS, { state: { text: text.trim(), tag } })}
 								variant="contained"
 								disableElevation
 								sx={{ bgcolor: C.teal, textTransform: 'none', fontWeight: 700, borderRadius: '10px', whiteSpace: 'nowrap', px: 2.25, py: 0.9, fontSize: 12.5, '&.Mui-disabled': { bgcolor: '#86AEAF', color: '#fff' } }}
@@ -998,45 +1044,7 @@ function Learn() {
 					))}
 				</Box>
 
-				<Box sx={{ mt: 2.5, display: 'grid', gridTemplateColumns: { xs: '1fr', md: '2fr 1fr' }, gap: 2.5, alignItems: 'stretch' }}>
-					{/* article carousel */}
-					<Box sx={{ position: 'relative', minWidth: 0 }}>
-						<Box
-							ref={rail}
-							onScroll={updateEdge}
-							sx={{ display: 'flex', gap: 2, overflowX: 'auto', scrollSnapType: 'x proximity', scrollbarWidth: 'none', '&::-webkit-scrollbar': { display: 'none' }, pb: 0.5 }}
-						>
-							{loading && <Skeleton variant="rounded" height={300} sx={{ flex: '0 0 100%' }} />}
-							{!loading && posts.length === 0 && <Typography sx={{ fontSize: 13, color: C.muted }}>Nothing published here yet.</Typography>}
-							{posts.map((p) => (
-								<Box
-									key={p.id}
-									sx={{
-										flex: '0 0 300px',
-										scrollSnapAlign: 'start',
-										display: 'flex',
-										'& > *': { flex: 1 },
-										'& > a > div:first-of-type': { flex: 1, display: 'flex' },
-										'& > a > div:first-of-type > div': { height: '100% !important', flex: 1 },
-									}}
-								>
-									<ReadCard post={p} />
-								</Box>
-							))}
-						</Box>
-						{!edge.end && posts.length > 1 && (
-							<Box
-								component="button"
-								type="button"
-								aria-label="Next"
-								onClick={() => rail.current?.scrollBy({ left: 316, behavior: 'smooth' })}
-								sx={{ position: 'absolute', right: -6, top: '40%', width: 30, height: 30, borderRadius: '50%', border: `1px solid ${C.line}`, bgcolor: '#fff', boxShadow: cardShadow, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', p: 0, color: C.dark }}
-							>
-								<ChevronRightIcon sx={{ fontSize: 18 }} />
-							</Box>
-						)}
-					</Box>
-
+				<Box sx={{ mt: 2.5, display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 2fr' }, gap: 2.5, alignItems: 'stretch' }}>
 					{/* communities */}
 					<Box sx={{ border: '1px solid #E9EFF0', borderRadius: '16px', p: 2.25, bgcolor: '#fff', boxShadow: '0 1px 3px rgba(18,55,62,0.04)', display: 'flex', flexDirection: 'column', minHeight: 0, maxHeight: { md: 420 } }}>
 						<Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -1076,6 +1084,44 @@ function Learn() {
 							})}
 						</Box>
 					</Box>
+					{/* article carousel */}
+					<Box sx={{ position: 'relative', minWidth: 0 }}>
+						<Box
+							ref={rail}
+							onScroll={updateEdge}
+							sx={{ display: 'flex', gap: 2, overflowX: 'auto', scrollSnapType: 'x proximity', scrollbarWidth: 'none', '&::-webkit-scrollbar': { display: 'none' }, pb: 0.5 }}
+						>
+							{loading && <Skeleton variant="rounded" height={300} sx={{ flex: '0 0 100%' }} />}
+							{!loading && posts.length === 0 && <Typography sx={{ fontSize: 13, color: C.muted }}>Nothing published here yet.</Typography>}
+							{posts.map((p) => (
+								<Box
+									key={p.id}
+									sx={{
+										flex: '0 0 300px',
+										scrollSnapAlign: 'start',
+										display: 'flex',
+										'& > *': { flex: 1 },
+										'& > a > div:first-of-type': { flex: 1, display: 'flex' },
+										'& > a > div:first-of-type > div': { height: '100% !important', flex: 1 },
+									}}
+								>
+									<ReadCard post={p} />
+								</Box>
+							))}
+						</Box>
+						{!edge.end && posts.length > 1 && (
+							<Box
+								component="button"
+								type="button"
+								aria-label="Next"
+								onClick={() => rail.current?.scrollBy({ left: 316, behavior: 'smooth' })}
+								sx={{ position: 'absolute', right: -6, top: '40%', width: 30, height: 30, borderRadius: '50%', border: `1px solid ${C.line}`, bgcolor: '#fff', boxShadow: cardShadow, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', p: 0, color: C.dark }}
+							>
+								<ChevronRightIcon sx={{ fontSize: 18 }} />
+							</Box>
+						)}
+					</Box>
+
 				</Box>
 			</Wrap>
 		</Box>

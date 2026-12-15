@@ -1,6 +1,7 @@
 // src/features/lab/components/LabFilters.tsx
 //
 // The filter card on the left of the browse page: "Show" (All / Packages / Single tests) and the health concerns.
+import TuneRoundedIcon from '@mui/icons-material/TuneRounded'
 import { Box } from '@mui/material'
 import type { ReactNode } from 'react'
 import FilterSheet from '../../../components/common/FilterSheet/FilterSheet'
@@ -36,7 +37,8 @@ export default function LabFilters({
 	const body = (
 		<>
 			<Box sx={{ display: 'flex', alignItems: 'center', py: '12px' }}>
-				<Box component="b" sx={{ flexGrow: 1, fontSize: 17 }}>
+				<Box component="b" sx={{ flexGrow: 1, fontSize: 17, display: 'flex', alignItems: 'center', gap: '8px' }}>
+					<TuneRoundedIcon sx={{ fontSize: 22 }} />
 					Filters
 				</Box>
 				{hasFilters ? (

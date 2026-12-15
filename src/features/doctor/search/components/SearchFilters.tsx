@@ -3,6 +3,7 @@
 // The filter card on the left of the doctor search: Consult type, Availability, Consultation fee, Experience and Gender. Every one of
 // them is a filter the search endpoint takes (appointment_mode, available_today, fee_range, min_experience, gender), so the list
 // the server returns is already filtered.
+import TuneRoundedIcon from '@mui/icons-material/TuneRounded'
 import { Box } from '@mui/material'
 import type { ReactNode } from 'react'
 import FilterSheet from '../../../../components/common/FilterSheet/FilterSheet'
@@ -124,7 +125,8 @@ export default function SearchFilters({ filters, onChange, onClear, hasFilters, 
 			}}
 		>
 			<Box sx={{ display: 'flex', alignItems: 'center', py: '14px' }}>
-				<Box component="b" sx={{ flexGrow: 1, fontSize: 18 }}>
+				<Box component="b" sx={{ flexGrow: 1, fontSize: 18, display: 'flex', alignItems: 'center', gap: '8px' }}>
+					<TuneRoundedIcon sx={{ fontSize: 22 }} />
 					Filters
 				</Box>
 				{hasFilters ? (

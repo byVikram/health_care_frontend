@@ -1,0 +1,13 @@
+{
+	"stats": [
+		{ "label": "Verified doctors", "value": "139+" },
+		{ "label": "Partner labs", "value": "45+" },
+		{ "label": "Home visits done", "value": "2,500+" },
+		{ "label": "Average rating", "value": "4.8 ★" }
+	],
+	"reviews": [
+		{ "text": "The nurse reached in about 20 minutes and handled my father's dressing very gently. Very professional and on time.", "who": "Ramesh K.", "photo": "", "sub": "Indiranagar · Nursing at home" },
+		{ "text": "Sample pickup was at my doorstep and the report came the next morning. No queues, no hassle at all.", "who": "Priya S.", "photo": "", "sub": "Whitefield · Lab test at home" },
+		{ "text": "Booked a video consult for my daughter's fever and the doctor explained everything clearly. Great experience.", "who": "Anita M.", "photo": "", "sub": "Jayanagar · Doctor consultation" }
+	]
+}
