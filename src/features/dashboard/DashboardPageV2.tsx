@@ -27,7 +27,7 @@ import WarningAmberRoundedIcon from '@mui/icons-material/WarningAmberRounded'
 import { ROUTES } from '../../constants/routes'
 import { buildS3Url } from '../../utils/s3'
 import { ReadCard } from '../portal/BlogListPage'
-import { getDoctors, getSpecialities, getSymptoms } from '../doctor/doctorService'
+import { getSpecialities, getSymptoms } from '../doctor/doctorService'
 import { fetchCatalogue, type ApiCatalogueItem } from '../lab/labService'
 import { fetchCategories as fetchNursingCategories, NURSING_SERVICE_KEY } from '../nursing/nursingService'
 import { likeDoctorAnswer, listHealthQuestions, type PatientQuestion } from '../../services/qaService'
@@ -262,7 +262,7 @@ function Hero({ onService }: { onService: (key: string, tile?: HTMLElement | nul
 						onSubmit={search}
 						showButton
 						mode={tab === 'Lab tests' ? 'lab' : tab === 'Care at home' ? 'care' : 'doctors'}
-						placeholder={tab === 'Doctors' ? 'Search doctors, specialities, clinics' : tab === 'Lab tests' ? 'Search tests, packages, health checkups' : 'Search nursing, injections, dressing'}
+						placeholder={tab === 'Doctors' ? 'Search doctors, specialities' : tab === 'Lab tests' ? 'Search tests, packages, health checkups' : 'Search nursing, injections, dressing'}
 					/>
 				</Box>
 
@@ -277,11 +277,7 @@ function Hero({ onService }: { onService: (key: string, tile?: HTMLElement | nul
 							sx={{ bgcolor: '#fff', border: `1px solid ${C.line}`, fontSize: 12.5, fontWeight: 700, color: C.dark, height: 32 }}
 						/>
 					))}
-					<Chip
-						label="Video consult"
-						onClick={() => navigate(`${ROUTES.DOCTORS.SEARCH}?consultation_type=video`)}
-						sx={{ bgcolor: '#fff', border: `1px solid ${C.line}`, fontSize: 12.5, fontWeight: 700, color: C.dark, height: 32 }}
-					/>
+					
 				</Box>
 
 				{/* pin check */}
@@ -331,7 +327,7 @@ function Hero({ onService }: { onService: (key: string, tile?: HTMLElement | nul
 						<Typography sx={{ fontSize: 18, fontWeight: 800, color: C.dark }}>What do you need today?</Typography>
 						<Typography sx={{ fontSize: 13, color: C.muted }}>Everything your family needs, in one place</Typography>
 					</Box>
-					<Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(3,1fr)', md: 'repeat(9,1fr)' }, gap: 2, textAlign: 'center' }}>
+					<Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(3,1fr)', md: `repeat(${services.length + 1},1fr)` }, gap: 2, textAlign: 'center', alignItems: 'start' }}>
 						{services.map((s) => (
 							<Box key={s.key} onClick={(e) => onService(s.key, e.currentTarget.firstElementChild as HTMLElement | null)} sx={{ cursor: 'pointer', '&:hover > div:first-of-type': { transform: 'translateY(-3px)' } }}>
 								<Box sx={{ width: 64, height: 64, mx: 'auto', borderRadius: '12px', bgcolor: s.bg, display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'transform .15s' }}>
@@ -353,8 +349,8 @@ function Hero({ onService }: { onService: (key: string, tile?: HTMLElement | nul
 									</Box>
 								))}
 							</Box>
-							<Typography sx={{ mt: 1.25, fontSize: 13, fontWeight: 800, color: C.dark, lineHeight: 1.1 }}>More</Typography>
-							<Typography sx={{ fontSize: 11, color: '#2B6F9A' }}>All services</Typography>
+							<Typography sx={{ mt: 1.25, fontSize: 13, fontWeight: 800, color: C.dark }}>More</Typography>
+							<Typography sx={{ fontSize: 11, lineHeight: 1.2, color: '#2B6F9A' }}>All services</Typography>
 						</Box>
 					</Box>
 				</Box>
@@ -402,12 +398,6 @@ function PromoCards() {
 		const cats = await fetchNursingCategories(NURSING_SERVICE_KEY)
 		const prices = cats.map((c) => c.startingPrice).filter((p): p is number => p != null)
 		return prices.length ? [Math.min(...prices)] : []
-	})
-	// "From ₹x" of a video consult: the lowest video fee among listed doctors
-	const { items: videoFrom } = useList<number>(async () => {
-		const res = await getDoctors({ limit: 20 })
-		const fees = res.data.map((d) => d.hospital?.video_consultation_fee).filter((f): f is number => typeof f === 'number' && f > 0)
-		return fees.length ? [Math.min(...fees)] : []
 	})
 	const pkg = pkgs[0]
 	const price = rupees(pkg?.min_price ?? pkg?.min_mrp)
@@ -470,7 +460,7 @@ function PromoCards() {
 					</Box>
 					<Typography sx={{ mt: 1.25, fontSize: 21, fontWeight: 800, color: C.dark, lineHeight: 1.25, maxWidth: 200 }}>Talk to a doctor in about 60 seconds</Typography>
 					<Typography sx={{ mt: 1, fontSize: 12, color: C.muted }}>
-						{videoFrom[0] != null ? `From ${inr(videoFrom[0])} · ` : ''}No waiting room
+						No waiting room
 					</Typography>
 					<Box sx={{ mt: 'auto', pt: 2 }}>
 						<Button onClick={() => navigate(`${ROUTES.DOCTORS.SEARCH}?consultation_type=video`)} variant="contained" disableElevation sx={{ bgcolor: '#2860B0', color: '#fff', '&:hover': { bgcolor: '#1F4F95' }, textTransform: 'none', fontWeight: 800, fontSize: 13, borderRadius: '8px', px: 2.5, py: 1 }}>
@@ -755,14 +745,8 @@ const REVIEW_PLACEHOLDERS = [
 ]
 
 function Trust() {
-	// only the number of verified doctors has a public endpoint; the other figures and the patient reviews do not yet
-	const { items: counts } = useList<number>(async () => {
-		const res = await getDoctors({ limit: 1 })
-		const total = res.meta?.total ?? res.total
-		return typeof total === 'number' ? [total] : []
-	})
 	const stats = [
-		{ label: 'Verified doctors', value: counts[0] != null ? `${counts[0].toLocaleString('en-IN')}+` : STAT_PLACEHOLDER },
+		{ label: 'Verified doctors', value: STAT_PLACEHOLDER },
 		{ label: 'Partner labs', value: STAT_PLACEHOLDER },
 		{ label: 'Home visits done', value: STAT_PLACEHOLDER },
 		{ label: 'Average rating', value: '[rating] ★' },

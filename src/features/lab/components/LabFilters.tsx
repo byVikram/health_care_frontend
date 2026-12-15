@@ -2,10 +2,11 @@
 //
 // The filter card on the left of the browse page: "Show" (All / Packages / Single tests) and the health concerns.
 import { Box } from '@mui/material'
+import type { ReactNode } from 'react'
+import FilterSheet from '../../../components/common/FilterSheet/FilterSheet'
 import DeskIcon from '../../../components/common/Icon/DeskIcon'
 import { DESK } from '../../../styles/deskTokens'
 import { LAB_CONCERNS, LAB_TYPES, type LabTypeId } from '../labConstants'
-import { BOOKING_CARD } from '../../booking/bookingStyles'
 
 interface LabFiltersProps {
 	type: LabTypeId
@@ -14,6 +15,8 @@ interface LabFiltersProps {
 	onToggleConcern: (id: string) => void
 	hasFilters: boolean
 	onClear: () => void
+	/** The sort control, shown beside the Filters button on phones and tablets. */
+	mobileSort?: ReactNode
 }
 
 const legendSx = { p: 0, mb: '10px', fontSize: 14, fontWeight: 800 } as const
@@ -26,21 +29,12 @@ export default function LabFilters({
 	onToggleConcern,
 	hasFilters,
 	onClear,
+	mobileSort,
 }: LabFiltersProps) {
-	return (
-		<Box
-			component="aside"
-			aria-label="Filters"
-			sx={{
-				...BOOKING_CARD,
-				position: 'sticky',
-				top: 20,
-				width: { xs: '100%', lg: 260 },
-				flexShrink: 0,
-				p: '6px 18px 12px',
-				boxSizing: 'border-box',
-			}}
-		>
+	const activeCount = concerns.length + (type === 'all' ? 0 : 1)
+
+	const body = (
+		<>
 			<Box sx={{ display: 'flex', alignItems: 'center', py: '12px' }}>
 				<Box component="b" sx={{ flexGrow: 1, fontSize: 17 }}>
 					Filters
@@ -158,6 +152,16 @@ export default function LabFilters({
 					))}
 				</Box>
 			</Box>
-		</Box>
+		</>
+	)
+
+	return (
+		<FilterSheet
+			activeCount={activeCount}
+			sort={mobileSort}
+			desktopSx={{ position: 'sticky', top: 20, width: 260, p: '6px 18px 12px' }}
+		>
+			{body}
+		</FilterSheet>
 	)
 }

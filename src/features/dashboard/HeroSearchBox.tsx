@@ -126,7 +126,7 @@ export default function HeroSearchBox({
 	query,
 	onQueryChange,
 	onSubmit,
-	placeholder = 'Search doctors, specialities, clinics',
+	placeholder = 'Search doctors, specialities',
 	mode = 'doctors',
 	showLocation = true,
 	showButton = false,
