@@ -103,11 +103,8 @@ export default function LabBookedPage() {
 			}}
 			actions={{
 				primary: {
-					label: 'View order',
-					onClick: () =>
-						order.apiId
-							? startFresh(ROUTES.LAB.ORDER.replace(':orderId', order.apiId))
-							: startFresh(ROUTES.BOOKINGS),
+					label: 'My bookings',
+					onClick: () => startFresh(`${ROUTES.BOOKINGS}?category=lab`),
 				},
 				secondary: { label: 'Back to lab tests', onClick: () => startFresh(ROUTES.LAB.HOME) },
 			}}

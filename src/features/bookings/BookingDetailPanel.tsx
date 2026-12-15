@@ -19,11 +19,9 @@ interface BookingDetailPanelProps {
 	/** The people of the account: names the account holder in the "For" row. */
 	people?: { name: string; relationship: string }[]
 	actions: PanelAction[]
-	/** A small "View details" link under the buttons (an open appointment whose first button is Get directions). */
-	onViewDetails: (() => void) | null
 }
 
-export default function BookingDetailPanel({ item, people, actions, onViewDetails }: BookingDetailPanelProps) {
+export default function BookingDetailPanel({ item, people, actions }: BookingDetailPanelProps) {
 	const look = categoryLook(item.category)
 	const facts: Fact[] = [{ label: 'For', value: forValue(item, people) }]
 	const when = whenLabel(item)
@@ -117,26 +115,6 @@ export default function BookingDetailPanel({ item, people, actions, onViewDetail
 							loading={action.loading}
 						/>
 					))}
-					{onViewDetails ? (
-						<Box
-							component="button"
-							type="button"
-							onClick={onViewDetails}
-							sx={{
-								alignSelf: 'center',
-								p: '4px',
-								border: 0,
-								bgcolor: 'transparent',
-								color: DESK.primary,
-								fontFamily: 'inherit',
-								fontSize: 13,
-								fontWeight: 700,
-								cursor: 'pointer',
-							}}
-						>
-							View details
-						</Box>
-					) : null}
 				</Box>
 			) : (
 				<Box
@@ -153,12 +131,6 @@ export default function BookingDetailPanel({ item, people, actions, onViewDetail
 					Manage this booking in the Karolahealth app.
 				</Box>
 			)}
-
-			{item.ref ? (
-				<Box component="span" sx={{ fontSize: 12, color: DESK.faint, textAlign: 'center' }}>
-					{item.ref}
-				</Box>
-			) : null}
 		</Box>
 	)
 }

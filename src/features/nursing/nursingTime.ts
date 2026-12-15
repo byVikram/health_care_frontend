@@ -92,3 +92,10 @@ export const assignedAtLabel = (date: string, start: string, leadMinutes: number
 	const iso = toIso(new Date(y, m - 1, d + dayShift))
 	return iso === istTodayIso(now) ? `${clock} today` : `${clock}, ${commaDate(iso).split(',')[0]}`
 }
+
+/** '2026-12-16' + 2 -> '2026-12-18' (as a local date). */
+export function addDaysIso(iso: string, n: number): string {
+	const [y, m, d] = iso.slice(0, 10).split('-').map(Number)
+	const date = new Date(y, m - 1, d + n)
+	return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
+}

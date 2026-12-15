@@ -2,10 +2,12 @@
 //
 // Nursing care, step 3 "Booked" (a Later order; design: booking confirmation.html, Desktop 3 for one visit, Desktop 6 for several): what was booked,
 // what happens next (a nurse is assigned an hour before each visit, a start code is shown on the booking), "Add to calendar" and the way on to the booking. The order is loaded by its id from the URL, so a refresh keeps it.
+import { useState } from 'react'
 import { Box } from '@mui/material'
 import { toast } from 'react-toastify'
 import { useNavigate, useParams } from 'react-router-dom'
 import DeskButton from '../../components/common/Button/DeskButton'
+import ReasonDialog from '../../components/common/Modal/ReasonDialog'
 import BookingConfirmed from '../../components/common/BookingConfirmed/BookingConfirmed'
 import AppSkeleton from '../../components/common/Skeleton/AppSkeleton'
 import { ROUTES } from '../../constants/routes'
@@ -15,6 +17,9 @@ import { downloadVisitCalendar } from '../booking/visitCalendar'
 import { inr, timeLabel } from '../booking/bookingFormat'
 import { BOOKING_CARD } from '../booking/bookingStyles'
 import { NursingVisitsBooked } from './components/NursingVisitsView'
+import { NursingRescheduleDialog } from './components/NursingVisitDialogs'
+import { SEARCH_CANCEL_REASONS } from './nursingConstants'
+import { cancelOrder, nursingErrorMessage, rescheduleVisit } from './nursingService'
 import { dayLabel, leadText } from './nursingTime'
 import { orderPolicyOf } from './nursingVisit'
 import { useNursingOrder } from './useNursingOrder'
@@ -25,7 +30,26 @@ export default function NursingBookedPage() {
 	const { requestId } = useParams()
 	const navigate = useNavigate()
 	const care = useCareService()
-	const { order, loading, error } = useNursingOrder(requestId, { pollMs: 30000, pollWithSocketMs: 30000 })
+	const { order, loading, error, reload } = useNursingOrder(requestId, { pollMs: 30000, pollWithSocketMs: 30000 })
+	const [moving, setMoving] = useState(false)
+	const [cancelOpen, setCancelOpen] = useState(false)
+	const [busy, setBusy] = useState(false)
+
+	// One call at a time; the server has the last word, so after it the order is read again whatever happened.
+	const run = async (action: () => Promise<void>, done: string) => {
+		setBusy(true)
+		try {
+			await action()
+			toast.success(done)
+			return true
+		} catch (e) {
+			toast.error(nursingErrorMessage(e))
+			return false
+		} finally {
+			setBusy(false)
+			void reload().catch(() => undefined)
+		}
+	}
 
 	if (loading && !order) {
 		return (
@@ -105,7 +129,7 @@ export default function NursingBookedPage() {
 				noun={care.noun}
 				crumb={crumb}
 				onViewVisit={(v) => openOrder(v.visit_public_id)}
-				onViewBooking={() => openOrder()}
+				onViewBooking={() => navigate(`${ROUTES.BOOKINGS}?category=ancillary`)}
 				onBackHome={() => navigate(ROUTES.ROOT)}
 				onAddAllToCalendar={addAllToCalendar}
 			/>
@@ -116,57 +140,106 @@ export default function NursingBookedPage() {
 	const perVisit = order.totals?.per_visit ?? order.totals?.total ?? 0
 	const lead = leadText(policy.assignLeadMinutes)
 	return (
-		<BookingConfirmed
-			crumbs={{ ...crumb, page: 'Visit booked' }}
-			hero={{
-				eyebrow: 'VISIT BOOKED',
-				title: `Your ${care.noun === 'nurse' ? 'nursing' : care.noun} visit is booked`,
-				sub: `${dayLabel(visit.date)} at ${timeLabel(visit.start_time)}. We’ll assign a ${care.noun} ${lead} before and send their name, photo and start code.`,
-				tone: 'ok',
-				sentNote: 'Details sent by SMS and to your email',
-			}}
-			ticket={{
-				label: `${care.title} visit`,
-				icon: DESK_ICONS.homeCare,
-				title: serviceName,
-				sub: `At your home · Supplies included`,
-				chip: {
-					label: `${care.noun.charAt(0).toUpperCase()}${care.noun.slice(1)} assigned ${lead} before`,
-					tone: 'move',
-				},
-				facts: [
-					{ label: 'When', value: timeLabel(visit.start_time), sub: dayLabel(visit.date), big: true },
-					{ label: 'For', value: patient },
-					{ label: 'Where', value: order.address?.label ?? 'Home', sub: address },
-				],
-				bookingId: ref,
-				actions: [{ label: 'Add to calendar', icon: DESK_ICONS.calendar, onClick: addAllToCalendar }],
-			}}
-			stepsTitle="What happens next"
-			steps={[
-				{
-					title: `A ${care.noun} is assigned`,
-					body: `${lead} before the visit you’ll see their name, photo and rating.`,
-				},
-				{
-					title: 'Share the code',
-					body: `Tell the ${care.noun} the start code at the door so the visit can begin.`,
-				},
-				{ title: 'Pay after the visit', body: 'By UPI or cash, once the visit is done.' },
-			]}
-			payment={{
-				lines: [
-					{ label: serviceName, value: inr(perVisit) },
-					{ label: 'Visit fee', value: 'Free', good: true },
-				],
-				totalLabel: 'To pay after the visit',
-				total: inr(perVisit),
-				note: 'Nothing is charged now. Pay by UPI or cash once the visit is done.',
-			}}
-			actions={{
-				primary: { label: 'View booking', onClick: () => openOrder() },
-				secondary: { label: 'Back to home', onClick: () => navigate(ROUTES.ROOT) },
-			}}
-		/>
+		<>
+			<BookingConfirmed
+				crumbs={{ ...crumb, page: 'Visit booked' }}
+				hero={{
+					eyebrow: 'VISIT BOOKED',
+					title: `Your ${care.noun === 'nurse' ? 'nursing' : care.noun} visit is booked`,
+					sub: `${dayLabel(visit.date)} at ${timeLabel(visit.start_time)}. We’ll assign a ${care.noun} ${lead} before and send their name, photo and start code.`,
+					tone: 'ok',
+					sentNote: 'Details sent by SMS and to your email',
+				}}
+				ticket={{
+					label: `${care.title} visit`,
+					icon: DESK_ICONS.homeCare,
+					title: serviceName,
+					sub: `At your home · Supplies included`,
+					chip: {
+						label: `${care.noun.charAt(0).toUpperCase()}${care.noun.slice(1)} assigned ${lead} before`,
+						tone: 'move',
+					},
+					facts: [
+						{ label: 'When', value: timeLabel(visit.start_time), sub: dayLabel(visit.date), big: true },
+						{ label: 'For', value: patient },
+						{ label: 'Where', value: order.address?.label ?? 'Home', sub: address },
+					],
+					bookingId: ref,
+					actions: [
+						{ label: 'Add to calendar', icon: DESK_ICONS.calendar, onClick: addAllToCalendar },
+						// what can still be done comes from the server (a visit already sent to nurses cannot be moved)
+						...(visit.can_reschedule && order.visit_edits !== false
+							? [{ label: 'Reschedule', icon: DESK_ICONS.calendar, onClick: () => setMoving(true) }]
+							: []),
+						...(visit.can_cancel
+							? [{ label: 'Cancel', danger: true, onClick: () => setCancelOpen(true) }]
+							: []),
+					],
+				}}
+				stepsTitle="What happens next"
+				steps={[
+					{
+						title: `A ${care.noun} is assigned`,
+						body: `${lead} before the visit you’ll see their name, photo and rating.`,
+					},
+					{
+						title: 'Share the code',
+						body: `Tell the ${care.noun} the start code at the door so the visit can begin.`,
+					},
+					{ title: 'Pay after the visit', body: 'By UPI or cash, once the visit is done.' },
+				]}
+				payment={{
+					lines: [
+						{ label: serviceName, value: inr(perVisit) },
+						{ label: 'Visit fee', value: 'Free', good: true },
+					],
+					totalLabel: 'To pay after the visit',
+					total: inr(perVisit),
+					note: 'Nothing is charged now. Pay by UPI or cash once the visit is done.',
+				}}
+				actions={{
+					primary: {
+						label: 'My bookings',
+						onClick: () => navigate(`${ROUTES.BOOKINGS}?category=ancillary`),
+					},
+					secondary: { label: 'Back to home', onClick: () => navigate(ROUTES.ROOT) },
+				}}
+			/>
+			{moving ? (
+				<NursingRescheduleDialog
+					open
+					visit={visit}
+					visits={visits}
+					policy={policy}
+					busy={busy}
+					onClose={() => setMoving(false)}
+					onConfirm={async (date, time) => {
+						if (
+							await run(
+								() => rescheduleVisit(order.request_public_id, visit.visit_public_id, date, time),
+								'Visit moved'
+							)
+						)
+							setMoving(false)
+					}}
+				/>
+			) : null}
+			<ReasonDialog
+				open={cancelOpen}
+				title="Cancel this booking?"
+				sub="Nothing is charged."
+				reasons={SEARCH_CANCEL_REASONS}
+				reasonLabel="Why are you cancelling?"
+				okLabel="Cancel booking"
+				cancelLabel="Keep booking"
+				danger
+				busy={busy}
+				onClose={() => setCancelOpen(false)}
+				onConfirm={async (reason) => {
+					if (await run(() => cancelOrder(order.request_public_id, reason), 'Your booking was cancelled'))
+						setCancelOpen(false)
+				}}
+			/>
+		</>
 	)
 }

@@ -4,7 +4,8 @@
 // confirmations all use. A teal-tinted hero band with the breadcrumb and the message, then two columns: on the left an optional top card (the nurse
 // and start code, or the search progress), the ticket card (who, status chip, when / for / where, booking id and its actions), and "what happens
 // next"; on the right the payment card, the main buttons and a help card. The pages only pass what to say, nothing here fetches.
-import { Box } from '@mui/material'
+import { Box, Menu, MenuItem } from '@mui/material'
+import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import DeskButton from '../Button/DeskButton'
@@ -54,11 +55,15 @@ export interface BookingConfirmedProps {
 		/** Icon in the badge (DESK_ICONS path); the check by default. */
 		icon?: string
 		sentNote?: string
+		/** Makes the badge a drop-down to jump to a sibling (the other visits of a booking). */
+		switcher?: { options: { key: string; label: string }[]; value: string; onPick: (key: string) => void }
 		/** Extra pill under the badge (the arrival countdown). */
 		aside?: ReactNode
 	}
 	/** A card above the ticket (your nurse and start code, the search progress). */
 	top?: ReactNode
+	/** A card under the ticket instead of above it (a scheduled order's list of visits). */
+	afterTicket?: ReactNode
 	ticket: {
 		label: string
 		avatar?: { src?: string; initials: string }
@@ -90,6 +95,10 @@ export interface BookingConfirmedProps {
 		primary: { label: string; onClick: () => void; loading?: boolean }
 		secondary?: { label: string; onClick: () => void }
 		note?: string
+		/** The buttons sit one under the other by default; false puts them side by side. */
+		stacked?: boolean
+		/** A third, red button under the two (Cancel request). */
+		danger?: { label: string; onClick: () => void }
 	}
 	/** Extra cards at the foot of the right column. */
 	aside?: ReactNode
@@ -122,6 +131,7 @@ const copyId = async (id: string) => {
 /** The teal-tinted band under the navbar: breadcrumb, title, message and the status badge. */
 export function ConfirmedHero({ crumbs, hero }: Pick<BookingConfirmedProps, 'crumbs' | 'hero'>) {
 	const fg = HERO_TONE[hero.tone].fg
+	const [menuAt, setMenuAt] = useState<HTMLElement | null>(null)
 	return (
 		<Box
 			role="status"
@@ -210,8 +220,17 @@ export function ConfirmedHero({ crumbs, hero }: Pick<BookingConfirmedProps, 'cru
 				</Box>
 				<Box sx={{ flexShrink: 0, display: 'flex', flexDirection: 'column', gap: '12px', width: 300 }}>
 					<Box
+						component={hero.switcher ? 'button' : 'div'}
+						type={hero.switcher ? 'button' : undefined}
+						aria-haspopup={hero.switcher ? 'menu' : undefined}
+						onClick={
+							hero.switcher ? (e: React.MouseEvent<HTMLElement>) => setMenuAt(e.currentTarget) : undefined
+						}
 						sx={{
 							boxSizing: 'border-box',
+							font: 'inherit',
+							textAlign: 'left',
+							cursor: hero.switcher ? 'pointer' : 'default',
 							p: '14px 16px',
 							borderRadius: '14px',
 							bgcolor: '#FFFFFFB8',
@@ -227,7 +246,7 @@ export function ConfirmedHero({ crumbs, hero }: Pick<BookingConfirmedProps, 'cru
 								flexShrink: 0,
 								width: 40,
 								height: 40,
-								borderRadius: '10px',
+								borderRadius: '50%',
 								bgcolor: fg,
 								color: '#FFFFFF',
 								display: 'flex',
@@ -243,7 +262,81 @@ export function ConfirmedHero({ crumbs, hero }: Pick<BookingConfirmedProps, 'cru
 						>
 							{hero.eyebrow}
 						</Box>
+						{hero.switcher ? (
+							<Box component="span" sx={{ ml: 'auto', color: fg, display: 'flex' }}>
+								<DeskIcon d={DESK_ICONS.chevronDown} size={18} />
+							</Box>
+						) : null}
 					</Box>
+					{hero.switcher ? (
+						<Menu
+							anchorEl={menuAt}
+							open={!!menuAt}
+							onClose={() => setMenuAt(null)}
+							anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
+							transformOrigin={{ vertical: 'top', horizontal: 'left' }}
+							slotProps={{
+								paper: {
+									sx: {
+										mt: '8px',
+										// as wide as the badge card, styled like the cards of the page
+										width: menuAt ? menuAt.getBoundingClientRect().width : 300,
+										borderRadius: '14px',
+										border: `1px solid ${DESK.line}`,
+										bgcolor: '#FFFFFF',
+										boxShadow: '0 12px 32px rgba(15, 55, 60, 0.14)',
+									},
+								},
+								list: { sx: { p: '6px', display: 'flex', flexDirection: 'column', gap: '4px' } },
+							}}
+						>
+							{hero.switcher.options.map((o) => {
+								const on = o.key === hero.switcher?.value
+								const [head, ...rest] = o.label.split(' · ')
+								return (
+									<MenuItem
+										key={o.key}
+										selected={on}
+										onClick={() => {
+											setMenuAt(null)
+											if (!on) hero.switcher?.onPick(o.key)
+										}}
+										sx={{
+											p: '10px 12px',
+											borderRadius: '10px',
+											display: 'flex',
+											alignItems: 'center',
+											gap: '10px',
+											'&.Mui-selected, &.Mui-selected:hover': { bgcolor: DESK.primaryTint },
+											'&:hover': { bgcolor: DESK.page },
+										}}
+									>
+										<Box
+											sx={{
+												display: 'flex',
+												flexDirection: 'column',
+												gap: '2px',
+												flexGrow: 1,
+												minWidth: 0,
+											}}
+										>
+											<Box component="b" sx={{ fontSize: 14, color: DESK.ink }}>
+												{head}
+											</Box>
+											<Box component="span" sx={{ fontSize: 13, color: DESK.muted }}>
+												{rest.join(' · ')}
+											</Box>
+										</Box>
+										{on ? (
+											<Box component="span" sx={{ color: DESK.primary, display: 'flex' }}>
+												<DeskIcon d={DESK_ICONS.check} size={16} strokeWidth={3} />
+											</Box>
+										) : null}
+									</MenuItem>
+								)
+							})}
+						</Menu>
+					) : null}
 					{hero.aside}
 				</Box>
 			</Box>
@@ -693,7 +786,7 @@ export function ConfirmedHelp() {
 }
 
 export default function BookingConfirmed(props: BookingConfirmedProps) {
-	const { crumbs, hero, top, ticket, stepsTitle, steps, warnFirst, payment, actions, aside } = props
+	const { crumbs, hero, top, afterTicket, ticket, stepsTitle, steps, warnFirst, payment, actions, aside } = props
 	return (
 		<PatientPageShell maxWidth={1120} hero={<ConfirmedHero crumbs={crumbs} hero={hero} />}>
 			<Box
@@ -707,14 +800,28 @@ export default function BookingConfirmed(props: BookingConfirmedProps) {
 				<Box sx={{ display: 'flex', flexDirection: 'column', gap: '20px', minWidth: 0 }}>
 					{top}
 					<ConfirmedTicket ticket={ticket} />
-					<ConfirmedSteps title={stepsTitle} steps={steps} warnFirst={warnFirst} />
+					{afterTicket}
+					{steps.length > 0 ? (
+						<ConfirmedSteps title={stepsTitle} steps={steps} warnFirst={warnFirst} />
+					) : null}
 				</Box>
-				<Box component="aside" sx={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+				<Box
+					component="aside"
+					sx={{
+						display: 'flex',
+						flexDirection: 'column',
+						gap: '14px',
+						// stays in view while the left column scrolls (below the fixed navbar)
+						position: { xs: 'static', md: 'sticky' },
+						top: 88,
+					}}
+				>
 					<ConfirmedPayment payment={payment} />
 					<Box
 						sx={{
 							display: 'flex',
-							gap: '10px',
+							flexDirection: actions.stacked === false ? 'row' : 'column',
+							gap: actions.stacked === false ? '10px' : '12px',
 							'& > div': { flex: 1, minWidth: 0 },
 							'& button, & a': { width: '100%', height: 52, fontSize: 15 },
 						}}
@@ -733,6 +840,15 @@ export default function BookingConfirmed(props: BookingConfirmedProps) {
 									label={actions.secondary.label}
 									kind="secondary"
 									onClick={actions.secondary.onClick}
+								/>
+							</Box>
+						) : null}
+						{actions.danger ? (
+							<Box>
+								<DeskButton
+									label={actions.danger.label}
+									kind="danger"
+									onClick={actions.danger.onClick}
 								/>
 							</Box>
 						) : null}
