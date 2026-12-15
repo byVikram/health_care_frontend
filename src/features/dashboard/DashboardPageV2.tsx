@@ -623,7 +623,7 @@ function FindDoctor() {
 								items={symptoms.slice(0, LIMIT).map((x, i) => ({
 									key: x.id,
 									label: x.label,
-									pic: symptomPicture(x.label, x.icon_key),
+									pic: symptomPicture(x.label, x.icon_key, x.image_url),
 									tone: SYMPTOM_TONES[i % 5],
 									icon: iconFor(x.label),
 									onClick: () => toSpeciality(x.speciality_id, x.speciality_label),
@@ -654,7 +654,7 @@ function FindDoctor() {
 									key: x.id,
 									label: x.label,
 									sub: x.description,
-									pic: specialityPicture(x.label, x.icon_key),
+									pic: specialityPicture(x.label, x.icon_key, x.image_url),
 									tone: SPECIALITY_TONES[i % 5],
 									icon: iconFor(x.label),
 									onClick: () => toSpeciality(x.id, x.label),

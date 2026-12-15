@@ -66,7 +66,7 @@ export default function AllSymptomsPageV2() {
 			items={shown.map((s, i) => ({
 				key: s.id,
 				label: s.label,
-				pic: symptomPicture(s.label, s.icon_key),
+				pic: symptomPicture(s.label, s.icon_key, s.image_url),
 				bg: SYMPTOM_TONES[i % 5].bg,
 				color: SYMPTOM_TONES[i % 5].c,
 				icon: iconFor(s.label),

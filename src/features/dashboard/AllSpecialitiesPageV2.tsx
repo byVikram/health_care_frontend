@@ -61,7 +61,7 @@ export default function AllSpecialitiesPageV2() {
 				key: s.id,
 				label: s.label,
 				sub: s.description,
-				pic: specialityPicture(s.label, s.icon_key),
+				pic: specialityPicture(s.label, s.icon_key, s.image_url),
 				bg: SPECIALITY_TONES[i % 5].bg,
 				color: SPECIALITY_TONES[i % 5].c,
 				icon: iconFor(s.label),
