@@ -14,7 +14,7 @@ import DeskIcon from '../../components/common/Icon/DeskIcon'
 import PersonFilter, { ALL_PEOPLE } from '../../components/common/PersonFilter/PersonFilter'
 import RailItem from '../../components/common/Rail/RailItem'
 import ReasonDialog from '../../components/common/Modal/ReasonDialog'
-import SearchField from '../../components/common/SearchField/SearchField'
+import BookingSearchBox from './BookingSearchBox'
 import SectionLabel from '../../components/common/SectionLabel/SectionLabel'
 import RescheduleDrawer from '../doctor/search/components/RescheduleDrawer'
 import { USER_ROLES } from '../../constants/constants'
@@ -27,6 +27,9 @@ import BookingListItem from './BookingListItem'
 import { CATEGORY_RAIL, bookingKey, groupBookings, whenLabel } from './bookingListUtils'
 import { getMyBookings } from './bookingsService'
 import type { BookingItem, BookingsCategoryFilter, BookingsPage } from './bookingsTypes'
+import { NursingRescheduleDialog } from '../nursing/components/NursingVisitDialogs'
+import { SEARCH_CANCEL_REASONS } from '../nursing/nursingConstants'
+import { orderPolicyOf } from '../nursing/nursingVisit'
 import { CANCEL_REASONS, useBookingActions } from './useBookingActions'
 import NeedsYourAction, { type NeedsActionKind } from './NeedsYourAction'
 import { getPrescriptionActions, type PrescriptionAction } from './prescriptionActionsService'
@@ -35,9 +38,6 @@ import { orderPrescribedLabTests, orderPrescribedMedicines } from './prescriptio
 const PAGE_SIZE = 20
 
 const NEW_LINKS = [{ label: 'Find a doctor', to: ROUTES.DOCTORS.SEARCH }]
-
-const matches = (item: BookingItem, query: string) =>
-	[item.title, item.subtitle, item.ref, item.kind_label].some((text) => (text ?? '').toLowerCase().includes(query))
 
 const CATEGORIES: BookingsCategoryFilter[] = ['all', 'doctor', 'ancillary', 'lab', 'pharmacy']
 const categoryFromParam = (value: string | null): BookingsCategoryFilter | null =>
@@ -51,7 +51,9 @@ function PatientBookings() {
 	// A link can open the page on a category (?category=lab: the account menu's Lab Bookings row). An old ?when= is ignored.
 	const linkedCategory = categoryFromParam(searchParams.get('category'))
 	const [category, setCategory] = useState<BookingsCategoryFilter>(linkedCategory ?? 'all')
+	// what is typed, and the text the whole list is filtered by (the server searches all bookings)
 	const [query, setQuery] = useState('')
+	const [applied, setApplied] = useState('')
 	const { members } = useFamilyMembers()
 	const [personId, setPersonId] = useState(ALL_PEOPLE)
 	// "For Everyone": one person of the account narrows the list on the server (a person who is no longer on the account means everyone).
@@ -92,7 +94,7 @@ function PatientBookings() {
 				setLoadingMore(true)
 			}
 			try {
-				const res = await getMyBookings({ category, page: pageNo, limit: PAGE_SIZE, patientId })
+				const res = await getMyBookings({ category, page: pageNo, limit: PAGE_SIZE, patientId, q: applied })
 				if (request !== requestRef.current) return
 				setItems((prev) => (pageNo === 1 ? res.items : [...prev, ...res.items]))
 				setCounts(res.counts ?? {})
@@ -109,7 +111,7 @@ function PatientBookings() {
 				}
 			}
 		},
-		[category, patientId]
+		[category, patientId, applied]
 	)
 
 	useEffect(() => {
@@ -155,8 +157,8 @@ function PatientBookings() {
 		return () => window.removeEventListener('auth-changed', reload)
 	}, [reload])
 
-	const q = query.trim().toLowerCase()
-	const visible = useMemo(() => (q ? items.filter((item) => matches(item, q)) : items), [items, q])
+	const q = applied.trim()
+	const visible = items
 	const sections = useMemo(() => groupBookings(visible), [visible])
 
 	// A link from a notification (?appointment_id=) picks that booking once it is on screen.
@@ -172,7 +174,7 @@ function PatientBookings() {
 	const selected = visible.find((item) => bookingKey(item) === selectedKey) ?? visible[0] ?? null
 
 	const emptyTitle = q
-		? `No bookings match “${query.trim()}”`
+		? `No bookings match “${q}”`
 		: person
 			? `No bookings for ${person.name.split(' ')[0]}`
 			: 'No bookings here'
@@ -225,12 +227,22 @@ function PatientBookings() {
 							setSelectedKey(null)
 						}}
 					/>
-					<SearchField
+					<BookingSearchBox
 						value={query}
 						onChange={setQuery}
+						onApply={(text) => {
+							setApplied(text)
+							setSelectedKey(null)
+						}}
+						onPick={(item) => {
+							// the list narrows to that booking (its id is unique) and it opens in the panel
+							setQuery(item.title)
+							setApplied(item.id)
+							setSelectedKey(bookingKey(item))
+						}}
+						category={category}
+						patientId={patientId}
 						placeholder="Search doctor, test, medicine or ID"
-						ariaLabel="Search bookings"
-						voice
 					/>
 				</Box>
 
@@ -247,6 +259,9 @@ function PatientBookings() {
 						sx={{
 							flexShrink: 0,
 							width: { xs: '100%', lg: 220 },
+							// stays in view while the list scrolls (same top as the detail panel)
+							position: { xs: 'static', lg: 'sticky' },
+							top: 88,
 							display: 'flex',
 							flexDirection: 'column',
 							gap: '4px',
@@ -421,13 +436,23 @@ function PatientBookings() {
 							item={selected}
 							people={members}
 							actions={actions.actionsFor(selected)}
-							onViewDetails={actions.detailLinkFor(selected)}
 						/>
 					) : null}
 				</Box>
 			</Box>
 
 			<RescheduleDrawer {...actions.drawerProps} />
+			{actions.careMove.ctx ? (
+				<NursingRescheduleDialog
+					open
+					visit={actions.careMove.ctx.visit}
+					visits={actions.careMove.ctx.order.visits ?? []}
+					policy={orderPolicyOf(actions.careMove.ctx.order)}
+					busy={actions.careMove.busy}
+					onClose={actions.careMove.close}
+					onConfirm={(date, time) => void actions.careMove.confirm(date, time)}
+				/>
+			) : null}
 			<ReasonDialog
 				key={actions.cancel.item ? bookingKey(actions.cancel.item) : 'closed'}
 				open={!!actions.cancel.item}
@@ -437,8 +462,12 @@ function PatientBookings() {
 						? [actions.cancel.item.title, whenLabel(actions.cancel.item)].filter(Boolean).join(' · ')
 						: undefined
 				}
-				body="The doctor is told and the slot is released."
-				reasons={CANCEL_REASONS}
+				body={
+					actions.cancel.item?.category === 'ancillary'
+						? 'Nothing is charged.'
+						: 'The doctor is told and the slot is released.'
+				}
+				reasons={actions.cancel.item?.category === 'ancillary' ? SEARCH_CANCEL_REASONS : CANCEL_REASONS}
 				noteLabel="Anything else you would like to add (optional)"
 				okLabel="Cancel booking"
 				cancelLabel="Keep booking"

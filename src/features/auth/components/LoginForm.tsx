@@ -7,6 +7,8 @@ import AppInput from '../../../components/common/Input/AppInput'
 import { sendOtp } from '../authService'
 import axios from 'axios'
 import { isValidMobile, MOBILE_ERROR } from '../../../utils/regex'
+import logoImg from '../../../assets/Banner/logo.png'
+import bannerImg from '../../../assets/Banner/banner.png'
 
 interface LoginFormProps {
 	onSubmit: (contactNumber: string) => void
@@ -168,7 +170,7 @@ export default function LoginForm({
 			>
 				<Box sx={{ display: 'flex', alignItems: 'center', gap: '16px', alignSelf: 'flex-start' }}>
 					<img
-						src="/src/assets/Banner/logo.png"
+						src={logoImg}
 						alt="Whisper AI"
 						style={{ width: '80px', height: '80px', objectFit: 'contain' }}
 					/>
@@ -180,7 +182,7 @@ export default function LoginForm({
 					</Box>
 				</Box>
 
-				<img src="/src/assets/Banner/banner.png" alt="Doctor" style={{ width: '70%', objectFit: 'contain' }} />
+				<img src={bannerImg} alt="Doctor" style={{ width: '70%', objectFit: 'contain' }} />
 
 				<Typography sx={{ color: 'white', fontSize: '12px' }}>
 					&copy; {new Date().getFullYear()} Whisper ai. All rights reserved.

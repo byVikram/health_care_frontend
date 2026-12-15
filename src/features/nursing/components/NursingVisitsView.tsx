@@ -66,7 +66,16 @@ const refOf = (id: string) =>
 		.toUpperCase()}`
 
 /** A fact in the "Booking summary" / "Visit details" card of the right column. */
-function SummaryCard({ title, facts }: { title: string; facts: { k: string; v: string; s?: string }[] }) {
+function SummaryCard({
+	title,
+	facts,
+	columns = 1,
+}: {
+	title: string
+	facts: { k: string; v: string; s?: string }[]
+	/** 2 = the facts sit in two columns (a card in the wide column). */
+	columns?: 1 | 2
+}) {
 	return (
 		<Box
 			component="section"
@@ -75,21 +84,30 @@ function SummaryCard({ title, facts }: { title: string; facts: { k: string; v: s
 			<Box component="b" sx={sectionTitleSx}>
 				{title}
 			</Box>
-			{facts.map((f) => (
-				<Box key={f.k} sx={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
-					<Box component="span" sx={CAPS}>
-						{f.k}
-					</Box>
-					<Box component="b" sx={{ fontSize: 15, lineHeight: '21px' }}>
-						{f.v}
-					</Box>
-					{f.s ? (
-						<Box component="span" sx={{ fontSize: 13, lineHeight: '18px', color: DESK.muted }}>
-							{f.s}
+			<Box
+				sx={{
+					display: 'grid',
+					gridTemplateColumns: columns === 2 ? { xs: '1fr', sm: '1fr 1fr' } : '1fr',
+					columnGap: '24px',
+					rowGap: '14px',
+				}}
+			>
+				{facts.map((f) => (
+					<Box key={f.k} sx={{ display: 'flex', flexDirection: 'column', gap: '2px', minWidth: 0 }}>
+						<Box component="span" sx={CAPS}>
+							{f.k}
 						</Box>
-					) : null}
-				</Box>
-			))}
+						<Box component="b" sx={{ fontSize: 15, lineHeight: '21px' }}>
+							{f.v}
+						</Box>
+						{f.s ? (
+							<Box component="span" sx={{ fontSize: 13, lineHeight: '18px', color: DESK.muted }}>
+								{f.s}
+							</Box>
+						) : null}
+					</Box>
+				))}
+			</Box>
 		</Box>
 	)
 }
@@ -420,13 +438,13 @@ export function NursingVisitsBooked({
 					<Box
 						sx={{
 							display: 'flex',
-							gap: '10px',
-							'& > div': { flex: 1, minWidth: 0 },
+							flexDirection: 'column',
+							gap: '12px',
 							'& button, & a': { width: '100%', height: 52, fontSize: 15 },
 						}}
 					>
 						<Box>
-							<DeskButton label="View booking" kind="primary" onClick={onViewBooking} />
+							<DeskButton label="My bookings" kind="primary" onClick={onViewBooking} />
 						</Box>
 						<Box>
 							<DeskButton label="Back to home" kind="secondary" onClick={onBackHome} />
@@ -454,15 +472,17 @@ const stageOfVisit = (v: OrderVisit): VisitStage => {
 
 export interface NursingVisitDetailProps extends CommonProps {
 	/** The page the patient came from. */
-	onBack: () => void
 	/** The booking in the patient's bookings list. */
-	onViewAppointment: () => void
 	visit: OrderVisit
 	timeline: StatusTimeline
 	/** Minutes away, when the server sends it. */
 	etaMinutes?: number | null
 	/** Extra cards under the right column (the other visits of the booking). */
 	aside?: ReactNode
+	/** Opens another visit of the booking (the badge in the heading becomes a drop-down of them). */
+	onPickVisit?: (visitId: string) => void
+	/** An instant order (no days): the same screen with the request time instead of a visit day, and the order's own payment lines. */
+	instant?: { requestedAt: string; crumbPage: string; lines: ConfirmedLine[]; total: string }
 }
 
 export function NursingVisitDetail({
@@ -470,15 +490,15 @@ export function NursingVisitDetail({
 	visit,
 	noun,
 	crumb,
-	onBack,
-	onViewAppointment,
 	timeline,
 	etaMinutes,
 	aside,
+	onPickVisit,
+	instant,
 }: NursingVisitDetailProps) {
 	const policy = orderPolicyOf(order)
 	const stage = stageOfVisit(visit)
-	const total = order.visits?.length ?? 1
+	const total = Math.max(1, order.visits?.length ?? 1)
 	const name = serviceNameOf(order, 'Home care')
 	const perVisit = order.totals?.per_visit ?? 0
 	const provider = visit.provider ?? null
@@ -492,7 +512,7 @@ export function NursingVisitDetail({
 	const patient = order.patient?.name ?? order.patientName ?? ''
 	const relation = order.patient?.relation ?? order.patientRelationship ?? ''
 	const address = order.address?.street_address ?? ''
-	const when = `${dayLabel(visit.date)}, ${timeLabel(visit.start_time)}`
+	const when = instant ? instant.requestedAt : `${dayLabel(visit.date)}, ${timeLabel(visit.start_time)}`
 	const lead = leadText(policy.assignLeadMinutes)
 	const first = (provider?.name ?? '').split(/\s+/)[0] || `Your ${noun}`
 	const startedAt = visit.started_at
@@ -510,7 +530,9 @@ export function NursingVisitDetail({
 				}
 			: stage === 'start'
 				? {
-						eyebrow: `VISIT ${visit.index ?? 1} OF ${total} · ${noun.toUpperCase()} ${visit.status === 'ARRIVED' ? 'HERE' : 'ON THE WAY'}`,
+						eyebrow: instant
+							? `${noun.toUpperCase()} ACCEPTED`
+							: `VISIT ${visit.index ?? 1} OF ${total} · ${noun.toUpperCase()} ${visit.status === 'ARRIVED' ? 'HERE' : 'ON THE WAY'}`,
 						title: `${first} is ${visit.status === 'ARRIVED' ? 'at your door' : 'on the way'}`,
 						sub: `Share the start code at the door. The visit begins only after they enter it.`,
 						tone: 'ok' as const,
@@ -589,8 +611,22 @@ export function NursingVisitDetail({
 			maxWidth={1120}
 			hero={
 				<ConfirmedHero
-					crumbs={{ ...crumb, page: `Visit ${visit.index ?? 1}` }}
-					hero={{ ...hero, aside: eta }}
+					crumbs={{ ...crumb, page: instant ? instant.crumbPage : `Visit ${visit.index ?? 1}` }}
+					hero={{
+						...hero,
+						aside: eta,
+						switcher:
+							onPickVisit && total > 1
+								? {
+										options: (order.visits ?? []).map((v) => ({
+											key: v.visit_public_id,
+											label: `Visit ${v.index ?? 1} of ${total} · ${dayLabel(v.date)}, ${timeLabel(v.start_time)}`,
+										})),
+										value: visit.visit_public_id,
+										onPick: onPickVisit,
+									}
+								: undefined,
+					}}
 				/>
 			}
 		>
@@ -651,6 +687,18 @@ export function NursingVisitDetail({
 						</Box>
 					</Box>
 
+					<SummaryCard
+						title="Visit details"
+						columns={2}
+						facts={[
+							{ k: 'Service', v: name },
+							instant
+								? { k: 'Requested', v: when }
+								: { k: 'When', v: when, s: `Visit ${visit.index ?? 1} of ${total}` },
+							...(patient ? [{ k: 'Patient', v: patient, s: relation || undefined }] : []),
+							...(address ? [{ k: 'Address', v: order.address?.label ?? 'Home', s: address }] : []),
+						]}
+					/>
 					<Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: '20px' }}>
 						<Box
 							component="section"
@@ -868,53 +916,32 @@ export function NursingVisitDetail({
 						</Box>
 					) : null}
 
-					<ConfirmedSteps
-						title={stage === 'live' ? 'After the visit' : `Before the ${noun} arrives`}
-						steps={steps}
-						titleWidth={220}
-					/>
+					{/* only the "After the visit" card is kept; the "Before the nurse arrives" card is gone */}
+					{stage === 'live' ? (
+						<ConfirmedSteps title="After the visit" steps={steps} titleWidth={220} />
+					) : null}
 				</Box>
 
 				<Box component="aside" sx={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-					<SummaryCard
-						title="Visit details"
-						facts={[
-							{ k: 'Service', v: name },
-							{ k: 'When', v: when, s: `Visit ${visit.index ?? 1} of ${total}` },
-							...(patient ? [{ k: 'Patient', v: patient, s: relation || undefined }] : []),
-							...(address ? [{ k: 'Address', v: order.address?.label ?? 'Home', s: address }] : []),
-						]}
-					/>
 					<ConfirmedPayment
-						tag="THIS VISIT ONLY"
+						tag={instant ? undefined : 'THIS VISIT ONLY'}
 						payment={{
-							lines: [
-								{ label: `Visit ${visit.index ?? 1} · ${name}`, value: inr(perVisit) },
-								{ label: 'Visit fee', value: 'Free', good: true },
-							],
+							lines: instant
+								? instant.lines
+								: [
+										{ label: `Visit ${visit.index ?? 1} · ${name}`, value: inr(perVisit) },
+										{ label: 'Visit fee', value: 'Free', good: true },
+									],
 							totalLabel: stage === 'live' ? 'To pay when done' : 'To pay after the visit',
-							total: inr(perVisit),
+							total: instant ? instant.total : inr(perVisit),
 							note:
 								stage === 'live'
 									? 'Pay by UPI or cash after you share the completion code.'
-									: `Nothing is charged now. Each visit is paid separately · ${inr(perVisit)} per visit.`,
+									: instant
+										? 'Pay by UPI or cash once the visit is done.'
+										: `Nothing is charged now. Each visit is paid separately · ${inr(perVisit)} per visit.`,
 						}}
 					/>
-					<Box
-						sx={{
-							display: 'flex',
-							gap: '10px',
-							'& > div': { flex: 1, minWidth: 0 },
-							'& button, & a': { width: '100%', height: 52, fontSize: 15 },
-						}}
-					>
-						<Box>
-							<DeskButton label="View appointment" kind="primary" onClick={onViewAppointment} />
-						</Box>
-						<Box>
-							<DeskButton label="Back" kind="secondary" onClick={onBack} />
-						</Box>
-					</Box>
 					{aside}
 					<ConfirmedHelp />
 				</Box>

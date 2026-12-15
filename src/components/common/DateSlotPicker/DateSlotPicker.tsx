@@ -76,6 +76,8 @@ type CommonProps = {
 	 * fill the width, so it looks right in a narrow column (doctor details) and in a wide card (Lab, home care). Unset: the week strip.
 	 */
 	rollingDays?: number
+	/** With `rollingDays`: days that cannot be picked (shown faded, not clickable). */
+	isDateDisabled?: (date: Date) => boolean
 	compactAppointmentToggle?: boolean
 	timeSlotColumns?: number
 	availableSlots?: SlotGroup[]
@@ -111,10 +113,12 @@ function RollingDayGrid({
 	dates,
 	isSelected,
 	onPick,
+	isDisabled,
 }: {
 	dates: Date[]
 	isSelected: (date: Date) => boolean
 	onPick: (date: Date) => void
+	isDisabled?: (date: Date) => boolean
 }) {
 	const pages = Math.ceil(dates.length / ROLLING_PER_PAGE)
 	const picked = dates.findIndex(isSelected)
@@ -180,6 +184,7 @@ function RollingDayGrid({
 				{shown.map((date, i) => {
 					const isToday = page === 0 && i === 0
 					const selected = isSelected(date)
+					const disabled = !!isDisabled?.(date)
 					const isSat = date.getDay() === 6
 					return (
 						<Box
@@ -187,6 +192,7 @@ function RollingDayGrid({
 							component="button"
 							type="button"
 							aria-pressed={selected}
+							disabled={disabled}
 							aria-label={`${DAYS[date.getDay()]} ${date.getDate()} ${MONTHS[date.getMonth()]}${isToday ? ', today' : ''}`}
 							onClick={() => onPick(date)}
 							sx={{
@@ -196,14 +202,17 @@ function RollingDayGrid({
 								border: selected ? '1px solid #0c7c7c' : '1px solid #33333366',
 								bgcolor: selected ? '#0c7c7c' : 'transparent',
 								fontFamily: 'inherit',
-								cursor: 'pointer',
+								cursor: disabled ? 'not-allowed' : 'pointer',
+								opacity: disabled ? 0.4 : 1,
 								display: 'flex',
 								flexDirection: 'column',
 								alignItems: 'center',
 								justifyContent: 'center',
 								gap: '2px',
 								transition: 'background 0.2s',
-								'&:hover': { bgcolor: selected ? '#0c7c7c' : 'rgba(12,124,124,0.08)' },
+								'&:hover': {
+									bgcolor: selected ? '#0c7c7c' : disabled ? 'transparent' : 'rgba(12,124,124,0.08)',
+								},
 								'&:focus-visible': { outline: '2px solid #0c7c7c', outlineOffset: 2 },
 							}}
 						>
@@ -252,6 +261,7 @@ export default function DateSlotPicker(props: DateSlotPickerProps) {
 		disablePast = true,
 		maxDaysAhead,
 		rollingDays,
+		isDateDisabled,
 		compactAppointmentToggle = false,
 		timeSlotColumns = 4,
 		availableSlots,
@@ -442,6 +452,7 @@ export default function DateSlotPicker(props: DateSlotPickerProps) {
 									: isSameDay(date, selectedDate)
 							}
 							onPick={(date) => (onDateToggle ? onDateToggle(date) : onDateChange(date))}
+							isDisabled={isDateDisabled}
 						/>
 					)}
 

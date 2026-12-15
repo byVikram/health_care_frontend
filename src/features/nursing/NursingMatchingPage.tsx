@@ -7,7 +7,7 @@
 // cancel the request with a reason at any time.
 import { Box, LinearProgress } from '@mui/material'
 import { useEffect, useRef, useState } from 'react'
-import { Navigate, useNavigate, useParams } from 'react-router-dom'
+import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { toast } from 'react-toastify'
 import DeskButton from '../../components/common/Button/DeskButton'
 import BookingConfirmed from '../../components/common/BookingConfirmed/BookingConfirmed'
@@ -39,6 +39,8 @@ const elapsedLabel = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padS
 export default function NursingMatchingPage() {
 	const { requestId } = useParams()
 	const navigate = useNavigate()
+	// opened from My bookings: the breadcrumb says My bookings, not the nursing service
+	const fromBookings = !!(useLocation().state as { fromBookings?: boolean } | null)?.fromBookings
 	const care = useCareService()
 	const { order, loading, error, reconnecting, heardAt } = useNursingOrder(requestId, {
 		live: true,
@@ -437,9 +439,13 @@ export default function NursingMatchingPage() {
 			) : null}
 			<BookingConfirmed
 				crumbs={{
-					section: care.title,
-					to: carePath(care.key, 'home'),
-					page: state === 'search' ? `Finding a ${care.noun}` : 'Instant visit',
+					section: fromBookings ? 'My bookings' : care.title,
+					to: fromBookings ? `${ROUTES.BOOKINGS}?category=ancillary` : carePath(care.key, 'home'),
+					page: fromBookings
+						? 'View details'
+						: state === 'search'
+							? `Finding a ${care.noun}`
+							: 'Instant visit',
 				}}
 				hero={
 					state === 'search'
@@ -490,7 +496,7 @@ export default function NursingMatchingPage() {
 								.toUpperCase()}`
 						: '—',
 					actions:
-						state === 'ended'
+						state === 'ended' || state === 'none'
 							? []
 							: [
 									{
@@ -573,6 +579,9 @@ export default function NursingMatchingPage() {
 									label: 'Schedule a visit instead',
 									onClick: () => void handleScheduleInstead(),
 								},
+								stacked: true,
+								danger:
+									state === 'none' ? { label: 'Cancel request', onClick: () => setCancelOpen(true) } : undefined,
 							}
 				}
 			/>
