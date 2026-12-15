@@ -6,6 +6,7 @@ import { Box, Dialog } from '@mui/material'
 import type { ReactNode } from 'react'
 import DeskIcon from '../Icon/DeskIcon'
 import DeskButton from '../Button/DeskButton'
+import { customScrollbar } from '../../../styles/commonStyles'
 import { DESK, DESK_ICONS } from '../../../styles/deskTokens'
 
 interface DeskDialogProps {
@@ -53,6 +54,7 @@ export default function DeskDialog({
 					sx: {
 						width,
 						maxWidth: 'calc(100vw - 32px)',
+						maxHeight: 'calc(100% - 32px)',
 						m: 2,
 						p: '24px',
 						borderRadius: '20px',
@@ -61,6 +63,11 @@ export default function DeskDialog({
 						flexDirection: 'column',
 						gap: '18px',
 						color: DESK.ink,
+						// a tall dialog (the reschedule picker) scrolls with the app's shared thin scrollbar
+						...customScrollbar,
+						// a tall dialog scrolls; its parts keep their size (and the padding stays) instead of being squeezed into the box
+						overflowY: 'auto',
+						'& > *': { flexShrink: 0 },
 					},
 				},
 			}}
@@ -104,13 +111,24 @@ export default function DeskDialog({
 				</Box>
 			) : null}
 			{children}
-			<Box sx={{ display: 'flex', justifyContent: 'flex-end', alignSelf: 'stretch', gap: '8px', pt: '4px' }}>
+			<Box
+				sx={{
+					display: 'flex',
+					justifyContent: 'flex-end',
+					alignSelf: 'stretch',
+					gap: '12px',
+					pt: '4px',
+					// both buttons the same width and filling their slot, so the size and the gap are even
+					'& > div': { width: 140 },
+					'& button, & a': { width: '100%' },
+				}}
+			>
 				{hideCancel ? null : (
-					<Box sx={{ minWidth: 120 }}>
+					<Box>
 						<DeskButton label={cancelLabel} kind="secondary" onClick={onClose} disabled={busy} />
 					</Box>
 				)}
-				<Box sx={{ minWidth: hideCancel ? undefined : 140 }}>
+				<Box>
 					<DeskButton
 						label={okLabel}
 						kind={danger ? 'danger' : 'primary'}

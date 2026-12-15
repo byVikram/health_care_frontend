@@ -7,15 +7,22 @@
 //   - Reschedule a visit: another day (a day another open visit uses is greyed) and time, from the same hourly grid as booking; the visit keeps its length.
 // The server decides what is allowed (can_cancel / can_reschedule on each visit); these dialogs only show it and send the choice.
 import { Box } from '@mui/material'
-import { useEffect, useState } from 'react'
+import { Fragment, useEffect, useState } from 'react'
+import DateSlotPicker from '../../../components/common/DateSlotPicker/DateSlotPicker'
+import { slotGroupsFromTimes } from '../../../components/common/DateSlotPicker/slotGroups'
 import DeskDialog from '../../../components/common/Modal/DeskDialog'
 import { DESK } from '../../../styles/deskTokens'
-import { dayNum, dowShort, monShort, timeLabel } from '../../booking/bookingFormat'
+import { timeLabel, toIso } from '../../booking/bookingFormat'
 import { VISIT_CANCEL_REASONS } from '../nursingConstants'
 import type { OrderVisit, VisitPolicy } from '../nursingService'
-import { SLOT_GROUPS, bookingDays, chipTime, dayLabel, minutesOf, slotTooSoon } from '../nursingTime'
+import { SLOT_GROUPS, chipTime, dayLabel, istTodayIso, minutesOf, slotTooSoon } from '../nursingTime'
 import { isOpenVisit, lockedReason, visitTitle } from '../nursingVisit'
 import { useCareService } from '../useCareService'
+
+const ALL_TIMES = SLOT_GROUPS.flatMap((g) => g.slots)
+
+/** '2026-12-16' -> 'Wed 16 Dec'. */
+const shortDay = (iso: string) => dayLabel(iso).replace(/^(Today|Tomorrow), /, '')
 
 const chipSx = (on: boolean, disabled = false) =>
 	({
@@ -170,6 +177,9 @@ interface RescheduleDialogProps {
 	busy: boolean
 	onClose: () => void
 	onConfirm: (date: string, time: string) => void
+	/** Moves these visits together (earliest first): one new day is picked for each, and one time for all of them (`onConfirmAll`). */
+	moveAll?: OrderVisit[]
+	onConfirmAll?: (dates: string[], time: string) => void
 }
 
 export function NursingRescheduleDialog({
@@ -180,9 +190,13 @@ export function NursingRescheduleDialog({
 	busy,
 	onClose,
 	onConfirm,
+	moveAll,
+	onConfirmAll,
 }: RescheduleDialogProps) {
 	// The page mounts the dialog only while it is open, so each opening starts from here.
 	const [date, setDate] = useState<string | null>(null)
+	// moving all: the new days, one for each visit
+	const [pickedDays, setPickedDays] = useState<string[]>([])
 	const [time, setTime] = useState<string | null>(null)
 	const [now, setNow] = useState(() => new Date())
 
@@ -192,105 +206,148 @@ export function NursingRescheduleDialog({
 		return () => clearInterval(id)
 	}, [])
 
+	const need = moveAll?.length ?? 0
+	const movingIds = new Set((moveAll ?? (visit ? [visit] : [])).map((v) => v.visit_public_id))
+	// days other open visits (not part of this move) use
 	const usedDays = new Set(
-		visits.filter((v) => isOpenVisit(v) && v.visit_public_id !== visit?.visit_public_id).map((v) => v.date)
+		visits.filter((v) => isOpenVisit(v) && !movingIds.has(v.visit_public_id)).map((v) => v.date.slice(0, 10))
 	)
-	const days = bookingDays(now)
+	const blocked = (iso: string) => usedDays.has(iso)
+
+	const dateOf = (iso: string) => {
+		const [y, m, d] = iso.slice(0, 10).split('-').map(Number)
+		return new Date(y, m - 1, d)
+	}
+	// the days a time has to work for: the picked days (all), or the one day (single)
+	const timeDays = moveAll ? pickedDays : date ? [date] : []
+	// the times shown: the whole day's list, without those too soon for a picked day and (one visit) the time it already has
+	const slotGroups = slotGroupsFromTimes(ALL_TIMES, undefined, (t) => {
+		if (timeDays.length === 0) return true
+		if (!moveAll && visit && date === visit.date.slice(0, 10) && minutesOf(t) === minutesOf(visit.start_time))
+			return true
+		return timeDays.some((d) => slotTooSoon(d, minutesOf(t), policy.assignLeadMinutes, now))
+	})
+	// moving all: the earliest visit goes to the earliest new day, and so on
+	const sortedDays = [...pickedDays].sort()
+	// the change, so it can be checked before confirming (all visits: each day to its new day; one visit: day and time, before and after)
+	const preview =
+		moveAll && sortedDays.length === need && time
+			? moveAll.map((v, i) => ({ from: shortDay(v.date), to: shortDay(sortedDays[i]) }))
+			: !moveAll && visit && date && time
+				? [
+						{
+							from: `${shortDay(visit.date)}, ${timeLabel(visit.start_time)}`,
+							to: `${shortDay(date)}, ${timeLabel(time)}`,
+						},
+					]
+				: []
+
+	const toggleDay = (iso: string) => {
+		setTime(null)
+		if (!moveAll) {
+			setDate(iso)
+			return
+		}
+		setPickedDays((cur) =>
+			cur.includes(iso) ? cur.filter((d) => d !== iso) : cur.length < need ? [...cur, iso] : cur
+		)
+	}
+	const ready = moveAll ? pickedDays.length === need && !!time : !!date && !!time
 
 	return (
 		<DeskDialog
 			open={open && !!visit}
-			title="Reschedule visit"
+			title={moveAll ? 'Reschedule all visits' : 'Reschedule visit'}
 			sub={
 				visit
-					? `Now: ${dayLabel(visit.date)} · ${timeLabel(visit.start_time)}. The visit keeps its length.`
+					? moveAll
+						? `Pick ${need} new days, one for each visit, and a time. Your earliest visit goes to the earliest day you pick, and so on.`
+						: `Now: ${dayLabel(visit.date)} · ${timeLabel(visit.start_time)}. The visit keeps its length.`
 					: undefined
 			}
-			okLabel="Move visit"
+			okLabel="Reschedule"
 			busy={busy}
-			okDisabled={!date || !time}
-			width={600}
+			okDisabled={!ready}
+			width={680}
 			onClose={onClose}
-			onOk={() => date && time && onConfirm(date, time)}
+			onOk={() => {
+				if (!time) return
+				if (moveAll) onConfirmAll?.(sortedDays, time)
+				else if (date) onConfirm(date, time)
+			}}
 		>
-			<Box
-				role="group"
-				aria-label="Days"
-				sx={{ display: 'grid', gridTemplateColumns: 'repeat(7, minmax(0, 1fr))', gap: '6px' }}
-			>
-				{days.map((iso, i) => {
-					const used = usedDays.has(iso)
-					const on = date === iso
-					return (
-						<Box
-							key={iso}
-							component="button"
-							type="button"
-							disabled={used}
-							aria-pressed={on}
-							aria-label={`${dowShort(iso)} ${dayNum(iso)} ${monShort(iso)}${used ? ', used by another visit' : ''}`}
-							onClick={() => setDate(iso)}
-							sx={{
-								height: 62,
-								borderRadius: '10px',
-								border: `1.5px solid ${on ? DESK.primary : DESK.lineChoice}`,
-								bgcolor: on ? DESK.primary : DESK.raised,
-								color: on ? '#FFFFFF' : DESK.ink,
-								fontFamily: 'inherit',
-								display: 'flex',
-								flexDirection: 'column',
-								alignItems: 'center',
-								justifyContent: 'center',
-								cursor: used ? 'not-allowed' : 'pointer',
-								opacity: used ? 0.4 : 1,
-							}}
-						>
-							<Box component="span" sx={{ fontSize: 11, fontWeight: 700 }}>
-								{i === 0 ? 'Today' : dowShort(iso)}
-							</Box>
-							<Box component="b" sx={{ fontSize: 17 }}>
-								{dayNum(iso)}
-							</Box>
-						</Box>
-					)
-				})}
-			</Box>
-			{date
-				? SLOT_GROUPS.map((group) => (
-						<Box key={group.label} sx={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-							<Box component="span" sx={{ fontSize: 13, fontWeight: 800, color: DESK.inkSoft }}>
-								{group.label}
-							</Box>
-							<Box sx={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
-								{group.slots.map((slot) => {
-									// too soon, or the visit's own day and time (moving a visit to where it already is does nothing)
-									const current =
-										!!visit &&
-										date === visit.date &&
-										minutesOf(slot) === minutesOf(visit.start_time)
-									const soon =
-										current || slotTooSoon(date, minutesOf(slot), policy.assignLeadMinutes, now)
-									return (
-										<Box
-											key={slot}
-											component="button"
-											type="button"
-											disabled={soon}
-											aria-pressed={time === slot}
-											onClick={() => setTime(slot)}
-											sx={{
-												...chipSx(time === slot, soon),
-												textDecoration: soon ? 'line-through' : 'none',
-											}}
-										>
-											{chipTime(slot)}
-										</Box>
-									)
-								})}
-							</Box>
-						</Box>
-					))
-				: null}
+			{/* the same day strip and time grid as the booking page */}
+			<DateSlotPicker
+				selectedDate={
+					moveAll
+						? pickedDays[0]
+							? dateOf(pickedDays[0])
+							: dateOf(istTodayIso(now))
+						: date
+							? dateOf(date)
+							: dateOf(istTodayIso(now))
+				}
+				onDateChange={(d) => toggleDay(toIso(d))}
+				selectedDates={(moveAll ? pickedDays : date ? [date] : []).map(dateOf)}
+				onDateToggle={(d) => toggleDay(toIso(d))}
+				selectedTime={time ?? ''}
+				onTimeChange={(tm) => {
+					if (tm) setTime(tm)
+				}}
+				dateLabel={moveAll ? `New days · ${pickedDays.length} of ${need} picked` : 'Which day?'}
+				timeLabel="What time?"
+				rollingDays={14}
+				isDateDisabled={(d) => blocked(toIso(d))}
+				// India's date, not the browser's: the day grid and the 14-day window must match what the server accepts
+				today={dateOf(istTodayIso(now))}
+				timeSlotColumns={5}
+				hideLegend
+				// no times to pick until the day(s) are picked
+				availableSlots={
+					moveAll ? (pickedDays.length === need ? slotGroups : undefined) : date ? slotGroups : undefined
+				}
+			/>
+			{(moveAll ? pickedDays.length < need : !date) ? (
+				<Box component="span" sx={{ fontSize: 14, color: DESK.muted }}>
+					{moveAll ? `Pick ${need} days to see the times.` : 'Pick a day to see the times.'}
+				</Box>
+			) : null}
+			{preview.length > 0 ? (
+				<Box
+					sx={{
+						p: '12px 14px',
+						borderRadius: '12px',
+						bgcolor: DESK.primaryTint,
+						fontSize: 14,
+						lineHeight: '22px',
+						color: DESK.inkSoft,
+					}}
+				>
+					<b>{moveAll ? `Your visits at ${time ? chipTime(time) : ''}` : 'Your visit will move'}</b>
+					{/* three columns (from, arrow, to), so the arrows and the new days line up */}
+					<Box
+						sx={{
+							mt: '6px',
+							display: 'grid',
+							gridTemplateColumns: 'max-content max-content max-content',
+							columnGap: '14px',
+							rowGap: '4px',
+							alignItems: 'center',
+							justifyContent: 'start',
+						}}
+					>
+						{preview.map((row) => (
+							<Fragment key={row.from}>
+								<Box component="span">{row.from}</Box>
+								<Box component="span" sx={{ color: DESK.primary, fontWeight: 700 }}>
+									→
+								</Box>
+								<Box component="b">{row.to}</Box>
+							</Fragment>
+						))}
+					</Box>
+				</Box>
+			) : null}
 		</DeskDialog>
 	)
 }
