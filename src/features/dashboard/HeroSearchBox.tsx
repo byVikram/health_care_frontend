@@ -255,11 +255,12 @@ export default function HeroSearchBox({
 	const rows = useMemo<Row[]>(() => {
 		if (!lower) return []
 		if (mode !== 'doctors') return items
-		const out: Row[] = doctors.slice(0, MAX_DOCTORS).map((d) => ({ kind: 'doctor', key: `d-${d.id}`, doctor: d }))
+		const out: Row[] = []
 		specialities
 			.filter((s) => s.label.toLowerCase().includes(lower))
 			.slice(0, MAX_OTHERS)
 			.forEach((s) => out.push({ kind: 'speciality', key: `s-${s.id}`, item: s }))
+		doctors.slice(0, MAX_DOCTORS).forEach((d) => out.push({ kind: 'doctor', key: `d-${d.id}`, doctor: d }))
 		symptoms
 			.filter((s) => s.label.toLowerCase().includes(lower))
 			.slice(0, MAX_OTHERS)
@@ -578,10 +579,10 @@ export default function HeroSearchBox({
 						<SectionLabel>{mode === 'lab' ? 'LAB TESTS' : 'CARE AT HOME'}</SectionLabel>
 					) : null}
 					{rows.filter((r) => r.kind === 'item').map(renderRow)}
-					{doctorRows.length ? <SectionLabel>DOCTORS</SectionLabel> : null}
-					{doctorRows.map(renderRow)}
 					{specialityRows.length ? <SectionLabel>SPECIALITIES</SectionLabel> : null}
 					{specialityRows.map(renderRow)}
+					{doctorRows.length ? <SectionLabel>DOCTORS</SectionLabel> : null}
+					{doctorRows.map(renderRow)}
 					{symptomRows.length ? <SectionLabel>SYMPTOMS</SectionLabel> : null}
 					{symptomRows.map(renderRow)}
 				</Box>

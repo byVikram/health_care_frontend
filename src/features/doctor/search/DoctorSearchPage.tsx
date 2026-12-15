@@ -22,7 +22,6 @@ import {
 	type FilterState,
 	type SortKey,
 } from './doctorSearchFilters'
-import DeskIcon from '../../../components/common/Icon/DeskIcon'
 import DeskButton from '../../../components/common/Button/DeskButton'
 import HeroSearchBox from '../../dashboard/HeroSearchBox'
 import BrowseHero from '../../../components/common/BrowseHero/BrowseHero'
@@ -240,14 +239,14 @@ export default function DoctorSearchPage() {
 		<SortControl value={sortBy} onChange={(key) => restart(() => setSortBy(key))} options={SORT_OPTIONS} />
 	)
 
-	const title = specialityLabel ? `${specialityLabel} doctors` : isNearby ? 'Doctors near you' : 'Find doctors'
+	const title = isNearby ? 'Doctors near you' : 'Find doctors'
 	const subtitle = 'Clinic visits and video consults'
 
 	return (
 		<Box sx={{ bgcolor: DESK.page, color: DESK.ink, minHeight: 'calc(100vh - 64px)' }}>
 			{/* Hero: the same header as Lab tests and the home-care pages */}
 			<BrowseHero
-				crumb={specialityLabel || 'Find doctors'}
+				crumb="Find doctors"
 				title={title}
 				subtitle={subtitle}
 				trust={TRUST}
@@ -305,38 +304,6 @@ export default function DoctorSearchPage() {
 								flexWrap: 'wrap',
 							}}
 						>
-							{filters.speciality && specialityLabel ? (
-								<Box
-									component="button"
-									type="button"
-									onClick={() =>
-										restart(() => {
-											setFilters((prev) => ({ ...prev, speciality: '' }))
-											dropSpeciality()
-										})
-									}
-									sx={{
-										mr: 'auto',
-										height: 32,
-										pl: '12px',
-										pr: '10px',
-										borderRadius: '9999px',
-										border: `1.5px solid ${DESK.primary}`,
-										bgcolor: DESK.primaryTint,
-										color: DESK.primary,
-										fontFamily: 'inherit',
-										fontSize: 13,
-										fontWeight: 700,
-										display: 'flex',
-										alignItems: 'center',
-										gap: '6px',
-										cursor: 'pointer',
-									}}
-								>
-									{specialityLabel}
-									<DeskIcon d={DESK_ICONS.close} size={13} strokeWidth={2.6} />
-								</Box>
-							) : null}
 							<Box sx={{ display: { xs: 'none', lg: 'block' } }}>{sortControl}</Box>
 						</Box>
 
