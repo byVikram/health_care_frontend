@@ -12,16 +12,11 @@ import AppButton from '../../components/common/Button/AppButton'
 import BookingConfirmed from '../../components/common/BookingConfirmed/BookingConfirmed'
 import type { ConfirmedFact } from '../../components/common/BookingConfirmed/BookingConfirmed'
 import AppLoader from '../../components/common/Loader/AppLoader'
-import ReasonDialog from '../../components/common/Modal/ReasonDialog'
-import { CANCEL_REASONS } from '../bookings/useBookingActions'
-import { useRescheduleFlow } from '../bookings/useRescheduleFlow'
-import RescheduleDrawer from '../doctor/search/components/RescheduleDrawer'
 import { ROUTES } from '../../constants/routes'
-import { getAppointmentById, getAppointmentStatusId, updateAppointmentsStatus } from '../../services/appointmentService'
+import { getAppointmentById } from '../../services/appointmentService'
 import type { Appointment } from '../../types/appointment'
 import { buildS3Url } from '../../utils/s3'
 import { formatINR } from '../../utils/Utils'
-import { DESK_ICONS } from '../../styles/deskTokens'
 
 interface ConfirmedState {
 	appointmentId: string
@@ -94,12 +89,6 @@ export default function AppointmentConfirmedPage() {
 	const [appt, setAppt] = useState<Appointment | null>(null)
 	const [loading, setLoading] = useState(Boolean(appointmentId))
 	const [error, setError] = useState(false)
-	// bumped after a reschedule or a cancel so the appointment is read again
-	const [reloadKey, setReloadKey] = useState(0)
-	const [cancelOpen, setCancelOpen] = useState(false)
-	const [cancelBusy, setCancelBusy] = useState(false)
-	const reschedule = useRescheduleFlow(() => setReloadKey((k) => k + 1))
-
 	// A refresh keeps the router state, but a pasted link has none: there is nothing to show, so go to the patient's bookings.
 	useEffect(() => {
 		if (!appointmentId) navigate(ROUTES.BOOKINGS, { replace: true })
@@ -121,31 +110,9 @@ export default function AppointmentConfirmedPage() {
 		return () => {
 			cancelled = true
 		}
-	}, [appointmentId, reloadKey])
+	}, [appointmentId])
 
 	if (!appointmentId) return null
-
-	const confirmCancel = async (reason: string, note: string) => {
-		setCancelBusy(true)
-		try {
-			const res = await updateAppointmentsStatus(
-				appointmentId,
-				await getAppointmentStatusId('cancelled'),
-				note ? `${reason}: ${note}` : reason
-			)
-			if (res.success) {
-				toast.success(res.message || 'Booking cancelled')
-				setCancelOpen(false)
-				setReloadKey((k) => k + 1)
-			} else {
-				toast.error(res.message || 'Failed to cancel the booking')
-			}
-		} catch {
-			toast.error('Something went wrong. Please try again.')
-		} finally {
-			setCancelBusy(false)
-		}
-	}
 
 	const goToMyBookings = () => navigate(`${ROUTES.BOOKINGS}?category=doctor`)
 
@@ -175,8 +142,6 @@ export default function AppointmentConfirmedPage() {
 	const status = statusLabel(appt)
 	const confirmed = status.toLowerCase() === 'confirmed'
 	const pending = status.toLowerCase() === 'pending'
-	// only a booking that is still open can be moved or cancelled
-	const open = confirmed || pending
 	const steps = isVideo ? VIDEO_STEPS : CLINIC_STEPS
 	const doctorName = appt.doctor?.name ?? ''
 	const specialty = appt.doctor?.speciality ?? appt.doctor?.specialty ?? appt.doctor?.specialization ?? ''
@@ -257,28 +222,6 @@ export default function AppointmentConfirmedPage() {
 						: { label: pending ? 'Awaiting confirmation' : capitalise(status), tone: 'wait' },
 					facts,
 					bookingId: shortenId(appt.booking_id ?? appt.id),
-					actions: [
-						{
-							label: 'Add to calendar',
-							icon: DESK_ICONS.calendar,
-							onClick: () => toast.info('Coming soon'),
-						},
-						...(open
-							? [
-									{
-										label: 'Reschedule',
-										icon: DESK_ICONS.calendar,
-										onClick: () => reschedule.start(appt),
-									},
-									{
-										label: 'Cancel',
-										icon: DESK_ICONS.close,
-										danger: true,
-										onClick: () => setCancelOpen(true),
-									},
-								]
-							: []),
-					],
 				}}
 				stepsTitle={isVideo ? 'Get ready for the call' : 'Before your visit'}
 				steps={steps}
@@ -287,21 +230,6 @@ export default function AppointmentConfirmedPage() {
 					primary: { label: 'My bookings', onClick: goToMyBookings },
 					secondary: { label: 'Back to home', onClick: () => navigate(ROUTES.ROOT) },
 				}}
-			/>
-			<RescheduleDrawer {...reschedule.drawerProps} />
-			<ReasonDialog
-				open={cancelOpen}
-				title="Cancel this booking?"
-				sub={[doctorName, formatDay(appt.appointment_date), time].filter(Boolean).join(' · ')}
-				body="The doctor is told and the slot is released."
-				reasons={CANCEL_REASONS}
-				noteLabel="Anything else you would like to add (optional)"
-				okLabel="Cancel booking"
-				cancelLabel="Keep booking"
-				danger
-				busy={cancelBusy}
-				onClose={() => setCancelOpen(false)}
-				onConfirm={(reason, note) => void confirmCancel(reason, note)}
 			/>
 		</>
 	)

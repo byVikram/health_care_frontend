@@ -2,6 +2,7 @@
 //
 // Desktop "Data security": hero, the journey of an uploaded report, what we always / never do, and a link to the privacy policy.
 // Only the page body: the navbar and footer come from the layout the route sits in.
+import Breadcrumbs from '../../components/common/Breadcrumbs/Breadcrumbs'
 import type { ReactNode } from 'react'
 import { Link as RouterLink } from 'react-router-dom'
 import { Box, Typography } from '@mui/material'
@@ -144,17 +145,7 @@ export default function DataSecurityPage() {
 					}}
 				>
 					<Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-						<Box sx={{ display: 'flex', gap: 0.75, fontSize: 13, color: DESK.muted }}>
-							<Box
-								component={RouterLink}
-								to={ROUTES.ROOT}
-								sx={{ color: DESK.primary, fontWeight: 700, textDecoration: 'none' }}
-							>
-								Home
-							</Box>
-							<span aria-hidden="true">/</span>
-							<span aria-current="page">Data security</span>
-						</Box>
+						<Breadcrumbs items={[{ label: 'Data security' }]} />
 						<Typography sx={{ ...eyebrowSx, mt: 2.5 }}>DATA SECURITY</Typography>
 						<Typography
 							component="h1"

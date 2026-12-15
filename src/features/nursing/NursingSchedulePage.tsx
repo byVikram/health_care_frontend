@@ -8,8 +8,8 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { toast } from 'react-toastify'
 import DeskButton from '../../components/common/Button/DeskButton'
-import DeskIcon from '../../components/common/Icon/DeskIcon'
-import { DESK, DESK_ICONS } from '../../styles/deskTokens'
+import ArrowBack from '@mui/icons-material/ArrowBack'
+import { DESK } from '../../styles/deskTokens'
 import PatientPageShell from '../../components/layout/PatientPageShell'
 import { BOOKING_CARD } from '../booking/bookingStyles'
 import AddressDialog from '../../components/common/Modal/AddressDialog'
@@ -168,23 +168,16 @@ export default function NursingSchedulePage() {
 		}
 	}
 
+	// just the back arrow (the page it goes to is its accessible name)
 	const backLink = (
 		<Box
 			component={Link}
 			to={carePath(care.key, 'home')}
-			sx={{
-				width: 160,
-				fontSize: 14,
-				fontWeight: 800,
-				textDecoration: 'none',
-				color: DESK.primary,
-				display: 'flex',
-				alignItems: 'center',
-				gap: '6px',
-			}}
+			aria-label="Continue browsing"
+			title="Continue browsing"
+			sx={{ color: DESK.primary, display: 'inline-flex', alignItems: 'center', '&:hover': { color: DESK.ink } }}
 		>
-			<DeskIcon d={DESK_ICONS.chevronLeft} size={16} strokeWidth={2.4} />
-			Continue browsing
+			<ArrowBack />
 		</Box>
 	)
 

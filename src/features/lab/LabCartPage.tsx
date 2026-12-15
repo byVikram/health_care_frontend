@@ -11,9 +11,9 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { toast } from 'react-toastify'
 import DeskButton from '../../components/common/Button/DeskButton'
-import DeskIcon from '../../components/common/Icon/DeskIcon'
+import ArrowBack from '@mui/icons-material/ArrowBack'
 import { ROUTES } from '../../constants/routes'
-import { DESK, DESK_ICONS } from '../../styles/deskTokens'
+import { DESK } from '../../styles/deskTokens'
 import AddressDialog from '../../components/common/Modal/AddressDialog'
 import LabBookingSummary from './components/LabBookingSummary'
 import LabCartItems, { type LabCartLine } from './components/LabCartItems'
@@ -236,23 +236,16 @@ export default function LabCartPage() {
 			? `Times at ${selectedLab.lab_name ?? 'this lab'}`
 			: 'Choose a lab above to see its times.'
 
+	// just the back arrow (the page it goes to is its accessible name)
 	const backLink = (
 		<Box
 			component={Link}
 			to={ROUTES.LAB.HOME}
-			sx={{
-				width: 160,
-				fontSize: 14,
-				fontWeight: 800,
-				textDecoration: 'none',
-				color: DESK.primary,
-				display: 'flex',
-				alignItems: 'center',
-				gap: '6px',
-			}}
+			aria-label="Continue browsing"
+			title="Continue browsing"
+			sx={{ color: DESK.primary, display: 'inline-flex', alignItems: 'center', '&:hover': { color: DESK.ink } }}
 		>
-			<DeskIcon d={DESK_ICONS.chevronLeft} size={16} strokeWidth={2.4} />
-			Continue browsing
+			<ArrowBack />
 		</Box>
 	)
 

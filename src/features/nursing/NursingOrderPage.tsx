@@ -139,7 +139,11 @@ export default function NursingOrderPage() {
 	const [search, setSearch] = useSearchParams()
 	const navigate = useNavigate()
 	// opened from My bookings (View details): no "My bookings" button, the patient is already there
-	const fromBookings = !!(useLocation().state as { fromBookings?: boolean } | null)?.fromBookings
+	const location = useLocation()
+	const fromBookings = !!(location.state as { fromBookings?: boolean } | null)?.fromBookings
+	// Switching to a visit changes only the ?visit= part, so it must carry the router state along (it holds "came from My bookings"),
+	// or the breadcrumb would fall back to the service page.
+	const showVisit = (id: string) => setSearch({ visit: id }, { state: location.state })
 	const care = useCareService()
 	const { order, loading, error, reconnecting, reload } = useNursingOrder(requestId, {
 		live: true,
@@ -436,9 +440,7 @@ export default function NursingOrderPage() {
 						: undefined
 				}
 				reasons={SEARCH_CANCEL_REASONS}
-				reasonLabel="Why are you cancelling?"
 				okLabel="Cancel visit"
-				cancelLabel="Keep visit"
 				danger
 				busy={busy}
 				onClose={() => setCancelOne(null)}
@@ -449,9 +451,7 @@ export default function NursingOrderPage() {
 				title="Cancel all visits?"
 				sub="Every open visit of this booking is cancelled. Nothing is charged."
 				reasons={SEARCH_CANCEL_REASONS}
-				reasonLabel="Why are you cancelling?"
 				okLabel="Cancel all visits"
-				cancelLabel="Keep booking"
 				danger
 				busy={busy}
 				onClose={() => setCancelEvery(false)}
@@ -462,9 +462,7 @@ export default function NursingOrderPage() {
 				title="Cancel this booking?"
 				sub="Nothing is charged."
 				reasons={SEARCH_CANCEL_REASONS}
-				reasonLabel="Why are you cancelling?"
 				okLabel="Cancel booking"
-				cancelLabel="Keep booking"
 				danger
 				busy={busy}
 				onClose={() => setCancelAllOpen(false)}
@@ -522,7 +520,7 @@ export default function NursingOrderPage() {
 					etaMinutes={order.etaMinutes}
 					onPickVisit={(id) => {
 						setFocusId(id)
-						setSearch({ visit: id })
+						showVisit(id)
 					}}
 				/>
 				{dialogs}
@@ -1017,7 +1015,7 @@ export default function NursingOrderPage() {
 											size="md"
 											onClick={() => {
 												setFocusId(v.visit_public_id)
-												setSearch({ visit: v.visit_public_id })
+												showVisit(v.visit_public_id)
 											}}
 										/>
 									</Box>
