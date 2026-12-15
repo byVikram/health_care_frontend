@@ -2,6 +2,7 @@
 //
 // The responsive shell of a browse page's filters. Desktop (lg and up): the children sit in a card. Phones and tablets: one
 // "Filters" button, with the optional sort control on the same row, and the children open in a bottom sheet.
+import TuneRoundedIcon from '@mui/icons-material/TuneRounded'
 import { Box, Drawer, type SxProps, type Theme } from '@mui/material'
 import { useState, type ReactNode } from 'react'
 import { DESK } from '../../../styles/deskTokens'
@@ -44,7 +45,7 @@ export default function FilterSheet({ activeCount, sort, desktopSx, children }: 
 						flexShrink: 0,
 						height: 44,
 						px: '16px',
-						borderRadius: '9999px',
+						borderRadius: '18px',
 						border: `1.5px solid ${active ? DESK.primary : DESK.lineStrong}`,
 						bgcolor: active ? DESK.primaryTint : '#FFFFFF',
 						color: active ? DESK.primary : DESK.ink,
@@ -56,6 +57,7 @@ export default function FilterSheet({ activeCount, sort, desktopSx, children }: 
 						cursor: 'pointer',
 					}}
 				>
+					<TuneRoundedIcon sx={{ fontSize: 20 }} />
 					Filters{active ? ` · ${activeCount}` : ''}
 				</Box>
 				{sort}

@@ -3,7 +3,7 @@
 // Desktop "Ask a doctor" (design: Desktop · 8 and 8a): the public question list on the left (GET /api/qa) and the ask form
 // on the right (POST /api/qa/questions). Age and gender come from the chosen family member / profile, never typed.
 import { useEffect, useRef, useState } from 'react'
-import { Link as RouterLink, Navigate, useSearchParams } from 'react-router-dom'
+import { Link as RouterLink, Navigate, useLocation, useSearchParams } from 'react-router-dom'
 import { Box } from '@mui/material'
 import { DESK } from '../../styles/deskTokens'
 import { useAuth } from '../../hooks/useAuth'
@@ -15,6 +15,7 @@ import {
 	submitHealthQuestion,
 	type PatientQuestion,
 } from '../../services/qaService'
+import { SPECS } from '../../constants/askSpecs'
 import { Chip, Column, EmptyBox, Hero, Pager, ReadsPage, ReadsSubNav, Svg } from './readsKit'
 import { QuestionListSkeleton } from './readsSkeletons'
 import { TONES, cardSx, focusSx, hoverCardSx, timeAgo, topicStyle, useUrlPage } from './readsHelpers'
@@ -25,17 +26,6 @@ const PER_PAGE = 5
 const MIN = 20
 const MAX = 500
 
-const SPECS: { name: string; tag: string; sub: string }[] = [
-	{ name: 'General physician', tag: 'General', sub: 'Fever, cold, everyday concerns' },
-	{ name: 'Endocrinology', tag: 'Endocrinology', sub: 'Diabetes, thyroid, hormones' },
-	{ name: 'Cardiology', tag: 'Cardiology', sub: 'Heart, blood pressure' },
-	{ name: 'Respiratory', tag: 'Respiratory', sub: 'Cough, asthma, breathing' },
-	{ name: 'Gastroenterology', tag: 'Gastroenterology', sub: 'Acidity, stomach, digestion' },
-	{ name: 'Skin', tag: 'Skin', sub: 'Rashes, acne, hair' },
-	{ name: 'Women’s health', tag: 'Women’s health', sub: 'Periods, pregnancy, PCOS' },
-	{ name: 'Child health', tag: 'Child health', sub: 'Babies and children' },
-	{ name: 'Mental health', tag: 'Mental health', sub: 'Stress, sleep, anxiety' },
-]
 const AUTO: [string, RegExp][] = [
 	['Respiratory', /\b(cough|breath|asthma|wheez|lung)/i],
 	['Endocrinology', /\b(sugar|diabet|insulin|thyroid|hba1c)/i],
@@ -78,8 +68,10 @@ function AskADoctor() {
 
 	// ask form
 	const [forId, setForId] = useState('')
-	const [spTag, setSpTag] = useState('')
-	const [text, setText] = useState('')
+	// the home page's "Ask a doctor" box sends its speciality and text here
+	const prefill = (useLocation().state ?? {}) as { text?: string; tag?: string }
+	const [spTag, setSpTag] = useState(SPECS.some((s) => s.tag === prefill.tag) ? (prefill.tag as string) : '')
+	const [text, setText] = useState(prefill.text ?? '')
 	const [tried, setTried] = useState(false)
 	const [posting, setPosting] = useState(false)
 	const [sent, setSent] = useState<{ id: string; text: string; spec: string; who: string } | null>(null)
