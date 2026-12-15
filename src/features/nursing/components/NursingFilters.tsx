@@ -2,6 +2,7 @@
 //
 // The filter card on the left of the browse page: "Show" (All / Packages / Procedures) and "Care for" (the server's categories, one chosen at a
 // time). Same card as the Lab tests filters.
+import TuneRoundedIcon from '@mui/icons-material/TuneRounded'
 import { Box } from '@mui/material'
 import DeskIcon from '../../../components/common/Icon/DeskIcon'
 import { DESK } from '../../../styles/deskTokens'
@@ -37,7 +38,8 @@ export default function NursingFilters({
 			desktopSx={{ position: 'sticky', top: 20, width: 260, p: '6px 18px 12px' }}
 		>
 			<Box sx={{ display: 'flex', alignItems: 'center', py: '12px' }}>
-				<Box component="b" sx={{ flexGrow: 1, fontSize: 17 }}>
+				<Box component="b" sx={{ flexGrow: 1, fontSize: 17, display: 'flex', alignItems: 'center', gap: '8px' }}>
+					<TuneRoundedIcon sx={{ fontSize: 22 }} />
 					Filters
 				</Box>
 				{hasFilters ? (
