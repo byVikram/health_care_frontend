@@ -27,6 +27,8 @@ interface PersonSelectProps {
 	/** The last row of the list ("Add family member"); left out when not given. */
 	onAdd?: () => void
 	addLabel?: string
+	/** The label is read by screen readers but not shown (the page has its own heading for the field). */
+	hideLabel?: boolean
 }
 
 /** The tints behind the pictures, in the order of the list. */
@@ -44,6 +46,7 @@ export default function PersonSelect({
 	onChange,
 	onAdd,
 	addLabel = 'Add family member',
+	hideLabel = false,
 }: PersonSelectProps) {
 	// the field the list hangs from, and its width at the moment it was opened (the list is as wide as the field)
 	const [anchor, setAnchor] = useState<HTMLElement | null>(null)
@@ -60,7 +63,22 @@ export default function PersonSelect({
 
 	return (
 		<Box sx={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-			<Box component="span" id={labelId} sx={{ fontSize: 13, fontWeight: 800, color: DESK.muted }}>
+			<Box
+				component="span"
+				id={labelId}
+				sx={
+					hideLabel
+						? {
+								position: 'absolute',
+								width: 1,
+								height: 1,
+								overflow: 'hidden',
+								clip: 'rect(0 0 0 0)',
+								whiteSpace: 'nowrap',
+							}
+						: { fontSize: 13, fontWeight: 800, color: DESK.muted }
+				}
+			>
 				{label}
 			</Box>
 			<Box

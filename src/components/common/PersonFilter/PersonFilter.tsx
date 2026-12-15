@@ -117,18 +117,18 @@ export default function PersonFilter({
 				aria-expanded={!!anchor}
 				aria-label={`${ariaLabel}: ${chosen ? chosen.name : 'everyone'}`}
 				sx={{
-					height: 42,
+					height: 34,
 					boxSizing: 'border-box',
-					px: '10px',
-					borderRadius: '10px',
+					px: '8px',
+					borderRadius: '9px',
 					border: `1px solid ${DESK.field}`,
 					bgcolor: DESK.raised,
 					color: DESK.ink,
 					display: 'inline-flex',
 					alignItems: 'center',
-					gap: '8px',
+					gap: '6px',
 					fontFamily: 'inherit',
-					fontSize: 14,
+					fontSize: 13,
 					cursor: 'pointer',
 					flexShrink: 0,
 					'&:focus-visible': { outline: 'none', borderColor: DESK.primary, boxShadow: '0 0 0 3px #2B6F711F' },
@@ -141,12 +141,12 @@ export default function PersonFilter({
 							component="span"
 							sx={{
 								display: 'inline-flex',
-								ml: index === 0 ? 0 : '-8px',
+								ml: index === 0 ? 0 : '-6px',
 								borderRadius: '9999px',
 								border: `2px solid ${DESK.raised}`,
 							}}
 						>
-							<Person person={person} index={people.indexOf(person)} size={26} />
+							<Person person={person} index={people.indexOf(person)} size={20} />
 						</Box>
 					))}
 				</Box>
@@ -156,7 +156,7 @@ export default function PersonFilter({
 				<Box component="b" sx={{ fontWeight: 800 }}>
 					{chosen ? firstName(chosen.name) : 'Everyone'}
 				</Box>
-				<DeskIcon d={DESK_ICONS.chevronDown} size={14} strokeWidth={2.4} />
+				<DeskIcon d={DESK_ICONS.chevronDown} size={12} strokeWidth={2.4} />
 			</Box>
 			<Menu
 				anchorEl={anchor}

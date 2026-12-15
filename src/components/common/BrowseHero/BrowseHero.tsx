@@ -4,9 +4,8 @@
 // (passed in as `search`, normally HeroSearchBox variant="hero") and four trust tiles on the right.
 import { Box } from '@mui/material'
 import type { ReactNode } from 'react'
-import { Link } from 'react-router-dom'
 import DeskIcon from '../Icon/DeskIcon'
-import { ROUTES } from '../../../constants/routes'
+import Breadcrumbs from '../Breadcrumbs/Breadcrumbs'
 import { DESK } from '../../../styles/deskTokens'
 
 export interface BrowseHeroTrust {
@@ -66,19 +65,7 @@ export default function BrowseHero({ crumb, title, subtitle, search, trust }: Br
 				}}
 			>
 				<Box sx={{ flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '8px' }}>
-					<Box component="nav" aria-label="Breadcrumb" sx={{ fontSize: 12.5, color: DESK.muted }}>
-						<Box
-							component={Link}
-							to={ROUTES.PORTAL.HOME}
-							sx={{ color: DESK.muted, fontWeight: 500, textDecoration: 'none', '&:hover': { color: DESK.primary } }}
-						>
-							Home
-						</Box>{' '}
-						/{' '}
-						<Box component="span" sx={{ color: DESK.ink, fontWeight: 600 }}>
-							{crumb}
-						</Box>
-					</Box>
+					<Breadcrumbs items={[{ label: crumb }]} />
 					<Box
 						component="h1"
 						sx={{

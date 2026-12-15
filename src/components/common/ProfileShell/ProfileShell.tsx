@@ -4,7 +4,9 @@
 // completion bar, then the grouped section list and Log out) and the main column (page title + the screen's cards). The screens own
 // their data and saves; this only lays them out. Plain MUI inputs inside `children` take the design's look (44px, 10px radius, teal
 // focus) through PROFILE_FIELD_SX, so the screens keep using AppInput / AppSelect.
+import Breadcrumbs from '../Breadcrumbs/Breadcrumbs'
 import { Box } from '@mui/material'
+import ArrowBack from '@mui/icons-material/ArrowBack'
 import type { ReactNode } from 'react'
 import AvatarTile from '../Avatar/AvatarTile'
 import DeskIcon from '../Icon/DeskIcon'
@@ -51,11 +53,11 @@ interface ProfileShellProps {
 	activeId: string
 	onSelect: (id: string) => void
 	onLogout?: () => void
-	/** Breadcrumb after "Home"; the last one is the current screen. */
-	crumbs: string[]
+	/** Breadcrumb after "Home"; the last one is the current screen. A crumb with `onClick` is a link back to that screen. */
+	crumbs: (string | { label: string; onClick?: () => void })[]
 	title: string
 	subtitle?: string
-	/** A small link above the title ("All family members"). */
+	/** The back arrow next to the title; its label is the accessible name ("All family members"). */
 	back?: { label: string; onClick: () => void }
 	onHome?: () => void
 	children: ReactNode
@@ -208,45 +210,14 @@ export default function ProfileShell({
 	return (
 		<Box sx={{ bgcolor: DESK.page, minHeight: 'calc(100vh - 64px)', color: DESK.ink, py: 3, px: { xs: 2, md: 3 } }}>
 			<Box sx={{ maxWidth: 1200, mx: 'auto', display: 'flex', flexDirection: 'column', gap: '18px' }}>
-				<Box
-					component="nav"
-					aria-label="Breadcrumb"
-					sx={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: 13, color: DESK.muted }}
-				>
-					<Box
-						component="button"
-						type="button"
-						onClick={onHome}
-						sx={{
-							p: 0,
-							border: 0,
-							bgcolor: 'transparent',
-							color: DESK.muted,
-							font: 'inherit',
-							cursor: onHome ? 'pointer' : 'default',
-						}}
-					>
-						Home
-					</Box>
-					{crumbs.map((c, i) => (
-						<Box
-							key={`${c}-${i}`}
-							component="span"
-							sx={{ display: 'flex', alignItems: 'center', gap: '6px' }}
-						>
-							<DeskIcon d={PROFILE_ICONS.chevR} size={14} />
-							<Box
-								component="span"
-								sx={{
-									fontWeight: i === crumbs.length - 1 ? 800 : 400,
-									color: i === crumbs.length - 1 ? DESK.ink : DESK.muted,
-								}}
-							>
-								{c}
-							</Box>
-						</Box>
-					))}
-				</Box>
+				<Breadcrumbs
+					onHome={onHome}
+					items={crumbs.map((crumb, i) =>
+						typeof crumb === 'string' || i === crumbs.length - 1
+							? { label: typeof crumb === 'string' ? crumb : crumb.label }
+							: crumb
+					)}
+				/>
 
 				<Box
 					sx={{
@@ -466,41 +437,43 @@ export default function ProfileShell({
 						}}
 					>
 						<Box sx={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-							{back ? (
+							{/* the back arrow sits next to the title; the page it goes to is its accessible name */}
+							<Box sx={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+								{back ? (
+									<Box
+										component="button"
+										type="button"
+										onClick={back.onClick}
+										aria-label={`Back to ${back.label}`}
+										title={back.label}
+										sx={{
+											flexShrink: 0,
+											display: 'inline-flex',
+											alignItems: 'center',
+											justifyContent: 'center',
+											p: 0,
+											border: 0,
+											bgcolor: 'transparent',
+											color: DESK.primary,
+											cursor: 'pointer',
+											'&:hover': { color: DESK.ink },
+										}}
+									>
+										<ArrowBack />
+									</Box>
+								) : null}
 								<Box
-									component="button"
-									type="button"
-									onClick={back.onClick}
+									component="h1"
 									sx={{
-										alignSelf: 'flex-start',
-										display: 'inline-flex',
-										alignItems: 'center',
-										gap: '4px',
-										p: 0,
-										border: 0,
-										bgcolor: 'transparent',
-										fontFamily: 'inherit',
-										fontSize: 13,
-										fontWeight: 700,
-										color: DESK.primary,
-										cursor: 'pointer',
+										m: 0,
+										fontSize: 26,
+										lineHeight: '32px',
+										fontWeight: 800,
+										letterSpacing: '-0.01em',
 									}}
 								>
-									<DeskIcon d={PROFILE_ICONS.chevL} size={14} strokeWidth={2.4} />
-									{back.label}
+									{title}
 								</Box>
-							) : null}
-							<Box
-								component="h1"
-								sx={{
-									m: 0,
-									fontSize: 26,
-									lineHeight: '32px',
-									fontWeight: 800,
-									letterSpacing: '-0.01em',
-								}}
-							>
-								{title}
 							</Box>
 							{subtitle ? (
 								<Box component="p" sx={{ m: 0, fontSize: 14, color: DESK.muted }}>

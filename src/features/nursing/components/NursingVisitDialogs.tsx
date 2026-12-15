@@ -10,6 +10,7 @@ import { Box } from '@mui/material'
 import { Fragment, useEffect, useState } from 'react'
 import DateSlotPicker from '../../../components/common/DateSlotPicker/DateSlotPicker'
 import { slotGroupsFromTimes } from '../../../components/common/DateSlotPicker/slotGroups'
+import ReasonList from '../../../components/common/Modal/ReasonList'
 import DeskDialog from '../../../components/common/Modal/DeskDialog'
 import { DESK } from '../../../styles/deskTokens'
 import { timeLabel, toIso } from '../../booking/bookingFormat'
@@ -23,21 +24,6 @@ const ALL_TIMES = SLOT_GROUPS.flatMap((g) => g.slots)
 
 /** '2026-12-16' -> 'Wed 16 Dec'. */
 const shortDay = (iso: string) => dayLabel(iso).replace(/^(Today|Tomorrow), /, '')
-
-const chipSx = (on: boolean, disabled = false) =>
-	({
-		height: 38,
-		px: '14px',
-		borderRadius: '9999px',
-		border: `1.5px solid ${on ? DESK.primary : DESK.lineChoice}`,
-		bgcolor: on ? DESK.primaryTint : DESK.raised,
-		color: on ? DESK.primary : DESK.ink,
-		fontFamily: 'inherit',
-		fontSize: 13,
-		fontWeight: 800,
-		cursor: disabled ? 'not-allowed' : 'pointer',
-		opacity: disabled ? 0.5 : 1,
-	}) as const
 
 // ---------------------------------------------------------------------------------------------------------
 
@@ -60,54 +46,33 @@ export function NursingCancelVisitsDialog({ open, visits, policy, busy, onClose,
 	)
 	const [reason, setReason] = useState('')
 
+	// One visit to cancel: no list to pick from, just the reasons (the app's cancel sheet)
+	const single = cancellable.length === 1 && open_.length === 1 ? cancellable[0] : null
+
 	const toggle = (id: string) => setPicked((cur) => (cur.includes(id) ? cur.filter((c) => c !== id) : [...cur, id]))
 	const allPicked = cancellable.length > 0 && cancellable.every((v) => picked.includes(v.visit_public_id))
 
 	return (
 		<DeskDialog
 			open={open}
-			title="Cancel visits"
-			sub="Nothing is charged. A visit can be cancelled until shortly before it starts."
+			title={single ? 'Cancel this visit?' : 'Cancel visits'}
+			sub={
+				single
+					? `${dayLabel(single.date)} at ${timeLabel(single.start_time)} · nothing is charged.`
+					: 'Nothing is charged. A visit can be cancelled until shortly before it starts.'
+			}
 			okLabel={picked.length > 1 ? `Cancel ${picked.length} visits` : 'Cancel visit'}
-			cancelLabel="Keep visits"
 			danger
 			busy={busy}
-			okDisabled={picked.length === 0 || !reason}
+			okDisabled={picked.length === 0}
 			width={540}
 			onClose={onClose}
 			onOk={() => onConfirm(picked, reason)}
 		>
-			<Box sx={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-				{cancellable.length > 1 ? (
-					<Box
-						component="label"
-						sx={{
-							display: 'flex',
-							alignItems: 'center',
-							gap: '10px',
-							p: '10px 12px',
-							borderRadius: '10px',
-							bgcolor: DESK.page,
-							fontSize: 14,
-							fontWeight: 800,
-							cursor: 'pointer',
-						}}
-					>
+			{single ? null : (
+				<Box sx={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+					{cancellable.length > 1 ? (
 						<Box
-							component="input"
-							type="checkbox"
-							checked={allPicked}
-							onChange={() => setPicked(allPicked ? [] : cancellable.map((v) => v.visit_public_id))}
-							sx={{ width: 18, height: 18, m: 0, accentColor: DESK.primary }}
-						/>
-						All remaining visits
-					</Box>
-				) : null}
-				{open_.map((v, i) => {
-					const locked = v.can_cancel === false
-					return (
-						<Box
-							key={v.visit_public_id}
 							component="label"
 							sx={{
 								display: 'flex',
@@ -115,52 +80,75 @@ export function NursingCancelVisitsDialog({ open, visits, policy, busy, onClose,
 								gap: '10px',
 								p: '10px 12px',
 								borderRadius: '10px',
-								border: `1px solid ${DESK.lineSoft}`,
-								opacity: locked ? 0.6 : 1,
-								cursor: locked ? 'not-allowed' : 'pointer',
+								bgcolor: DESK.page,
+								fontSize: 14,
+								fontWeight: 800,
+								cursor: 'pointer',
 							}}
 						>
 							<Box
 								component="input"
 								type="checkbox"
-								disabled={locked}
-								checked={picked.includes(v.visit_public_id)}
-								onChange={() => toggle(v.visit_public_id)}
+								checked={allPicked}
+								onChange={() => setPicked(allPicked ? [] : cancellable.map((v) => v.visit_public_id))}
 								sx={{ width: 18, height: 18, m: 0, accentColor: DESK.primary }}
 							/>
-							<Box component="span" sx={{ display: 'flex', flexDirection: 'column' }}>
-								<Box component="b" sx={{ fontSize: 14 }}>
-									{visitTitle(v, i)}
-								</Box>
-								<Box component="span" sx={{ fontSize: 12, color: DESK.muted }}>
-									{locked
-										? lockedReason(v.status, !!v.provider, policy.cancelCutoffMinutes, care.noun)
-										: timeLabel(v.start_time)}
+							All remaining visits
+						</Box>
+					) : null}
+					{open_.map((v, i) => {
+						const locked = v.can_cancel === false
+						return (
+							<Box
+								key={v.visit_public_id}
+								component="label"
+								sx={{
+									display: 'flex',
+									alignItems: 'center',
+									gap: '10px',
+									p: '10px 12px',
+									borderRadius: '10px',
+									border: `1px solid ${DESK.lineSoft}`,
+									opacity: locked ? 0.6 : 1,
+									cursor: locked ? 'not-allowed' : 'pointer',
+								}}
+							>
+								<Box
+									component="input"
+									type="checkbox"
+									disabled={locked}
+									checked={picked.includes(v.visit_public_id)}
+									onChange={() => toggle(v.visit_public_id)}
+									sx={{ width: 18, height: 18, m: 0, accentColor: DESK.primary }}
+								/>
+								<Box component="span" sx={{ display: 'flex', flexDirection: 'column' }}>
+									<Box component="b" sx={{ fontSize: 14 }}>
+										{visitTitle(v, i)}
+									</Box>
+									<Box component="span" sx={{ fontSize: 12, color: DESK.muted }}>
+										{locked
+											? lockedReason(
+													v.status,
+													!!v.provider,
+													policy.cancelCutoffMinutes,
+													care.noun
+												)
+											: timeLabel(v.start_time)}
+									</Box>
 								</Box>
 							</Box>
-						</Box>
-					)
-				})}
-			</Box>
-			<Box sx={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-				<Box component="span" sx={{ fontSize: 13, fontWeight: 600, color: DESK.inkSoft }}>
-					Why are you cancelling?
+						)
+					})}
 				</Box>
-				<Box sx={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
-					{VISIT_CANCEL_REASONS.map((r) => (
-						<Box
-							key={r}
-							component="button"
-							type="button"
-							aria-pressed={reason === r}
-							onClick={() => setReason(r)}
-							sx={chipSx(reason === r)}
-						>
-							{r}
-						</Box>
-					))}
-				</Box>
-			</Box>
+			)}
+			<ReasonList
+				reasons={VISIT_CANCEL_REASONS}
+				value={reason}
+				onChange={setReason}
+				label="Reason"
+				optional
+				disabled={busy}
+			/>
 		</DeskDialog>
 	)
 }

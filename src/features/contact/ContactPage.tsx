@@ -1,7 +1,8 @@
 // src/features/contact/ContactPage.tsx
+import Breadcrumbs from '../../components/common/Breadcrumbs/Breadcrumbs'
 import { useState } from 'react'
 import type { ElementType, ReactNode } from 'react'
-import { Link as RouterLink, useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { Box, ButtonBase, Container, Dialog, IconButton, MenuItem, TextField, Typography } from '@mui/material'
 import CheckIcon from '@mui/icons-material/Check'
 import CloseIcon from '@mui/icons-material/Close'
@@ -147,16 +148,8 @@ export default function ContactPage() {
 				}}
 			>
 				<Container maxWidth="lg">
-					<Box sx={{ display: 'flex', gap: 1, fontSize: 14, color: DESK.muted, mb: 2 }}>
-						<Box
-							component={RouterLink}
-							to={ROUTES.ROOT}
-							sx={{ color: DESK.primary, fontWeight: 600, textDecoration: 'none' }}
-						>
-							Home
-						</Box>
-						<span>/</span>
-						<span>Contact us</span>
+					<Box sx={{ mb: 2 }}>
+						<Breadcrumbs items={[{ label: 'Contact us' }]} />
 					</Box>
 					<Typography component="h1" sx={{ fontWeight: 800, color: DESK.ink, fontSize: { xs: 30, md: 40 } }}>
 						Contact us

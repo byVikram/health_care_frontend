@@ -227,6 +227,7 @@ export default function useScheduleActions(onChanged: () => void): ScheduleActio
 						: undefined
 				}
 				reasons={DECLINE_REASONS}
+				reasonRequired
 				help="The patient sees this and is shown other doctors."
 				noteLabel="Note for the patient (optional)"
 				okLabel="Decline request"

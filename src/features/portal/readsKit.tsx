@@ -3,6 +3,7 @@
 // Shared pieces of the desktop "Health reads / Communities / Ask a doctor" pages (design: blogs-communities-v2, desktop
 // frames): the pill sub-navigation, the hero band, breadcrumbs, side cards, sponsored slots, tinted topic icons and the
 // small helpers that turn what the API returns (category, content, author) into what the cards show.
+import Breadcrumbs from '../../components/common/Breadcrumbs/Breadcrumbs'
 import type { ReactNode } from 'react'
 import { Link as RouterLink, useNavigate } from 'react-router-dom'
 import { Box } from '@mui/material'
@@ -156,37 +157,7 @@ export function ReadsSubNav({ active }: { active: SubNavKey }) {
 }
 
 export function Crumbs({ items }: { items: { label: string; to?: string }[] }) {
-	return (
-		<Box
-			component="nav"
-			aria-label="Breadcrumb"
-			sx={{
-				display: 'flex',
-				alignItems: 'center',
-				gap: '6px',
-				fontSize: 13,
-				color: DESK.muted,
-				flexWrap: 'wrap',
-			}}
-		>
-			{[{ label: 'Home', to: ROUTES.ROOT }, ...items].map((c, i, arr) => (
-				<Box key={`${c.label}-${i}`} sx={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-					{c.to && i < arr.length - 1 ? (
-						<Box
-							component={RouterLink}
-							to={c.to}
-							sx={{ color: DESK.primary, textDecoration: 'none', fontWeight: 700 }}
-						>
-							{c.label}
-						</Box>
-					) : (
-						<span aria-current="page">{c.label}</span>
-					)}
-					{i < arr.length - 1 && <span aria-hidden="true">›</span>}
-				</Box>
-			))}
-		</Box>
-	)
+	return <Breadcrumbs items={items} />
 }
 
 /** The tinted band under the sub-nav with the eyebrow, headline and (optionally) a search pill. */
