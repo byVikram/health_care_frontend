@@ -36,6 +36,10 @@ export interface AppointmentPatient {
 	avatar_s3_key: string | null
 	age: number
 	gender: string
+	/** Optional extras for the doctor's dashboard: shown (call button, tags) only when the API sends them. */
+	phone?: string | null
+	chronic_conditions?: string[] | null
+	allergies?: string[] | null
 }
 
 export interface AppointmentHospital {

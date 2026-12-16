@@ -19,6 +19,7 @@ import DashboardPage from '../features/dashboard/DashboardPage'
 import AllSpecialitiesPageV2 from '../features/dashboard/AllSpecialitiesPageV2'
 import AllSymptomsPageV2 from '../features/dashboard/AllSymptomsPageV2'
 import DashboardPageV2 from '../features/dashboard/DashboardPageV2'
+import DoctorHomeV2Page from '../features/doctor/home/DoctorHomeV2Page'
 import DoctorDetailPage from '../features/doctor/detail/DoctorDetailPage'
 import DoctorSearchPage from '../features/doctor/search/DoctorSearchPage'
 import PaymentPage from '../features/appointments/PaymentPage'
@@ -254,6 +255,7 @@ export default function AppRoutes() {
 
 					<Route element={<LoggedInNavbarLayout />}>
 						<Route path={ROUTES.PORTAL.HOME} element={<PortalPage />} />
+						<Route path={ROUTES.PORTAL.HOME_V2} element={<DoctorHomeV2Page />} />
 						<Route path={ROUTES.APPOINTMENTS} element={<AppointmentsRedirect />} />
 						<Route path={ROUTES.BOOKINGS} element={<MyBookingsPage />} />
 						<Route path={ROUTES.MEDICAL_RECORDS} element={<MedicalRecordsPage />} />
