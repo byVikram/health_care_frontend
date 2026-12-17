@@ -276,16 +276,30 @@ export default function BlogListPage() {
 
 			<Column
 				sx={{
-					pt: '28px',
+					pt: { xs: '20px', md: '28px' },
 					pb: '64px',
 					display: 'grid',
-					gridTemplateColumns: 'minmax(0, 1fr) 360px',
-					gap: '28px',
+					gridTemplateColumns: { xs: 'minmax(0, 1fr)', lg: 'minmax(0, 1fr) 360px' },
+					gap: { xs: '24px', lg: '28px' },
 					alignItems: 'start',
 				}}
 			>
 				<Box sx={{ display: 'flex', flexDirection: 'column', gap: '20px', minWidth: 0 }}>
-					<Box role="group" aria-label="Topic" sx={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+					<Box
+							role="group"
+							aria-label="Topic"
+							sx={{
+								display: 'flex',
+								gap: '8px',
+								flexWrap: { xs: 'nowrap', md: 'wrap' },
+								overflowX: { xs: 'auto', md: 'visible' },
+								mx: { xs: '-16px', md: 0 },
+								px: { xs: '16px', md: 0 },
+								pb: { xs: '4px', md: 0 },
+								scrollbarWidth: 'none',
+								'&::-webkit-scrollbar': { display: 'none' },
+							}}
+						>
 						{topics.map((t) => (
 							<Chip
 								key={t}
@@ -320,7 +334,11 @@ export default function BlogListPage() {
 						<>
 							{pick && <EditorsPick post={pick} />}
 							<Box
-								sx={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '16px' }}
+								sx={{
+										display: 'grid',
+										gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'repeat(2, minmax(0, 1fr))' },
+										gap: '16px',
+									}}
 							>
 								{shown.map((p) => (
 									<ReadCard key={p.id} post={p} />
@@ -349,7 +367,14 @@ export default function BlogListPage() {
 
 				<Box
 					component="aside"
-					sx={{ position: 'sticky', top: 88, display: 'flex', flexDirection: 'column', gap: '16px' }}
+					sx={{
+						position: { xs: 'static', lg: 'sticky' },
+						top: 88,
+						display: 'flex',
+						flexDirection: 'column',
+						gap: '16px',
+						minWidth: 0,
+					}}
 				>
 					<AdSlot placement={sidebarAd} />
 					{mostRead.length > 0 && (
@@ -408,7 +433,15 @@ export default function BlogListPage() {
 }
 
 /** The cover of a card: the post's picture when it has one, otherwise the tinted tile with the topic icon. */
-function Cover({ post, height, iconSize }: { post: BlogPost; height: number | string; iconSize: number }) {
+function Cover({
+	post,
+	height,
+	iconSize,
+}: {
+	post: BlogPost
+	height: number | string | Record<string, number | string>
+	iconSize: number
+}) {
 	const { tone, icon } = topicStyle(post.category, post.content_type)
 	const [bg, ink] = TONES[tone]
 	return (
@@ -515,14 +548,14 @@ function EditorsPick({ post }: { post: BlogPost }) {
 				borderRadius: '22px',
 				overflow: 'hidden',
 				display: 'grid',
-				gridTemplateColumns: '340px minmax(0, 1fr)',
+				gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: '340px minmax(0, 1fr)' },
 				color: DESK.ink,
 				textDecoration: 'none',
 				...focusSx,
 			}}
 		>
-			<Cover post={post} height="100%" iconSize={88} />
-			<Box sx={{ p: '28px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+			<Cover post={post} height={{ xs: 180, md: '100%' }} iconSize={88} />
+			<Box sx={{ p: { xs: '18px', md: '28px' }, display: 'flex', flexDirection: 'column', gap: '10px' }}>
 				<Box
 					sx={{
 						alignSelf: 'flex-start',
@@ -549,7 +582,16 @@ function EditorsPick({ post }: { post: BlogPost }) {
 				>
 					{post.category}
 				</Box>
-				<Box sx={{ fontSize: 26, lineHeight: '34px', fontWeight: 800 }}>{post.title}</Box>
+				<Box
+						sx={{
+							fontSize: { xs: 21, md: 26 },
+							lineHeight: { xs: '28px', md: '34px' },
+							fontWeight: 800,
+							overflowWrap: 'anywhere',
+						}}
+					>
+						{post.title}
+					</Box>
 				<Box sx={{ fontSize: 15, lineHeight: '23px', color: DESK.muted }}>
 					{excerpt(post.summary || post.content, 190)}
 				</Box>

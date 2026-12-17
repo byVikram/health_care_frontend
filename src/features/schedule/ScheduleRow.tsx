@@ -41,7 +41,7 @@ export default function ScheduleRow({ vm, actions, highlighted = false }: Schedu
 			sx={{
 				display: 'flex',
 				alignItems: 'center',
-				flexWrap: 'nowrap',
+				flexWrap: { xs: 'wrap', sm: 'nowrap' },
 				gap: '10px',
 				p: '8px 12px',
 				borderRadius: '12px',
@@ -119,12 +119,15 @@ export default function ScheduleRow({ vm, actions, highlighted = false }: Schedu
 				) : null}
 			</Box>
 			<StatusPill label={vm.label} tone={vm.tone} />
-			<Box
-				sx={
-					isOpen
+				<Box
+				sx={{
+					...(isOpen
 						? { ...mainButtonBoxSx, '& > button, & > a': { ...mainButtonBoxSx['& > button, & > a'], borderColor: DESK.success } }
-						: mainButtonBoxSx
-				}
+						: mainButtonBoxSx),
+					// Phone: the button gets its own line under the patient (the menu sits at its right).
+					flex: { xs: '1 1 calc(100% - 46px)', sm: '0 0 auto' },
+					display: { xs: vm.main ? 'block' : 'none', sm: 'block' },
+				}}
 			>
 				{vm.main ? (
 					<DeskButton
@@ -137,7 +140,14 @@ export default function ScheduleRow({ vm, actions, highlighted = false }: Schedu
 					/>
 				) : null}
 			</Box>
-			<Box sx={{ width: 36, flexShrink: 0 }}>
+				<Box
+				sx={{
+					width: 36,
+					flexShrink: 0,
+					display: { xs: items.length > 0 ? 'block' : 'none', sm: 'block' },
+					ml: { xs: 'auto', sm: 0 },
+				}}
+			>
 				{items.length > 0 ? <DeskMenu items={items} ariaLabel={`More options for ${vm.name}`} /> : null}
 			</Box>
 		</Box>

@@ -123,7 +123,7 @@ export default function UpNextCard({ vm, token, busy, onMain, onInfo, actions }:
 					borderTop: `1px solid ${DESK.lineSoft}`,
 				}}
 			>
-				<Box sx={{ flexGrow: 1, minWidth: 180 }}>
+				<Box sx={{ flexGrow: 1, minWidth: { xs: '100%', sm: 180 } }}>
 					<Box sx={{ fontSize: 14, fontWeight: 800, color: DESK.ink }}>
 						{apt.appointment_date === clinicTodayIso() ? 'Today' : apt.appointment_date},{' '}
 						{formatTime12h(apt.start_time)}
@@ -132,7 +132,14 @@ export default function UpNextCard({ vm, token, busy, onMain, onInfo, actions }:
 				</Box>
 				<Box
 					onClick={(e) => e.stopPropagation()}
-					sx={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center', cursor: 'default' }}
+					sx={{
+						display: 'flex',
+						gap: '8px',
+						flexWrap: 'wrap',
+						alignItems: 'center',
+						cursor: 'default',
+						width: { xs: '100%', sm: 'auto' },
+					}}
 				>
 					<CallButton phone={patient?.phone} size="md" />
 					{vm.main ? (

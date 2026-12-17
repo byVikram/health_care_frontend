@@ -144,8 +144,8 @@ export default function QuestionDetailPage() {
 					pt: '24px',
 					pb: '64px',
 					display: 'grid',
-					gridTemplateColumns: 'minmax(0, 1fr) 380px',
-					gap: '28px',
+					gridTemplateColumns: { xs: 'minmax(0, 1fr)', lg: 'minmax(0, 1fr) 380px' },
+					gap: { xs: '24px', lg: '28px' },
 					alignItems: 'start',
 				}}
 			>
@@ -161,7 +161,7 @@ export default function QuestionDetailPage() {
 						component="article"
 						sx={{
 							...cardSx,
-							p: '28px',
+							p: { xs: '18px', md: '28px' },
 							borderRadius: '22px',
 							display: 'flex',
 							flexDirection: 'column',
@@ -186,7 +186,7 @@ export default function QuestionDetailPage() {
 								Asked for {asker} · {timeAgo(q.created_at)}
 							</Box>
 						</Box>
-						<Box component="h1" sx={{ m: 0, fontSize: 30, lineHeight: '38px', fontWeight: 800 }}>
+						<Box component="h1" sx={{ m: 0, fontSize: { xs: 23, md: 30 }, lineHeight: { xs: '31px', md: '38px' }, fontWeight: 800, overflowWrap: 'anywhere' }}>
 							{q.question}
 						</Box>
 						<Box component="p" sx={{ m: 0, fontSize: 17, lineHeight: '27px', whiteSpace: 'pre-line' }}>
@@ -292,8 +292,9 @@ export default function QuestionDetailPage() {
 				<Box
 					component="aside"
 					sx={{
-						position: 'sticky',
+						position: { xs: 'static', lg: 'sticky' },
 						top: 88,
+						minWidth: 0,
 						display: 'flex',
 						flexDirection: 'column',
 						gap: '16px',

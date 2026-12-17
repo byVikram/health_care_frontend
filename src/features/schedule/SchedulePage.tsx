@@ -12,6 +12,7 @@ import { useAuth } from '../../hooks/useAuth'
 import { ROUTES } from '../../constants/routes'
 import { USER_ROLES } from '../../constants/constants'
 import MonthCalendar, { type DayMark } from '../../components/common/Calendar/MonthCalendar'
+import ScopePicker from '../doctor/home/ScopePicker'
 import RailItem from '../../components/common/Rail/RailItem'
 import SegmentTabs from '../../components/common/Tabs/SegmentTabs'
 import type { TabOption } from '../../components/common/Tabs/UnderlineTabs'
@@ -93,6 +94,7 @@ function DoctorSchedule() {
 	const [scope, setScope] = useState<Scope>('all')
 	const [mode, setMode] = useState<Mode>('all')
 	const [finishedOpen, setFinishedOpen] = useState(false)
+	const [calOpen, setCalOpen] = useState(false)
 	const [highlightId, setHighlightId] = useState<string | null>(null)
 	const [autoOn, setAutoOn] = useState<boolean | null>(null)
 	const [autoBusy, setAutoBusy] = useState(false)
@@ -188,6 +190,16 @@ function DoctorSchedule() {
 		[data.todayRows, data.referred]
 	)
 	const videoToday = todayListed.filter((apt) => isVideoMode(apt.appointment_mode)).length
+	// Today's visits per scope, for the compact clinic picker shown on phones
+	const scopeCounts = useMemo(() => {
+		const counts: Record<string, number> = { all: todayListed.length, video: videoToday }
+		for (const apt of todayListed) {
+			if (!isVideoMode(apt.appointment_mode) && apt.hospital?.id) {
+				counts[apt.hospital.id] = (counts[apt.hospital.id] ?? 0) + 1
+			}
+		}
+		return counts
+	}, [todayListed, videoToday])
 
 	// The dots of the calendar: the days of the shown month that have appointments in this scope
 	const markedDays = useMemo(() => {
@@ -238,15 +250,24 @@ function DoctorSchedule() {
 
 	return (
 		<Box
-			sx={{ height: `calc(100vh - ${NAVBAR_HEIGHT}px)`, bgcolor: DESK.page, color: DESK.ink, overflow: 'hidden' }}
+			sx={{
+					height: { xs: 'auto', lg: `calc(100vh - ${NAVBAR_HEIGHT}px)` },
+					minHeight: { xs: `calc(100vh - ${NAVBAR_HEIGHT}px)`, lg: 0 },
+					bgcolor: DESK.page,
+					color: DESK.ink,
+					overflow: { xs: 'visible', lg: 'hidden' },
+				}}
 		>
 			<Box
 				sx={{
-					height: '100%',
-					boxSizing: 'border-box',
+					height: { xs: 'auto', lg: '100%' },
+boxSizing: 'border-box',
+flexDirection: { xs: 'column', lg: 'row' },
 					width: '100%',
-					px: '12px',
-					py: '12px',
+					px: { xs: '16px', md: '24px', lg: '12px' },
+					pt: { xs: '16px', lg: '12px' },
+					// below lg the page scrolls: leave room so the floating Care AI button never covers the last buttons
+					pb: { xs: '96px', lg: '12px' },
 					display: 'flex',
 					gap: '12px',
 				}}
@@ -255,8 +276,8 @@ function DoctorSchedule() {
 				<Box
 					component="aside"
 					sx={{
-						width: 280,
-						flexShrink: 0,
+						width: { xs: '100%', lg: 280 },
+flexShrink: 0,
 						display: 'flex',
 						flexDirection: 'column',
 						gap: '10px',
@@ -264,28 +285,65 @@ function DoctorSchedule() {
 						...customScrollbar,
 					}}
 				>
-					<MonthCalendar
-						year={shown.year}
+					<Box
+							component="button"
+							type="button"
+							aria-expanded={calOpen}
+							onClick={() => setCalOpen((open) => !open)}
+							sx={{
+								display: { xs: 'flex', lg: 'none' },
+								alignItems: 'center',
+								gap: '10px',
+								p: '12px 14px',
+								borderRadius: '14px',
+								border: `1px solid ${DESK.line}`,
+								bgcolor: DESK.raised,
+								color: DESK.ink,
+								fontFamily: 'inherit',
+								textAlign: 'left',
+								cursor: 'pointer',
+							}}
+						>
+							<Box component="span" sx={{ display: 'flex', color: DESK.primary }}>
+								<DeskIcon d={DESK_ICONS.calendar} size={18} />
+							</Box>
+							<Box component="b" sx={{ flexGrow: 1, fontSize: 14 }}>
+								{dayTitle}
+							</Box>
+							<Box component="span" sx={{ fontSize: 12, fontWeight: 700, color: DESK.primary }}>
+								{calOpen ? 'Hide calendar' : 'Change date'}
+							</Box>
+						</Box>
+						<Box sx={{ display: { xs: calOpen ? 'block' : 'none', lg: 'block' } }}>
+						<MonthCalendar
+year={shown.year}
 						month={shown.month}
 						selectedIso={selectedIso}
 						todayIso={todayIso}
 						markOf={markOf}
-						onSelect={setSelectedIso}
+						onSelect={(iso) => {
+								setSelectedIso(iso)
+								setCalOpen(false)
+							}}
 						onPrevMonth={() => moveMonth(-1)}
 						onNextMonth={() => moveMonth(1)}
 						onJumpToToday={jumpToToday}
-					/>
-					<Box
-						component="section"
-						sx={{
-							bgcolor: DESK.raised,
+/>
+						</Box>
+					<Box sx={{ display: { xs: 'block', lg: 'none' } }}>
+							<ScopePicker clinics={data.clinics} scope={scope} onScope={setScope} counts={scopeCounts} />
+						</Box>
+						<Box
+component="section"
+sx={{
+bgcolor: DESK.raised,
 							border: `1px solid ${DESK.line}`,
 							borderRadius: '16px',
 							p: '8px',
-							display: 'flex',
-							flexDirection: 'column',
-							gap: '2px',
-						}}
+display: { xs: 'none', lg: 'flex' },
+flexDirection: 'column',
+gap: '2px',
+}}
 					>
 						<Box
 							component="span"
@@ -299,6 +357,7 @@ function DoctorSchedule() {
 						>
 							WHERE YOU’RE CONSULTING
 						</Box>
+						<Box sx={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
 						{loadingDay && data.clinics.length === 0
 							? [1, 2].map((i) => (
 									<AppSkeleton key={i} height={56} sx={{ borderRadius: '12px', flexShrink: 0 }} />
@@ -342,7 +401,8 @@ function DoctorSchedule() {
 							selectedBg={DESK.primaryTint}
 							tickWhenSelected
 							onClick={() => setScope('all')}
-						/>
+/>
+						</Box>
 					</Box>
 				</Box>
 
@@ -351,7 +411,14 @@ function DoctorSchedule() {
 					component="section"
 					sx={{ flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '10px' }}
 				>
-					<Box sx={{ display: 'flex', alignItems: 'flex-end', gap: '14px' }}>
+					<Box
+							sx={{
+								display: 'flex',
+								flexDirection: { xs: 'column', lg: 'row' },
+								alignItems: { xs: 'stretch', lg: 'flex-end' },
+								gap: '14px',
+							}}
+						>
 						<Box sx={{ flexGrow: 1 }}>
 							<Box component="h1" sx={{ m: 0, fontSize: 24, lineHeight: '30px', fontWeight: 800 }}>
 								{dayTitle}
@@ -364,7 +431,7 @@ function DoctorSchedule() {
 					</Box>
 
 					{isToday && loadingDay ? (
-						<Box sx={{ display: 'flex', gap: '10px' }}>
+<Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(2, 1fr)', sm: 'repeat(4, 1fr)' }, gap: '10px' }}>
 							{[1, 2, 3, 4].map((i) => (
 								<AppSkeleton key={i} height={52} sx={{ flex: 1, borderRadius: '12px' }} />
 							))}
@@ -372,7 +439,7 @@ function DoctorSchedule() {
 					) : null}
 
 					{isToday && !loadingDay && !dayFailed ? (
-						<Box sx={{ display: 'flex', gap: '10px' }}>
+<Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(2, 1fr)', sm: 'repeat(4, 1fr)' }, gap: '10px' }}>
 							{[
 								{ n: seen, label: 'seen', fg: DESK.success },
 								{ n: checkedIn, label: 'checked in', fg: DESK.primary },
@@ -405,13 +472,13 @@ function DoctorSchedule() {
 
 					<Box
 						sx={{
-							flexGrow: 1,
-							minHeight: 0,
-							overflowY: 'auto',
-							...customScrollbar,
-							display: 'flex',
-							flexDirection: 'column',
-							gap: '8px',
+							flexGrow: { xs: 0, lg: 1 },
+minHeight: 0,
+overflowY: { xs: 'visible', lg: 'auto' },
+...customScrollbar,
+display: 'flex',
+flexDirection: 'column',
+gap: '8px',
 							p: '2px 4px 8px 2px',
 						}}
 					>
@@ -501,9 +568,9 @@ function DoctorSchedule() {
 				<Box
 					component="aside"
 					sx={{
-						width: 360,
-						flexShrink: 0,
-						minHeight: 0,
+						width: { xs: '100%', lg: 360 },
+flexShrink: 0,
+minHeight: 0,
 						bgcolor: DESK.raised,
 						border: `1px solid ${DESK.line}`,
 						borderRadius: '16px',
@@ -541,10 +608,10 @@ function DoctorSchedule() {
 					<Box
 						sx={{
 							flexGrow: 1,
-							minHeight: 0,
-							overflowY: 'auto',
-							...customScrollbar,
-							p: '12px',
+minHeight: 0,
+overflowY: { xs: 'visible', lg: 'auto' },
+...customScrollbar,
+p: '12px',
 							display: 'flex',
 							flexDirection: 'column',
 							gap: '10px',
