@@ -30,6 +30,8 @@ export interface ScheduleData {
 	/** The last read of the requests failed: an empty list then proves nothing. */
 	requestsFailed: boolean
 	refresh: () => void
+	/** Shows a new status on one appointment without reading anything again. */
+	setAppointmentStatus: (id: string, label: string) => void
 }
 
 export default function useScheduleData(
@@ -154,9 +156,21 @@ export default function useScheduleData(
 		}
 	}, [refreshKey])
 
+	// An action just gave an appointment a new status: show it at once, no re-read.
+	const setAppointmentStatus = useCallback((id: string, label: string) => {
+		const patch = (rows: Appointment[]) =>
+			rows.map((apt) =>
+				apt.id === id ? { ...apt, status: typeof apt.status === 'string' ? label : { ...apt.status, label } } : apt
+			)
+		setTodayRows((rows) => (rows ? patch(rows) : rows))
+		setDayData((d) => (d ? { ...d, rows: patch(d.rows) } : d))
+		setMonthData((m) => (m ? { ...m, rows: patch(m.rows) } : m))
+	}, [])
+
 	const dayRows = selectedIso === todayIso ? todayRows : dayData?.iso === selectedIso ? dayData.rows : null
 
 	return {
+		setAppointmentStatus,
 		clinics,
 		referred,
 		todayRows,

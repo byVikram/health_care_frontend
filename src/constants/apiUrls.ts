@@ -290,6 +290,7 @@ export const API_ENDPOINTS = {
 		CATEGORIES: '/api/communities/categories',
 	},
 	QA: {
+		LIST: '/api/qa',
 		TAGS: '/api/qa/tags',
 	},
 	FOLLOW_UPS: {

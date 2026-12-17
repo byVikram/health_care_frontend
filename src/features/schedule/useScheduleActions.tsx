@@ -58,7 +58,19 @@ export interface ScheduleActions {
 	dialogs: ReactElement
 }
 
-export default function useScheduleActions(onChanged: () => void): ScheduleActions {
+/**
+ * `onChanged` reads the lists again. A page that would rather show the new status at once, without reading anything, passes
+ * `onStatus(id, label)` too: it is called with the status an action just gave the appointment, and `onChanged` is then NOT called
+ * for that action (the Doctor home does this; the Schedule page does not).
+ */
+export default function useScheduleActions(
+	onChanged: () => void,
+	onStatus?: (appointmentId: string, label: string) => void
+): ScheduleActions {
+	const changed = (appointmentId: string, label?: string) => {
+		if (!onStatus) onChanged()
+		else if (label) onStatus(appointmentId, label)
+	}
 	const consultation = useStartConsultation()
 	const [busyIds, setBusyIds] = useState<Set<string>>(new Set())
 	const [actionTarget, setActionTarget] = useState<{ appt: Appointment; mode: ActionMode } | null>(null)
@@ -97,7 +109,7 @@ export default function useScheduleActions(onChanged: () => void): ScheduleActio
 		markBusy(apt.id, true)
 		try {
 			if (main.kind === 'checkIn') {
-				if (await checkIn(apt)) onChanged()
+				if (await checkIn(apt)) changed(apt.id, 'checked_in')
 				return
 			}
 			if (!patientId) return
@@ -109,7 +121,8 @@ export default function useScheduleActions(onChanged: () => void): ScheduleActio
 			// video checks the patient in first.
 			if (main.kind === 'startVideo' && !(await checkIn(apt))) return
 			await consultation.start(apt.id, patientId)
-			onChanged()
+			// A started video visit was checked in just now; a clinic visit already was (the code dialog opens, then the consultation page).
+			changed(apt.id, main.kind === 'startVideo' ? 'checked_in' : undefined)
 		} finally {
 			markBusy(apt.id, false)
 		}
@@ -129,7 +142,7 @@ export default function useScheduleActions(onChanged: () => void): ScheduleActio
 			if (res.success) {
 				toast.success(res.message)
 				setActionTarget(null)
-				onChanged()
+				changed(id, label)
 			} else reportRefusal(res.message)
 		} catch (err) {
 			reportFailure(err)
@@ -149,7 +162,7 @@ export default function useScheduleActions(onChanged: () => void): ScheduleActio
 			if (res.success) {
 				toast.success(res.message || 'The patient has been asked to choose a new time')
 				setAskTarget(null)
-				onChanged()
+				changed(id, 'reschedule_required')
 			} else reportRefusal(res.message)
 		} catch (err) {
 			reportFailure(err)
@@ -164,7 +177,7 @@ export default function useScheduleActions(onChanged: () => void): ScheduleActio
 			const res = await updateAppointmentsStatus(apt.id, await getAppointmentStatusId('confirmed'))
 			if (res.success) {
 				toast.success(res.message || `${apt.patient?.name ?? 'The patient'} confirmed`)
-				onChanged()
+				changed(apt.id, 'confirmed')
 			} else reportRefusal(res.message)
 		} catch (err) {
 			reportFailure(err)
@@ -184,7 +197,7 @@ export default function useScheduleActions(onChanged: () => void): ScheduleActio
 			if (res.success) {
 				toast.success(res.message || 'Request declined')
 				setDeclineTarget(null)
-				onChanged()
+				changed(id, 'cancelled')
 			} else reportRefusal(res.message)
 		} catch (err) {
 			reportFailure(err)

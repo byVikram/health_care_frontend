@@ -20,6 +20,7 @@ import StatusPill from '../../components/common/StatusPill/StatusPill'
 import DeskButton from '../../components/common/Button/DeskButton'
 import DeskIcon from '../../components/common/Icon/DeskIcon'
 import AppSkeleton from '../../components/common/Skeleton/AppSkeleton'
+import { customScrollbar } from '../../styles/commonStyles'
 import { DESK, DESK_ICONS, DESK_TILES } from '../../styles/deskTokens'
 import { getAppointmentById } from '../../services/appointmentService'
 import { clinicTodayIso } from '../doctor/appointmentRules'
@@ -97,7 +98,7 @@ function DoctorSchedule() {
 	const [autoBusy, setAutoBusy] = useState(false)
 
 	const data = useScheduleData(todayIso, selectedIso, shown.year, shown.month)
-	const actions = useScheduleActions(data.refresh)
+	const actions = useScheduleActions(data.refresh, data.setAppointmentStatus)
 
 	// The Auto-confirm switch
 	useEffect(() => {
@@ -175,6 +176,7 @@ function DoctorSchedule() {
 	const finishedVMs = shownVMs.filter((vm) => vm.finished)
 	const seen = dayVMs.filter((vm) => vm.state === 'done').length
 	const noShows = dayVMs.filter((vm) => vm.state === 'noshow').length
+	const checkedIn = dayVMs.filter((vm) => vm.state === 'waiting' || vm.state === 'now').length
 	const finishedShown = finishedOpen || openVMs.length === 0
 
 	// Today's counts for the clinic list (every clinic and video, whatever is chosen)
@@ -242,24 +244,24 @@ function DoctorSchedule() {
 				sx={{
 					height: '100%',
 					boxSizing: 'border-box',
-					maxWidth: 1376,
-					mx: 'auto',
-					px: '24px',
-					py: '20px',
+					width: '100%',
+					px: '12px',
+					py: '12px',
 					display: 'flex',
-					gap: '20px',
+					gap: '12px',
 				}}
 			>
 				{/* Left: calendar and clinics */}
 				<Box
 					component="aside"
 					sx={{
-						width: 290,
+						width: 280,
 						flexShrink: 0,
 						display: 'flex',
 						flexDirection: 'column',
-						gap: '14px',
+						gap: '10px',
 						overflowY: 'auto',
+						...customScrollbar,
 					}}
 				>
 					<MonthCalendar
@@ -297,6 +299,11 @@ function DoctorSchedule() {
 						>
 							WHERE YOU’RE CONSULTING
 						</Box>
+						{loadingDay && data.clinics.length === 0
+							? [1, 2].map((i) => (
+									<AppSkeleton key={i} height={56} sx={{ borderRadius: '12px', flexShrink: 0 }} />
+								))
+							: null}
 						{data.clinics.map((clinic, index) => (
 							<RailItem
 								key={clinic.id}
@@ -342,7 +349,7 @@ function DoctorSchedule() {
 				{/* Middle: the day */}
 				<Box
 					component="section"
-					sx={{ flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '14px' }}
+					sx={{ flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '10px' }}
 				>
 					<Box sx={{ display: 'flex', alignItems: 'flex-end', gap: '14px' }}>
 						<Box sx={{ flexGrow: 1 }}>
@@ -356,10 +363,19 @@ function DoctorSchedule() {
 						<SegmentTabs value={mode} options={MODE_TABS} onChange={setMode} ariaLabel="Visit type" />
 					</Box>
 
+					{isToday && loadingDay ? (
+						<Box sx={{ display: 'flex', gap: '10px' }}>
+							{[1, 2, 3, 4].map((i) => (
+								<AppSkeleton key={i} height={52} sx={{ flex: 1, borderRadius: '12px' }} />
+							))}
+						</Box>
+					) : null}
+
 					{isToday && !loadingDay && !dayFailed ? (
 						<Box sx={{ display: 'flex', gap: '10px' }}>
 							{[
 								{ n: seen, label: 'seen', fg: DESK.success },
+								{ n: checkedIn, label: 'checked in', fg: DESK.primary },
 								{ n: noShows, label: 'no-show', fg: DESK.warning },
 								{ n: openVMs.length, label: 'to go', fg: DESK.primary },
 							].map((stat) => (
@@ -392,10 +408,11 @@ function DoctorSchedule() {
 							flexGrow: 1,
 							minHeight: 0,
 							overflowY: 'auto',
+							...customScrollbar,
 							display: 'flex',
 							flexDirection: 'column',
 							gap: '8px',
-							p: '2px 4px 20px 2px',
+							p: '2px 4px 8px 2px',
 						}}
 					>
 						{loadingDay ? (
@@ -484,7 +501,7 @@ function DoctorSchedule() {
 				<Box
 					component="aside"
 					sx={{
-						width: 340,
+						width: 360,
 						flexShrink: 0,
 						minHeight: 0,
 						bgcolor: DESK.raised,
@@ -526,6 +543,7 @@ function DoctorSchedule() {
 							flexGrow: 1,
 							minHeight: 0,
 							overflowY: 'auto',
+							...customScrollbar,
 							p: '12px',
 							display: 'flex',
 							flexDirection: 'column',

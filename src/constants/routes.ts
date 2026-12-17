@@ -114,6 +114,8 @@ export const ROUTES = {
 
 	PORTAL: {
 		HOME: '/portal',
+		/** Doctor Dashboard V2 (the redesigned home); V1 stays at HOME. */
+		HOME_V2: '/portal-v2',
 		PROFILE: '/profile',
 		FAVOURITES: '/portal/favourites',
 		CONSULTATION: '/consultation/:patientId/:appointmentId',
