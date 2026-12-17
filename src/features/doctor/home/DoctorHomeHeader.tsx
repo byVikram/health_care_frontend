@@ -3,7 +3,7 @@
 // The top card of Doctor Dashboard V2: greeting, the doctor's name and photo, the clinic switcher, "Thu 25 Sep · 5 of 12 patients
 // seen" with the day's progress bar, and the clinic picker. The name and photo are the signed-in account's.
 import type { ReactNode } from 'react'
-import { Box } from '@mui/material'
+import { Box, useMediaQuery } from '@mui/material'
 import AvatarTile from '../../../components/common/Avatar/AvatarTile'
 import { DESK } from '../../../styles/deskTokens'
 import { dateLabelOf, initialsOf } from '../../schedule/scheduleUtils'
@@ -38,7 +38,7 @@ export default function DoctorHomeHeader({
 }: Props) {
 	const total = seen + toGo
 	const percent = total > 0 ? Math.round((seen / total) * 100) : 0
-
+	const isPhone = useMediaQuery('(max-width:599.95px)')
 
 	return (
 		<Box
@@ -60,7 +60,7 @@ export default function DoctorHomeHeader({
 					display: 'flex',
 					alignItems: 'center',
 					gap: { xs: '14px', md: '22px' },
-					flex: '1 1 520px',
+					flex: { xs: '1 1 100%', sm: '1 1 520px' },
 					minWidth: 0,
 				}}
 			>
@@ -77,7 +77,7 @@ export default function DoctorHomeHeader({
 						src={avatarSrc}
 						alt={name}
 						initials={initialsOf(name.replace(/^dr\.?\s+/i, ''))}
-						size={84}
+						size={isPhone ? 56 : 84}
 						radius={20}
 					/>
 				</Box>

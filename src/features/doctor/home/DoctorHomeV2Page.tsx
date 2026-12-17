@@ -110,8 +110,9 @@ function DoctorHome() {
 			<Box
 				sx={{
 					width: '100%',
-					px: { xs: '12px', md: '16px' },
-					py: { xs: '12px', md: '16px' },
+					px: { xs: '16px', md: '16px' },
+					pt: { xs: '16px', md: '16px' },
+						pb: { xs: '96px', lg: '16px' },
 					display: 'flex',
 					flexDirection: 'column',
 					gap: '20px',

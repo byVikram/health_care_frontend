@@ -46,7 +46,7 @@ export default function LaterTodayList({ items, tokenOf, busyIds, onMain, onOpen
 							borderTop: index === 0 ? 0 : `1px solid ${DESK.lineSoft}`,
 						}}
 					>
-						<Box sx={{ width: { xs: 76, md: 90 }, flexShrink: 0 }}>
+						<Box sx={{ width: { xs: 64, sm: 76, md: 90 }, flexShrink: 0 }}>
 							<Box sx={{ fontSize: 14, fontWeight: 800, color: DESK.ink }}>
 								{formatTime12h(vm.appt.start_time)}
 							</Box>
@@ -66,7 +66,7 @@ export default function LaterTodayList({ items, tokenOf, busyIds, onMain, onOpen
 							type="button"
 							onClick={() => onOpen(vm)}
 							sx={{
-								flex: '1 1 160px',
+								flex: { xs: '1 1 0', sm: '1 1 160px' },
 								minWidth: 0,
 								p: 0,
 								border: 0,
@@ -96,7 +96,8 @@ export default function LaterTodayList({ items, tokenOf, busyIds, onMain, onOpen
 							</Box>
 						</Box>
 						<StatusPill label={vm.label} tone={vm.tone} />
-						<CallButton phone={vm.appt.patient?.phone} size="sm" />
+						<Box sx={{ flexBasis: '100%', height: 0, mt: '-10px', display: { xs: 'block', sm: 'none' } }} />
+							<CallButton phone={vm.appt.patient?.phone} size="sm" />
 						<Box sx={mainButtonBoxSx}>
 							{vm.main ? (
 								<DeskButton

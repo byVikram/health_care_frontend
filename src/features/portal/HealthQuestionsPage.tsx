@@ -218,8 +218,8 @@ function AskADoctor() {
 					pt: '28px',
 					pb: '64px',
 					display: 'grid',
-					gridTemplateColumns: 'minmax(0, 1fr) 420px',
-					gap: '28px',
+					gridTemplateColumns: { xs: 'minmax(0, 1fr)', lg: 'minmax(0, 1fr) 420px' },
+					gap: { xs: '24px', lg: '28px' },
 					alignItems: 'start',
 				}}
 			>
@@ -302,7 +302,7 @@ function AskADoctor() {
 
 				<Box
 					component="aside"
-					sx={{ position: 'sticky', top: 88, display: 'flex', flexDirection: 'column', gap: '16px' }}
+					sx={{ position: { xs: 'static', lg: 'sticky' }, top: 88, display: 'flex', flexDirection: 'column', gap: '16px', minWidth: 0 }}
 				>
 					{sent ? (
 						<Box

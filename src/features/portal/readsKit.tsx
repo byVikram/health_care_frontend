@@ -94,7 +94,18 @@ export function ReadsPage({ children }: { children: ReactNode }) {
 }
 
 export function Column({ children, sx }: { children: ReactNode; sx?: object }) {
-	return <Box sx={{ width: PAGE_WIDTH, maxWidth: 'calc(100% - 48px)', mx: 'auto', ...sx }}>{children}</Box>
+	return (
+		<Box
+			sx={{
+				width: PAGE_WIDTH,
+				maxWidth: { xs: 'calc(100% - 32px)', md: 'calc(100% - 48px)' },
+				mx: 'auto',
+				...sx,
+			}}
+		>
+			{children}
+		</Box>
+	)
 }
 
 const SUB_NAV = [
@@ -109,8 +120,10 @@ export function ReadsSubNav({ active }: { active: SubNavKey }) {
 		<Box sx={{ bgcolor: DESK.raised, borderBottom: `1px solid ${DESK.cardLine}` }}>
 			<Column
 				sx={{
-					height: 64,
-					pt: '12px',
+					height: { xs: 56, md: 64 },
+					pt: { xs: '8px', md: '12px' },
+					scrollbarWidth: 'none',
+					'&::-webkit-scrollbar': { display: 'none' },
 					boxSizing: 'border-box',
 					display: 'flex',
 					alignItems: 'center',
@@ -121,7 +134,7 @@ export function ReadsSubNav({ active }: { active: SubNavKey }) {
 				<Box
 					component="nav"
 					aria-label="Articles, blogs, podcasts, communities and Ask a doctor"
-					sx={{ display: 'flex', gap: '6px' }}
+					sx={{ display: 'flex', gap: '6px', flexShrink: 0 }}
 				>
 					{SUB_NAV.map((n) => {
 						const on = n.key === active
@@ -182,7 +195,15 @@ export function Hero({
 				borderBottom: `1px solid ${DESK.cardLine}`,
 			}}
 		>
-			<Column sx={{ pt: '28px', pb: '32px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+			<Column
+				sx={{
+					pt: { xs: '18px', md: '28px' },
+					pb: { xs: '22px', md: '32px' },
+					display: 'flex',
+					flexDirection: 'column',
+					gap: '10px',
+				}}
+			>
 				<Crumbs items={crumbs} />
 				<Box
 					sx={{
@@ -197,7 +218,14 @@ export function Hero({
 				</Box>
 				<Box
 					component="h1"
-					sx={{ m: 0, fontSize: 36, lineHeight: '44px', fontWeight: 800, letterSpacing: '-0.01em' }}
+					sx={{
+						m: 0,
+						fontSize: { xs: 28, md: 36 },
+						lineHeight: { xs: '36px', md: '44px' },
+						fontWeight: 800,
+						letterSpacing: '-0.01em',
+						overflowWrap: 'anywhere',
+					}}
 				>
 					{title}
 				</Box>
@@ -228,7 +256,7 @@ export function SearchPill({
 				mt: '8px',
 				width: 640,
 				maxWidth: '100%',
-				height: 54,
+				height: { xs: 48, md: 54 },
 				boxSizing: 'border-box',
 				pl: '18px',
 				pr: '8px',
@@ -254,7 +282,7 @@ export function SearchPill({
 				sx={{
 					flexGrow: 1,
 					minWidth: 0,
-					height: 50,
+					height: { xs: 44, md: 50 },
 					border: 0,
 					outline: 'none',
 					bgcolor: 'transparent',
@@ -308,7 +336,10 @@ export function Chip({
 
 export function SideCard({ title, subtitle, children }: { title?: string; subtitle?: string; children: ReactNode }) {
 	return (
-		<Box component="section" sx={{ ...cardSx, p: '24px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
+		<Box
+			component="section"
+			sx={{ ...cardSx, p: { xs: '18px', md: '24px' }, display: 'flex', flexDirection: 'column', gap: '14px', minWidth: 0 }}
+		>
 			{title && (
 				<Box sx={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
 					<Box component="h2" sx={{ m: 0, fontSize: 20, lineHeight: '28px', fontWeight: 800 }}>
@@ -512,7 +543,7 @@ export function AdSlot({ placement, compact = false }: { placement?: AdPlacement
 		<Box
 			component="section"
 			aria-label="Advertisement"
-			sx={{ display: 'flex', flexDirection: 'column', gap: '10px' }}
+			sx={{ display: 'flex', flexDirection: 'column', gap: '10px', minWidth: 0, maxWidth: '100%', overflow: 'hidden' }}
 		>
 			<Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', px: '2px' }}>
 				<Box sx={{ fontSize: 11, fontWeight: 800, letterSpacing: '0.08em', color: DESK.muted }}>SPONSORED</Box>
@@ -641,7 +672,7 @@ export function Pager({ page, pages, onChange }: { page: number; pages: number; 
 		<Box
 			component="nav"
 			aria-label="Pages"
-			sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px', pt: '4px' }}
+			sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', flexWrap: 'wrap', gap: '6px', pt: '4px' }}
 		>
 			<PageBtn label="Previous page" disabled={page === 1} onClick={() => onChange(page - 1)}>
 				<Svg name="chevronLeft" size={18} stroke={2.2} />

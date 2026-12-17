@@ -53,8 +53,8 @@ import { useLoginPrompt } from '../../components/common/AuthModal/useLoginPrompt
 import { safeUrl, sanitizeHtml } from '../../utils/sanitize'
 
 const bodySx = {
-	fontSize: 18,
-	lineHeight: '30px',
+	fontSize: { xs: 16, md: 18 },
+	lineHeight: { xs: '27px', md: '30px' },
 	color: DESK.ink,
 	wordBreak: 'break-word',
 	'& p, & div': { m: '0 0 18px' },
@@ -178,11 +178,11 @@ export default function BlogArticlePage() {
 			<ReadsSubNav active={type} />
 			<Column
 				sx={{
-					pt: '24px',
+					pt: { xs: '16px', md: '24px' },
 					pb: '64px',
 					display: 'grid',
-					gridTemplateColumns: 'minmax(0, 1fr) 340px',
-					gap: '40px',
+					gridTemplateColumns: { xs: 'minmax(0, 1fr)', lg: 'minmax(0, 1fr) 340px' },
+					gap: { xs: '28px', lg: '40px' },
 					alignItems: 'start',
 				}}
 			>
@@ -200,8 +200,8 @@ export default function BlogArticlePage() {
 						sx={{
 							position: 'relative',
 							overflow: 'hidden',
-							height: 300,
-							borderRadius: '24px',
+							height: { xs: 200, md: 300 },
+							borderRadius: { xs: '18px', md: '24px' },
 							bgcolor: bg,
 							color: ink,
 							display: 'flex',
@@ -266,7 +266,14 @@ export default function BlogArticlePage() {
 					</Box>
 					<Box
 						component="h1"
-						sx={{ m: 0, fontSize: 40, lineHeight: '50px', fontWeight: 800, letterSpacing: '-0.01em' }}
+						sx={{
+								m: 0,
+								fontSize: { xs: 26, md: 40 },
+								lineHeight: { xs: '34px', md: '50px' },
+								fontWeight: 800,
+								letterSpacing: '-0.01em',
+								overflowWrap: 'anywhere',
+							}}
 					>
 						{post.title}
 					</Box>
@@ -319,12 +326,13 @@ export default function BlogArticlePage() {
 				<Box
 					component="aside"
 					sx={{
-						position: 'sticky',
+						position: { xs: 'static', lg: 'sticky' },
 						top: 88,
 						display: 'flex',
 						flexDirection: 'column',
 						gap: '16px',
-						pt: '32px',
+						pt: { xs: 0, lg: '32px' },
+						minWidth: 0,
 					}}
 				>
 					<AdSlot placement={sidebarAd} />
@@ -444,7 +452,14 @@ function Comments({
 		<Box
 			component="section"
 			aria-label="Comments"
-			sx={{ ...cardSx, p: '22px 24px', display: 'flex', flexDirection: 'column', gap: '16px' }}
+			sx={{
+					...cardSx,
+					p: { xs: '18px 16px', md: '22px 24px' },
+					display: 'flex',
+					flexDirection: 'column',
+					gap: '16px',
+					minWidth: 0,
+				}}
 		>
 			<Box component="h2" sx={{ m: 0, fontSize: 20, fontWeight: 800 }}>
 				Comments{' '}

@@ -12,7 +12,9 @@ export const cardSx = {
 
 /** The box around a row's main button (Check in / Start consult / ...): every one is this wide, and the button inside fills it (a <button> does not stretch by itself). */
 export const mainButtonBoxSx = {
-	width: 170,
-	flexShrink: 0,
+	// Phone: the box shares the row with its neighbours and the button fills it; from `sm` up it is 170px wide.
+	width: { xs: 'auto', sm: 170 },
+	flex: { xs: '1 1 0', sm: '0 0 auto' },
+	minWidth: 0,
 	'& > button, & > a': { width: '100%', boxSizing: 'border-box' },
 } as const

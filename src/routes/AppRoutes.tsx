@@ -1,4 +1,5 @@
 // src/routes/AppRoutes.tsx
+import { lazy, Suspense } from 'react'
 import { Routes, Route, Outlet, Navigate, useLocation } from 'react-router-dom'
 import ProtectedRoute from './ProtectedRoute'
 import NotFoundPage from '../components/common/NotFoundPage'
@@ -86,11 +87,16 @@ import CommunityForumPage from '../features/portal/CommunityForumPage'
 import CommunityThreadPage from '../features/portal/CommunityThreadPage'
 import EventDetailsPage from '../features/portal/EventDetailsPage'
 import EventsListPage from '../features/portal/EventsListPage'
-import ContactPage from '../features/contact/ContactPage'
-import AboutPage from '../features/about/AboutPage'
-import TermsOfUsePage from '../features/legal/TermsOfUsePage'
-import PrivacyPolicyPage from '../features/legal/PrivacyPolicyPage'
-import DataSecurityPage from '../features/legal/DataSecurityPage'
+import ContactSkeleton from '../features/contact/ContactSkeleton'
+// Loaded on demand, so the skeleton shows while the page's code downloads.
+const ContactPage = lazy(() => import('../features/contact/ContactPage'))
+import AboutSkeleton from '../features/about/AboutSkeleton'
+import LegalSkeleton from '../features/legal/LegalSkeleton'
+import DataSecuritySkeleton from '../features/legal/DataSecuritySkeleton'
+const AboutPage = lazy(() => import('../features/about/AboutPage'))
+const TermsOfUsePage = lazy(() => import('../features/legal/TermsOfUsePage'))
+const PrivacyPolicyPage = lazy(() => import('../features/legal/PrivacyPolicyPage'))
+const DataSecurityPage = lazy(() => import('../features/legal/DataSecurityPage'))
 import HealthQuestionsPage from '../features/portal/HealthQuestionsPage'
 import QuestionDetailPage from '../features/portal/QuestionDetailPage'
 
@@ -183,11 +189,44 @@ export default function AppRoutes() {
 					<Route path={ROUTES.SYMPTOMS_V2} element={<AllSymptomsPageV2 />} />
 					<Route path={ROUTES.PUBLIC.HEALTH_QUESTIONS} element={<HealthQuestionsPage />} />
 					<Route path={ROUTES.PUBLIC.HEALTH_QUESTION_DETAIL} element={<QuestionDetailPage />} />
-					<Route path={ROUTES.PUBLIC.ABOUT} element={<AboutPage />} />
-					<Route path={ROUTES.PUBLIC.CONTACT} element={<ContactPage />} />
-					<Route path={ROUTES.PUBLIC.TERMS} element={<TermsOfUsePage />} />
-					<Route path={ROUTES.PUBLIC.PRIVACY} element={<PrivacyPolicyPage />} />
-					<Route path={ROUTES.PUBLIC.DATA_SECURITY} element={<DataSecurityPage />} />
+					<Route
+						path={ROUTES.PUBLIC.ABOUT}
+						element={
+							<Suspense fallback={<AboutSkeleton />}>
+								<AboutPage />
+							</Suspense>
+						}
+					/>
+					<Route path={ROUTES.PUBLIC.CONTACT} element={
+							<Suspense fallback={<ContactSkeleton />}>
+								<ContactPage />
+							</Suspense>
+						}
+					/>
+					<Route
+						path={ROUTES.PUBLIC.TERMS}
+						element={
+							<Suspense fallback={<LegalSkeleton />}>
+								<TermsOfUsePage />
+							</Suspense>
+						}
+					/>
+					<Route
+						path={ROUTES.PUBLIC.PRIVACY}
+						element={
+							<Suspense fallback={<LegalSkeleton />}>
+								<PrivacyPolicyPage />
+							</Suspense>
+						}
+					/>
+					<Route
+						path={ROUTES.PUBLIC.DATA_SECURITY}
+						element={
+							<Suspense fallback={<DataSecuritySkeleton />}>
+								<DataSecurityPage />
+							</Suspense>
+						}
+					/>
 					<Route path={ROUTES.BLOGS.LIST} element={<BlogListPage />} />
 					<Route path={ROUTES.BLOGS.DETAIL} element={<BlogArticlePage />} />
 					<Route path={ROUTES.COMMUNITIES.LIST} element={<CommunityForumPage />} />
