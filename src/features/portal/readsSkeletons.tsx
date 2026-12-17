@@ -68,7 +68,7 @@ export function ReadsListSkeleton({ cards = 6, pick = true }: { cards?: number; 
 	return (
 		<Box {...busy} sx={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
 			{pick && <EditorsPickSkeleton />}
-			<Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(2, minmax(0, 1fr))' }, gap: '16px' }}>
+			<Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))' }, gap: '16px' }}>
 				{Array.from({ length: cards }, (_, i) => (
 					<ReadCardSkeleton key={i} />
 				))}
@@ -122,8 +122,8 @@ export function ReadsArticleSkeleton() {
 				}}
 			>
 				<Box sx={{ display: 'flex', flexDirection: 'column', gap: '18px', minWidth: 0 }}>
-					<AppSkeleton variant="text" width={320} height={18} />
-					<AppSkeleton variant="rounded" height={300} sx={{ borderRadius: '24px' }} />
+					<AppSkeleton variant="text" width={320} height={18} sx={{ maxWidth: '100%' }} />
+					<AppSkeleton variant="rounded" sx={{ height: { xs: 200, md: 300 }, borderRadius: '24px' }} />
 					<AppSkeleton variant="text" width={110} height={16} />
 					<AppSkeleton variant="text" height={44} />
 					<AppSkeleton variant="text" width="65%" height={44} />

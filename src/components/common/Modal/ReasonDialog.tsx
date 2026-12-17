@@ -2,9 +2,10 @@
 //
 // "Cancel this booking?" / "Decline this request?": a DeskDialog with a reason to pick from a list and, optionally, a note. The page
 // makes the call; the dialog only collects the choice. The reason list is the page's (a patient's reasons are not a doctor's).
-import { Box, MenuItem, Select } from '@mui/material'
+import { Box } from '@mui/material'
 import { useState, type ChangeEvent } from 'react'
 import DeskDialog from './DeskDialog'
+import ReasonList from './ReasonList'
 import { DESK } from '../../../styles/deskTokens'
 
 interface ReasonDialogProps {
@@ -15,6 +16,10 @@ interface ReasonDialogProps {
 	reasons: readonly string[]
 	/** The label above the list. */
 	reasonLabel?: string
+	/** The confirm button waits for a reason (a doctor's decline). Default: a reason is optional, as in the app's cancel sheet. */
+	reasonRequired?: boolean
+	/** "Prefer another time? Reschedule instead": a link under the reasons that closes this and starts the reschedule. */
+	onReschedule?: () => void
 	/** A short line under the list ("The patient sees this and is shown other doctors."). */
 	help?: string
 	/** Shows a free-text box under the list with this label. */
@@ -38,11 +43,13 @@ export default function ReasonDialog({
 	body,
 	reasons,
 	reasonLabel = 'Reason',
+	reasonRequired = false,
+	onReschedule,
 	help,
 	noteLabel,
 	notePlaceholder,
 	okLabel,
-	cancelLabel,
+	cancelLabel = 'Back',
 	danger = false,
 	busy = false,
 	onClose,
@@ -67,52 +74,56 @@ export default function ReasonDialog({
 			cancelLabel={cancelLabel}
 			danger={danger}
 			busy={busy}
-			okDisabled={!reason}
+			okDisabled={reasonRequired && !reason}
 			onClose={close}
 			onOk={() => onConfirm(reason, note.trim())}
 		>
-			<Box sx={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-				<Box component="span" sx={labelSx}>
-					{reasonLabel}
-					<Box component="span" sx={{ color: DESK.danger }}>
-						{' *'}
+			<ReasonList
+				reasons={reasons}
+				value={reason}
+				onChange={setReason}
+				label={reasonLabel}
+				optional={!reasonRequired}
+				disabled={busy}
+			/>
+			{help ? (
+				<Box component="span" sx={{ fontSize: 12, color: DESK.muted }}>
+					{help}
+				</Box>
+			) : null}
+			{onReschedule ? (
+				<Box
+					sx={{
+						p: '12px 14px',
+						borderRadius: '12px',
+						bgcolor: DESK.primaryTint,
+						fontSize: 14,
+						color: DESK.inkSoft,
+					}}
+				>
+					{'Prefer another time? '}
+					<Box
+						component="button"
+						type="button"
+						disabled={busy}
+						onClick={() => {
+							close()
+							onReschedule()
+						}}
+						sx={{
+							p: 0,
+							border: 0,
+							bgcolor: 'transparent',
+							font: 'inherit',
+							fontWeight: 800,
+							color: DESK.primary,
+							cursor: 'pointer',
+						}}
+					>
+						Reschedule instead
 					</Box>
 				</Box>
-				<Select
-					value={reason}
-					onChange={(e) => setReason(e.target.value)}
-					displayEmpty
-					fullWidth
-					disabled={busy}
-					inputProps={{ 'aria-label': reasonLabel }}
-					sx={{
-						height: 44,
-						borderRadius: '10px',
-						fontSize: 15,
-						'& .MuiOutlinedInput-notchedOutline': { borderColor: DESK.line },
-					}}
-					renderValue={(value) =>
-						value ? (
-							String(value)
-						) : (
-							<Box component="span" sx={{ color: DESK.faint }}>
-								Pick a reason
-							</Box>
-						)
-					}
-				>
-					{reasons.map((option) => (
-						<MenuItem key={option} value={option} sx={{ fontSize: 14 }}>
-							{option}
-						</MenuItem>
-					))}
-				</Select>
-				{help ? (
-					<Box component="span" sx={{ fontSize: 12, color: DESK.muted }}>
-						{help}
-					</Box>
-				) : null}
-			</Box>
+			) : null}
 			{noteLabel ? (
 				<Box sx={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
 					<Box component="span" sx={labelSx}>

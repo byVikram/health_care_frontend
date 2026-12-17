@@ -8,6 +8,9 @@ import { Box } from '@mui/material'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import { toast } from 'react-toastify'
+import Breadcrumbs from '../../components/common/Breadcrumbs/Breadcrumbs'
+import LabRescheduleDialog from '../lab/components/LabRescheduleDialog'
+import { timeLabel } from '../booking/bookingFormat'
 import AppSkeleton from '../../components/common/Skeleton/AppSkeleton'
 import DeskButton from '../../components/common/Button/DeskButton'
 import DeskIcon from '../../components/common/Icon/DeskIcon'
@@ -196,19 +199,7 @@ function PatientBookings() {
 					gap: '18px',
 				}}
 			>
-				<Box
-					component="nav"
-					aria-label="Breadcrumb"
-					sx={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: 13, color: DESK.muted }}
-				>
-					<Box component={Link} to={ROUTES.ROOT} sx={{ color: DESK.muted, textDecoration: 'none' }}>
-						Home
-					</Box>
-					<DeskIcon d={DESK_ICONS.chevronRight} size={14} />
-					<Box component="b" sx={{ color: DESK.ink }}>
-						My bookings
-					</Box>
-				</Box>
+				<Breadcrumbs items={[{ label: 'My bookings' }]} />
 
 				<Box sx={{ display: 'flex', alignItems: 'flex-end', gap: '16px', flexWrap: 'wrap' }}>
 					<Box sx={{ flexGrow: 1 }}>
@@ -432,16 +423,31 @@ function PatientBookings() {
 					</Box>
 
 					{!loading && !error && selected ? (
-						<BookingDetailPanel
-							item={selected}
-							people={members}
-							actions={actions.actionsFor(selected)}
-						/>
+						<BookingDetailPanel item={selected} people={members} actions={actions.actionsFor(selected)} />
 					) : null}
 				</Box>
 			</Box>
 
 			<RescheduleDrawer {...actions.drawerProps} />
+			{actions.labMove.order?.appointment_at ? (
+				<LabRescheduleDialog
+					orderId={actions.labMove.order.id}
+					current={{
+						date: actions.labMove.order.appointment_at.slice(0, 10),
+						time: timeLabel(actions.labMove.order.appointment_at.slice(11, 16)),
+					}}
+					subtitle={
+						actions.labMove.order.order_type === 'HOME_SAMPLE' ? 'Home sample collection' : 'Lab visit'
+					}
+					onClose={actions.labMove.close}
+					onRescheduled={(api) => {
+						toast.success(
+							api.status === 'reschedule_requested' ? 'Reschedule requested' : 'Pickup rescheduled'
+						)
+						actions.labMove.done()
+					}}
+				/>
+			) : null}
 			{actions.careMove.ctx ? (
 				<NursingRescheduleDialog
 					open
@@ -465,13 +471,19 @@ function PatientBookings() {
 				body={
 					actions.cancel.item?.category === 'ancillary'
 						? 'Nothing is charged.'
-						: 'The doctor is told and the slot is released.'
+						: actions.cancel.item?.category === 'lab'
+							? 'Nothing has been charged.'
+							: 'The doctor is told and the slot is released.'
 				}
 				reasons={actions.cancel.item?.category === 'ancillary' ? SEARCH_CANCEL_REASONS : CANCEL_REASONS}
 				noteLabel="Anything else you would like to add (optional)"
 				okLabel="Cancel booking"
-				cancelLabel="Keep booking"
 				danger
+				onReschedule={
+					actions.cancel.item?.category === 'doctor'
+						? () => void actions.startReschedule(actions.cancel.item!)
+						: undefined
+				}
 				busy={actions.cancel.busy}
 				onClose={actions.cancel.close}
 				onConfirm={(reason, note) => void actions.cancel.confirm(reason, note)}

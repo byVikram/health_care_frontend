@@ -1,6 +1,7 @@
 // src/features/about/AboutPage.tsx
+import Breadcrumbs from '../../components/common/Breadcrumbs/Breadcrumbs'
 import type { ElementType, ReactNode } from 'react'
-import { Link as RouterLink, useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { Box, ButtonBase, Container, Typography } from '@mui/material'
 import BiotechOutlinedIcon from '@mui/icons-material/BiotechOutlined'
 import ChatBubbleOutlineIcon from '@mui/icons-material/ChatBubbleOutline'
@@ -279,16 +280,8 @@ export default function AboutPage() {
 						}}
 					>
 						<Box>
-							<Box sx={{ display: 'flex', gap: 1, fontSize: 14, color: DESK.muted, mb: 2 }}>
-								<Box
-									component={RouterLink}
-									to={ROUTES.ROOT}
-									sx={{ color: DESK.primary, fontWeight: 600, textDecoration: 'none' }}
-								>
-									Home
-								</Box>
-								<span>/</span>
-								<span>About us</span>
+							<Box sx={{ mb: 2 }}>
+								<Breadcrumbs items={[{ label: 'About us' }]} />
 							</Box>
 							<Eyebrow>Our mission</Eyebrow>
 							<Typography

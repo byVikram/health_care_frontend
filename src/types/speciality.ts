@@ -4,6 +4,8 @@ export interface SpecialityItem {
 	id: string
 	label: string
 	icon_key?: string | null
+	/** A ready-to-use picture URL from the server (null while the speciality has none). */
+	image_url?: string | null
 	description?: string | null
 }
 
@@ -20,6 +22,8 @@ export interface SymptomItem {
 	id: string
 	label: string
 	icon_key?: string | null
+	/** A ready-to-use picture URL from the server (null while the symptom has none). */
+	image_url?: string | null
 	speciality_id: string | null
 	speciality_label: string | null
 }

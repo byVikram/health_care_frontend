@@ -422,7 +422,7 @@ function PromoCards() {
 					<Box sx={{ position: 'absolute', right: 30, bottom: 28, width: 70, height: 70, borderRadius: '14px', bgcolor: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
 						<AssignmentOutlinedIcon sx={{ fontSize: 32, color: C.teal }} />
 					</Box>
-					{off > 0 && <Chip label={`UP TO ${off}% OFF`} size="small" sx={{ alignSelf: 'flex-start', bgcolor: '#C2410C', color: '#fff', fontWeight: 800, fontSize: 10, height: 22, borderRadius: '5px' }} />}
+					{off > 0 && <Chip label={`UP TO ${off}% OFF`} size="small" sx={{ alignSelf: 'flex-start', bgcolor: '#FFF0E6', color: '#C65B16', fontWeight: 800, fontSize: 10, height: 22, borderRadius: '5px' }} />}
 					<Typography sx={{ mt: off > 0 ? 1.5 : 0, fontSize: 22, fontWeight: 800, lineHeight: 1.25, color: C.ink }}>Full body checkup at home</Typography>
 					<Typography sx={{ mt: 0.75, fontSize: 12, color: C.teal }}>{sub}</Typography>
 					<Box sx={{ mt: 'auto', pt: 2, display: 'flex', alignItems: 'center', gap: 2, position: 'relative' }}>
@@ -623,7 +623,7 @@ function FindDoctor() {
 								items={symptoms.slice(0, LIMIT).map((x, i) => ({
 									key: x.id,
 									label: x.label,
-									pic: symptomPicture(x.label, x.icon_key),
+									pic: symptomPicture(x.label, x.icon_key, x.image_url),
 									tone: SYMPTOM_TONES[i % 5],
 									icon: iconFor(x.label),
 									onClick: () => toSpeciality(x.speciality_id, x.speciality_label),
@@ -654,7 +654,7 @@ function FindDoctor() {
 									key: x.id,
 									label: x.label,
 									sub: x.description,
-									pic: specialityPicture(x.label, x.icon_key),
+									pic: specialityPicture(x.label, x.icon_key, x.image_url),
 									tone: SPECIALITY_TONES[i % 5],
 									icon: iconFor(x.label),
 									onClick: () => toSpeciality(x.id, x.label),

@@ -1,9 +1,10 @@
 // src/components/layout/NavbarLayout.tsx
 import React, { useState, useEffect, cloneElement } from 'react'
 import type { ReactNode } from 'react'
-import { Box } from '@mui/material'
+import { Box, useMediaQuery } from '@mui/material'
 import DoctorNavBar from '../common/Navbar/DoctorNavBar'
 import AppNavBar from '../common/Navbar/AppNavBar'
+import { DoctorMobileTopBar, PHONE_QUERY } from '../common/Navbar/DoctorMobileShell'
 import { useAuth } from '../../hooks/useAuth'
 import AccountMenuContainer from '../../features/account/AccountMenuContainer'
 import type { LookupHospital } from '../../hooks/useAuth'
@@ -31,6 +32,8 @@ export default function NavbarLayout({ children, showFooter = false }: NavbarLay
 	const { members } = useFamilyMembers() // the signed-in patient and their family (a patient only)
 	const familyMembers = members.filter((m) => !m.isSelf)
 	const navigate = useNavigate()
+	// A doctor on a phone gets the slim top bar and the bottom tabs (Home / Schedule / Engage) instead of the desktop navbar.
+	const doctorPhone = useMediaQuery(PHONE_QUERY) && role === USER_ROLES.DOCTOR
 	const [dropdownOpen, setDropdownOpen] = useState(false)
 	const [activeHospital, setActiveHospital] = useState<LookupHospital | null>(null)
 	const [patientAvatarKey, setPatientAvatarKey] = useState('')
@@ -121,6 +124,13 @@ export default function NavbarLayout({ children, showFooter = false }: NavbarLay
 						}}
 						avatarSrc={profileAccount.avatar || undefined}
 					/>
+				) : doctorPhone ? (
+					<DoctorMobileTopBar
+						onProfileClick={() => {
+							setDropdownOpen((prev) => !prev)
+						}}
+						avatarSrc={buildS3Url(user?.avatar) || undefined}
+					/>
 				) : (
 					<DoctorNavBar
 						onProfileClick={() => {
@@ -155,7 +165,7 @@ export default function NavbarLayout({ children, showFooter = false }: NavbarLay
 						activeHospital,
 					})}
 			</Box>
-			{showFooter && <AppFooter />}
+			{showFooter && !doctorPhone && <AppFooter />}
 			<ChatBot />
 		</Box>
 	)

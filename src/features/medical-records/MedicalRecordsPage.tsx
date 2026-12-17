@@ -5,9 +5,10 @@
 // Prescriptions / Lab reports / My uploads tabs with counts, grouped by month) and the chosen record's panel with a real preview of its
 // file. It reads the same backend as the mobile app (GET / POST / DELETE /api/patients/records); see useMedicalRecords. A doctor who lands
 // here is sent to the Schedule page.
+import Breadcrumbs from '../../components/common/Breadcrumbs/Breadcrumbs'
 import { Box } from '@mui/material'
 import { useMemo, useState } from 'react'
-import { Link, Navigate, useNavigate } from 'react-router-dom'
+import { Navigate, useNavigate } from 'react-router-dom'
 import { toast } from 'react-toastify'
 import DeskButton from '../../components/common/Button/DeskButton'
 import DeskIcon from '../../components/common/Icon/DeskIcon'
@@ -129,19 +130,7 @@ function PatientRecords() {
 					gap: '16px',
 				}}
 			>
-				<Box
-					component="nav"
-					aria-label="Breadcrumb"
-					sx={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: 13, color: DESK.muted }}
-				>
-					<Box component={Link} to={ROUTES.ROOT} sx={{ color: DESK.muted, textDecoration: 'none' }}>
-						Home
-					</Box>
-					<DeskIcon d={DESK_ICONS.chevronRight} size={14} />
-					<Box component="b" sx={{ color: DESK.ink }}>
-						Medical records
-					</Box>
-				</Box>
+				<Breadcrumbs items={[{ label: 'Medical records' }]} />
 
 				<Box sx={{ display: 'flex', alignItems: 'flex-end', gap: '12px', flexWrap: 'wrap' }}>
 					<Box sx={{ flexGrow: 1 }}>

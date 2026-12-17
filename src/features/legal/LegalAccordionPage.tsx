@@ -1,4 +1,5 @@
 // src/features/legal/LegalAccordionPage.tsx
+import Breadcrumbs from '../../components/common/Breadcrumbs/Breadcrumbs'
 import { useState } from 'react'
 import { Link as RouterLink } from 'react-router-dom'
 import { Box, ButtonBase, Collapse, Container, Typography } from '@mui/material'
@@ -60,22 +61,8 @@ export default function LegalAccordionPage({
 				}}
 			>
 				<Container maxWidth="lg">
-					<Box sx={{ display: 'flex', alignItems: 'center', gap: 1, fontSize: 14, color: DESK.muted, mb: 2 }}>
-						<Box
-							component={RouterLink}
-							to={ROUTES.ROOT}
-							sx={{ color: DESK.primary, fontWeight: 600, textDecoration: 'none' }}
-						>
-							Home
-						</Box>
-						<span>/</span>
-						{breadcrumbParent && (
-							<>
-								<span>{breadcrumbParent}</span>
-								<span>/</span>
-							</>
-						)}
-						<span>{title}</span>
+					<Box sx={{ mb: 2 }}>
+						<Breadcrumbs items={[...(breadcrumbParent ? [{ label: breadcrumbParent }] : []), { label: title }]} />
 					</Box>
 					<Typography
 						variant="h3"

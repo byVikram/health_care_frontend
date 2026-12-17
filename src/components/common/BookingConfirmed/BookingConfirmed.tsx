@@ -5,11 +5,12 @@
 // and start code, or the search progress), the ticket card (who, status chip, when / for / where, booking id and its actions), and "what happens
 // next"; on the right the payment card, the main buttons and a help card. The pages only pass what to say, nothing here fetches.
 import { Box, Menu, MenuItem } from '@mui/material'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { toast } from 'react-toastify'
 import type { ReactNode } from 'react'
-import { Link } from 'react-router-dom'
 import DeskButton from '../Button/DeskButton'
 import DeskIcon from '../Icon/DeskIcon'
+import Breadcrumbs from '../Breadcrumbs/Breadcrumbs'
 import PatientPageShell from '../../layout/PatientPageShell'
 import { DESK, DESK_ICONS, DESK_TONES } from '../../../styles/deskTokens'
 import type { DeskTone } from '../../../styles/deskTokens'
@@ -120,11 +121,13 @@ const CAPS = {
 	color: DESK.muted,
 } as const
 
-const copyId = async (id: string) => {
+/** Copies the id; false when the browser blocks the clipboard (the id stays on screen to read). */
+const copyId = async (id: string): Promise<boolean> => {
 	try {
 		await navigator.clipboard.writeText(id)
+		return true
 	} catch {
-		// The clipboard can be blocked; the id stays on screen to read.
+		return false
 	}
 }
 
@@ -169,23 +172,7 @@ export function ConfirmedHero({ crumbs, hero }: Pick<BookingConfirmedProps, 'cru
 				}}
 			>
 				<Box sx={{ flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '8px' }}>
-					<Box
-						component="nav"
-						aria-label="Breadcrumb"
-						sx={{ fontSize: 14, lineHeight: '20px', color: '#6B7F84' }}
-					>
-						<Box component={Link} to="/" sx={{ color: 'inherit', textDecoration: 'none' }}>
-							Home
-						</Box>{' '}
-						/{' '}
-						<Box component={Link} to={crumbs.to} sx={{ color: 'inherit', textDecoration: 'none' }}>
-							{crumbs.section}
-						</Box>{' '}
-						/{' '}
-						<Box component="b" sx={{ color: DESK.ink, fontWeight: 700 }}>
-							{crumbs.page}
-						</Box>
-					</Box>
+					<Breadcrumbs items={[{ label: crumbs.section, to: crumbs.to }, { label: crumbs.page }]} />
 					<Box
 						component="h1"
 						sx={{
@@ -347,6 +334,21 @@ export function ConfirmedHero({ crumbs, hero }: Pick<BookingConfirmedProps, 'cru
 /** The ticket: who, the status chip, the facts, the dashed tear line and the booking id with its actions. */
 export function ConfirmedTicket({ ticket }: Pick<BookingConfirmedProps, 'ticket'>) {
 	const tone = DESK_TONES[ticket.chip.tone]
+	// "Copied": the copy icon turns into a tick for a moment and a toast says so, so the patient sees it worked
+	const [copied, setCopied] = useState(false)
+	useEffect(() => {
+		if (!copied) return
+		const id = setTimeout(() => setCopied(false), 1800)
+		return () => clearTimeout(id)
+	}, [copied])
+	const handleCopy = async () => {
+		if (await copyId(ticket.bookingId)) {
+			setCopied(true)
+			toast.success('Booking ID copied')
+		} else {
+			toast.error('Could not copy. Please copy the ID by hand.')
+		}
+	}
 	return (
 		<Box component="section" aria-label={ticket.label} sx={{ ...BOOKING_CARD, position: 'relative' }}>
 			<Box sx={{ p: '20px 24px', display: 'flex', gap: '16px', alignItems: 'center' }}>
@@ -487,8 +489,7 @@ export function ConfirmedTicket({ ticket }: Pick<BookingConfirmedProps, 'ticket'
 				))}
 			</Box>
 
-			{ticket.below}
-
+			{/* the booking id (and its buttons) sit above the list under the facts (the visits) */}
 			<Box
 				sx={{
 					p: '14px 24px',
@@ -510,22 +511,26 @@ export function ConfirmedTicket({ ticket }: Pick<BookingConfirmedProps, 'ticket'
 					<Box
 						component="button"
 						type="button"
-						aria-label="Copy booking ID"
-						onClick={() => copyId(ticket.bookingId)}
+						aria-label={copied ? 'Booking ID copied' : 'Copy booking ID'}
+						onClick={() => void handleCopy()}
 						sx={{
 							width: 28,
 							height: 28,
 							border: 0,
 							borderRadius: '8px',
 							bgcolor: 'transparent',
-							color: DESK.primary,
+							color: copied ? DESK.success : DESK.primary,
 							display: 'inline-flex',
 							alignItems: 'center',
 							justifyContent: 'center',
 							cursor: 'pointer',
 						}}
 					>
-						<DeskIcon d="M9 9h10v10H9zM5 15V5h10" />
+						{copied ? (
+							<DeskIcon d={DESK_ICONS.check} size={18} strokeWidth={3} />
+						) : (
+							<DeskIcon d="M9 9h10v10H9zM5 15V5h10" />
+						)}
 					</Box>
 				</Box>
 				<Box sx={{ flexGrow: 1 }} />
@@ -565,6 +570,8 @@ export function ConfirmedTicket({ ticket }: Pick<BookingConfirmedProps, 'ticket'
 					{ticket.note}
 				</Box>
 			) : null}
+
+			{ticket.below}
 			{ticket.extra}
 		</Box>
 	)

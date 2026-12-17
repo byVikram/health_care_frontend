@@ -1,13 +1,12 @@
 // src/features/dashboard/PictureGridPage.tsx
 // Shared layout of the V2 "view all" pages (all specialities / all symptoms): breadcrumb + title + search in a pale header,
 // a 5-column grid of picture cards, and a "not sure?" card at the bottom.
+import Breadcrumbs from '../../components/common/Breadcrumbs/Breadcrumbs'
 import type { ReactNode } from 'react'
-import { Link as RouterLink } from 'react-router-dom'
 import { Box, Button, InputBase, Skeleton, Typography } from '@mui/material'
 import SearchIcon from '@mui/icons-material/Search'
 import HelpOutlineIcon from '@mui/icons-material/HelpOutline'
 
-import { ROUTES } from '../../constants/routes'
 
 const C = { teal: '#2B6F71', dark: '#12373E', muted: '#6B7F84', line: '#E3EBEC' }
 
@@ -47,11 +46,7 @@ export default function PictureGridPage(p: Props) {
 		<Box sx={{ bgcolor: '#fff', minHeight: 'calc(100vh - 64px)', pb: 6 }}>
 			<Box sx={{ background: 'linear-gradient(180deg,#E3F0EF 0%,#F4F9F9 100%)', pt: 3, pb: 3.5 }}>
 				<Box sx={{ width: { xs: 'calc(100% - 32px)', md: '86%' }, maxWidth: 1240, mx: 'auto' }}>
-					<Typography sx={{ fontSize: 12.5, color: C.muted }}>
-						<Box component={RouterLink} to={ROUTES.HOME_V2} sx={{ color: C.teal, fontWeight: 700, textDecoration: 'none' }}>Home</Box>
-						<Box component="span" sx={{ mx: 0.75 }}>/</Box>
-						{p.crumb}
-					</Typography>
+					<Breadcrumbs items={[{ label: p.crumb }]} />
 					<Box sx={{ mt: 1.5, display: 'flex', alignItems: { xs: 'flex-start', md: 'flex-end' }, justifyContent: 'space-between', gap: 2, flexDirection: { xs: 'column', md: 'row' } }}>
 						<Box>
 							<Typography component="h1" sx={{ fontSize: { xs: 28, md: 36 }, fontWeight: 800, color: C.dark, letterSpacing: '-0.02em', lineHeight: 1.15 }}>

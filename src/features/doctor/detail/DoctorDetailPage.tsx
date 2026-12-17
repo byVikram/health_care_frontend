@@ -1,6 +1,6 @@
 // src/features/doctor/DoctorDetailPage.tsx
 import { useEffect, useRef, useState, type MouseEvent } from 'react'
-import { Link, useParams, useNavigate, useSearchParams } from 'react-router-dom'
+import { useParams, useNavigate, useSearchParams } from 'react-router-dom'
 import { Alert, Box, Typography } from '@mui/material'
 // import ApartmentOutlinedIcon from '@mui/icons-material/ApartmentOutlined'
 // import PersonIcon from '@mui/icons-material/Person'
@@ -8,6 +8,7 @@ import DoctorProfileCard from './components/DoctorProfileCard'
 import ClinicSelect from '../../../components/common/ClinicSelect/ClinicSelect'
 import PersonSelect from '../../../components/common/PersonSelect/PersonSelect'
 import DeskIcon from '../../../components/common/Icon/DeskIcon'
+import Breadcrumbs from '../../../components/common/Breadcrumbs/Breadcrumbs'
 import { ROUTES } from '../../../constants/routes'
 import { DESK, DESK_ICONS } from '../../../styles/deskTokens'
 import { BOOKING_CARD, BOOKING_H2 as BASE_H2 } from '../../booking/bookingStyles'
@@ -358,7 +359,6 @@ export default function DoctorDetailPage() {
 		)
 	}
 
-	const linkSx = { color: DESK.primary, fontWeight: 700, textDecoration: 'none' } as const
 	const cardSx = { ...BOOKING_CARD, borderRadius: '12px', p: '16px', display: 'flex', flexDirection: 'column', gap: '10px' } as const
 	// The pill of the Treats card: Areas of expertise and Treatments & services use it too
 	const chipSx = { height: 30, px: '12px', borderRadius: '9999px', border: `1px solid ${DESK.lineStrong}`, bgcolor: DESK.chip, fontSize: 12.5, fontWeight: 600, display: 'flex', alignItems: 'center' } as const
@@ -409,21 +409,12 @@ export default function DoctorDetailPage() {
 					gap: '16px',
 				}}
 			>
-				<Box component="nav" aria-label="Breadcrumb" sx={{ fontSize: 12, color: DESK.muted }}>
-					<Box component={Link} to={ROUTES.PORTAL.HOME} sx={linkSx}>
-						Home
-					</Box>{' '}
-					/{' '}
-					<Box component={Link} to={ROUTES.DOCTORS.SEARCH} sx={linkSx}>
-						Find doctors
-					</Box>
-					{doctorDetail ? (
-						<>
-							{' '}
-							/ <span>{doctorDetail.name}</span>
-						</>
-					) : null}
-				</Box>
+				<Breadcrumbs
+					items={[
+						{ label: 'Find doctors', to: ROUTES.DOCTORS.SEARCH },
+						...(doctorDetail ? [{ label: doctorDetail.name }] : []),
+					]}
+				/>
 
 				<Box
 					sx={{

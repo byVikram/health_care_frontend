@@ -45,7 +45,7 @@ export function targetOf(key: string, role: string): string | null {
  * backend's `navigation_defaults.py`). */
 export const DEFAULT_ROWS: Record<string, NavigationRow[]> = {
 	patient: [
-		{ key: 'appointments', label: 'Appointments', icon: 'appointments', group: 'BOOKINGS & ORDERS' },
+		{ key: 'appointments', label: 'My Bookings', icon: 'appointments', group: 'BOOKINGS & ORDERS' },
 		{ key: 'medicine_orders', label: 'Medicine Orders', icon: 'medicine', group: 'BOOKINGS & ORDERS' },
 		{ key: 'lab_bookings', label: 'Lab Bookings', icon: 'lab', group: 'BOOKINGS & ORDERS' },
 		{ key: 'radiology_bookings', label: 'Radiology Bookings', icon: 'radiology', group: 'BOOKINGS & ORDERS' },
@@ -71,8 +71,11 @@ export const DEFAULT_ROWS: Record<string, NavigationRow[]> = {
  * Medical records goes under Treatment History, in the HEALTH group. A key the server sends is never added twice, so when the backend
  * adds the row this can go.
  */
-export function withClientRows(rows: NavigationRow[], role: string): NavigationRow[] {
-	if (role !== USER_ROLES.PATIENT || rows.some((row) => row.key === 'medical_records')) return rows
+export function withClientRows(serverRows: NavigationRow[], role: string): NavigationRow[] {
+	if (role !== USER_ROLES.PATIENT) return serverRows
+	// The patient's "appointments" row opens My bookings (every kind of booking), so it says so; the doctor's keeps its server label.
+	const rows = serverRows.map((row) => (row.key === 'appointments' ? { ...row, label: 'My Bookings' } : row))
+	if (rows.some((row) => row.key === 'medical_records')) return rows
 	const after = rows.findIndex((row) => row.key === 'treatment_history')
 	if (after < 0) return rows
 	const added: NavigationRow = {

@@ -1,8 +1,9 @@
 // src/features/dashboard/careImages.ts
 //
 // The pictures of the landing page's "Find a doctor" cards: a photo per speciality, an illustration per symptom. The backend sends no
-// picture for either, so they are picked from the wording of the label / icon_key (the same pictures the All specialities and
-// symptoms pages use). Nothing matching gives undefined and the card keeps its icon.
+// The server's own picture (`image_url`, a CDN link) is used when the row has one. Otherwise the picture is picked from the wording of
+// the label / icon_key (the same pictures the All specialities and symptoms pages use). Nothing matching gives undefined and the card
+// keeps its icon.
 import { HOME_SYMPTOM_ICONS } from './symptomCardData'
 import cardiologist from '../../assets/specialties/cardiologist.webp'
 import dentist from '../../assets/specialties/dentist.webp'
@@ -46,7 +47,8 @@ const SPECIALITY_PICTURES: [RegExp, string][] = [
 	[/uro/, urologist],
 ]
 
-export function specialityPicture(label: string, iconKey?: string | null): string | undefined {
+export function specialityPicture(label: string, iconKey?: string | null, imageUrl?: string | null): string | undefined {
+	if (imageUrl) return imageUrl
 	const text = `${label} ${iconKey ?? ''}`.toLowerCase()
 	return SPECIALITY_PICTURES.find(([pattern]) => pattern.test(text))?.[1]
 }
@@ -60,7 +62,8 @@ const SYMPTOM_BY_WORDS: [RegExp, string][] = [
 	[/performance|bed/, 'performance'],
 ]
 
-export function symptomPicture(label: string, iconKey?: string | null): string | undefined {
+export function symptomPicture(label: string, iconKey?: string | null, imageUrl?: string | null): string | undefined {
+	if (imageUrl) return imageUrl
 	const own = iconKey ? HOME_SYMPTOM_ICONS[iconKey] : undefined
 	if (own) return own
 	const text = label.toLowerCase()

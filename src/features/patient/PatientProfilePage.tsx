@@ -686,12 +686,24 @@ export default function PatientProfilePage() {
 				onHome={() => navigate(homePath)}
 				crumbs={
 					showingAddress
-						? ['My profile', 'Saved addresses', addressScreen?.id ? 'Edit address' : 'Add address']
+						? [
+								{ label: 'My profile', onClick: () => selectSection('personal') },
+								{ label: 'Saved addresses', onClick: () => setAddressScreen(null) },
+								addressScreen?.id ? 'Edit address' : 'Add address',
+							]
 						: showingNew
-							? ['My profile', 'Family members', 'Add family member']
+							? [
+									{ label: 'My profile', onClick: () => selectSection('personal') },
+									{ label: 'Family members', onClick: () => setAddingMember(false) },
+									'Add family member',
+								]
 							: showingMember
-								? ['My profile', 'Family members', subject]
-								: ['My profile', section.title]
+								? [
+										{ label: 'My profile', onClick: () => selectSection('personal') },
+										{ label: 'Family members', onClick: () => setSelectedPatientId('') },
+										subject,
+									]
+								: [{ label: 'My profile', onClick: () => selectSection('personal') }, section.title]
 				}
 				title={
 					showingAddress

@@ -125,7 +125,7 @@ export function buildRowVM(
 		} else if (state === 'waiting') {
 			main = { kind: 'startConsult', label: 'Start consult', icon: DESK_ICONS.user, secondary: false }
 		} else if (state === 'now') {
-			main = { kind: 'open', label: 'Open consultation →', secondary: false }
+			main = { kind: 'open', label: 'Open consultation', secondary: false }
 		} else if (state === 'noshow' && label === 'no_show') {
 			// The patient came late: checking in lifts the no-show.
 			main = { kind: 'checkIn', label: 'Check in', icon: DESK_ICONS.check, secondary: true }

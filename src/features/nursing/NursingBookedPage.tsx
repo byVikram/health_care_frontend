@@ -229,9 +229,7 @@ export default function NursingBookedPage() {
 				title="Cancel this booking?"
 				sub="Nothing is charged."
 				reasons={SEARCH_CANCEL_REASONS}
-				reasonLabel="Why are you cancelling?"
 				okLabel="Cancel booking"
-				cancelLabel="Keep booking"
 				danger
 				busy={busy}
 				onClose={() => setCancelOpen(false)}

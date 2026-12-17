@@ -280,19 +280,32 @@ export default function PaymentPage() {
 			<Box sx={{ background: 'linear-gradient(120deg, #E3F0EF 0%, #F4F9F9 100%)', color: '#12373E' }}>
 				<Container
 					maxWidth="lg"
-					sx={{ px: { xs: 2, sm: 3 }, py: { xs: 2, md: 2.5 }, display: 'flex', alignItems: 'center', gap: 1.5 }}
+					sx={{
+						px: { xs: 2, sm: 3 },
+						py: { xs: 2, md: 2.5 },
+						display: 'flex',
+						alignItems: 'center',
+						gap: 1.5,
+					}}
 				>
 					<IconButton
 						size="small"
 						aria-label="Back"
 						onClick={() => goBack()}
-						sx={{ color: '#2B6F71', bgcolor: '#FFFFFFB8', '&:focus': { outline: 'none' } }}
+						sx={{
+							color: '#2B6F71',
+							'&:hover': { bgcolor: 'transparent', color: '#12373E' },
+							'&:focus': { outline: 'none' },
+						}}
 					>
 						<ArrowBack fontSize="small" />
 					</IconButton>
 					<Box>
 						<Typography sx={{ fontSize: 13, color: '#6B7F84' }}>Find doctors / Payment</Typography>
-						<Typography component="h1" sx={{ fontSize: { xs: 22, md: 28 }, fontWeight: 800, lineHeight: 1.2 }}>
+						<Typography
+							component="h1"
+							sx={{ fontSize: { xs: 22, md: 28 }, fontWeight: 800, lineHeight: 1.2 }}
+						>
 							Booking details
 						</Typography>
 					</Box>

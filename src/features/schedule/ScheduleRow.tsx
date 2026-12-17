@@ -5,12 +5,15 @@
 import { Box } from '@mui/material'
 import DeskIcon from '../../components/common/Icon/DeskIcon'
 import AvatarTile from '../../components/common/Avatar/AvatarTile'
+import { buildS3Url } from '../../utils/s3'
 import StatusPill from '../../components/common/StatusPill/StatusPill'
 import DeskButton from '../../components/common/Button/DeskButton'
-import DeskMenu, { type DeskMenuItem } from '../../components/common/Menu/DeskMenu'
+import DeskMenu from '../../components/common/Menu/DeskMenu'
 import { DESK, DESK_ICONS } from '../../styles/deskTokens'
+import { mainButtonBoxSx } from '../doctor/home/homeStyles'
 import type { ScheduleActions } from './useScheduleActions'
 import type { ScheduleRowVM } from './scheduleView'
+import { menuItemsOf } from './scheduleMenu'
 
 const MODE = {
 	clinic: { label: 'In-clinic', icon: DESK_ICONS.clinic, ink: DESK.lilac },
@@ -24,69 +27,13 @@ interface ScheduleRowProps {
 	highlighted?: boolean
 }
 
-function menuItemsOf(vm: ScheduleRowVM, actions: ScheduleActions): DeskMenuItem[] {
-	const items: DeskMenuItem[] = []
-	const apt = vm.appt
-	if (vm.canOpenSummary) {
-		items.push({
-			key: 'summary',
-			label: 'Open visit summary',
-			sub: 'Notes, prescription and vitals',
-			icon: DESK_ICONS.file,
-			tileBg: DESK.primarySoft,
-			tileInk: DESK.primary,
-			onSelect: () => actions.openSummary(apt),
-		})
-	}
-	if (vm.canAskReschedule) {
-		items.push({
-			key: 'ask',
-			label: 'Ask to reschedule',
-			sub: 'Patient picks a new slot',
-			icon: DESK_ICONS.calendar,
-			tileBg: DESK.infoSoft,
-			tileInk: DESK.info,
-			onSelect: () => actions.askReschedule(apt),
-		})
-	}
-	if (vm.canMarkNoShow) {
-		items.push({
-			key: 'noshow',
-			label: 'Mark no-show',
-			sub: vm.noShowHint,
-			icon: DESK_ICONS.clock,
-			tileBg: DESK.warningSoft,
-			tileInk: DESK.warning,
-			dimmed: !vm.noShowOpen,
-			onSelect: () => actions.askNoShow(apt),
-		})
-	}
-	if (vm.canCancel) {
-		items.push({
-			key: 'cancel',
-			label: 'Cancel appointment',
-			sub: 'Patient is notified',
-			icon: DESK_ICONS.close,
-			tileBg: DESK.dangerSoft,
-			tileInk: DESK.danger,
-			danger: true,
-			onSelect: () => actions.askCancel(apt),
-		})
-	}
-	return items
-}
-
 export default function ScheduleRow({ vm, actions, highlighted = false }: ScheduleRowProps) {
 	const mode = vm.video ? MODE.video : MODE.clinic
 	const items = menuItemsOf(vm, actions)
 	const busy = actions.busyIds.has(vm.id)
-	const border = highlighted
-		? DESK.primary
-		: vm.state === 'now'
-			? DESK.info
-			: vm.state === 'late'
-				? DESK.dangerLine
-				: DESK.line
+	// One plain border for every row (only the row a link opened the page on is marked).
+	const border = highlighted ? DESK.primary : DESK.line
+	const isOpen = vm.main?.kind === 'open'
 
 	return (
 		<Box
@@ -94,28 +41,47 @@ export default function ScheduleRow({ vm, actions, highlighted = false }: Schedu
 			sx={{
 				display: 'flex',
 				alignItems: 'center',
-				gap: '14px',
-				p: '12px 14px',
+				flexWrap: { xs: 'wrap', sm: 'nowrap' },
+				gap: '10px',
+				p: '8px 12px',
 				borderRadius: '12px',
 				border: `1.5px solid ${border}`,
 				bgcolor: vm.finished ? '#FBFCFC' : DESK.raised,
 			}}
 		>
-			<Box component="span" sx={{ width: 62, flexShrink: 0, display: 'flex', flexDirection: 'column' }}>
-				<Box component="b" sx={{ fontSize: 15, color: vm.finished ? DESK.faint : DESK.ink }}>
+			<Box component="span" sx={{ width: 46, flexShrink: 0, display: 'flex', flexDirection: 'column' }}>
+				<Box component="b" sx={{ fontSize: 14, lineHeight: '17px', color: vm.finished ? DESK.faint : DESK.ink }}>
 					{vm.time}
 				</Box>
-				<Box component="span" sx={{ fontSize: 11, fontWeight: 700, color: DESK.faint }}>
+				<Box component="span" sx={{ fontSize: 10, fontWeight: 700, lineHeight: '12px', color: DESK.faint }}>
 					{vm.ampm}
 				</Box>
 			</Box>
-			<AvatarTile initials={vm.initials} size={38} radius="round" />
+			<AvatarTile
+				src={buildS3Url(vm.appt.patient?.avatar_s3_key) || undefined}
+				alt={vm.name}
+				initials={vm.initials}
+				size={34}
+				radius="round"
+			/>
 			<Box
 				component="span"
-				sx={{ flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '2px' }}
+				sx={{ flex: '1 1 0', minWidth: 0, display: 'flex', flexDirection: 'column', gap: '1px' }}
 			>
-				<Box component="span" sx={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-					<Box component="b" sx={{ fontSize: 15, color: vm.finished ? DESK.muted : DESK.ink }}>
+				<Box component="span" sx={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0 }}>
+					<Box
+						component="b"
+						title={vm.name}
+						sx={{
+							minWidth: 0,
+							fontSize: 14,
+							lineHeight: '19px',
+							color: vm.finished ? DESK.muted : DESK.ink,
+							whiteSpace: 'nowrap',
+							overflow: 'hidden',
+							textOverflow: 'ellipsis',
+						}}
+					>
 						{vm.name}
 					</Box>
 					<Box
@@ -123,21 +89,25 @@ export default function ScheduleRow({ vm, actions, highlighted = false }: Schedu
 						sx={{
 							display: 'inline-flex',
 							alignItems: 'center',
+							flexShrink: 0,
+							whiteSpace: 'nowrap',
 							gap: '4px',
-							fontSize: 12,
+							fontSize: 11,
 							fontWeight: 700,
 							color: mode.ink,
 						}}
 					>
-						<DeskIcon d={mode.icon} size={13} />
+						<DeskIcon d={mode.icon} size={12} />
 						{mode.label}
 					</Box>
 				</Box>
 				{vm.sub ? (
 					<Box
 						component="span"
+						title={vm.sub}
 						sx={{
-							fontSize: 12,
+							fontSize: 11,
+							lineHeight: '14px',
 							color: DESK.muted,
 							whiteSpace: 'nowrap',
 							overflow: 'hidden',
@@ -149,18 +119,37 @@ export default function ScheduleRow({ vm, actions, highlighted = false }: Schedu
 				) : null}
 			</Box>
 			<StatusPill label={vm.label} tone={vm.tone} />
-			{vm.main ? (
-				<DeskButton
-					label={vm.main.label}
-					icon={vm.main.icon}
-					kind={vm.main.kind === 'open' ? 'info' : vm.main.secondary ? 'secondary' : 'primary'}
-					size="sm"
-					fullWidth={false}
-					loading={busy}
-					onClick={() => actions.runMain(vm, vm.main as NonNullable<typeof vm.main>)}
-				/>
-			) : null}
-			{items.length > 0 ? <DeskMenu items={items} ariaLabel={`More options for ${vm.name}`} /> : null}
+				<Box
+				sx={{
+					...(isOpen
+						? { ...mainButtonBoxSx, '& > button, & > a': { ...mainButtonBoxSx['& > button, & > a'], borderColor: DESK.success } }
+						: mainButtonBoxSx),
+					// Phone: the button gets its own line under the patient (the menu sits at its right).
+					flex: { xs: '1 1 calc(100% - 46px)', sm: '0 0 auto' },
+					display: { xs: vm.main ? 'block' : 'none', sm: 'block' },
+				}}
+			>
+				{vm.main ? (
+					<DeskButton
+						label={vm.main.label}
+						kind={isOpen || vm.main.secondary ? 'secondary' : 'primary'}
+						size="sm"
+						onClick={() => {
+							if (!busy) actions.runMain(vm, vm.main as NonNullable<typeof vm.main>)
+						}}
+					/>
+				) : null}
+			</Box>
+				<Box
+				sx={{
+					width: 36,
+					flexShrink: 0,
+					display: { xs: items.length > 0 ? 'block' : 'none', sm: 'block' },
+					ml: { xs: 'auto', sm: 0 },
+				}}
+			>
+				{items.length > 0 ? <DeskMenu items={items} ariaLabel={`More options for ${vm.name}`} /> : null}
+			</Box>
 		</Box>
 	)
 }

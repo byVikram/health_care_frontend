@@ -330,7 +330,7 @@ export default function LabOrderPage() {
 		if (!order?.apiId) return
 		setBusy(true)
 		try {
-			const api = await cancelOrder(order.apiId, reason)
+			const api = await cancelOrder(order.apiId, reason || null)
 			setOrder((prev) => (prev ? applyApi(prev, api) : prev))
 			setCancelling(false)
 			toast.success(api.status === 'cancel_requested' ? 'Cancellation requested' : 'Order cancelled')
@@ -759,7 +759,6 @@ export default function LabOrderPage() {
 				body="Nothing has been charged. Tell us why so we can improve."
 				reasons={CANCEL_REASONS}
 				okLabel="Cancel order"
-				cancelLabel="Keep order"
 				danger
 				busy={busy}
 				onClose={() => setCancelling(false)}

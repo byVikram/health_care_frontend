@@ -24,6 +24,12 @@ import {
 	type OrderVisit,
 } from '../nursing/nursingService'
 import { isOpenVisit, nextVisitId } from '../nursing/nursingVisit'
+import {
+	cancelOrder as cancelLabOrder,
+	fetchOrder as fetchLabOrder,
+	labErrorMessage,
+	type ApiOrder as LabApiOrder,
+} from '../lab/labService'
 import { getAppointmentById, getAppointmentStatusId, updateAppointmentsStatus } from '../../services/appointmentService'
 import type { DeskButtonKind } from '../../components/common/Button/DeskButton'
 import type { BookingAction, BookingItem } from './bookingsTypes'
@@ -66,6 +72,8 @@ export function useBookingActions(onChanged: () => void) {
 	// a home-care visit being moved: the order (for its other visits and rules) and the visit
 	const [careMove, setCareMove] = useState<{ order: NursingOrder; visit: OrderVisit } | null>(null)
 	const [careMoveBusy, setCareMoveBusy] = useState(false)
+	// a lab pickup being moved: the order as the server has it (its slot and what may change)
+	const [labMove, setLabMove] = useState<LabApiOrder | null>(null)
 
 	const openDetail = (item: BookingItem) => {
 		if (item.category === 'pharmacy') toast.info(MEDICINES_SOON)
@@ -94,6 +102,13 @@ export function useBookingActions(onChanged: () => void) {
 		if (!cancelItem) return
 		setCancelBusy(true)
 		try {
+			if (cancelItem.category === 'lab') {
+				await cancelLabOrder(cancelItem.target.id, reason || null)
+				toast.success('Your order was cancelled')
+				setCancelItem(null)
+				onChanged()
+				return
+			}
 			if (cancelItem.category === 'ancillary') {
 				// a home-care order: the whole booking (a search that is still on, or a nurse-less order)
 				await cancelOrder(cancelItem.target.id, note ? `${reason}: ${note}` : reason)
@@ -115,10 +130,27 @@ export function useBookingActions(onChanged: () => void) {
 				toast.error(res.message || 'Failed to cancel the booking')
 			}
 		} catch (err) {
-			if (cancelItem.category === 'ancillary') toast.error(nursingErrorMessage(err, 'Could not cancel the booking.'))
+			if (cancelItem.category === 'lab') toast.error(labErrorMessage(err))
+			else if (cancelItem.category === 'ancillary')
+				toast.error(nursingErrorMessage(err, 'Could not cancel the booking.'))
 			else if (!axios.isAxiosError(err)) toast.error('Something went wrong. Please try again.')
 		} finally {
 			setCancelBusy(false)
+		}
+	}
+
+	/** Lab: reads the order, then opens the pickup dialog when the server still allows a move. */
+	const startLabReschedule = async (item: BookingItem) => {
+		const key = `${bookingKey(item)}:reschedule`
+		setBusyKey(key)
+		try {
+			const order = await fetchLabOrder(item.target.id)
+			if (!order.can_reschedule || !order.appointment_at) toast.info('This order cannot be rescheduled now.')
+			else setLabMove(order)
+		} catch (err) {
+			toast.error(labErrorMessage(err))
+		} finally {
+			setBusyKey(null)
 		}
 	}
 
@@ -176,7 +208,9 @@ export function useBookingActions(onChanged: () => void) {
 		}
 		// a completed home-care booking opens as a summary (the server says so too; this keeps an older server right)
 		const label =
-			action.key === 'view' && isNursing(item) && item.status.label === 'Completed' ? 'View summary' : action.label
+			action.key === 'view' && isNursing(item) && item.status.label === 'Completed'
+				? 'View summary'
+				: action.label
 		return { key: action.key, label, kind, run: () => openDetail(item) }
 	}
 
@@ -227,6 +261,18 @@ export function useBookingActions(onChanged: () => void) {
 					run: () => openDetail(item),
 				})
 			}
+			// an open lab order can be moved or cancelled (the server has the last word when the button is pressed)
+			if (item.category === 'lab' && item.status.tone !== 'done') {
+				if (item.starts_at)
+					out.push({
+						key: 'reschedule',
+						label: 'Reschedule',
+						kind: 'secondary',
+						loading: busyKey === `${bookingKey(item)}:reschedule`,
+						run: () => void startLabReschedule(item),
+					})
+				out.push({ key: 'cancel', label: 'Cancel', kind: 'danger', run: () => setCancelItem(item) })
+			}
 			// an open home-care booking can be moved (only one that has a day and time) or cancelled; the server has the last word
 			if (isNursing(item) && item.status.tone !== 'done') {
 				if (item.starts_at)
@@ -252,6 +298,7 @@ export function useBookingActions(onChanged: () => void) {
 	return {
 		actionsFor,
 		openDetail,
+		startReschedule,
 		cancel: {
 			item: cancelItem,
 			busy: cancelBusy,
@@ -259,6 +306,14 @@ export function useBookingActions(onChanged: () => void) {
 			confirm: confirmCancel,
 		},
 		drawerProps: reschedule.drawerProps,
+		labMove: {
+			order: labMove,
+			close: () => setLabMove(null),
+			done: () => {
+				setLabMove(null)
+				onChanged()
+			},
+		},
 		careMove: {
 			ctx: careMove,
 			busy: careMoveBusy,
