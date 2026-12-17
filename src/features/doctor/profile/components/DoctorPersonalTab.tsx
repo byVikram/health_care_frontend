@@ -39,6 +39,17 @@ const LANGUAGE_OPTIONS = ['English', 'Hindi', 'Kannada', 'Tamil', 'Telugu', 'Mal
 	label: l,
 }))
 
+// The name always shows a fixed, non-editable "Dr."; the name itself is kept without it.
+const DR_PREFIX = /^\s*dr\.?\s+/i
+const stripDr = (name?: string) => (name ?? '').replace(DR_PREFIX, '')
+const drAdornment = (
+	<InputAdornment position="start">
+		<Box component="span" sx={{ fontWeight: 600, color: 'text.primary' }}>
+			Dr.
+		</Box>
+	</InputAdornment>
+)
+
 const verifiedAdornment = (
 	<InputAdornment position="end">
 		<CheckCircleIcon sx={{ fontSize: 18, color: 'success.main' }} />
@@ -75,7 +86,7 @@ export default function DoctorPersonalTab({ data, onChange, onSaveSuccess }: Doc
 		setIsSaving(true)
 		try {
 			const payload: Record<string, unknown> = {
-				name: data.name,
+				name: stripDr(data.name).trim(),
 				location: data.location,
 				gender: data.gender,
 				date_of_birth: data.dateOfBirth ? dayjs(data.dateOfBirth, 'DD/MM/YYYY').format('YYYY-MM-DD') : null,
@@ -109,11 +120,12 @@ export default function DoctorPersonalTab({ data, onChange, onSaveSuccess }: Doc
 						<FieldCell>
 							<AppInput
 								label="Full name *"
-								value={data.name}
+								value={stripDr(data.name)}
+								InputProps={{ startAdornment: drAdornment }}
 								error={Boolean(errors.name)}
 								helperText={errors.name}
 								placeholder="Enter your full name"
-								onChange={(e) => onChange({ name: e.target.value })}
+								onChange={(e) => onChange({ name: stripDr(e.target.value) })}
 							/>
 						</FieldCell>
 						<FieldCell>
