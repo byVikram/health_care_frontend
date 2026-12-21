@@ -31,7 +31,6 @@ export interface Referral {
 	id: string
 	status: ReferralStatus
 	notes: string | null
-	is_active: boolean
 	created_at: string
 	updated_at: string
 	referring_doctor: ReferralDoctorBrief
@@ -39,6 +38,17 @@ export interface Referral {
 	patient: ReferralPatientBrief
 	appointment: ReferralAppointmentBrief | null
 	referred_appointment: ReferralAppointmentBrief | null
+}
+
+/** An open referral of the signed-in patient or a family member (GET /api/referrals/pending): who it is for, from whom, to whom. */
+export interface PendingReferral {
+	id: string
+	notes: string | null
+	created_at: string | null
+	expires_at: string
+	patient: { id: string; name: string; is_family_member: boolean }
+	referring_doctor: ReferralDoctorBrief
+	referred_doctor: ReferralDoctorBrief
 }
 
 export interface ReferralResponse {
@@ -51,6 +61,12 @@ export interface ReferralsListResponse {
 	success: boolean
 	message: string
 	data: Referral[]
+}
+
+export interface PendingReferralsResponse {
+	success: boolean
+	message: string
+	data: PendingReferral[]
 }
 
 export interface CreateReferralPayload {
