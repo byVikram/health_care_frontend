@@ -2,13 +2,13 @@
 //
 // The patient dashboard's promo cards (DashboardPageV2: Video consult, Care at home, Full body checkup) as a horizontally scrolling row
 // with a round "next" arrow, under "Needs your action". The cards' text is fixed copy, like on the patient dashboard.
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Box } from '@mui/material'
-import ChevronRightIcon from '@mui/icons-material/ChevronRight'
 import VideocamOutlinedIcon from '@mui/icons-material/VideocamOutlined'
 import VaccinesOutlinedIcon from '@mui/icons-material/VaccinesOutlined'
 import AssignmentOutlinedIcon from '@mui/icons-material/AssignmentOutlined'
+import DashboardCarousel from '../../../components/common/Carousel/DashboardCarousel'
 import { ROUTES } from '../../../constants/routes'
 import { DESK } from '../../../styles/deskTokens'
 
@@ -72,127 +72,82 @@ const PROMOS: Promo[] = [
 
 export default function PromoCarousel() {
 	const navigate = useNavigate()
-	const rail = useRef<HTMLDivElement>(null)
-	const [canNext, setCanNext] = useState(false)
+	// one card at a time with auto-play and pill dots, like the mobile Home offers banner
+	const slides = PROMOS.map((p) => (
+		<Box
+			key={p.key}
+			sx={{
+				position: 'relative',
+				width: '100%',
+				height: '100%',
 
-	const update = () => {
-		const el = rail.current
-		if (el) setCanNext(el.scrollLeft + el.clientWidth < el.scrollWidth - 4)
-	}
-	useEffect(() => {
-		update()
-		window.addEventListener('resize', update)
-		return () => window.removeEventListener('resize', update)
-	}, [])
+				boxSizing: 'border-box',
 
-	return (
-		<Box role="region" aria-roledescription="carousel" aria-label="Offers" sx={{ position: 'relative', minWidth: 0 }}>
+				display: 'flex',
+				flexDirection: 'column',
+				p: '24px',
+				borderRadius: '20px',
+				bgcolor: p.bg,
+			}}
+		>
 			<Box
-				ref={rail}
-				onScroll={update}
 				sx={{
+					position: 'absolute',
+					top: 18,
+					right: 18,
+					width: 44,
+					height: 44,
+					borderRadius: '50%',
+					bgcolor: '#fff',
+					color: p.ink,
 					display: 'flex',
-					gap: '12px',
-					overflowX: 'auto',
-					scrollSnapType: 'x mandatory',
-					scrollbarWidth: 'none',
-					'&::-webkit-scrollbar': { display: 'none' },
+					alignItems: 'center',
+					justifyContent: 'center',
+					'& svg': { fontSize: 22 },
 				}}
 			>
-				{PROMOS.map((p) => (
-					<Box
-						key={p.key}
-						sx={{
-							position: 'relative',
-							flex: '0 0 100%',
-							minHeight: 236,
-							boxSizing: 'border-box',
-							scrollSnapAlign: 'start',
-							display: 'flex',
-							flexDirection: 'column',
-							p: '24px',
-							borderRadius: '20px',
-							bgcolor: p.bg,
-						}}
-					>
-						<Box
-							sx={{
-								position: 'absolute',
-								top: 18,
-								right: 18,
-								width: 44,
-								height: 44,
-								borderRadius: '50%',
-								bgcolor: '#fff',
-								color: p.ink,
-								display: 'flex',
-								alignItems: 'center',
-								justifyContent: 'center',
-								'& svg': { fontSize: 22 },
-							}}
-						>
-							{p.icon}
-						</Box>
-						<Box sx={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-							{p.live ? <Box sx={{ width: 6, height: 6, borderRadius: '50%', bgcolor: '#2E9E5B' }} /> : null}
-							<Box sx={{ fontSize: 11, fontWeight: 800, letterSpacing: '0.1em', color: p.ink }}>{p.eyebrow}</Box>
-						</Box>
-						<Box sx={{ mt: '10px', maxWidth: 220, fontSize: 21, lineHeight: '27px', fontWeight: 800, color: DESK.ink }}>
-							{p.title}
-						</Box>
-						<Box sx={{ mt: '8px', fontSize: 13, color: DESK.muted }}>{p.sub}</Box>
-						<Box sx={{ mt: 'auto', pt: '16px' }}>
-							<Box
-								component="button"
-								type="button"
-								onClick={() => navigate(p.to)}
-								sx={{
-									height: 42,
-									px: '24px',
-									border: 0,
-									borderRadius: '10px',
-									bgcolor: p.ctaBg,
-									color: '#fff',
-									fontFamily: 'inherit',
-									fontSize: 14,
-									fontWeight: 800,
-									cursor: 'pointer',
-									'&:hover': { bgcolor: p.ctaHover },
-								}}
-							>
-								{p.cta}
-							</Box>
-						</Box>
-					</Box>
-				))}
+				{p.icon}
 			</Box>
-			{canNext ? (
+			<Box sx={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+				{p.live ? <Box sx={{ width: 6, height: 6, borderRadius: '50%', bgcolor: '#2E9E5B' }} /> : null}
+				<Box sx={{ fontSize: 11, fontWeight: 800, letterSpacing: '0.1em', color: p.ink }}>{p.eyebrow}</Box>
+			</Box>
+			<Box
+				sx={{
+					mt: '10px',
+					maxWidth: 220,
+					fontSize: 21,
+					lineHeight: '27px',
+					fontWeight: 800,
+					color: DESK.ink,
+				}}
+			>
+				{p.title}
+			</Box>
+			<Box sx={{ mt: '8px', fontSize: 13, color: DESK.muted }}>{p.sub}</Box>
+			<Box sx={{ mt: 'auto', pt: '16px' }}>
 				<Box
 					component="button"
 					type="button"
-					aria-label="Next"
-					onClick={() => rail.current?.scrollBy({ left: rail.current.clientWidth, behavior: 'smooth' })}
+					onClick={() => navigate(p.to)}
 					sx={{
-						position: 'absolute',
-						right: 8,
-						top: '50%',
-						width: 30,
-						height: 30,
-						p: 0,
-						borderRadius: '50%',
-						border: `1px solid ${DESK.line}`,
-						bgcolor: DESK.raised,
-						boxShadow: '0 2px 10px #12373E10',
-						color: DESK.ink,
-						display: 'flex',
-						alignItems: 'center',
-						justifyContent: 'center',
+						height: 42,
+						px: '24px',
+						border: 0,
+						borderRadius: '10px',
+						bgcolor: p.ctaBg,
+						color: '#fff',
+						fontFamily: 'inherit',
+						fontSize: 14,
+						fontWeight: 800,
 						cursor: 'pointer',
+						'&:hover': { bgcolor: p.ctaHover },
 					}}
 				>
-					<ChevronRightIcon sx={{ fontSize: 18 }} />
+					{p.cta}
 				</Box>
-			) : null}
+			</Box>
 		</Box>
-	)
+	))
+	return <DashboardCarousel slides={slides} height={236} radius={20} autoPlay ariaLabel="Offers" />
 }

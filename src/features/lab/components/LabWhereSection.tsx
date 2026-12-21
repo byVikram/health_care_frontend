@@ -22,8 +22,8 @@ export type LabAvailabilityStatus = {
 }
 
 const OPTIONS: SegmentedToggleOption<LabWhere>[] = [
-	{ value: 'home', label: 'Home visit' },
-	{ value: 'lab', label: 'Visit a lab' },
+	{ value: 'home', label: 'Home Collection' },
+	{ value: 'lab', label: 'Lab Collection' },
 ]
 
 interface LabWhereSectionProps {

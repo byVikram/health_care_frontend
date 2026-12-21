@@ -49,6 +49,8 @@ export interface DoctorSearchParams {
 	/** Only doctors with a bookable slot today, tomorrow or on any of the next 7 days. */
 	available_when?: 'today' | 'tomorrow' | 'week'
 	min_experience?: number
+	/** Spoken languages, comma separated: 'Hindi,Kannada'; a doctor matches any. */
+	language?: string
 	/** Fee bands, comma separated: '0-499,801-'. */
 	fee_range?: string
 	/** Also return each doctor's next free times (next_slots), for the cards of the page. */

@@ -48,6 +48,8 @@ const GENDERS = [
 	{ id: 'male', label: 'Male' },
 ] as const
 
+const LANGUAGES = ['English', 'Hindi', 'Telugu', 'Tamil', 'Kannada', 'Malayalam', 'Marathi', 'Bengali', 'Gujarati']
+
 const legendSx = { p: 0, mb: '12px', fontSize: 14, fontWeight: 800 } as const
 const groupSx = { m: 0, p: '16px 0', border: 0, borderTop: `1px solid ${DESK.lineSoft}`, minWidth: 0 } as const
 
@@ -108,7 +110,16 @@ export default function SearchFilters({ filters, onChange, onClear, hasFilters, 
 		(filters.available ? 1 : 0) +
 		filters.feeBands.length +
 		(filters.minExperience > 0 ? 1 : 0) +
-		(filters.gender ? 1 : 0)
+		(filters.gender ? 1 : 0) +
+		filters.languages.length
+
+	const toggleLanguage = (language: string) =>
+		onChange({
+			...filters,
+			languages: filters.languages.some((l) => l.toLowerCase() === language.toLowerCase())
+				? filters.languages.filter((l) => l.toLowerCase() !== language.toLowerCase())
+				: [...filters.languages, language],
+		})
 
 	return (
 		<FilterSheet
@@ -218,7 +229,7 @@ export default function SearchFilters({ filters, onChange, onClear, hasFilters, 
 				))}
 			</Box>
 
-			<Box component="fieldset" sx={{ ...groupSx, pb: '8px' }}>
+			<Box component="fieldset" sx={groupSx}>
 				<Box component="legend" sx={legendSx}>
 					Gender
 				</Box>
@@ -228,6 +239,20 @@ export default function SearchFilters({ filters, onChange, onClear, hasFilters, 
 						on={filters.gender === g.id}
 						label={g.label}
 						onChange={() => onChange({ ...filters, gender: filters.gender === g.id ? '' : g.id })}
+					/>
+				))}
+			</Box>
+
+			<Box component="fieldset" sx={{ ...groupSx, pb: '8px' }}>
+				<Box component="legend" sx={legendSx}>
+					Language
+				</Box>
+				{LANGUAGES.map((language) => (
+					<Check
+						key={language}
+						on={filters.languages.some((l) => l.toLowerCase() === language.toLowerCase())}
+						label={language}
+						onChange={() => toggleLanguage(language)}
 					/>
 				))}
 			</Box>

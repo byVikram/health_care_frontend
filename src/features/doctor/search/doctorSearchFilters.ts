@@ -14,6 +14,8 @@ export interface FilterState {
 	/** 0 = any. */
 	minExperience: number
 	gender: '' | 'female' | 'male'
+	/** Spoken languages; a doctor matches any. [] = any. */
+	languages: string[]
 }
 
 export const DEFAULT_FILTERS: FilterState = {
@@ -23,6 +25,7 @@ export const DEFAULT_FILTERS: FilterState = {
 	feeBands: [],
 	minExperience: 0,
 	gender: '',
+	languages: [],
 }
 
 export const filtersFromUrl = (params: URLSearchParams): FilterState => {
@@ -36,6 +39,7 @@ export const filtersFromUrl = (params: URLSearchParams): FilterState => {
 		feeBands: (params.get('fee_range') || '').split(',').filter(Boolean),
 		minExperience: Number(params.get('min_experience')) || 0,
 		gender: gender === 'female' || gender === 'male' ? gender : '',
+		languages: (params.get('language') || '').split(',').filter(Boolean),
 	}
 }
 
@@ -47,6 +51,7 @@ export const filtersToUrl = (filters: FilterState, next: URLSearchParams) => {
 	if (filters.feeBands.length) next.set('fee_range', filters.feeBands.join(','))
 	if (filters.minExperience) next.set('min_experience', String(filters.minExperience))
 	if (filters.gender) next.set('gender', filters.gender)
+	if (filters.languages.length) next.set('language', filters.languages.join(','))
 }
 
 /** The search endpoint's parameters for the filters. */
@@ -62,6 +67,7 @@ export const filtersToParams = (filters: FilterState): DoctorSearchParams => ({
 	fee_range: filters.feeBands.length ? filters.feeBands.join(',') : undefined,
 	min_experience: filters.minExperience || undefined,
 	gender: filters.gender || undefined,
+	language: filters.languages.length ? filters.languages.join(',') : undefined,
 })
 
 export const hasActiveFilters = (filters: FilterState) =>
@@ -70,7 +76,8 @@ export const hasActiveFilters = (filters: FilterState) =>
 	!!filters.available ||
 	filters.feeBands.length > 0 ||
 	filters.minExperience > 0 ||
-	!!filters.gender
+	!!filters.gender ||
+	filters.languages.length > 0
 
 // ─── Sorting (the same options as the mobile app's "Sort by" sheet) ───────
 
