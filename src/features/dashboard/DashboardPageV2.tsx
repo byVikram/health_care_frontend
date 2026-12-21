@@ -993,7 +993,6 @@ function Learn() {
 	const tabs: { label: string; type: BlogContentType }[] = [
 		{ label: 'Articles', type: 'article' },
 		{ label: 'Blogs', type: 'blog' },
-		{ label: 'Podcasts', type: 'podcast' },
 	]
 	const [tab, setTab] = useState(tabs[0])
 	const { items: posts, loading } = useList<BlogPost>(async () => (await listBlogs(undefined, 1, 12, true, tab.type)).data, [tab.type])

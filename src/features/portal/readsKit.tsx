@@ -111,7 +111,6 @@ export function Column({ children, sx }: { children: ReactNode; sx?: object }) {
 const SUB_NAV = [
 	{ key: 'article', label: 'Articles', to: `${ROUTES.BLOGS.LIST}?type=article` },
 	{ key: 'blog', label: 'Blogs', to: `${ROUTES.BLOGS.LIST}?type=blog` },
-	{ key: 'podcast', label: 'Podcasts & videos', to: `${ROUTES.BLOGS.LIST}?type=podcast` },
 	{ key: 'communities', label: 'Communities', to: ROUTES.COMMUNITIES.LIST },
 	{ key: 'ask', label: 'Ask a doctor', to: ROUTES.PUBLIC.HEALTH_QUESTIONS },
 ] as const
@@ -133,7 +132,7 @@ export function ReadsSubNav({ active }: { active: SubNavKey }) {
 			>
 				<Box
 					component="nav"
-					aria-label="Articles, blogs, podcasts, communities and Ask a doctor"
+					aria-label="Articles, blogs, communities and Ask a doctor"
 					sx={{ display: 'flex', gap: '6px', flexShrink: 0 }}
 				>
 					{SUB_NAV.map((n) => {

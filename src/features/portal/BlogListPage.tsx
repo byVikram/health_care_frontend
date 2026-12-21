@@ -42,7 +42,7 @@ const PER_PAGE = 6
 const POPULAR = ['diabetes', 'BP', 'sleep', 'PCOS']
 const ALL_TOPICS = 'All topics'
 
-const asType = (v: string | null): BlogContentType => (v === 'blog' || v === 'podcast' ? v : 'article')
+const asType = (v: string | null): BlogContentType => (v === 'blog' ? v : 'article')
 
 export default function BlogListPage() {
 	const [params, setParams] = useSearchParams()
@@ -222,7 +222,7 @@ export default function BlogListPage() {
 			<Hero
 				eyebrow="HEALTH READS"
 				title="Read up, from doctors you can trust"
-				subtitle="Articles, blogs and podcasts written and reviewed by verified doctors."
+				subtitle="Articles and blogs written and reviewed by verified doctors."
 				crumbs={[{ label: 'Health reads' }]}
 			>
 				<SearchPill

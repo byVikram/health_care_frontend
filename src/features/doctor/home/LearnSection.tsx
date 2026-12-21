@@ -20,7 +20,6 @@ import { cardSx } from './homeStyles'
 const TABS: { label: string; type: BlogContentType }[] = [
 	{ label: 'Articles', type: 'article' },
 	{ label: 'Blogs', type: 'blog' },
-	{ label: 'Podcasts', type: 'podcast' },
 ]
 
 const TILES = [DESK_TILES.clinic, DESK_TILES.clinicAlt, DESK_TILES.doctor, DESK_TILES.care] as const
