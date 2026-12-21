@@ -7,6 +7,9 @@ import { Alert, Box, Typography } from '@mui/material'
 import DoctorProfileCard from './components/DoctorProfileCard'
 import ClinicSelect from '../../../components/common/ClinicSelect/ClinicSelect'
 import PersonSelect from '../../../components/common/PersonSelect/PersonSelect'
+import ReferredByBanner from '../../referrals/ReferredByBanner'
+import { getPendingReferrals } from '../../../services/referralService'
+import type { PendingReferral } from '../../../types/referral'
 import DeskIcon from '../../../components/common/Icon/DeskIcon'
 import Breadcrumbs from '../../../components/common/Breadcrumbs/Breadcrumbs'
 import { ROUTES } from '../../../constants/routes'
@@ -152,6 +155,40 @@ export default function DoctorDetailPage() {
 		}
 	}, [accessToken, role])
 
+	// The open referrals made to THIS doctor (for the patient or a family member), so the page can say "Referred by Dr. X", pre-pick the
+	// person it was made for and send the right referral with the booking. A failure shows no banner: the server still links the
+	// person's open referral on its own.
+	const [referrals, setReferrals] = useState<PendingReferral[]>([])
+	useEffect(() => {
+		if (!id || !accessToken || role !== 'patient') {
+			setReferrals([])
+			return
+		}
+		let active = true
+		const load = async () => {
+			try {
+				const all = await getPendingReferrals()
+				if (active) setReferrals(all.filter((r) => r.referred_doctor.id === id))
+			} catch {
+				if (active) setReferrals([])
+			}
+		}
+		void load()
+		return () => {
+			active = false
+		}
+	}, [id, accessToken, role])
+
+	// Coming from a referral (the notification or "Needs your action"): the person it was made for is already picked, once.
+	const preselected = useRef(false)
+	useEffect(() => {
+		if (preselected.current || !referralId) return
+		const referred = referrals.find((r) => r.id === referralId)
+		if (!referred || !patientProfiles.some((p) => p.id === referred.patient.id)) return
+		preselected.current = true
+		setSelectedPatientId(referred.patient.id)
+	}, [referralId, referrals, patientProfiles])
+
 	// Scroll-spy: the active tab is the last section whose top has passed under the sticky tab bar (the last tab at the page bottom).
 	const detailLoaded = !!doctorDetail
 	useEffect(() => {
@@ -174,6 +211,8 @@ export default function DoctorDetailPage() {
 	}, [detailLoaded])
 
 	const selectedPatient = patientProfiles.find((p) => p.id === selectedPatientId) || patientProfiles[0]
+	// The open referral to this doctor for the person being booked (never a family member's for the account holder, or the other way).
+	const selectedReferral = referrals.find((r) => r.patient.id === selectedPatient?.id)
 
 	const primaryHospital =
 		doctorDetail?.hospitals.find((h) => h.is_primary) ||
@@ -842,6 +881,17 @@ export default function DoctorDetailPage() {
 							/>
 						)}
 
+						{selectedReferral && (
+							<ReferredByBanner
+								doctorName={selectedReferral.referring_doctor.name}
+								subtitle={
+									selectedReferral.patient.is_family_member
+										? `This visit is for ${selectedReferral.patient.name}'s referral.`
+										: 'This visit is linked to your referral.'
+								}
+							/>
+						)}
+
 						{/* Clinic */}
 						<ClinicSelect
 							label="Clinic"
@@ -999,7 +1049,8 @@ export default function DoctorDetailPage() {
 							allowPayLater: selectedType === 'clinic',
 							appointmentDate: formatDateForApi(selectedDate),
 							startTime: formatTimeForApi(resolvedSelectedTime),
-							referralId,
+							// Which referral this visit fulfils follows who it is for; the server also links the person's open one itself.
+							referralId: selectedReferral?.id ?? referralId,
 						},
 					})
 				}}

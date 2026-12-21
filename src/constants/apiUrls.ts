@@ -194,6 +194,7 @@ export const API_ENDPOINTS = {
 	},
 	REFERRALS: {
 		CREATE: '/api/referrals',
+		PENDING: '/api/referrals/pending',
 		SENT: '/api/referrals/sent',
 		RECEIVED: '/api/referrals/received',
 		DETAIL: (id: string) => `/api/referrals/${id}`,

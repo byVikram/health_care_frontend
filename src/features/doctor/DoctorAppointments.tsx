@@ -706,7 +706,9 @@ export function DoctorAppointments({
 																...tooltipTriggerSx,
 															}}
 														>
-															<ReferralBadge />
+															<ReferralBadge
+																referredBy={apt.referral.referring_doctor?.name}
+															/>
 														</Box>
 													</Tooltip>
 												)}
