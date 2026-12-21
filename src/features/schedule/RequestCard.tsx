@@ -25,6 +25,15 @@ interface RequestCardProps {
 
 export default function RequestCard({ appt, actions }: RequestCardProps) {
 	const flag = isUrgentRequest(appt)
+	// "Free follow-up" stays visible for a video visit too: the doctor has no fee to collect either way.
+	const videoMode = isVideoMode(appt.appointment_mode)
+	const slotNote = appt.is_free_followup
+		? videoMode
+			? 'Video consult · Free follow-up'
+			: 'Free follow-up'
+		: videoMode
+			? 'Video consult'
+			: 'Pay at clinic'
 	const busy = actions.busyIds.has(appt.id)
 	const reason = reasonOf(appt)
 	const status = statusLabelOf(appt).toLowerCase()
@@ -108,7 +117,7 @@ export default function RequestCard({ appt, actions }: RequestCardProps) {
 				</Box>
 				{slotWhenOf(appt)}
 				<Box component="span" sx={{ fontWeight: 500, color: DESK.muted }}>
-					· {isVideoMode(appt.appointment_mode) ? 'Video consult' : 'Pay at clinic'}
+					· {slotNote}
 				</Box>
 			</Box>
 			{appt.referral?.referring_doctor?.name ? (

@@ -17,6 +17,7 @@ import {
 	DialogActions,
 	DialogContent,
 	DialogTitle,
+	Alert,
 } from '@mui/material'
 import ArrowBackIosNewIcon from '@mui/icons-material/ArrowBackIosNew'
 import PhoneIcon from '@mui/icons-material/Phone'
@@ -735,6 +736,11 @@ export default function ConsultationPage() {
 
 			{/* Tab content */}
 			<Container maxWidth="lg" sx={{ py: 3 }}>
+				{activeTab === 0 && role === 'doctor' && !!appointment?.is_free_followup && (
+					<Alert severity="success" sx={{ mb: 2 }}>
+						Free follow-up: this visit follows an earlier one with you at this clinic. No fee to collect.
+					</Alert>
+				)}
 				{activeTab === 0 && role === 'doctor' && !!appointment?.referral?.referring_doctor?.name && (
 					<ReferredByBanner
 						doctorName={appointment.referral.referring_doctor.name}

@@ -26,7 +26,12 @@ import type { AppointmentType } from '../../../types/doctor'
 import type { DoctorDetailData, DoctorDetailHospital } from '../../../types/doctor-detail'
 import { getDoctorAvailability } from '../doctorService'
 import { loadDoctorDetail } from './loadDoctorDetail'
-import { getBookingRestriction, type BookingRestriction } from '../../../services/appointmentService'
+import {
+	getBookingRestriction,
+	getFreeFollowup,
+	type BookingRestriction,
+	type FreeFollowup,
+} from '../../../services/appointmentService'
 import AppSkeleton from '../../../components/common/Skeleton/AppSkeleton'
 import ConsentForm from '../../appointments/components/ConsentForm'
 import { useAuth } from '../../../hooks/useAuth'
@@ -283,6 +288,37 @@ export default function DoctorDetailPage() {
 		return `${year}-${month}-${day}`
 	}
 
+	// FREE FOLLOW-UP: a completed visit with this doctor at this clinic, inside the days the doctor chose, makes this visit free. Asked of
+	// the server for this clinic, day and person (never a family member's visit for the account holder); the booking decides again.
+	const [freeFollowup, setFreeFollowup] = useState<FreeFollowup | null>(null)
+	const selectedDay = formatDateForApi(selectedDate)
+	const patientApiId = selectedPatient && !selectedPatient.isSelf ? selectedPatient.id : undefined
+	useEffect(() => {
+		if (!id || !selectedHospital || !accessToken || role !== 'patient') {
+			setFreeFollowup(null)
+			return
+		}
+		setFreeFollowup(null) // the answer for the earlier date, clinic or person must not stay on screen while this one loads
+		let active = true
+		const load = async () => {
+			try {
+				const res = await getFreeFollowup({
+					doctorId: id,
+					hospitalId: selectedHospital,
+					date: selectedDay,
+					patientId: patientApiId,
+				})
+				if (active) setFreeFollowup(res.eligible ? res : null)
+			} catch {
+				if (active) setFreeFollowup(null)
+			}
+		}
+		void load()
+		return () => {
+			active = false
+		}
+	}, [id, selectedHospital, selectedDay, patientApiId, accessToken, role])
+
 	const formatTimeForApi = (timeLabel: string) => {
 		const trimmed = timeLabel.trim().toUpperCase()
 		const match = trimmed.match(/^(\d{1,2}):(\d{2})(AM|PM)$/)
@@ -422,7 +458,8 @@ export default function DoctorDetailPage() {
 	const about = doctorDetail?.details?.about ?? ''
 	const aboutText = showFullAbout || about.length <= 120 ? about : `${about.slice(0, 120).trimEnd()}…`
 
-	const fee = appointmentTypes.find((t) => t.id === selectedType)?.price ?? 0
+	const listedFee = appointmentTypes.find((t) => t.id === selectedType)?.price ?? 0
+	const fee = freeFollowup ? 0 : listedFee
 	const firstName = selectedPatient?.relationship === 'Self' ? 'you' : (selectedPatient?.name?.split(' ')[0] ?? 'you')
 	const slotLine = resolvedSelectedTime
 		? `${selectedDate.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })} · ${timeLabel(resolvedSelectedTime)}`
@@ -881,6 +918,13 @@ export default function DoctorDetailPage() {
 							/>
 						)}
 
+						{freeFollowup && (
+							<Alert severity="success" sx={{ mb: 2 }}>
+								Free follow-up: no consultation fee for this visit
+								{freeFollowup.valid_until ? `. Free until ${freeFollowup.valid_until}` : ''}.
+							</Alert>
+						)}
+
 						{selectedReferral && (
 							<ReferredByBanner
 								doctorName={selectedReferral.referring_doctor.name}
@@ -961,7 +1005,7 @@ export default function DoctorDetailPage() {
 								</Box>
 							</Box>
 							<Box component="b" sx={{ fontSize: 20 }}>
-								{formatINR(fee).replace(/\.00$/, '')}
+								{freeFollowup ? 'Free' : formatINR(fee).replace(/\.00$/, '')}
 							</Box>
 						</Box>
 
@@ -1037,10 +1081,12 @@ export default function DoctorDetailPage() {
 								(selectedHospitalEntry?.hospital?.name ?? '') +
 								', ' +
 								(selectedHospitalEntry?.hospital?.address ?? ''),
-							consultationFee:
-								selectedType === 'clinic'
+							consultationFee: freeFollowup
+								? 0
+								: selectedType === 'clinic'
 									? (appointmentTypes[0]?.price ?? 0)
 									: (appointmentTypes[1]?.price ?? 0),
+							freeFollowup: !!freeFollowup,
 							serviceFee: 0,
 							doctorId: doctorDetail?.id ?? '',
 							hospitalId: selectedHospital,

@@ -47,6 +47,8 @@ interface PaymentState {
 	appointmentType: string
 	location: string
 	consultationFee: number
+	/** The doctor's page found this visit to be a free follow-up (consultationFee is 0): the server decides again when it is booked. */
+	freeFollowup?: boolean
 	serviceFee: number
 	doctorId: string
 	hospitalId: string
@@ -124,6 +126,7 @@ export default function PaymentPage() {
 		appointmentType = 'Clinic Visit',
 		location: clinic = '',
 		consultationFee = 0,
+		freeFollowup: freeFollowupPreview = false,
 		serviceFee = 0,
 		doctorId = '',
 		hospitalId = '',
@@ -142,7 +145,12 @@ export default function PaymentPage() {
 		distance,
 	} = state
 
-	const total = consultationFee + serviceFee
+	// Once booked, the server's answer (free or not, and the fee) wins over the doctor page's preview.
+	const [bookedFree, setBookedFree] = useState<boolean | null>(null)
+	const [bookedFee, setBookedFee] = useState<number | null>(null)
+	const freeFollowup = bookedFree ?? freeFollowupPreview
+	const shownFee = bookedFee ?? consultationFee
+	const total = shownFee + serviceFee
 
 	const [paymentChoice, setPaymentChoice] = useState<'now' | 'later'>(allowPayLater ? 'later' : 'now')
 	// Opening the online options makes the bill card taller; the appointment card keeps the height it had (they matched before).
@@ -244,7 +252,10 @@ export default function PaymentPage() {
 
 			const response = await createAppointment(payload as unknown as Parameters<typeof createAppointment>[0])
 
-			const apptId = (response.data as { id: string }).id
+			const booked = response.data as { id: string; is_free_followup?: boolean; fees?: number | null }
+			setBookedFree(!!booked.is_free_followup)
+			if (typeof booked.fees === 'number') setBookedFee(booked.fees)
+			const apptId = booked.id
 			bookedAppointmentIdRef.current = apptId
 			setAppointmentId(apptId)
 
@@ -477,10 +488,14 @@ export default function PaymentPage() {
 							<Box sx={{ px: 3, py: 2 }}>
 								<Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.8 }}>
 									<Typography variant="body2" color="text.secondary">
-										Consultation fee
+										{freeFollowup ? 'Free follow-up' : 'Consultation fee'}
 									</Typography>
-									<Typography variant="body2" fontWeight={500} color="text.primary">
-										{formatINR(consultationFee)}
+									<Typography
+										variant="body2"
+										fontWeight={freeFollowup ? 700 : 500}
+										color={freeFollowup ? 'success.main' : 'text.primary'}
+									>
+										{freeFollowup ? 'Free' : formatINR(shownFee)}
 									</Typography>
 								</Box>
 
@@ -511,7 +526,7 @@ export default function PaymentPage() {
 										To pay
 									</Typography>
 									<Typography fontWeight={700} fontSize={15} color="text.primary">
-										{formatINR(total)}
+										{freeFollowup ? 'Free' : formatINR(total)}
 									</Typography>
 								</Box>
 							</Box>
@@ -695,7 +710,11 @@ export default function PaymentPage() {
 						</Box>
 					)}
 					<AppButton
-						label={paymentChoice === 'now' ? `Pay ${formatINR(total)}` : `Confirm ${appointmentType}`}
+						label={
+							paymentChoice === 'now' && !freeFollowup
+								? `Pay ${formatINR(total)}`
+								: `Confirm ${appointmentType}`
+						}
 						loading={booking}
 						disabled={Boolean(appointmentId)}
 						onClick={handleConfirm}

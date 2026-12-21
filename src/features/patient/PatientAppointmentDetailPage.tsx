@@ -565,7 +565,7 @@ export default function PatientAppointmentDetailPage() {
 									<InfoRow
 										icon={<CurrencyRupeeIcon sx={{ fontSize: 15 }} />}
 										label="Consultation Fee"
-										value={`₹${appt.fees}`}
+										value={appt.is_free_followup ? 'Free follow-up' : `₹${appt.fees}`}
 									/>
 								)}
 

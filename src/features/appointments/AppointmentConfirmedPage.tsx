@@ -179,23 +179,31 @@ export default function AppointmentConfirmedPage() {
 					: undefined,
 		},
 	]
+	// A free follow-up (the server's answer): nothing to pay, so no amount and no payment wording.
+	const free = !!appt.is_free_followup
 	const fee = appt.fees > 0 ? formatINR(appt.fees) : ''
 	// As the mobile app words it: what is owed or paid, and how. No amount is shown when the server has none.
 	const payment = {
 		lines: [
-			{ label: 'Consultation fee', value: fee || '—' },
+			free
+				? { label: 'Free follow-up', value: 'Free', good: true }
+				: { label: 'Consultation fee', value: fee || '—' },
 			{ label: 'Booking fee', value: 'Free', good: true },
 		],
-		totalLabel: payAtClinic
-			? 'To pay at the clinic'
-			: state?.paymentMethodLabel
-				? `Paid via ${state.paymentMethodLabel}`
-				: 'Paid',
-		total: fee || '—',
-		note: payAtClinic
-			? 'Nothing was charged online. Pay at the clinic after your visit.'
-			: 'Your payment was successful.',
-		receipt: payAtClinic ? undefined : () => toast.info('Coming soon'),
+		totalLabel: free
+			? 'To pay'
+			: payAtClinic
+				? 'To pay at the clinic'
+				: state?.paymentMethodLabel
+					? `Paid via ${state.paymentMethodLabel}`
+					: 'Paid',
+		total: free ? 'Free' : fee || '—',
+		note: free
+			? 'Free follow-up. Nothing to pay.'
+			: payAtClinic
+				? 'Nothing was charged online. Pay at the clinic after your visit.'
+				: 'Your payment was successful.',
+		receipt: payAtClinic || free ? undefined : () => toast.info('Coming soon'),
 	}
 
 	return (

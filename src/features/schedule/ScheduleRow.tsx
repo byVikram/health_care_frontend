@@ -135,6 +135,23 @@ export default function ScheduleRow({ vm, actions, highlighted = false }: Schedu
 						{`Referred by ${drName(vm.appt.referral.referring_doctor.name)}`}
 					</Box>
 				) : null}
+				{vm.appt.is_free_followup ? (
+					<Box
+						component="span"
+						title="Free follow-up: no fee to collect"
+						sx={{
+							fontSize: 11,
+							lineHeight: '14px',
+							fontWeight: 700,
+							color: DESK.success,
+							whiteSpace: 'nowrap',
+							overflow: 'hidden',
+							textOverflow: 'ellipsis',
+						}}
+					>
+						Free follow-up
+					</Box>
+				) : null}
 			</Box>
 			<StatusPill label={vm.label} tone={vm.tone} />
 				<Box
