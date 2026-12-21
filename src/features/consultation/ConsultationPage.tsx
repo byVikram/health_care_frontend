@@ -51,6 +51,7 @@ import AppointmentDetailsDrawer from '../appointments/components/AppointmentDeta
 import MedicinesCard from './components/MedicinesCard'
 import TestsCard from './components/TestsCard'
 import ReferralCard from './components/ReferralCard'
+import ReferredByBanner from '../referrals/ReferredByBanner'
 import RxPreview from './components/RxPreview'
 import RecordDetailPanel from '../medical-records/RecordDetailPanel'
 import { usePrescriptionLook } from './usePrescriptionLook'
@@ -734,6 +735,12 @@ export default function ConsultationPage() {
 
 			{/* Tab content */}
 			<Container maxWidth="lg" sx={{ py: 3 }}>
+				{activeTab === 0 && role === 'doctor' && !!appointment?.referral?.referring_doctor?.name && (
+					<ReferredByBanner
+						doctorName={appointment.referral.referring_doctor.name}
+						subtitle={appointment.referral.notes || 'This patient was referred to you for this visit.'}
+					/>
+				)}
 				{activeTab === 0 && (
 					<Grid container spacing={3}>
 						<Grid size={{ xs: 12, md: 6 }}>
@@ -748,7 +755,11 @@ export default function ConsultationPage() {
 									<Box sx={{ mt: 2 }}>
 										<MedicinesCard meds={meds} onChange={setMeds} />
 										<TestsCard tests={tests} onChange={setTests} />
-										<ReferralCard referral={referral} onChange={setReferral} />
+										<ReferralCard
+											referral={referral}
+											appointmentId={appointmentId ?? null}
+											onChange={setReferral}
+										/>
 									</Box>
 								</>
 							)}

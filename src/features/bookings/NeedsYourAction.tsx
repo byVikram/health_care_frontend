@@ -1,7 +1,7 @@
 // src/features/bookings/NeedsYourAction.tsx
 //
-// "NEEDS YOUR ACTION" on My bookings (the same section as the mobile Bookings tab): what a doctor prescribed that the patient has not
-// ordered yet. One white card per prescribed visit; in it one row per kind of order ("Book 2 lab tests" in the Lab tone, "Order 2 medicines"
+// "NEEDS YOUR ACTION" on My bookings (the same section as the mobile Bookings tab): first the open REFERRALS ("Book Dr. X", "Referred by
+// Dr. Y", a click opens that doctor to book), then what a doctor prescribed that the patient has not ordered yet. One white card per prescribed visit; in it one row per kind of order ("Book 2 lab tests" in the Lab tone, "Order 2 medicines"
 // in the Pharmacy tone) with the names under it, a "Pending" chip and a chevron, then a footer: "Prescribed by Dr. X today" and "View Rx".
 // A click on a row hands the visit to the parent, which fetches that booking's prescription, fills the existing cart and opens it
 // (prescriptionOrders.ts). Display only. Only the newest visits show until "View N more", so the section never pushes the bookings off the page.
@@ -11,6 +11,8 @@ import DeskIcon from '../../components/common/Icon/DeskIcon'
 import SectionLabel from '../../components/common/SectionLabel/SectionLabel'
 import { DESK, DESK_ICONS, DESK_TILES } from '../../styles/deskTokens'
 import type { PrescriptionAction } from './prescriptionActionsService'
+import { drName } from '../../services/referralService'
+import type { PendingReferral } from '../../types/referral'
 import type { BookingsCategoryFilter } from './bookingsTypes'
 
 export type NeedsActionKind = 'lab' | 'medicine'
@@ -70,17 +72,30 @@ interface Props {
 	busyKey: string | null
 	onOrder: (action: PrescriptionAction, kind: NeedsActionKind) => void
 	onViewRx: (action: PrescriptionAction) => void
+	/** Open referrals (a doctor sent the patient or a family member to another doctor): a click opens that doctor to book. */
+	referrals?: PendingReferral[]
+	onOpenReferral?: (referral: PendingReferral) => void
 }
 
+const REFER_ICON = 'M7 7h11l-3-3M17 17H6l3 3'
 const CHEVRON_DOWN = 'M6 9l6 6 6-6'
 const CHEVRON_UP = 'M6 15l6-6 6 6'
 
-export default function NeedsYourAction({ actions, category, busyKey, onOrder, onViewRx }: Props) {
+export default function NeedsYourAction({
+	actions,
+	category,
+	busyKey,
+	onOrder,
+	onViewRx,
+	referrals = [],
+	onOpenReferral,
+}: Props) {
 	const [expanded, setExpanded] = useState(false)
 	const visible = actions
 		.map((action) => ({ action, rows: rowsOf(action, category) }))
 		.filter((v) => v.rows.length > 0)
-	if (visible.length === 0) return null
+	const shownReferrals = category === 'all' || category === 'doctor' ? referrals : []
+	if (visible.length === 0 && shownReferrals.length === 0) return null
 	const shown = expanded ? visible : visible.slice(0, COLLAPSED_VISITS)
 
 	return (
@@ -90,6 +105,97 @@ export default function NeedsYourAction({ actions, category, busyKey, onOrder, o
 			sx={{ display: 'flex', flexDirection: 'column', gap: '8px' }}
 		>
 			<SectionLabel label="NEEDS YOUR ACTION" />
+			{shownReferrals.map((referral) => (
+				<Box
+					key={referral.id}
+					sx={{
+						borderRadius: '14px',
+						bgcolor: DESK.raised,
+						border: `1px solid ${DESK.line}`,
+						overflow: 'hidden',
+					}}
+				>
+					<Box
+						component="button"
+						type="button"
+						disabled={!!busyKey}
+						onClick={() => onOpenReferral?.(referral)}
+						aria-label={`Book ${drName(referral.referred_doctor.name)}. Referred by ${drName(referral.referring_doctor.name)}${
+							referral.patient.is_family_member ? ` for ${referral.patient.name}` : ''
+						}`}
+						sx={{
+							display: 'flex',
+							alignItems: 'center',
+							gap: '12px',
+							width: '100%',
+							p: '12px 14px',
+							textAlign: 'left',
+							font: 'inherit',
+							color: DESK.ink,
+							bgcolor: 'transparent',
+							border: 0,
+							cursor: busyKey ? 'default' : 'pointer',
+							'&:hover': { bgcolor: busyKey ? 'transparent' : DESK.primaryTint },
+						}}
+					>
+						<Box
+							aria-hidden="true"
+							sx={{
+								width: 40,
+								height: 40,
+								flexShrink: 0,
+								borderRadius: '12px',
+								bgcolor: DESK_TILES.all.bg,
+								color: DESK_TILES.all.ink,
+								display: 'flex',
+								alignItems: 'center',
+								justifyContent: 'center',
+							}}
+						>
+							<DeskIcon d={REFER_ICON} size={20} strokeWidth={2} />
+						</Box>
+						<Box sx={{ flex: 1, minWidth: 0 }}>
+							<Box component="b" sx={{ display: 'block', fontSize: 15, lineHeight: '20px' }}>
+								{`Book ${drName(referral.referred_doctor.name)}`}
+							</Box>
+							<Box
+								component="span"
+								sx={{
+									display: 'block',
+									fontSize: 12,
+									lineHeight: '16px',
+									color: DESK.muted,
+									overflow: 'hidden',
+									textOverflow: 'ellipsis',
+									whiteSpace: 'nowrap',
+								}}
+							>
+								{`Referred by ${drName(referral.referring_doctor.name)}${
+									referral.patient.is_family_member ? ` · for ${referral.patient.name}` : ''
+								}`}
+							</Box>
+						</Box>
+						<Box
+							component="span"
+							sx={{
+								px: '8px',
+								py: '2px',
+								borderRadius: '6px',
+								fontSize: 11,
+								lineHeight: '16px',
+								fontWeight: 700,
+								bgcolor: DESK.primarySoft,
+								color: DESK.primary,
+							}}
+						>
+							Referral
+						</Box>
+						<Box component="span" sx={{ color: DESK.muted, display: 'flex' }}>
+							<DeskIcon d={DESK_ICONS.chevronRight} size={18} strokeWidth={2.2} />
+						</Box>
+					</Box>
+				</Box>
+			))}
 			{shown.map(({ action, rows }) => (
 				<Box
 					key={action.appointment_id}

@@ -1,9 +1,11 @@
 // src/features/consultation/components/ReferralCard.tsx
 //
-// "Refer to another doctor" of Today's consultation (the same as the mobile app's menu action): an optional referral kept on this page and
-// sent as ONE LINE of the notes ("Referred to Dr X (Cardiology): note"). No referral record is made (that would close the visit as
-// Referred) and nothing is booked for the patient. The doctor is picked from the doctor search.
+// "Refer to another doctor" of Today's consultation (the same as the mobile app's menu action): the doctor picks who, and confirming it
+// MAKES THE REFERRAL (`createReferral`: the patient is told and the other doctor sees who referred), then the card reads "Referral sent"
+// (no Change or Remove: both already know). It also goes as ONE LINE of the notes ("Referred to Dr X (Cardiology): note"). A failure
+// shows inside the dialog, so the doctor knows nothing was sent. Only the doctor's SAVED doctors show until they search.
 import { useEffect, useState } from 'react'
+import axios from 'axios'
 import {
 	Avatar,
 	Box,
@@ -24,11 +26,14 @@ import AppButton from '../../../components/common/Button/AppButton'
 import { customCardStyle } from '../../../styles/commonStyles'
 import { DESK } from '../../../styles/deskTokens'
 import { buildS3Url } from '../../../utils/s3'
+import { createReferral } from '../../../services/referralService'
 import { getDoctors, getFavouriteDoctors, toggleFavouriteDoctor } from '../../doctor/doctorService'
 import type { RxReferral } from '../consultationRx'
 
 interface Props {
 	referral: RxReferral | null
+	/** The visit being consulted: the referral is made from it. */
+	appointmentId: string | null
 	disabled?: boolean
 	onChange: (referral: RxReferral | null) => void
 }
@@ -129,7 +134,12 @@ const sectionLabel = {
 	mb: 0.75,
 } as const
 
-export default function ReferralCard({ referral, disabled = false, onChange }: Props) {
+/** The server's reason for a failed call (its `message`), or a plain fallback. */
+const failureText = (err: unknown) =>
+	(axios.isAxiosError(err) && (err.response?.data as { message?: string } | undefined)?.message) ||
+	'Could not send the referral. Please try again.'
+
+export default function ReferralCard({ referral, appointmentId, disabled = false, onChange }: Props) {
 	const [open, setOpen] = useState(false)
 	const [query, setQuery] = useState('')
 	const [doctors, setDoctors] = useState<PickDoctor[]>([])
@@ -143,12 +153,18 @@ export default function ReferralCard({ referral, disabled = false, onChange }: P
 	const [pendingIds, setPendingIds] = useState<string[]>([])
 	const [saveError, setSaveError] = useState<string | null>(null)
 	const [note, setNote] = useState('')
+	const [busy, setBusy] = useState(false)
+	const [sendError, setSendError] = useState<string | null>(null)
+	const [savedLoading, setSavedLoading] = useState(false)
+	// Nothing searched yet: only the saved doctors show, and no page of other doctors is read.
+	const browsing = query.trim() !== ''
 
 	// The doctor's saved doctors (their colleagues), read each time the picker opens. Best-effort: without them the list is all doctors.
 	useEffect(() => {
 		if (!open) return
 		let active = true
 		const load = async () => {
+			setSavedLoading(true)
 			try {
 				const res = await getFavouriteDoctors(true)
 				if (!active || !res.success) return
@@ -163,6 +179,8 @@ export default function ReferralCard({ referral, disabled = false, onChange }: P
 				)
 			} catch {
 				setSaved([])
+			} finally {
+				if (active) setSavedLoading(false)
 			}
 		}
 		void load()
@@ -171,9 +189,16 @@ export default function ReferralCard({ referral, disabled = false, onChange }: P
 		}
 	}, [open])
 
-	// Every other doctor, a page at a time; a new search starts again from the first page.
+	// Every other doctor, a page at a time, only once something is searched; a new search starts again from the first page.
 	useEffect(() => {
 		if (!open) return
+		if (!browsing) {
+			setDoctors([])
+			setHasMore(false)
+			setFailed(false)
+			setLoading(false)
+			return
+		}
 		let active = true
 		const controller = new AbortController()
 		setLoading(true)
@@ -216,7 +241,7 @@ export default function ReferralCard({ referral, disabled = false, onChange }: P
 			controller.abort()
 			clearTimeout(timer)
 		}
-	}, [open, query, page])
+	}, [open, browsing, query, page])
 
 	/** Saves the doctor or removes them from the saved doctors. The row changes at once; a failure puts it back and says so. */
 	const toggleSaved = async (doctor: PickDoctor) => {
@@ -263,12 +288,45 @@ export default function ReferralCard({ referral, disabled = false, onChange }: P
 		setQuery('')
 		setPage(1)
 		setSaveError(null)
+		setSendError(null)
 		setOpen(true)
 	}
 
-	const confirm = () => {
-		if (!picked) return
-		onChange({ doctor: { id: picked.id, name: picked.name, speciality: picked.speciality }, note })
+	const closePicker = () => {
+		if (!busy) setOpen(false)
+	}
+
+	// Makes the referral now. A 409 means this visit is already referred to that doctor: it stands, so the card says sent (without the note
+	// typed here, which the server did not keep). Any other failure stays in the dialog.
+	const confirm = async () => {
+		if (!picked || !appointmentId) return
+		setBusy(true)
+		setSendError(null)
+		let kept = note
+		try {
+			await createReferral(
+				{
+					appointment_id: appointmentId,
+					referred_doctor_id: picked.id,
+					...(note.trim() ? { notes: note.trim() } : {}),
+				},
+				{ suppressErrorToast: true }
+			)
+		} catch (err) {
+			if (axios.isAxiosError(err) && err.response?.status === 409) {
+				kept = ''
+			} else {
+				setSendError(failureText(err))
+				setBusy(false)
+				return
+			}
+		}
+		onChange({
+			doctor: { id: picked.id, name: picked.name, speciality: picked.speciality },
+			note: kept,
+			sent: true,
+		})
+		setBusy(false)
 		setOpen(false)
 	}
 
@@ -277,12 +335,12 @@ export default function ReferralCard({ referral, disabled = false, onChange }: P
 			<Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 1 }}>
 				<Box sx={{ minWidth: 0 }}>
 					<Typography variant="h6" sx={{ fontWeight: 600, color: 'primary.main' }}>
-						Referral
+						{referral?.sent ? 'Referral sent' : 'Referral'}
 					</Typography>
 					<Typography sx={{ fontSize: '13px', color: DESK.muted }}>
 						{referral
 							? `${referral.doctor.name}${referral.doctor.speciality ? ` · ${referral.doctor.speciality}` : ''}`
-							: 'Optional. Added to the prescription as a line of text.'}
+							: 'Optional. Sent to the patient and the other doctor when you confirm.'}
 					</Typography>
 					{referral?.note.trim() && (
 						<Typography sx={{ fontSize: '13px', color: DESK.inkSoft, mt: 0.25 }}>
@@ -290,7 +348,7 @@ export default function ReferralCard({ referral, disabled = false, onChange }: P
 						</Typography>
 					)}
 				</Box>
-				{!disabled && (
+				{!disabled && !referral?.sent && (
 					<Box sx={{ display: 'flex', gap: 1, flexShrink: 0 }}>
 						<AppButton
 							variant="outlined"
@@ -312,12 +370,12 @@ export default function ReferralCard({ referral, disabled = false, onChange }: P
 				)}
 			</Box>
 
-			<Dialog open={open} onClose={() => setOpen(false)} maxWidth="xs" fullWidth>
+			<Dialog open={open} onClose={closePicker} maxWidth="xs" fullWidth>
 				<DialogTitle sx={{ fontWeight: 700 }}>Refer to another doctor</DialogTitle>
 				<DialogContent>
 					<Typography sx={{ fontSize: '13px', color: DESK.muted, mb: 1.5 }}>
-						Choose who should see the patient. Added to today’s prescription as a line of text. Nothing is
-						booked for the patient.
+						Choose who should see the patient. They are told now, the other doctor sees who referred them,
+						and it is added to the prescription. Your saved doctors show first; search for any other doctor.
 					</Typography>
 					<TextField
 						fullWidth
@@ -383,7 +441,17 @@ export default function ReferralCard({ referral, disabled = false, onChange }: P
 								Could not load doctors. Try again.
 							</Typography>
 						)}
-						{!loading && !failed && savedShown.length === 0 && others.length === 0 && (
+						{savedLoading && !browsing && savedShown.length === 0 && (
+							<Box sx={{ display: 'flex', justifyContent: 'center', py: 2 }}>
+								<CircularProgress size={20} />
+							</Box>
+						)}
+						{!savedLoading && !browsing && savedShown.length === 0 && (
+							<Typography sx={{ fontSize: '13px', color: DESK.muted }}>
+								You have no saved doctors yet. Search for the doctor to refer to.
+							</Typography>
+						)}
+						{browsing && !loading && !failed && savedShown.length === 0 && others.length === 0 && (
 							<Typography sx={{ fontSize: '13px', color: DESK.muted }}>No doctors found.</Typography>
 						)}
 						{!loading && hasMore && (
@@ -406,15 +474,27 @@ export default function ReferralCard({ referral, disabled = false, onChange }: P
 						sx={{ mt: 1.5 }}
 						slotProps={{ htmlInput: { maxLength: 300 } }}
 					/>
+					{sendError && (
+						<Typography role="alert" sx={{ fontSize: '13px', color: DESK.danger, mt: 1 }}>
+							{sendError}
+						</Typography>
+					)}
 				</DialogContent>
 				<DialogActions sx={{ px: 3, pb: 2 }}>
-					<AppButton variant="outlined" label="Cancel" borderRadius="20px" onClick={() => setOpen(false)} />
+					<AppButton
+						variant="outlined"
+						label="Cancel"
+						borderRadius="20px"
+						disabled={busy}
+						onClick={closePicker}
+					/>
 					<AppButton
 						variant="contained"
 						borderRadius="20px"
-						disabled={!picked}
+						loading={busy}
+						disabled={!picked || !appointmentId}
 						label={picked ? `Refer to ${picked.name}` : 'Select a doctor'}
-						onClick={confirm}
+						onClick={() => void confirm()}
 					/>
 				</DialogActions>
 			</Dialog>

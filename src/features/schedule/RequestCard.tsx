@@ -10,6 +10,7 @@ import DeskMenu, { type DeskMenuItem } from '../../components/common/Menu/DeskMe
 import StatusReasonNote from '../appointments/components/StatusReasonNote'
 import { RESCHEDULE_ASK_STATUSES } from '../doctor/appointmentRules'
 import { buildS3Url } from '../../utils/s3'
+import { drName } from '../../services/referralService'
 import { DESK, DESK_ICONS } from '../../styles/deskTokens'
 import type { Appointment } from '../../types/appointment'
 import { mainButtonBoxSx } from '../doctor/home/homeStyles'
@@ -110,6 +111,29 @@ export default function RequestCard({ appt, actions }: RequestCardProps) {
 					· {isVideoMode(appt.appointment_mode) ? 'Video consult' : 'Pay at clinic'}
 				</Box>
 			</Box>
+			{appt.referral?.referring_doctor?.name ? (
+				<Box
+					sx={{
+						display: 'flex',
+						alignItems: 'flex-start',
+						gap: '8px',
+						p: '8px 10px',
+						borderRadius: '9px',
+						bgcolor: DESK.primarySoft,
+						color: DESK.ink,
+						fontSize: 12,
+						lineHeight: '17px',
+					}}
+				>
+					<Box component="span" aria-hidden="true" sx={{ display: 'flex', color: DESK.primary, pt: '1px' }}>
+						<DeskIcon d={DESK_ICONS.refer} size={14} />
+					</Box>
+					<Box component="span" sx={{ minWidth: 0 }}>
+						<b>{`Referred by ${drName(appt.referral.referring_doctor.name)}`}</b>
+						{appt.referral.notes ? ` · ${appt.referral.notes}` : ''}
+					</Box>
+				</Box>
+			) : null}
 			{reason ? (
 				<Box component="p" sx={{ m: 0, fontSize: 13, lineHeight: '19px', color: DESK.inkSoft }}>
 					<b>Reason · </b>

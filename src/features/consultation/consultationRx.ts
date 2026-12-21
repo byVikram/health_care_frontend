@@ -3,8 +3,8 @@
 // What the doctor writes in "Today's consultation" besides the notes: the medicines, the tests, the referral and the follow-up date.
 // Ported from the mobile app (health_care_mobile/src/features/consultation/consultationRx.ts): the same rules, wording and limits.
 // On Sign & send the medicines and tests go as data (`buildPrescription`, the `prescription` part of the notes submission, kept as rows,
-// and drawn by the server as the MEDICINES and TESTS ADVISED sections of the prescription page); the referral goes as a line of the notes
-// text (`composeRxNotes`). The wording of the card (strength, days, area, follow-up) is here too, the same as the server's page.
+// and drawn by the server as the MEDICINES and TESTS ADVISED sections of the prescription page); the referral is made on the server when the doctor confirms it
+// and also goes as a line of the notes text (`composeRxNotes`). The wording of the card (strength, days, area, follow-up) is here too, the same as the server's page.
 
 import { clinicTodayIso } from '../doctor/appointmentRules'
 import type { PrescriptionPayload } from '../../services/treatmentService'
@@ -25,8 +25,15 @@ export type RxMedicine = {
 	duration: string
 }
 
-/** The doctor the patient is referred to: a line of the notes, no referral record (that would close the visit as Referred). */
-export type RxReferral = { doctor: { id: string; name: string; speciality: string | null }; note: string }
+/**
+ * The doctor the patient is referred to. The referral is made on the server the moment the doctor confirms it (`sent`: the other doctor
+ * and the patient already know, so it can no longer be changed or removed here); it also goes as a line of the notes (`composeRxNotes`).
+ */
+export type RxReferral = {
+	doctor: { id: string; name: string; speciality: string | null }
+	note: string
+	sent?: boolean
+}
 
 export const RX_TIMES: { id: RxTime; label: string }[] = [
 	{ id: 'm', label: 'Morning' },

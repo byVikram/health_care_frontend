@@ -6,6 +6,7 @@ import { Box } from '@mui/material'
 import DeskIcon from '../../components/common/Icon/DeskIcon'
 import AvatarTile from '../../components/common/Avatar/AvatarTile'
 import { buildS3Url } from '../../utils/s3'
+import { drName } from '../../services/referralService'
 import StatusPill from '../../components/common/StatusPill/StatusPill'
 import DeskButton from '../../components/common/Button/DeskButton'
 import DeskMenu from '../../components/common/Menu/DeskMenu'
@@ -115,6 +116,23 @@ export default function ScheduleRow({ vm, actions, highlighted = false }: Schedu
 						}}
 					>
 						{vm.sub}
+					</Box>
+				) : null}
+				{vm.appt.referral?.referring_doctor?.name ? (
+					<Box
+						component="span"
+						title={`Referred by ${drName(vm.appt.referral.referring_doctor.name)}`}
+						sx={{
+							fontSize: 11,
+							lineHeight: '14px',
+							fontWeight: 700,
+							color: DESK.primary,
+							whiteSpace: 'nowrap',
+							overflow: 'hidden',
+							textOverflow: 'ellipsis',
+						}}
+					>
+						{`Referred by ${drName(vm.appt.referral.referring_doctor.name)}`}
 					</Box>
 				) : null}
 			</Box>

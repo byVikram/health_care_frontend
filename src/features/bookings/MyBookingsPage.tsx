@@ -35,6 +35,8 @@ import { SEARCH_CANCEL_REASONS } from '../nursing/nursingConstants'
 import { orderPolicyOf } from '../nursing/nursingVisit'
 import { CANCEL_REASONS, useBookingActions } from './useBookingActions'
 import NeedsYourAction, { type NeedsActionKind } from './NeedsYourAction'
+import { getPendingReferrals } from '../../services/referralService'
+import type { PendingReferral } from '../../types/referral'
 import { getPrescriptionActions, type PrescriptionAction } from './prescriptionActionsService'
 import { orderPrescribedLabTests, orderPrescribedMedicines } from './prescriptionOrders'
 
@@ -77,6 +79,8 @@ function PatientBookings() {
 	const [rxActions, setRxActions] = useState<PrescriptionAction[]>([])
 	const [rxBusyKey, setRxBusyKey] = useState<string | null>(null)
 	const rxRequestRef = useRef(0)
+	// ...and the doctors who referred the patient (or a family member) to another doctor and are not booked yet.
+	const [referrals, setReferrals] = useState<PendingReferral[]>([])
 	const linkApplied = useRef<string | null>(null)
 
 	// The page is already open and another link to it is followed (a different row of the account menu): take that category.
@@ -137,6 +141,25 @@ function PatientBookings() {
 	useEffect(() => {
 		void refreshRxActions()
 	}, [refreshRxActions, reloadKey])
+
+	// The open referrals: a failed read shows no rows (and no toast), the bookings below do not wait for it. The list is for the whole
+	// account; "For Everyone" narrows it to one person here.
+	useEffect(() => {
+		let active = true
+		const run = async () => {
+			try {
+				const items = await getPendingReferrals()
+				if (active) setReferrals(items)
+			} catch {
+				if (active) setReferrals([])
+			}
+		}
+		void run()
+		return () => {
+			active = false
+		}
+	}, [reloadKey])
+	const shownReferrals = patientId ? referrals.filter((r) => r.patient.id === patientId) : referrals
 
 	// A click on a "Needs your action" row: this booking's prescription goes into the existing cart and the cart opens.
 	const orderFromPrescription = async (action: PrescriptionAction, kind: NeedsActionKind) => {
@@ -340,6 +363,12 @@ function PatientBookings() {
 							onViewRx={(action) =>
 								navigate(
 									ROUTES.PORTAL.APPOINTMENT_DETAIL.replace(':appointmentId', action.appointment_id)
+								)
+							}
+							referrals={shownReferrals}
+							onOpenReferral={(referral) =>
+								navigate(
+									`${ROUTES.DOCTORS.DETAIL.replace(':id', referral.referred_doctor.id)}?referral_id=${encodeURIComponent(referral.id)}`
 								)
 							}
 						/>
