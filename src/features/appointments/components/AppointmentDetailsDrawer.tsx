@@ -461,7 +461,7 @@ export default function AppointmentDetailsDrawer({ open, onClose, appointmentId 
 						<InfoRow
 							icon={<CurrencyRupee sx={{ fontSize: 16 }} />}
 							label="Consultation Fee"
-							value={appt.fees != null ? `₹${appt.fees}` : '—'}
+							value={appt.is_free_followup ? 'Free follow-up' : appt.fees != null ? `₹${appt.fees}` : '—'}
 						/>
 						{appt.patient && (
 							<InfoRow

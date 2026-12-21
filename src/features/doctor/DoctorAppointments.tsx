@@ -61,6 +61,7 @@ import {
 	statusTone,
 } from './appointmentRules'
 import StatusReasonNote from '../appointments/components/StatusReasonNote'
+import { DESK } from '../../styles/deskTokens'
 
 const formatTime12h = (t?: string | null) => {
 	if (!t) return '--'
@@ -711,6 +712,19 @@ export function DoctorAppointments({
 															/>
 														</Box>
 													</Tooltip>
+												)}
+												{apt.is_free_followup && (
+													<Chip
+														label="Free follow-up"
+														size="small"
+														sx={{
+															fontSize: '9px',
+															height: 16,
+															fontWeight: 600,
+															bgcolor: DESK.successSoft,
+															color: DESK.success,
+														}}
+													/>
 												)}
 												<Chip
 													label={humanizeStatus(statusLabel)}

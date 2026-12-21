@@ -159,6 +159,8 @@ export const API_ENDPOINTS = {
 		ACTIVE_CONSENT: '/api/appointments/active/consent',
 		/** GET: is online booking paused for the signed-in patient (repeated missed appointments), and until when. */
 		BOOKING_RESTRICTION: '/api/appointments/me/booking-restriction',
+		/** GET ?doctor_id&appointment_date&hospital_id&patient_id: would this booking be a free follow-up (the booking decides again). */
+		FREE_FOLLOWUP: '/api/appointments/me/free-followup',
 		STATUSES: '/api/appointments/statuses',
 		/** Doctor only: the "Auto-confirm bookings" switch (GET reads it, PUT {enabled} sets it). */
 		AUTO_CONFIRM: '/api/appointments/me/auto-confirm',

@@ -43,6 +43,8 @@ const EMPTY_FORM = {
 	phone_number: '',
 	video_consultation_fee: '',
 	offline_consultation_fee: '',
+	// Days after a completed visit in which the same patient's next visit at THIS place is free: 0 = none (the doctor chooses, per place)
+	followUp: 0,
 }
 
 const FOLLOW_UP_OPTIONS = [
@@ -69,7 +71,6 @@ const PAY_AT_CLINIC_OPTIONS = [
 	{ value: 'no', label: 'Not allowed' },
 ]
 
-const DEFAULT_FOLLOW_UP_DAYS = 7
 const DEFAULT_RESCHEDULE_HOURS = 2
 
 const getSuccessMessage = (response: unknown) => {
@@ -185,20 +186,17 @@ export default function DoctorHospitalsTab({
 		void loadHours()
 	}, [])
 
-	// The consultation rules apply to every place: shown from the primary one (or the first) and saved to all.
+	// The reschedule and pay-at-clinic rules apply to every place: shown from the primary one (or the first) and saved to all. The free
+	// follow-up days are NOT among them: each place has its own (in its edit form).
 	const ruleSource = hospitals.find((h) => h.isPrimary) ?? hospitals[0]
 	const savedRules = {
-		followUp: ruleSource?.free_followup_validity_days ?? DEFAULT_FOLLOW_UP_DAYS,
 		reschedule: ruleSource?.reschedule_allowed_until_hours ?? DEFAULT_RESCHEDULE_HOURS,
 		payLater: ruleSource?.allow_pay_later ?? true,
 	}
 	const [rules, setRules] = useState<typeof savedRules | null>(null)
 	const [isSavingRules, setIsSavingRules] = useState(false)
 	const shownRules = rules ?? savedRules
-	const rulesDirty =
-		shownRules.followUp !== savedRules.followUp ||
-		shownRules.reschedule !== savedRules.reschedule ||
-		shownRules.payLater !== savedRules.payLater
+	const rulesDirty = shownRules.reschedule !== savedRules.reschedule || shownRules.payLater !== savedRules.payLater
 
 	const resetFormState = () => {
 		setForm(EMPTY_FORM)
@@ -221,6 +219,7 @@ export default function DoctorHospitalsTab({
 				h.clinic_consultation_fee !== undefined && h.clinic_consultation_fee !== null
 					? String(h.clinic_consultation_fee)
 					: '',
+			followUp: h.free_followup_validity_days ?? 0,
 		})
 
 		setEditingHospitalId(hospitalId)
@@ -283,7 +282,7 @@ export default function DoctorHospitalsTab({
 		try {
 			if (editingHospitalId) {
 				const current = hospitals.find((h) => h.id === editingHospitalId)
-				const followUp = current?.free_followup_validity_days ?? shownRules.followUp
+				const followUp = form.followUp
 				const reschedule = current?.reschedule_allowed_until_hours ?? shownRules.reschedule
 				const payLater = current?.allow_pay_later ?? shownRules.payLater
 				await updateHospital({
@@ -325,7 +324,7 @@ export default function DoctorHospitalsTab({
 					video_consultation_fee: form.video_consultation_fee.trim(),
 					offline_consultation_fee: form.offline_consultation_fee.trim(),
 					appointment_rules: {
-						free_followup_validity_days: shownRules.followUp,
+						free_followup_validity_days: form.followUp,
 						reschedule_allowed_until_hours: shownRules.reschedule,
 						allow_pay_later: shownRules.payLater,
 					},
@@ -340,7 +339,7 @@ export default function DoctorHospitalsTab({
 					phone_number: form.phone_number.trim(),
 					video_consultation_fee: Number(form.video_consultation_fee.trim()) || 0,
 					clinic_consultation_fee: Number(form.offline_consultation_fee.trim()) || 0,
-					free_followup_validity_days: shownRules.followUp,
+					free_followup_validity_days: form.followUp,
 					reschedule_allowed_until_hours: shownRules.reschedule,
 					allow_pay_later: shownRules.payLater,
 				}
@@ -364,7 +363,6 @@ export default function DoctorHospitalsTab({
 		const applied = new Set<string>()
 		const withRules = (h: DoctorHospital): DoctorHospital => ({
 			...h,
-			free_followup_validity_days: shownRules.followUp,
 			reschedule_allowed_until_hours: shownRules.reschedule,
 			allow_pay_later: shownRules.payLater,
 		})
@@ -378,7 +376,6 @@ export default function DoctorHospitalsTab({
 			for (const h of order) {
 				await updateHospital({
 					hospital_id: h.id,
-					free_followup_validity_days: shownRules.followUp,
 					reschedule_allowed_until_hours: shownRules.reschedule,
 					allow_pay_later: shownRules.payLater,
 				})
@@ -457,6 +454,14 @@ export default function DoctorHospitalsTab({
 							<Box sx={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
 								<InfoLine label="Fees" value={feeText(hospital)} />
 								<InfoLine
+									label="Free follow-up"
+									value={
+										hospital.free_followup_validity_days
+											? `${hospital.free_followup_validity_days} days after a visit`
+											: 'None'
+									}
+								/>
+								<InfoLine
 									label="Hours"
 									value={
 										hoursLoaded ? (
@@ -511,19 +516,11 @@ export default function DoctorHospitalsTab({
 				/>
 
 				{hospitals.length > 0 && (
-					<ProfileCard title="Consultation rules" sub="Apply to all your places.">
+					<ProfileCard
+						title="Consultation rules"
+						sub="Apply to all your places. Free follow-up is set for each place."
+					>
 						<FieldGrid>
-							<FieldCell>
-								<AppSelect
-									label="Free follow-up within"
-									value={shownRules.followUp}
-									onChange={(e) => setRules({ ...shownRules, followUp: Number(e.target.value) })}
-									options={FOLLOW_UP_OPTIONS}
-								/>
-								<Box sx={{ mt: '6px', fontSize: 12, color: DESK.muted }}>
-									Patients can revisit free of charge in this window
-								</Box>
-							</FieldCell>
 							<FieldCell>
 								<AppSelect
 									label="Patients can reschedule until"
@@ -614,6 +611,25 @@ export default function DoctorHospitalsTab({
 									setForm((prev) => ({ ...prev, video_consultation_fee: e.target.value }))
 								}
 							/>
+						</FieldCell>
+						<FieldCell full>
+							<AppSelect
+								label="Free follow-up within"
+								value={form.followUp}
+								onChange={(e) => setForm((prev) => ({ ...prev, followUp: Number(e.target.value) }))}
+								options={
+									FOLLOW_UP_OPTIONS.some((o) => o.value === form.followUp)
+										? FOLLOW_UP_OPTIONS
+										: [
+												...FOLLOW_UP_OPTIONS,
+												{ value: form.followUp, label: `${form.followUp} days` },
+											]
+								}
+							/>
+							<Box sx={{ mt: '6px', fontSize: 12, color: DESK.muted }}>
+								A patient's next visit at this place is free within this many days of a completed visit
+								here
+							</Box>
 						</FieldCell>
 					</FieldGrid>
 				</Box>
