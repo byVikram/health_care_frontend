@@ -33,6 +33,7 @@ import {
 import { useNursingOrder } from './useNursingOrder'
 import { carePath } from './careServices'
 import { useCareService } from './useCareService'
+import { NO_BACK } from '../../hooks/useGoBack'
 
 const elapsedLabel = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
 
@@ -557,7 +558,7 @@ export default function NursingMatchingPage() {
 				actions={
 					state === 'search'
 						? {
-								primary: { label: 'Back to home', onClick: () => navigate(ROUTES.ROOT) },
+								primary: { label: 'Back to home', onClick: () => navigate(ROUTES.ROOT, NO_BACK) },
 								note: 'If no one accepts in 5 minutes, we’ll let you know. Nothing is charged.',
 							}
 						: {

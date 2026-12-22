@@ -9,6 +9,7 @@ import { useCurrentLocation as useCurrentLocationHook } from '../../hooks/useCur
 import { Box } from '@mui/material'
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { markLabFlowStart } from './labFlowHistory'
 import { toast } from 'react-toastify'
 import DeskButton from '../../components/common/Button/DeskButton'
 import ArrowBack from '@mui/icons-material/ArrowBack'
@@ -37,6 +38,7 @@ const CLEARED_PICK = { lab: null, slot: null, lineAmounts: {}, quoteTotal: null 
 
 export default function LabCartPage() {
 	const navigate = useNavigate()
+	useEffect(() => markLabFlowStart(false), [])
 	const booking = useLabBooking()
 	const { patients, loading: patientsLoading } = useBookingPatients()
 	const { addresses, loading: addressesLoading, add } = useBookingAddresses()
@@ -241,6 +243,7 @@ export default function LabCartPage() {
 		<Box
 			component={Link}
 			to={ROUTES.LAB.HOME}
+			replace
 			aria-label="Continue browsing"
 			title="Continue browsing"
 			sx={{ color: DESK.primary, display: 'inline-flex', alignItems: 'center', '&:hover': { color: DESK.ink } }}

@@ -14,6 +14,7 @@ import AppInput from '../../../components/common/Input/AppInput'
 import AppButton from '../../../components/common/Button/AppButton'
 import AppSelect from '../../../components/common/Select/AppSelect'
 import { createEvent, updateEvent, getEventDetail, EVENT_CATEGORIES } from './eventService'
+import { NO_BACK } from '../../../hooks/useGoBack'
 
 export default function DoctorEventFormPage() {
 	const navigate = useNavigate()
@@ -63,7 +64,7 @@ export default function DoctorEventFormPage() {
 			} catch (err) {
 				console.error('Error loading event:', err)
 				toast.error('Failed to load event details')
-				navigate(ROUTES.DOCTOR.EVENTS)
+				navigate(ROUTES.DOCTOR.EVENTS, { replace: true })
 			} finally {
 				setFetching(false)
 			}
@@ -74,7 +75,7 @@ export default function DoctorEventFormPage() {
 		}
 	}, [id, role, isEditMode, navigate])
 
-	const handleBack = () => navigate(ROUTES.DOCTOR.EVENTS)
+	const handleBack = () => navigate(ROUTES.DOCTOR.EVENTS, NO_BACK)
 
 	const handleSave = async (status: 'draft' | 'published') => {
 		const trimmedTitle = title.trim()
@@ -165,7 +166,7 @@ export default function DoctorEventFormPage() {
 				await createEvent(payload)
 				toast.success(`Event successfully created and saved as ${status.toUpperCase()}!`)
 			}
-			navigate(ROUTES.DOCTOR.EVENTS)
+			navigate(ROUTES.DOCTOR.EVENTS, { replace: true })
 		} catch (err) {
 			console.error('Error saving event:', err)
 		} finally {

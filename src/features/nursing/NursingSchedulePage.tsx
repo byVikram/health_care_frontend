@@ -10,6 +10,7 @@ import { toast } from 'react-toastify'
 import DeskButton from '../../components/common/Button/DeskButton'
 import ArrowBack from '@mui/icons-material/ArrowBack'
 import { DESK } from '../../styles/deskTokens'
+import { ROUTES } from '../../constants/routes'
 import PatientPageShell from '../../components/layout/PatientPageShell'
 import { BOOKING_CARD } from '../booking/bookingStyles'
 import AddressDialog from '../../components/common/Modal/AddressDialog'
@@ -141,7 +142,8 @@ export default function NursingSchedulePage() {
 					const requestId = await createInstantRequest({ selection, patientPublicId, address: place, note })
 					if (!requestId) throw new Error('The request was not created.')
 					// go first, then clear the cart (an empty cart on this page shows the empty state)
-					navigate(carePath(care.key, 'matching', requestId), { replace: true })
+					navigate(ROUTES.PORTAL.HOME, { replace: true })
+					navigate(carePath(care.key, 'matching', requestId))
 					nursingBooking.startOver()
 				} catch (e) {
 					// one live request at a time: say so and stay here, instead of jumping to the older request (it may already have a nurse)
@@ -159,7 +161,8 @@ export default function NursingSchedulePage() {
 				return
 			}
 			const order = await createScheduledOrder({ selection, visits, patientPublicId, address: place, note })
-			navigate(carePath(care.key, 'booked', order.request_public_id), { replace: true })
+			navigate(ROUTES.PORTAL.HOME, { replace: true })
+			navigate(carePath(care.key, 'booked', order.request_public_id))
 			nursingBooking.startOver()
 		} catch (e) {
 			toast.error(nursingErrorMessage(e, 'We could not place your booking. Please try again.'))
@@ -173,6 +176,7 @@ export default function NursingSchedulePage() {
 		<Box
 			component={Link}
 			to={carePath(care.key, 'home')}
+			replace
 			aria-label="Continue browsing"
 			title="Continue browsing"
 			sx={{ color: DESK.primary, display: 'inline-flex', alignItems: 'center', '&:hover': { color: DESK.ink } }}

@@ -32,6 +32,7 @@ import PatientSettingTab from './components/SettingsTab'
 import SessionsTab from '../../components/common/SessionsTab/SessionsTab'
 import PatientAddressesTab, { type AddressScreen } from './components/PatientAddressesTab'
 import PatientFamilySection from './components/PatientFamilySection'
+import { NO_BACK } from '../../hooks/useGoBack'
 
 const EMPTY_PATIENT: Patient = {
 	id: '',
@@ -683,7 +684,7 @@ export default function PatientProfilePage() {
 				activeId={activeTab}
 				onSelect={selectSection}
 				onLogout={() => void handleLogout()}
-				onHome={() => navigate(homePath)}
+				onHome={() => navigate(homePath, NO_BACK)}
 				crumbs={
 					showingAddress
 						? [

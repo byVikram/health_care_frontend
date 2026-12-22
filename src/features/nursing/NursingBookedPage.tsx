@@ -25,8 +25,10 @@ import { orderPolicyOf } from './nursingVisit'
 import { useNursingOrder } from './useNursingOrder'
 import { carePath } from './careServices'
 import { useCareService } from './useCareService'
+import { NO_BACK, useOneShotPage } from '../../hooks/useGoBack'
 
 export default function NursingBookedPage() {
+	useOneShotPage()
 	const { requestId } = useParams()
 	const navigate = useNavigate()
 	const care = useCareService()
@@ -84,7 +86,7 @@ export default function NursingBookedPage() {
 						<DeskButton
 							label="Back to my bookings"
 							kind="primary"
-							onClick={() => navigate(`${ROUTES.BOOKINGS}?category=ancillary`)}
+							onClick={() => navigate(`${ROUTES.BOOKINGS}?category=ancillary`, NO_BACK)}
 						/>
 					</Box>
 				</Box>
@@ -105,7 +107,7 @@ export default function NursingBookedPage() {
 	const openOrder = (visitId?: string) => {
 		if (!requestId) return
 		const path = carePath(care.key, 'order', requestId)
-		navigate(visitId ? `${path}?visit=${visitId}` : path)
+		navigate(visitId ? `${path}?visit=${visitId}` : path, { replace: true })
 	}
 
 	const calendarOf = (v: (typeof visits)[number]) => ({
@@ -129,8 +131,8 @@ export default function NursingBookedPage() {
 				noun={care.noun}
 				crumb={crumb}
 				onViewVisit={(v) => openOrder(v.visit_public_id)}
-				onViewBooking={() => navigate(`${ROUTES.BOOKINGS}?category=ancillary`)}
-				onBackHome={() => navigate(ROUTES.ROOT)}
+				onViewBooking={() => navigate(`${ROUTES.BOOKINGS}?category=ancillary`, NO_BACK)}
+				onBackHome={() => navigate(ROUTES.ROOT, NO_BACK)}
 				onAddAllToCalendar={addAllToCalendar}
 			/>
 		)
@@ -200,9 +202,9 @@ export default function NursingBookedPage() {
 				actions={{
 					primary: {
 						label: 'My bookings',
-						onClick: () => navigate(`${ROUTES.BOOKINGS}?category=ancillary`),
+						onClick: () => navigate(`${ROUTES.BOOKINGS}?category=ancillary`, NO_BACK),
 					},
-					secondary: { label: 'Back to home', onClick: () => navigate(ROUTES.ROOT) },
+					secondary: { label: 'Back to home', onClick: () => navigate(ROUTES.ROOT, NO_BACK) },
 				}}
 			/>
 			{moving ? (
