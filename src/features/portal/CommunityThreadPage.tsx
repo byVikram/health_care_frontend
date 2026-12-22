@@ -35,6 +35,7 @@ import { getActiveAds, trackAdMetric, AdPlacementConfig } from '../../services/a
 import { useAuth } from '../../hooks/useAuth'
 import { toast } from 'react-toastify'
 import { CommunityThreadSkeleton } from './readsSkeletons'
+import { NO_BACK } from '../../hooks/useGoBack'
 
 const CommentNode = ({
 	comment,
@@ -183,7 +184,7 @@ export default function CommunityThreadPage() {
 				await fetchComments(threadId)
 			} catch (err) {
 				console.error('Error fetching thread:', err)
-				navigate('/communities')
+				navigate('/communities', { replace: true })
 			} finally {
 				setLoading(false)
 			}
@@ -247,7 +248,7 @@ export default function CommunityThreadPage() {
 				{/* Back Button */}
 				<Button
 					startIcon={<ArrowBackIcon />}
-					onClick={() => navigate('/communities')}
+					onClick={() => navigate('/communities', NO_BACK)}
 					sx={{ mb: 4, textTransform: 'none', color: '#0f172a', fontWeight: 600 }}
 				>
 					Back to discussions

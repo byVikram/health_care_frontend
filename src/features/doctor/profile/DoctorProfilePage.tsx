@@ -26,6 +26,7 @@ import {
 import { getDoctorProfile, mapDoctorProfileApi, updateAdditionalDetails } from '../doctorService'
 import { useAuth, setAuth } from '../../../hooks/useAuth'
 import { useAvatarChange } from '../../../hooks/useAvatarChange'
+import { NO_BACK } from '../../../hooks/useGoBack'
 
 const TITLES: Record<string, { title: string; sub: string }> = {
 	personal: { title: 'Personal details', sub: 'Shown on your public profile.' },
@@ -316,7 +317,7 @@ export default function DoctorProfilePage() {
 				setActiveTab(id)
 			}}
 			onLogout={() => void handleLogout()}
-			onHome={() => navigate(homePath)}
+			onHome={() => navigate(homePath, NO_BACK)}
 			crumbs={['My profile', section.title]}
 			title={
 				inAchievementForm

@@ -12,8 +12,10 @@ import { DESK_ICONS } from '../../styles/deskTokens'
 import { downloadVisitCalendar } from '../booking/visitCalendar'
 import { labBooking, useLabBooking } from './labBookingStore'
 import { commaDate, inr, plural } from '../booking/bookingFormat'
+import { useOneShotPage } from '../../hooks/useGoBack'
 
 export default function LabBookedPage() {
+	useOneShotPage()
 	const navigate = useNavigate()
 	const { order } = useLabBooking()
 	// Set when the person leaves by a button: clearing the booking then must not send them to the lab home instead.
@@ -33,7 +35,8 @@ export default function LabBookedPage() {
 
 	const startFresh = (to: string) => {
 		setLeaving(true)
-		navigate(to)
+		// replace: the confirmation is not a place to come Back to once the person moves on (its booking is cleared)
+		navigate(to, { replace: true })
 		labBooking.startOver()
 	}
 

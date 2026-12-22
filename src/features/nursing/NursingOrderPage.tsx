@@ -65,6 +65,7 @@ import NursingMatchingPage from './NursingMatchingPage'
 import { useNursingOrder } from './useNursingOrder'
 import { carePath } from './careServices'
 import { useCareService } from './useCareService'
+import { NO_BACK } from '../../hooks/useGoBack'
 
 const statusLabels = (noun: string): Record<string, [string, DeskTone]> => {
 	const N = noun.charAt(0).toUpperCase() + noun.slice(1)
@@ -218,7 +219,7 @@ export default function NursingOrderPage() {
 						<DeskButton
 							label="Back to my bookings"
 							kind="primary"
-							onClick={() => navigate(`${ROUTES.BOOKINGS}?category=ancillary`)}
+							onClick={() => navigate(`${ROUTES.BOOKINGS}?category=ancillary`, NO_BACK)}
 						/>
 					</Box>
 				</Box>
@@ -1179,7 +1180,7 @@ export default function NursingOrderPage() {
 									? undefined
 									: {
 											label: 'My bookings',
-											onClick: () => navigate(`${ROUTES.BOOKINGS}?category=ancillary`),
+											onClick: () => navigate(`${ROUTES.BOOKINGS}?category=ancillary`, NO_BACK),
 										},
 							}
 						: sideEdits
@@ -1195,13 +1196,13 @@ export default function NursingOrderPage() {
 										: undefined,
 								}
 							: fromBookings
-								? { primary: { label: 'Back to home', onClick: () => navigate(ROUTES.ROOT) } }
+								? { primary: { label: 'Back to home', onClick: () => navigate(ROUTES.ROOT, NO_BACK) } }
 								: {
 										primary: {
 											label: 'My bookings',
-											onClick: () => navigate(`${ROUTES.BOOKINGS}?category=ancillary`),
+											onClick: () => navigate(`${ROUTES.BOOKINGS}?category=ancillary`, NO_BACK),
 										},
-										secondary: { label: 'Back to home', onClick: () => navigate(ROUTES.ROOT) },
+										secondary: { label: 'Back to home', onClick: () => navigate(ROUTES.ROOT, NO_BACK) },
 									}
 				}
 				aside={

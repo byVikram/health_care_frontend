@@ -9,6 +9,7 @@ import ArrowBack from '@mui/icons-material/ArrowBack'
 import axios from 'axios'
 import { useEffect, useState, type ChangeEvent } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
+import { collapseLabFlow, markLabFlowStart } from './labFlowHistory'
 import { toast } from 'react-toastify'
 import DeskButton from '../../components/common/Button/DeskButton'
 import DeskIcon from '../../components/common/Icon/DeskIcon'
@@ -53,6 +54,7 @@ const COMING_SOON = 'Online payment is coming soon. Choose Pay later to book now
 
 export default function LabReviewPage() {
 	const navigate = useNavigate()
+	useEffect(() => markLabFlowStart(false), [])
 	const booking = useLabBooking()
 	const [note, setNote] = useState(() => labBooking.get().note)
 	const [placing, setPlacing] = useState(false)
@@ -110,9 +112,19 @@ export default function LabReviewPage() {
 				expectedTotal: b.quoteTotal,
 				note: trimmed,
 			})
-			labBooking.set({ order: orderFromApi(api, { ...b, note: trimmed }) })
-			// replace: Back from the confirmation must not return here and place a second order
-			navigate(ROUTES.LAB.BOOKED, { replace: true })
+			const placed = orderFromApi(api, { ...b, note: trimmed })
+			const showConfirmation = () => {
+				labBooking.set({ order: placed })
+				navigate(ROUTES.LAB.BOOKED)
+			}
+			// Go back to the page before the lab flow and open the confirmation from there: the lab pages (home, cart, this review) leave the
+			// history, so Back from the confirmation goes to that page, never to the review (a second order) or the emptied cart.
+			if (!collapseLabFlow(showConfirmation)) {
+				// not known where the flow started: this page is replaced by Home first, so the history reads [... Home, confirmation]
+				labBooking.set({ order: placed })
+				navigate(ROUTES.PORTAL.HOME, { replace: true })
+				navigate(ROUTES.LAB.BOOKED)
+			}
 		} catch (err) {
 			const conflict = axios.isAxiosError(err) && err.response?.status === 409
 			setProblem({ message: labErrorMessage(err), conflict })
@@ -137,6 +149,7 @@ export default function LabReviewPage() {
 				<Box
 					component={Link}
 					to={ROUTES.LAB.CART}
+					replace
 					aria-label="Back to cart & slot"
 					title="Back to cart & slot"
 					sx={{

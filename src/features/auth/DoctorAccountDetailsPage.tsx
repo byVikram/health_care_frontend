@@ -52,7 +52,7 @@ export default function DoctorAccountDetailsPage() {
 			})
 		)
 		localStorage.setItem('show_profile_prompt', 'true')
-		navigate(ROUTES.PORTAL.HOME)
+		navigate(ROUTES.PORTAL.HOME, { replace: true })
 	}
 
 	const isValid = location !== '' && specialization !== ''

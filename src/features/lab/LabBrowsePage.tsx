@@ -5,6 +5,8 @@
 // offer is listed); search and the concerns are server searches, so what shows is not limited to the first page.
 import { Box } from '@mui/material'
 import { useEffect, useMemo, useState } from 'react'
+import { useNavigationType } from 'react-router-dom'
+import { markLabFlowStart } from './labFlowHistory'
 import ConfirmModal from '../../components/common/Modal/ConfirmModal'
 import AppSkeleton from '../../components/common/Skeleton/AppSkeleton'
 import DeskButton from '../../components/common/Button/DeskButton'
@@ -38,6 +40,9 @@ const sortItems = (items: LabItem[], sort: SortId) => {
 }
 
 export default function LabBrowsePage() {
+	// a click that opens the lab home starts a new booking flow (coming back to it with Back does not)
+	const navType = useNavigationType()
+	useEffect(() => markLabFlowStart(navType !== 'POP'), [navType])
 	const booking = useLabBooking()
 	const { addresses, loading: addressesLoading } = useBookingAddresses()
 	const address = addresses.find((a) => a.id === booking.addressId) ?? addresses[0]

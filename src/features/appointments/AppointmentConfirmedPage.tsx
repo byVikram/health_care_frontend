@@ -17,6 +17,7 @@ import { getAppointmentById } from '../../services/appointmentService'
 import type { Appointment } from '../../types/appointment'
 import { buildS3Url } from '../../utils/s3'
 import { formatINR } from '../../utils/Utils'
+import { NO_BACK, useOneShotPage } from '../../hooks/useGoBack'
 
 interface ConfirmedState {
 	appointmentId: string
@@ -82,6 +83,7 @@ const capitalise = (s: string) => s.replace(/_/g, ' ').replace(/\b\w/g, (c) => c
 
 export default function AppointmentConfirmedPage() {
 	const location = useLocation()
+	useOneShotPage()
 	const navigate = useNavigate()
 	const state = (location.state as ConfirmedState | null) ?? null
 	const appointmentId = state?.appointmentId ?? ''
@@ -236,7 +238,7 @@ export default function AppointmentConfirmedPage() {
 				payment={payment}
 				actions={{
 					primary: { label: 'My bookings', onClick: goToMyBookings },
-					secondary: { label: 'Back to home', onClick: () => navigate(ROUTES.ROOT) },
+					secondary: { label: 'Back to home', onClick: () => navigate(ROUTES.ROOT, NO_BACK) },
 				}}
 			/>
 		</>

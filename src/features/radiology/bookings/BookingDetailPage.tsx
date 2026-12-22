@@ -49,10 +49,12 @@ import {
 	RadiologyBooking,
 	RadiologyBookingItem,
 	RadiologyReport,
+	type RadiologyScan,
 } from '../radiologyService'
 import { formatINR } from '../../../utils/Utils'
 import { useAuth } from '../../../hooks/useAuth'
 import { USER_ROLES } from '../../../constants/constants'
+import { NO_BACK } from '../../../hooks/useGoBack'
 
 interface QuoteFormItem {
 	booking_item_id: number | null
@@ -112,7 +114,7 @@ export default function BookingDetailPage() {
 	const [submittingQuote, setSubmittingQuote] = useState(false)
 	const [updatingStatus, setUpdatingStatus] = useState(false)
 
-	const [catalogScans, setCatalogScans] = useState<any[]>([])
+	const [catalogScans, setCatalogScans] = useState<RadiologyScan[]>([])
 	const [loadingCatalog, setLoadingCatalog] = useState(false)
 
 	// Verification state
@@ -458,7 +460,7 @@ export default function BookingDetailPage() {
 				<AppButton
 					label="Back to Bookings"
 					startIcon={<ArrowBack />}
-					onClick={() => navigate('/radiology/bookings')}
+					onClick={() => navigate('/radiology/bookings', NO_BACK)}
 					sx={{ mb: 2 }}
 				/>
 				<Alert severity="error">{error || 'Booking details not found.'}</Alert>
@@ -472,7 +474,7 @@ export default function BookingDetailPage() {
 			<Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
 				<Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
 					<IconButton
-						onClick={() => navigate('/radiology/bookings')}
+						onClick={() => navigate('/radiology/bookings', NO_BACK)}
 						sx={{ bgcolor: 'white', border: '1px solid #E2E8F0' }}
 					>
 						<ArrowBack />
@@ -683,13 +685,22 @@ export default function BookingDetailPage() {
 								</Typography>
 							</SectionCard>
 						) : booking.status === 'pending_quote' ? (
-							<SectionCard title="Pricing Quotation Entry">
-								<Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-									Submit the quoted price for each scan. You can also specify custom names (e.g.
-									specialized scan types) if appropriate.
-								</Typography>
+								<SectionCard title="Pricing Quotation Entry">
+									<Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+										Submit the quoted price for each scan. You can also specify custom names (e.g.
+										 specialized scan types) if appropriate.
+									</Typography>
 
-								<Stack spacing={2} sx={{ mb: 3 }}>
+									{loadingCatalog && (
+										<Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
+											<CircularProgress size={16} />
+											<Typography variant="body2" color="text.secondary">
+												Loading available scans...
+											</Typography>
+										</Box>
+									)}
+
+									<Stack spacing={2} sx={{ mb: 3 }}>
 									{quoteItems.map((item, idx) => (
 										<Box
 											key={idx}

@@ -14,6 +14,7 @@ import { API_ENDPOINTS } from '../../constants/apiUrls'
 import { ROUTES } from '../../constants/routes'
 import { DESK } from '../../styles/deskTokens'
 import { isTenDigits, isValidContactEmail } from '../../utils/regex'
+import { NO_BACK } from '../../hooks/useGoBack'
 
 const ROLES = ['Patient', 'Doctor', 'Nurse or physio', 'Lab or clinic partner', 'Other']
 const MAX_MESSAGE = 1000
@@ -438,7 +439,7 @@ export default function ContactPage() {
 						Send another
 					</ButtonBase>
 					<ButtonBase
-						onClick={() => navigate(ROUTES.ROOT)}
+						onClick={() => navigate(ROUTES.ROOT, NO_BACK)}
 						sx={{
 							flex: 1,
 							py: 1.75,

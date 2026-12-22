@@ -52,6 +52,7 @@ export default function LabReportPage() {
 		<Box
 			component={Link}
 			to={orderPath}
+			replace
 			sx={{
 				alignSelf: 'flex-start',
 				fontSize: 14,
