@@ -225,6 +225,8 @@ export interface SlotOverrideBatchPayload {
 	}>
 	reason?: string
 	appointment_mode?: string
+	/** The appointments the doctor was shown and agreed to cancel (blocking time cancels what is booked in it); the save is refused (409) without them. */
+	confirmed_appointment_ids?: string[]
 }
 
 export interface SlotOverrideResponse {
@@ -240,6 +242,42 @@ export const createSlotOverride = async (payload: SlotOverridePayload): Promise<
 export const createSlotOverrideBatch = async (payload: SlotOverrideBatchPayload): Promise<SlotOverrideResponse> => {
 	const res = await ApiService.post<SlotOverrideResponse>(API_ENDPOINTS.DOCTORS.OVERRIDES, payload)
 	return res.data
+}
+
+/** A booking that falls inside the time a doctor is about to block. */
+export interface SlotOverridePreviewItem {
+	id: string
+	date: string // "YYYY-MM-DD"
+	patient_name: string | null
+	start_time: string // "HH:MM"
+	end_time: string // "HH:MM"
+	appointment_mode: string
+}
+
+/** Who saving this date would cancel: the accepted appointments, and the requests still waiting for the doctor. */
+export interface SlotOverridePreview {
+	date: string // "YYYY-MM-DD"
+	accepted: SlotOverridePreviewItem[]
+	requests: SlotOverridePreviewItem[]
+	/** Already at the clinic in that time: NOT cancelled. */
+	checked_in: SlotOverridePreviewItem[]
+}
+
+/** The ids a save has to confirm: every appointment it would cancel (the checked-in ones are not cancelled). */
+export const idsToCancel = (p: SlotOverridePreview): string[] => [...p.accepted, ...p.requests].map((i) => i.id)
+
+/** One preview of several dates (the single-slot view saves one request per clinic and date). */
+export const mergeOverridePreviews = (list: SlotOverridePreview[]): SlotOverridePreview => ({
+	date: list[0]?.date ?? '',
+	accepted: list.flatMap((p) => p.accepted),
+	requests: list.flatMap((p) => p.requests),
+	checked_in: list.flatMap((p) => p.checked_in),
+})
+
+/** Nothing is saved or cancelled: it only lists what saving the same payload would cancel. */
+export const previewSlotOverride = async (payload: SlotOverrideBatchPayload): Promise<SlotOverridePreview> => {
+	const res = await ApiService.post<{ data: SlotOverridePreview }>(API_ENDPOINTS.DOCTORS.OVERRIDES_PREVIEW, payload)
+	return res.data.data
 }
 
 /** One saved override of a date: a blocked window (time off) or extra hours (special hours) for a clinic and visit type. */

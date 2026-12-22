@@ -25,6 +25,7 @@ export const API_ENDPOINTS = {
 		DETAIL: (id: string) => `/api/doctors/${id}`,
 		AVAILABILITY: '/api/doctors/availability',
 		OVERRIDES: '/api/doctors/availability/overrides',
+		OVERRIDES_PREVIEW: '/api/doctors/availability/overrides/preview',
 		/** GET: the signed-in doctor's clinics (primary first) with today's workload. */
 		CLINICS: '/api/doctors/clinics',
 	},
