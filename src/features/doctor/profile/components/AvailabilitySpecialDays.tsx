@@ -1,6 +1,6 @@
 // src/features/doctor/profile/components/AvailabilitySpecialDays.tsx
 //
-// "Special days": the dates on which a clinic's in-clinic hours differ from the weekly hours. The date strip (the next three weeks, each
+// "Time off & custom hours" (the special days): the dates on which a clinic's in-clinic hours differ from the weekly hours. The date strip (the next three weeks, each
 // date coloured by what it is: unavailable, a break or different hours) and, under it, the chosen date: its usual hours and what happens
 // on it: unavailable all day, a break inside the day, or different hours. Saves straight away, per clinic.
 import { useCallback, useEffect, useMemo, useState } from 'react'
@@ -14,13 +14,17 @@ import ProfileCard from '../../../../components/common/ProfileShell/ProfileCard'
 import { ProfileRowsSkeleton } from '../../../../components/common/ProfileShell/ProfileSkeleton'
 import { DESK } from '../../../../styles/deskTokens'
 import type { DoctorHospitalHours, SectionSlots } from '../../../../types/doctor-profile'
+import BlockedTimeConfirmDialog from './BlockedTimeConfirmDialog'
 import SessionBlocksEditor from './SessionBlocksEditor'
 import { rangesToSections, sectionsToRanges } from './sessionBlocks'
 import {
 	createSlotOverrideBatch,
 	deleteSlotOverride,
 	getSlotOverrides,
+	idsToCancel,
+	previewSlotOverride,
 	type SlotOverrideItem,
+	type SlotOverridePreview,
 } from '../../doctorService'
 import {
 	DAY_SHORT,
@@ -182,6 +186,8 @@ function DayPanel({
 	)
 	const [changed, setChanged] = useState(false)
 	const [saving, setSaving] = useState(false)
+	// the bookings the save would cancel, shown for the doctor's confirmation before anything is saved
+	const [toCancel, setToCancel] = useState<SlotOverridePreview | null>(null)
 
 	const kind = existing ? kindOf(existing, weekly) : null
 	const pick = (c: DayChoice) => {
@@ -207,16 +213,44 @@ function DayPanel({
 		choice !== null &&
 		(choice === 'off' || (choice === 'hours' && hoursValid) || (choice === 'break' && breakValid))
 
+	/** The request for the chosen day; `confirmedIds` are the appointments the doctor agreed to cancel (see the preview). */
+	const dayPayload = (confirmedIds: string[] = []) => {
+		const ranges = choice === 'off' ? [] : choice === 'break' ? afterBreak : openRanges
+		return {
+			...specialDayPayload(hospitalId, MODE, { date, off: choice === 'off', ranges }, weekly),
+			confirmed_appointment_ids: confirmedIds,
+		}
+	}
+
+	/** Saving blocks time, which cancels what is booked in it: look first, and ask the doctor when something would be cancelled. */
 	const handleSave = async () => {
+		if (!choice) return
+		setSaving(true)
+		let preview: SlotOverridePreview
+		try {
+			preview = await previewSlotOverride(dayPayload())
+		} catch (err) {
+			// nothing is saved when the bookings cannot be checked (the shared API client shows the server's reason)
+			console.error('Failed to check the bookings on the date', err)
+			setSaving(false)
+			return
+		}
+		if (preview.accepted.length + preview.requests.length + preview.checked_in.length > 0) {
+			setToCancel(preview)
+			setSaving(false)
+			return
+		}
+		await save()
+	}
+
+	/** Saves the day; the confirmed ids are what the doctor was shown (none when nothing is booked in the blocked time). */
+	const save = async (confirmedIds: string[] = []) => {
 		if (!choice) return
 		setSaving(true)
 		try {
 			if (existing) for (const id of existing.ids) await deleteSlotOverride(id)
-			const ranges = choice === 'off' ? [] : choice === 'break' ? afterBreak : openRanges
 			try {
-				await createSlotOverrideBatch(
-					specialDayPayload(hospitalId, MODE, { date, off: choice === 'off', ranges }, weekly)
-				)
+				await createSlotOverrideBatch(dayPayload(confirmedIds))
 			} catch (err) {
 				// the old rows are already gone: put the day back as it was, so a failed save does not lose it
 				if (existing) {
@@ -228,12 +262,13 @@ function DayPanel({
 				}
 				throw err
 			}
-			toast.success('Special day saved')
+			toast.success('Saved')
 		} catch (err) {
 			// the shared API client already shows the server's reason
 			console.error('Failed to save the special day', err)
 		} finally {
 			setSaving(false)
+			setToCancel(null)
 			await onSaved()
 		}
 	}
@@ -292,6 +327,14 @@ function DayPanel({
 				/>
 			</Box>
 
+			{choice && (
+				<Box sx={{ fontSize: 12, color: DESK.muted }}>
+					{choice === 'hours'
+						? 'Bookings and booking requests outside the new hours are cancelled and the patients are notified.'
+						: 'Bookings and booking requests in the time you are off are cancelled and the patients are notified. You will see them before you save.'}
+				</Box>
+			)}
+
 			{choice === 'break' && (
 				<Box sx={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
 					<Box sx={{ fontSize: 13, fontWeight: 700 }}>Time off during the day</Box>
@@ -338,7 +381,7 @@ function DayPanel({
 			<Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
 				{existing && (
 					<DeskButton
-						label="Remove special day"
+						label="Remove for this date"
 						kind="danger"
 						fullWidth={false}
 						disabled={saving}
@@ -354,6 +397,15 @@ function DayPanel({
 					onClick={() => void handleSave()}
 				/>
 			</Box>
+
+			<BlockedTimeConfirmDialog
+				open={toCancel !== null}
+				date={date}
+				preview={toCancel}
+				busy={saving}
+				onClose={() => setToCancel(null)}
+				onConfirm={() => void save(toCancel ? idsToCancel(toCancel) : [])}
+			/>
 		</Box>
 	)
 }
@@ -375,7 +427,7 @@ export default function AvailabilitySpecialDays({
 		try {
 			setRows(await getSlotOverrides())
 		} catch (err) {
-			console.error('Failed to load the special days', err)
+			console.error('Failed to load the time off and custom hours', err)
 		} finally {
 			setLoading(false)
 		}
@@ -408,7 +460,7 @@ export default function AvailabilitySpecialDays({
 		setRemoveBusy(true)
 		try {
 			for (const id of removing.ids) await deleteSlotOverride(id)
-			toast.success('Special day removed')
+			toast.success('Removed')
 			setRemoving(null)
 		} catch (err) {
 			console.error('Failed to remove the special day', err)
@@ -420,8 +472,8 @@ export default function AvailabilitySpecialDays({
 
 	return (
 		<ProfileCard
-			title="Special days"
-			sub="Time off, a break, or different hours on one particular day at this clinic. Pick a date to add or change it."
+			title="Time off & custom hours"
+			sub="Leave, a break, or different hours on one particular day at this clinic. Pick a date to add or change it."
 			span={2}
 		>
 			{/* The date strip: each date is coloured by what it is; the chosen one is teal */}
@@ -550,7 +602,7 @@ export default function AvailabilitySpecialDays({
 				onClose={() => !removeBusy && setRemoving(null)}
 				onConfirm={() => void handleRemove()}
 				variant="delete"
-				title={`Remove ${removing ? specialDayTitle(removing) : 'this special day'}?`}
+				title={`Remove ${removing ? specialDayTitle(removing) : 'this change'}?`}
 				description="Your weekly hours will apply on this date again."
 				confirmLabel="Remove"
 				loading={removeBusy}
