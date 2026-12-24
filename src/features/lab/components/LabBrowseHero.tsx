@@ -46,6 +46,7 @@ export default function LabBrowseHero({ search, onSearch }: LabBrowseHeroProps) 
 					onSubmit={() => onSearch(typed)}
 					onPickItem={onSearch}
 					mode="lab"
+					showLocation={false}
 					placeholder="Search tests, packages or health concerns, e.g. thyroid, HbA1c, vitamin D"
 				/>
 			}

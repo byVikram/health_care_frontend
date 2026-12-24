@@ -260,6 +260,7 @@ export default function DoctorSearchPage() {
 						}}
 						onSubmit={commitSearch}
 						mode="doctors"
+						showLocation={false}
 						placeholder="Search by doctor name, speciality..."
 					/>
 				}
