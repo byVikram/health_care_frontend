@@ -6,7 +6,6 @@ import QuickServicesSection from './sections/QuickServicesSection'
 import ArticleSection from './sections/ArticleSection'
 import UpcomingEventsSection from './sections/UpcomingEventsSection'
 import CommunityBlogsSection from './sections/CommunityBlogsSection'
-import PodcastsSection from './sections/PodcastsSection'
 import PatientHealthQuestionsSection from '../patient/components/PatientHealthQuestionsSection'
 
 import ServicesSection from './sections/ServiceSection'
@@ -140,10 +139,7 @@ export default function DashboardPage() {
 			>
 				{/* Community & Blogs Section */}
 				<CommunityBlogsSection />
-				<PodcastsSection />
 			</Container>
-
-			{/* Podcasts & Videocasts Section */}
 
 			{/* Health Questions Section */}
 			<Container id="contact" maxWidth="lg" sx={{ py: 2, scrollMarginTop: { xs: 80, md: 96 } }}>

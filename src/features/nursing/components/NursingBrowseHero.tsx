@@ -39,6 +39,7 @@ export default function NursingBrowseHero({ search, onSearch }: NursingBrowseHer
 					onSubmit={() => onSearch(typed)}
 					onPickItem={onSearch}
 					mode="care"
+					showLocation={false}
 					serviceKey={care.key}
 					placeholder={care.searchPlaceholder}
 				/>

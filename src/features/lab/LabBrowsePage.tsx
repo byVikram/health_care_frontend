@@ -16,7 +16,6 @@ import LabBrowseCart from './components/LabBrowseCart'
 import LabBrowseHero from './components/LabBrowseHero'
 import LabDetailsDrawer from './components/LabDetailsDrawer'
 import LabFilters from './components/LabFilters'
-import SortControl from '../../components/common/FilterSheet/SortControl'
 import { LabPackageCard, LabTestCard } from './components/LabItemCards'
 import LabPromoCards from './components/LabPromoCards'
 import { labItemById, matchesConcerns, useLabCatalogue } from './labCatalogue'
@@ -25,19 +24,6 @@ import { LAB_CONCERNS, type LabItem, type LabTypeId } from './labConstants'
 import { BOOKING_CARD, BOOKING_H2 } from '../booking/bookingStyles'
 import PatientPageShell from '../../components/layout/PatientPageShell'
 import { useBookingAddresses } from '../booking/useBookingAddresses'
-
-type SortId = 'pop' | 'low' | 'high'
-
-const SORT_OPTIONS: { value: SortId; label: string }[] = [
-	{ value: 'pop', label: 'Most booked' },
-	{ value: 'low', label: 'Price: low to high' },
-	{ value: 'high', label: 'Price: high to low' },
-]
-
-const sortItems = (items: LabItem[], sort: SortId) => {
-	if (sort === 'pop') return items
-	return [...items].sort((a, b) => (sort === 'low' ? a.price - b.price : b.price - a.price))
-}
 
 export default function LabBrowsePage() {
 	// a click that opens the lab home starts a new booking flow (coming back to it with Back does not)
@@ -52,7 +38,6 @@ export default function LabBrowsePage() {
 	const [term, setTerm] = useState(() => new URLSearchParams(window.location.search).get('search')?.trim() ?? '')
 	const [type, setType] = useState<LabTypeId>('all')
 	const [chosen, setChosen] = useState<string[]>([])
-	const [sort, setSort] = useState<SortId>('pop')
 	const [opened, setOpened] = useState<LabItem | undefined>(undefined)
 	// a package is booked on its own: adding across kinds asks to replace what is in the cart
 	const [replacing, setReplacing] = useState<LabItem[] | null>(null)
@@ -77,22 +62,8 @@ export default function LabBrowsePage() {
 
 	const unfiltered = chosen.length === 0 && !term
 
-	const visiblePackages = useMemo(
-		() =>
-			sortItems(
-				packages.filter((i) => matchesConcerns(i, chosen)),
-				sort
-			),
-		[packages, chosen, sort]
-	)
-	const visibleTests = useMemo(
-		() =>
-			sortItems(
-				tests.filter((i) => matchesConcerns(i, chosen)),
-				sort
-			),
-		[tests, chosen, sort]
-	)
+	const visiblePackages = useMemo(() => packages.filter((i) => matchesConcerns(i, chosen)), [packages, chosen])
+	const visibleTests = useMemo(() => tests.filter((i) => matchesConcerns(i, chosen)), [tests, chosen])
 	const showPackages = type !== 'tests' && visiblePackages.length > 0
 	const showTests = type !== 'packages' && visibleTests.length > 0
 	const shown = (showPackages ? visiblePackages.length : 0) + (showTests ? visibleTests.length : 0)
@@ -152,8 +123,6 @@ export default function LabBrowsePage() {
 
 	const unserviceable = coverage?.serviceable === false
 
-	const sortControl = <SortControl value={sort} onChange={setSort} options={SORT_OPTIONS} />
-
 	return (
 		<PatientPageShell bottomBar hero={<LabBrowseHero search={search} onSearch={setSearch} />}>
 			<Box
@@ -171,23 +140,11 @@ export default function LabBrowsePage() {
 					onToggleConcern={toggleConcern}
 					hasFilters={hasFilters}
 					onClear={clearAll}
-					mobileSort={sortControl}
 				/>
 				<Box
 					component="section"
 					sx={{ flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '22px' }}
 				>
-					<Box
-						sx={{
-							display: { xs: 'none', lg: 'flex' },
-							alignItems: 'center',
-							gap: '12px',
-							justifyContent: 'flex-end',
-						}}
-					>
-						{sortControl}
-					</Box>
-
 					{chosen.length > 0 ? (
 						<Box sx={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
 							{LAB_CONCERNS.filter((c) => chosen.includes(c.id)).map((c) => (
