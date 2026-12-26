@@ -44,9 +44,6 @@ import LabBookedPage from '../features/lab/LabBookedPage'
 import LabOrderPage from '../features/lab/LabOrderPage'
 import LabReportPage from '../features/lab/LabReportPage'
 import PatientAppointmentDetailPage from '../features/patient/PatientAppointmentDetailPage'
-import RadiologyProfilePage from '../features/radiology/profile/RadiologyProfilePage'
-import BookingsList from '../features/radiology/bookings/BookingsList'
-import BookingDetailPage from '../features/radiology/bookings/BookingDetailPage'
 import AllSpecialitiesPage from '../features/dashboard/AllSpecialitiesPage'
 import AllSymptomsPage from '../features/dashboard/AllSymptomsPage'
 import FavouriteDoctorsPage from '../features/doctor/favourites/FavouriteDoctorsPage'
@@ -98,7 +95,7 @@ import QuestionDetailPage from '../features/portal/QuestionDetailPage'
 import DoctorEventListPage from '../features/doctor/events/DoctorEventListPage'
 import DoctorEventFormPage from '../features/doctor/events/DoctorEventFormPage'
 
-// '/' is the public / patient landing page. A signed-in doctor (or radiology user) has their own
+// '/' is the public / patient landing page. A signed-in doctor has their own
 // dashboard in the portal, so reaching '/' (a stale history entry, a typed address) sends them there instead.
 function HomeRoute() {
 	const { accessToken, role } = useAuth()
@@ -305,9 +302,6 @@ export default function AppRoutes() {
 						<Route path={ROUTES.PORTAL.PROFILE} element={<ProfilePage />} />
 						<Route path={ROUTES.PORTAL.CONSULTATION} element={<ConsultationPage />} />
 
-						<Route path={ROUTES.RADIOLOGY.PROFILE} element={<RadiologyProfilePage />} />
-						<Route path={ROUTES.RADIOLOGY.BOOKINGS} element={<BookingsList />} />
-						<Route path={ROUTES.RADIOLOGY.BOOKING_DETAIL} element={<BookingDetailPage />} />
 						<Route path={ROUTES.PORTAL.FAVOURITES} element={<FavouriteDoctorsPage />} />
 
 						{/* Doctor Events */}

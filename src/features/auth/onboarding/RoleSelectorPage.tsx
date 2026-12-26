@@ -4,7 +4,6 @@ import { Box, Chip, Typography, CircularProgress } from '@mui/material'
 import ChevronRightIcon from '@mui/icons-material/ChevronRight'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import { useNavigate } from 'react-router-dom'
-import radiologyImg from '../../../assets/onboarding/radiology.png'
 import patientImg from '../../../assets/onboarding/patient.png'
 import doctorImg from '../../../assets/onboarding/doctor-team.png'
 import homeCareImg from '../../../assets/ancillary/home-care.png'
@@ -15,8 +14,6 @@ import { PROVIDER_KINDS, isProviderRole } from '../roleDisplay'
 const ROLE_VISUALS: Record<string, { image: string; bg: string }> = {
 	patient: { image: patientImg, bg: '#f0fdf6' },
 	doctor: { image: doctorImg, bg: '#f0f8ff' },
-
-	radiology: { image: radiologyImg, bg: '#f0f4ff' },
 	ancillary: { image: homeCareImg, bg: '#f0fdfa' },
 }
 

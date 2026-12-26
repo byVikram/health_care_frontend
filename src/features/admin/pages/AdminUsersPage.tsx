@@ -22,7 +22,6 @@ import SearchIcon from '@mui/icons-material/Search'
 import PeopleIcon from '@mui/icons-material/People'
 import LocalHospitalIcon from '@mui/icons-material/LocalHospital'
 import PersonIcon from '@mui/icons-material/Person'
-import StorefrontIcon from '@mui/icons-material/Storefront'
 import MedicalServicesIcon from '@mui/icons-material/MedicalServices'
 import { toast } from 'react-toastify'
 
@@ -40,7 +39,6 @@ const ROLE_OPTIONS = [
 	{ label: 'Doctors', value: 'doctor', icon: <LocalHospitalIcon sx={{ fontSize: 14 }} /> },
 	{ label: 'Patients', value: 'patient', icon: <PersonIcon sx={{ fontSize: 14 }} /> },
 	{ label: 'Nurses / Ancillary', value: 'ancillary', icon: <MedicalServicesIcon sx={{ fontSize: 14 }} /> },
-	{ label: 'Radiology', value: 'radiology', icon: <StorefrontIcon sx={{ fontSize: 14 }} /> },
 ]
 
 const ROLE_COLORS: Record<string, { bg: string; color: string }> = {
@@ -48,7 +46,6 @@ const ROLE_COLORS: Record<string, { bg: string; color: string }> = {
 	patient: { bg: '#dcfce7', color: '#15803d' },
 	ancillary: { bg: '#ccfbf1', color: '#0f766e' },
 	nurse: { bg: '#ccfbf1', color: '#0f766e' },
-	radiology: { bg: '#fff7ed', color: '#c2410c' },
 	admin: { bg: '#fce7f3', color: '#be185d' },
 }
 
@@ -60,8 +57,6 @@ function resolveDetailId(user: AdminUserItem): string | null {
 			return user.patient_id || user.public_id || String(user.id) || null
 		case 'doctor':
 			return user.doctor_id || user.public_id || String(user.id) || null
-		case 'radiology':
-			return user.radiology_id || user.public_id || String(user.id) || null
 		case 'ancillary':
 		case 'nurse':
 			return user.ancillary_id || user.public_id || String(user.id) || null

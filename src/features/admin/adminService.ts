@@ -66,7 +66,7 @@ export interface NurseVerificationItem {
 export interface ProviderVerificationItem {
 	id: string
 	public_id?: string
-	provider_type: 'radiology' | 'ancillary' | 'nurse'
+	provider_type: 'ancillary' | 'nurse'
 	name?: string
 	owner_name?: string
 	email?: string
@@ -111,8 +111,6 @@ export interface AdminUserItem {
 	patient_id?: string | null
 	/** Only present for doctor-role rows -- opens the doctor details drawer. */
 	doctor_id?: string | null
-	/** Only present for radiology-role rows -- opens the radiology details drawer. */
-	radiology_id?: string | null
 	/** Only present for ancillary/nurse-role rows. */
 	ancillary_id?: string | null
 }
@@ -196,7 +194,7 @@ export interface AdminProviderQualificationItem {
 
 export interface AdminProviderDetail {
 	provider_id: string
-	provider_type: 'radiology' | 'ancillary' | 'nurse' | string
+	provider_type: 'ancillary' | 'nurse' | string
 	owner_name: string
 	business_name?: string | null
 	email?: string | null
@@ -433,7 +431,6 @@ export const getDashboardStats = async () => {
 export interface VerificationKpiCounts {
 	pending_doctors: number
 	pending_ancillary: number
-	pending_providers: number
 	total_applications: number
 }
 
@@ -448,7 +445,7 @@ export const getVerificationKpiCounts = async () => {
 export interface VerificationQueueListParams {
 	page?: number
 	pageSize?: number
-	category?: 'doctor' | 'ancillary' | 'provider' | string
+	category?: 'doctor' | 'ancillary' | string
 	subcategory?: string
 }
 
@@ -515,11 +512,6 @@ export const verifyNurse = async (nurseId: string, payload: ProviderVerifyPayloa
 	return verifyProvider('ancillary', nurseId, payload)
 }
 
-export interface ProviderVerificationListResult {
-	items: ProviderVerificationItem[]
-	total: number
-}
-
 /** GET /api/admin/providers/verification-queue?category=doctor */
 export const getDoctorsVerificationQueue = async (params: VerificationQueueListParams = {}) => {
 	const { page = 1, pageSize = 10, subcategory } = params
@@ -560,88 +552,6 @@ export const getDoctorVerificationDetail = async (doctorId: string) => {
 		API_ENDPOINTS.ADMIN.DOCTOR_VERIFICATION_DETAIL(doctorId)
 	)
 	return res.data
-}
-
-/** GET /api/admin/providers/verification-queue?category=provider */
-export const getProvidersVerificationQueue = async (params: VerificationQueueListParams = {}) => {
-	const { page = 1, pageSize = 10, subcategory } = params
-	const res = await ApiService.getWithParams<{
-		success: boolean
-		data:
-			| {
-					radiology?: Array<{
-						id: string
-						name?: string
-						owner_name: string
-						is_verified: boolean
-						created_at: string
-						email?: string
-						contact_number?: string
-						license_number?: string
-					}>
-			  }
-			| ProviderVerificationListResult
-	}>(API_ENDPOINTS.ADMIN.PROVIDERS_VERIFICATION_QUEUE, {
-		page,
-		page_size: pageSize,
-		category: 'provider',
-		subcategory: subcategory || undefined,
-	})
-
-	if (res.data?.success && res.data.data) {
-		if ('items' in res.data.data && Array.isArray(res.data.data.items)) {
-			const items: ProviderVerificationItem[] = res.data.data.items.map((item) => ({
-				id: item.id || item.public_id || '',
-				public_id: item.public_id || item.id,
-				name: item.name || item.owner_name || 'Provider',
-				owner_name: item.owner_name,
-				provider_type: item.provider_type || 'ancillary',
-				email: item.email || '',
-				contact_number: item.contact_number || '',
-				license_number: item.license_number || '',
-				license_proof_s3_key: item.license_proof_s3_key,
-				is_verified: Boolean(item.is_verified),
-				created_at: item.created_at || '',
-			}))
-			return { success: true, data: { items, total: res.data.data.total ?? items.length } }
-		}
-		const rawData = res.data.data as {
-			radiology?: Array<{
-				id: string
-				name?: string
-				owner_name: string
-				is_verified: boolean
-				created_at: string
-				email?: string
-				contact_number?: string
-				license_number?: string
-			}>
-		}
-		const { radiology = [] } = rawData
-
-		const flattened: ProviderVerificationItem[] = []
-		if (!subcategory || subcategory === 'radiology') {
-			flattened.push(
-				...radiology.map((item) => ({
-					id: item.id,
-					public_id: item.id,
-					name: item.name || item.owner_name || 'Radiology Center',
-					owner_name: item.owner_name,
-					provider_type: 'radiology' as const,
-					email: item.email || '',
-					contact_number: item.contact_number || '',
-					license_number: item.license_number || '',
-					is_verified: item.is_verified,
-					created_at: item.created_at,
-				}))
-			)
-		}
-		const total = flattened.length
-		const start = (page - 1) * pageSize
-		const items = flattened.slice(start, start + pageSize)
-		return { success: true, data: { items, total } }
-	}
-	return { success: true, data: { items: [], total: 0 } }
 }
 
 /** POST /api/admin/providers/:provider_type/:provider_id/verify */

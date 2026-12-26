@@ -16,7 +16,7 @@ import { ROUTES } from '../constants/routes'
 /** Options for back / home controls: replace the page being left and lock Back on the target (see NoBackGuard). */
 export const NO_BACK: NavigateOptions = { replace: true, state: { noBack: true } }
 
-/** The user's home: the portal when signed in (patient, doctor, radiology), the landing page when not. */
+/** The user's home: the portal when signed in (patient, doctor), the landing page when not. */
 export function useHomePath(): string {
 	const { accessToken } = useAuth()
 	return accessToken ? ROUTES.PORTAL.HOME : ROUTES.ROOT

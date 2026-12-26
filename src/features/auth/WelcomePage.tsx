@@ -10,13 +10,12 @@ import nursingCareImg from '../../assets/ancillary/nursing-care.png'
 import appointmentsIcon from '../../assets/icons/appointments.svg'
 import carePlanIcon from '../../assets/icons/care-plan.svg'
 import confirmIcon from '../../assets/icons/confirm.svg'
-import referIcon from '../../assets/icons/refer.svg'
 import remindersIcon from '../../assets/icons/reminders.svg'
 import treatmentIcon from '../../assets/icons/treatment.svg'
 
 // ── Per-role config ────────────────────────────────────────────────────────
 
-type RoleKey = 'doctor' | 'patient' | 'ancillary' | 'radiology'
+type RoleKey = 'doctor' | 'patient' | 'ancillary'
 
 interface WelcomeConfig {
 	greeting: string
@@ -124,41 +123,6 @@ const WELCOME_CONFIG: Record<RoleKey, WelcomeConfig> = {
 				icon: 'https://cdn-icons-png.flaticon.com/128/15869/15869487.png',
 				title: 'Reviews',
 				description: 'Build your reputation with ratings from patients',
-			},
-		],
-	},
-
-	radiology: {
-		greeting: 'Welcome Radiologist👋 ',
-		subtitle: "Let's set up your radiology centre and connect with patients.",
-		buttonLabel: 'Set Up Radiology Profile',
-		image: welcomeDoctorImg,
-		nextRoute: ROUTES.PORTAL.PROFILE,
-		features: [
-			{
-				icon: 'https://cdn-icons-png.flaticon.com/128/9439/9439123.png',
-				title: 'Profile',
-				description: 'Showcase your imaging services to patients and referring doctors',
-			},
-			{
-				icon: 'https://cdn-icons-png.flaticon.com/128/2913/2913584.png',
-				title: 'Scans & Imaging',
-				description: 'List your MRI, CT, X-ray and other imaging services with details',
-			},
-			{
-				icon: 'https://cdn-icons-png.flaticon.com/128/15869/15869487.png',
-				title: 'Reports',
-				description: 'Share digital radiology reports with patients and doctors instantly',
-			},
-			{
-				icon: appointmentsIcon,
-				title: 'Bookings',
-				description: 'Manage every scan booking in one place',
-			},
-			{
-				icon: referIcon,
-				title: 'Referrals',
-				description: 'Receive patients referred to you by doctors',
 			},
 		],
 	},

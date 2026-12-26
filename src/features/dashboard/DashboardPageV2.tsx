@@ -36,6 +36,7 @@ import { useGroupJoin } from '../portal/readsHelpers'
 import type { SpecialityItem, SymptomItem } from '../../types/speciality'
 import CareAtHomeDialog from './selectors/CareAtHomeDialog'
 import MoreServicesDialog from './selectors/MoreServicesDialog'
+import ScanTypeSelectorModal from './selectors/ScanTypeSelectorModal'
 import TherapeuticSelectorModal from './selectors/TherapeuticSelectorModal'
 import HeroSearchBox from './HeroSearchBox'
 import { specialityPicture, symptomPicture } from './careImages'
@@ -50,6 +51,7 @@ import homeopathyIcon from '../../assets/allied-health/homeopathy.png'
 import therapeuticIcon from '../../assets/quick-services/therapeutic.png'
 import reviewData from './reviews.json'
 import { SPECS } from '../../constants/askSpecs'
+import radiologyIcon from '../../assets/quick-services/radiology.svg'
 import ancillaryIcon from '../../assets/quick-services/ancilary.svg'
 import icuIcon from '../../assets/quick-services/icu.svg'
 import bloodBankIcon from '../../assets/quick-services/blood-bank.svg'
@@ -211,6 +213,7 @@ function Hero({ onService }: { onService: (key: string, tile?: HTMLElement | nul
 		{ key: 'appointments', label: 'Appointments', icon: appointmentsIcon, bg: '#E2EEEE' },
 		{ key: 'lab', label: 'Lab tests', icon: labIcon, bg: '#F8E1EE' },
 		{ key: 'pharmacy', label: 'Pharmacy', icon: pharmacyIcon, bg: '#FDEBD6' },
+		{ key: 'radiology', label: 'Radiology', icon: radiologyIcon, bg: '#E0E4F7' },
 		{ key: 'ancillary', label: 'Ancillary care', icon: ancillaryIcon, bg: '#EEF2D9' },
 		{ key: 'icu', label: 'ICU care', icon: icuIcon, bg: '#E0E6F8' },
 		{ key: 'blood', label: 'Blood bank', icon: bloodBankIcon, bg: '#FADFDF' },
@@ -1158,7 +1161,7 @@ function ProviderCta() {
 
 export default function DashboardPageV2() {
 	const navigate = useNavigate()
-	const [picker, setPicker] = useState<'ancillary' | 'allied' | 'therapeutic' | null>(null)
+	const [picker, setPicker] = useState<'radiology' | 'ancillary' | 'allied' | 'therapeutic' | null>(null)
 
 	const [origin, setOrigin] = useState<DOMRect | null>(null)
 	const onService = (key: string, tile?: HTMLElement | null) => {
@@ -1166,7 +1169,7 @@ export default function DashboardPageV2() {
 		if (key === 'appointments') navigate(ROUTES.DOCTORS.SEARCH)
 		else if (key === 'lab') navigate(ROUTES.LAB.HOME)
 		else if (key === 'pharmacy') toast.info('Medicine delivery is coming soon in your area.')
-		else if (key === 'ancillary') setPicker(key)
+		else if (key === 'radiology' || key === 'ancillary') setPicker(key)
 		else if (key === 'more') setPicker('allied')
 		else toast.info('This service is coming soon.')
 	}
@@ -1183,6 +1186,7 @@ export default function DashboardPageV2() {
 			<Learn />
 			<ProviderCta />
 
+			<ScanTypeSelectorModal open={picker === 'radiology'} onClose={() => setPicker(null)} />
 			<CareAtHomeDialog open={picker === 'ancillary'} origin={origin} onClose={() => setPicker(null)} />
 			<MoreServicesDialog open={picker === 'allied'} origin={origin} onClose={() => setPicker(null)} />
 			<TherapeuticSelectorModal open={picker === 'therapeutic'} onClose={() => setPicker(null)} />

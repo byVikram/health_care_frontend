@@ -20,7 +20,6 @@ import { ROUTES } from '../../constants/routes'
 // import EmojiEventsOutlinedIcon from '@mui/icons-material/EmojiEventsOutlined'
 
 import AppointmentIcon from '../../assets/icons/appointments.svg'
-import RadiologyIcon from '../../assets/icons/radiology.svg'
 import AncillaryIcon from '../../assets/icons/ancillary.svg'
 import TreatmentIcon from '../../assets/icons/treatment.svg'
 import OrdersIcon from '../../assets/icons/orders.svg'
@@ -44,7 +43,6 @@ const DOCTOR_MENU_ITEMS = [
 		icon: AppointmentIcon,
 		path: ROUTES.SCHEDULE,
 	},
-	{ id: 'radiology', label: 'Radiology', icon: RadiologyIcon },
 	{ id: 'reminders', label: 'Reminders', icon: RemindersIcon },
 	{ id: 'events', label: 'Events & Seminars', icon: AppointmentIcon, path: ROUTES.DOCTOR.EVENTS },
 	// { id: 'patients', label: 'My Patients', icon: , path: '/doctor/patients' },
@@ -63,7 +61,6 @@ const PATIENT_MENU_ITEMS = [
 		icon: AppointmentIcon,
 		path: ROUTES.BOOKINGS,
 	},
-	{ id: 'radiology', label: 'Radiology', icon: RadiologyIcon },
 	{ id: 'ancillary', label: 'Ancillary', icon: AncillaryIcon },
 	{ id: 'history', label: 'Treatment History', icon: TreatmentIcon },
 	{ id: 'orders', label: 'Orders', icon: OrdersIcon },

@@ -12,14 +12,12 @@ import {
 	Alert,
 	IconButton,
 	Tooltip,
-	Avatar,
 	Grid,
 	Checkbox,
 	Button,
 } from '@mui/material'
 import VisibilityIcon from '@mui/icons-material/Visibility'
 import LocalHospitalIcon from '@mui/icons-material/LocalHospital'
-import StorefrontIcon from '@mui/icons-material/Storefront'
 import VerifiedUserIcon from '@mui/icons-material/VerifiedUser'
 import AssignmentTurnedInIcon from '@mui/icons-material/AssignmentTurnedIn'
 import MedicalServicesIcon from '@mui/icons-material/MedicalServices'
@@ -38,13 +36,11 @@ import AdminEmptyState from '../../../components/admin/AdminEmptyState'
 import {
 	getDoctorsVerificationQueue,
 	getNursesVerificationQueue,
-	getProvidersVerificationQueue,
 	getVerificationKpiCounts,
 	VerificationKpiCounts,
 	getAncillaryCategories,
 	DoctorVerificationItem,
 	NurseVerificationItem,
-	ProviderVerificationItem,
 	listSubAdmins,
 	assignDoctorsToSubadmin,
 	assignProvidersToSubadmin,
@@ -62,11 +58,6 @@ const DEFAULT_ANCILLARY_SUBCATEGORIES = [
 	{ label: 'Elderly Care', value: 'Elderly Care', icon: <MedicalServicesIcon sx={{ fontSize: 14 }} /> },
 ]
 
-const PROVIDER_SUBCATEGORIES = [
-	{ label: 'All', value: '', icon: <StorefrontIcon sx={{ fontSize: 14 }} /> },
-	{ label: 'Radiology', value: 'radiology', icon: <StorefrontIcon sx={{ fontSize: 14 }} /> },
-]
-
 export default function AdminVerificationsPage() {
 	const { role } = useAuth()
 	const isSuperAdmin = role === 'super_admin'
@@ -74,18 +65,13 @@ export default function AdminVerificationsPage() {
 	const [searchParams, setSearchParams] = useSearchParams()
 
 	const initialTab =
-		searchParams.get('tab') === 'nurses' || searchParams.get('tab') === 'ancillary'
-			? 'ancillary'
-			: searchParams.get('tab') === 'providers'
-				? 'providers'
-				: 'doctors'
+		searchParams.get('tab') === 'nurses' || searchParams.get('tab') === 'ancillary' ? 'ancillary' : 'doctors'
 
-	const [activeTab, setActiveTab] = useState<'doctors' | 'ancillary' | 'providers'>(initialTab)
+	const [activeTab, setActiveTab] = useState<'doctors' | 'ancillary'>(initialTab)
 
 	// ── Subcategory State ───────────────────────────────────────────────────
 	const [ancillarySubcategories, setAncillarySubcategories] = useState(DEFAULT_ANCILLARY_SUBCATEGORIES)
 	const [selectedAncillarySubcategory, setSelectedAncillarySubcategory] = useState<string>('')
-	const [selectedProviderSubcategory, setSelectedProviderSubcategory] = useState<string>('')
 
 	// ── Doctor Specialities Filter ──────────────────────────────────────────
 	const [doctorSpecialities, setDoctorSpecialities] = useState<{ label: string; value: string }[]>([
@@ -111,8 +97,8 @@ export default function AdminVerificationsPage() {
 
 	useEffect(() => {
 		const paramTab = searchParams.get('tab')
-		if (paramTab === 'providers' || paramTab === 'doctors' || paramTab === 'ancillary' || paramTab === 'nurses') {
-			setActiveTab(paramTab === 'nurses' ? 'ancillary' : (paramTab as 'doctors' | 'ancillary' | 'providers'))
+		if (paramTab === 'doctors' || paramTab === 'ancillary' || paramTab === 'nurses') {
+			setActiveTab(paramTab === 'nurses' ? 'ancillary' : paramTab)
 		}
 	}, [searchParams])
 
@@ -137,18 +123,15 @@ export default function AdminVerificationsPage() {
 			})
 	}, [])
 
-	const handleTabChange = (_: React.SyntheticEvent, val: 'doctors' | 'ancillary' | 'providers') => {
+	const handleTabChange = (_: React.SyntheticEvent, val: 'doctors' | 'ancillary') => {
 		setActiveTab(val)
 		setSelectedIds([])
 		setSelectedAncillarySubcategory('')
-		setSelectedProviderSubcategory('')
 		setSelectedDoctorSpeciality('')
 		if (val === 'doctors') {
 			setDocPage(1)
-		} else if (val === 'ancillary') {
-			setNursePage(1)
 		} else {
-			setProvPage(1)
+			setNursePage(1)
 		}
 		setSearchParams(val !== 'doctors' ? { tab: val } : {})
 	}
@@ -160,7 +143,6 @@ export default function AdminVerificationsPage() {
 	const [kpiCounts, setKpiCounts] = useState<VerificationKpiCounts>({
 		pending_doctors: 0,
 		pending_ancillary: 0,
-		pending_providers: 0,
 		total_applications: 0,
 	})
 
@@ -173,13 +155,9 @@ export default function AdminVerificationsPage() {
 	const [nursePageSize, setNursePageSize] = useState(10)
 	const [nurseTotalRows, setNurseTotalRows] = useState(0)
 
-	const [provPage, setProvPage] = useState(1)
-	const [provPageSize, setProvPageSize] = useState(10)
-	const [provTotalRows, setProvTotalRows] = useState(0)
 
 	const [doctorsQueue, setDoctorsQueue] = useState<DoctorVerificationItem[]>([])
 	const [nursesQueue, setNursesQueue] = useState<NurseVerificationItem[]>([])
-	const [providersQueue, setProvidersQueue] = useState<ProviderVerificationItem[]>([])
 
 	// ── Multi Selection & Sub Admin assignment ──────────────────────────────
 	const [selectedIds, setSelectedIds] = useState<string[]>([])
@@ -230,7 +208,7 @@ export default function AdminVerificationsPage() {
 					setDoctorsQueue(res.data.items || [])
 					setDocTotalRows(res.data.total ?? 0)
 				}
-			} else if (activeTab === 'ancillary') {
+			} else {
 				const res = await getNursesVerificationQueue({
 					page: nursePage,
 					pageSize: nursePageSize,
@@ -242,19 +220,6 @@ export default function AdminVerificationsPage() {
 				} else {
 					setNursesQueue([])
 					setNurseTotalRows(0)
-				}
-			} else if (activeTab === 'providers') {
-				const res = await getProvidersVerificationQueue({
-					page: provPage,
-					pageSize: provPageSize,
-					subcategory: selectedProviderSubcategory || undefined,
-				})
-				if (res.success && res.data) {
-					setProvidersQueue(res.data.items || [])
-					setProvTotalRows(res.data.total ?? 0)
-				} else {
-					setProvidersQueue([])
-					setProvTotalRows(0)
 				}
 			}
 		} catch (err: unknown) {
@@ -269,9 +234,6 @@ export default function AdminVerificationsPage() {
 		nursePage,
 		nursePageSize,
 		selectedAncillarySubcategory,
-		provPage,
-		provPageSize,
-		selectedProviderSubcategory,
 	])
 
 	useEffect(() => {
@@ -286,8 +248,7 @@ export default function AdminVerificationsPage() {
 		const assignedToId = e.target.value
 		if (!assignedToId) return
 		if (selectedIds.length === 0) {
-			const label =
-				activeTab === 'doctors' ? 'doctor' : activeTab === 'ancillary' ? 'ancillary application' : 'provider'
+			const label = activeTab === 'doctors' ? 'doctor' : 'ancillary application'
 			toast.info(`Select at least one ${label} to assign first.`)
 			return
 		}
@@ -303,26 +264,13 @@ export default function AdminVerificationsPage() {
 					fetchKpiCounts()
 					fetchActiveQueue()
 				}
-			} else if (activeTab === 'ancillary') {
+			} else {
 				const res = await assignProvidersToSubadmin(selectedIds, assignedToId, 'ancillary')
 				if (res.success) {
 					const subAdminName = subAdmins.find((s) => s.public_id === assignedToId)?.name
 					toast.success(
 						`${selectedIds.length} ancillary application(s) assigned to ${subAdminName || 'Sub Admin'}.`
 					)
-					setSelectedIds([])
-					fetchKpiCounts()
-					fetchActiveQueue()
-				}
-			} else {
-				const res = await assignProvidersToSubadmin(
-					selectedIds,
-					assignedToId,
-					selectedProviderSubcategory || 'provider'
-				)
-				if (res.success) {
-					const subAdminName = subAdmins.find((s) => s.public_id === assignedToId)?.name
-					toast.success(`${selectedIds.length} provider(s) assigned to ${subAdminName || 'Sub Admin'}.`)
 					setSelectedIds([])
 					fetchKpiCounts()
 					fetchActiveQueue()
@@ -336,17 +284,14 @@ export default function AdminVerificationsPage() {
 	}
 
 	const handleOpenReview = (
-		type: 'doctor' | 'nurse' | 'provider',
-		item: DoctorVerificationItem | NurseVerificationItem | ProviderVerificationItem
+		type: 'doctor' | 'nurse',
+		item: DoctorVerificationItem | NurseVerificationItem
 	) => {
 		const targetId = item.public_id || item.id
 		if (type === 'doctor') {
 			navigate(`/admin/verifications/doctor/${targetId}`)
-		} else if (type === 'nurse') {
-			navigate(`/admin/verifications/ancillary/${targetId}`)
 		} else {
-			const resolvedType = (item as ProviderVerificationItem).provider_type || 'radiology'
-			navigate(`/admin/verifications/${resolvedType}/${targetId}`)
+			navigate(`/admin/verifications/ancillary/${targetId}`)
 		}
 	}
 
@@ -653,152 +598,6 @@ export default function AdminVerificationsPage() {
 		},
 	]
 
-	// ── Expanded Provider Columns ──────────────────────────────────────────────
-	const providerColumns: Column<ProviderVerificationItem>[] = [
-		{
-			field: 'name',
-			label: 'Facility Name',
-			render: (_: unknown, row: ProviderVerificationItem) => {
-				const rowId = row.public_id || row.id
-				return (
-					<Stack direction="row" spacing={1.5} alignItems="center">
-						{isSuperAdmin && (
-							<Checkbox
-								size="medium"
-								checked={selectedIds.includes(rowId)}
-								onClick={(e) => e.stopPropagation()}
-								onChange={() => toggleSelection(rowId)}
-								sx={{
-									p: 0.75,
-									color: '#cbd5e1',
-									'& .MuiSvgIcon-root': { fontSize: 24 },
-									'&.Mui-checked': { color: '#0d9488' },
-								}}
-							/>
-						)}
-						<Avatar
-							sx={{
-								bgcolor: 'rgba(37,99,235,0.1)',
-								color: '#2563eb',
-								width: 38,
-								height: 38,
-								fontSize: 14,
-								fontWeight: 800,
-							}}
-						>
-							{(row.name || 'P').substring(0, 1).toUpperCase()}
-						</Avatar>
-						<Box sx={{ minWidth: 0 }}>
-							<Typography variant="body2" fontWeight={700} color="#0f172a" noWrap>
-								{row.name}
-							</Typography>
-							<Typography variant="caption" color="text.secondary" noWrap sx={{ display: 'block' }}>
-								Owner: {row.owner_name || 'N/A'}
-							</Typography>
-						</Box>
-					</Stack>
-				)
-			},
-		},
-		{
-			field: 'email',
-			label: 'Contact Info',
-			render: (_: unknown, row: ProviderVerificationItem) => (
-				<Box>
-					<Typography variant="body2" color="#0f172a" fontSize={13}>
-						{row.email || '—'}
-					</Typography>
-					<Typography variant="caption" color="text.secondary" sx={{ fontFamily: 'monospace' }}>
-						{row.contact_number || '—'}
-					</Typography>
-				</Box>
-			),
-		},
-		{
-			field: 'provider_type',
-			label: 'Facility Type',
-			render: (_: unknown, row: ProviderVerificationItem) => (
-				<Chip
-					label={row.provider_type.toUpperCase()}
-					size="small"
-					sx={{
-						bgcolor: '#f3e8ff',
-						color: '#7e22ce',
-						fontWeight: 700,
-						fontSize: '0.65rem',
-						height: 22,
-						borderRadius: '6px',
-					}}
-				/>
-			),
-		},
-		{
-			field: 'license_number',
-			label: 'License Number',
-			render: (_: unknown, row: ProviderVerificationItem) => (
-				<Typography
-					variant="body2"
-					sx={{ fontFamily: 'monospace', fontWeight: 700, color: '#475569', fontSize: 12.5 }}
-				>
-					{row.license_number ? `#${row.license_number}` : '—'}
-				</Typography>
-			),
-		},
-		{
-			field: 'created_at',
-			label: 'Submitted Date',
-			render: (_: unknown, row: ProviderVerificationItem) => (
-				<Typography variant="caption" color="text.secondary">
-					{row.created_at
-						? new Date(row.created_at).toLocaleDateString('en-IN', {
-								day: 'numeric',
-								month: 'short',
-								year: 'numeric',
-							})
-						: '—'}
-				</Typography>
-			),
-		},
-		{
-			field: 'is_verified',
-			label: 'Status',
-			render: (_: unknown, row: ProviderVerificationItem) => (
-				<StatusBadge
-					status={row.is_verified ? 'verified' : 'pending'}
-					label={row.is_verified ? 'Verified' : 'Awaiting Review'}
-				/>
-			),
-		},
-		{
-			field: 'actions',
-			label: 'Actions',
-			align: 'right',
-			render: (_: unknown, row: ProviderVerificationItem) => (
-				<Stack direction="row" spacing={0.75} justifyContent="flex-end" alignItems="center">
-					<Tooltip title="Review Application">
-						<span>
-							<IconButton
-								size="small"
-								onClick={(e) => {
-									e.stopPropagation()
-									handleOpenReview('provider', row)
-								}}
-								sx={{
-									border: '1px solid #e2e8f0',
-									borderRadius: 1.5,
-									color: '#0d9488',
-									'&:hover': { borderColor: '#0d9488', bgcolor: 'rgba(13,148,136,0.06)' },
-								}}
-							>
-								<VisibilityIcon sx={{ fontSize: 16 }} />
-							</IconButton>
-						</span>
-					</Tooltip>
-				</Stack>
-			),
-		},
-	]
-
 	return (
 		<Box>
 			<AdminPageHeader
@@ -836,7 +635,7 @@ export default function AdminVerificationsPage() {
 
 			{/* Top Metric Cards */}
 			<Grid container spacing={2.5} sx={{ mb: 3.5 }}>
-				<Grid size={{ xs: 12, sm: 6, md: 3 }}>
+				<Grid size={{ xs: 12, sm: 6, md: 4 }}>
 					<AdminStatCard
 						label="Pending Doctors"
 						value={kpiCounts.pending_doctors}
@@ -847,7 +646,7 @@ export default function AdminVerificationsPage() {
 						onClick={() => setActiveTab('doctors')}
 					/>
 				</Grid>
-				<Grid size={{ xs: 12, sm: 6, md: 3 }}>
+				<Grid size={{ xs: 12, sm: 6, md: 4 }}>
 					<AdminStatCard
 						label="Pending Ancillary"
 						value={kpiCounts.pending_ancillary}
@@ -858,18 +657,7 @@ export default function AdminVerificationsPage() {
 						onClick={() => setActiveTab('ancillary')}
 					/>
 				</Grid>
-				<Grid size={{ xs: 12, sm: 6, md: 3 }}>
-					<AdminStatCard
-						label="Pending Providers"
-						value={kpiCounts.pending_providers}
-						icon={<StorefrontIcon />}
-						iconColor="#7e22ce"
-						iconBg="rgba(126,34,206,0.12)"
-						description="Diagnostic centers"
-						onClick={() => setActiveTab('providers')}
-					/>
-				</Grid>
-				<Grid size={{ xs: 12, sm: 6, md: 3 }}>
+				<Grid size={{ xs: 12, sm: 6, md: 4 }}>
 					<AdminStatCard
 						label="Total Applications"
 						value={kpiCounts.total_applications}
@@ -913,12 +701,6 @@ export default function AdminVerificationsPage() {
 						icon={<MedicalServicesIcon sx={{ fontSize: 17 }} />}
 						iconPosition="start"
 					/>
-					<Tab
-						value="providers"
-						label="Providers Queue"
-						icon={<StorefrontIcon sx={{ fontSize: 17 }} />}
-						iconPosition="start"
-					/>
 				</Tabs>
 
 				{isSuperAdmin && (
@@ -936,7 +718,7 @@ export default function AdminVerificationsPage() {
 									assigning
 										? 'Assigning...'
 										: selectedIds.length === 0
-											? `Select ${activeTab === 'doctors' ? 'doctors' : activeTab === 'ancillary' ? 'ancillary' : 'providers'} to assign`
+											? `Select ${activeTab === 'doctors' ? 'doctors' : 'ancillary'} to assign`
 											: 'Assign to Sub Admin'
 								}
 								value=""
@@ -1034,44 +816,6 @@ export default function AdminVerificationsPage() {
 				</Stack>
 			)}
 
-			{activeTab === 'providers' && (
-				<Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap sx={{ mb: 2.5 }}>
-					{PROVIDER_SUBCATEGORIES.map((opt) => {
-						const isSelected = selectedProviderSubcategory === opt.value
-						return (
-							<Chip
-								key={opt.value || 'all'}
-								icon={opt.icon}
-								label={opt.label}
-								onClick={() => {
-									setSelectedProviderSubcategory(opt.value)
-									setProvPage(1)
-									setSelectedIds([])
-								}}
-								sx={{
-									bgcolor: isSelected ? '#0f172a' : '#ffffff',
-									color: isSelected ? '#ffffff' : '#475569',
-									fontWeight: isSelected ? 700 : 500,
-									border: '1px solid',
-									borderColor: isSelected ? '#0f172a' : '#e2e8f0',
-									fontSize: '0.75rem',
-									py: 1.75,
-									px: 0.5,
-									cursor: 'pointer',
-									boxShadow: isSelected ? '0 2px 8px rgba(15,23,42,0.15)' : 'none',
-									'& .MuiChip-icon': {
-										color: isSelected ? '#2dd4bf !important' : '#64748b !important',
-									},
-									'&:hover': {
-										bgcolor: isSelected ? '#0f172a' : '#f8fafc',
-									},
-								}}
-							/>
-						)
-					})}
-				</Stack>
-			)}
-
 			{error && (
 				<Alert severity="error" sx={{ mb: 3, borderRadius: 2 }}>
 					{error}
@@ -1115,48 +859,25 @@ export default function AdminVerificationsPage() {
 						}}
 					/>
 				)
-			) : activeTab === 'ancillary' ? (
-				nurseTotalRows === 0 ? (
-					<AdminEmptyState
-						icon={<MedicalServicesIcon />}
-						title="Ancillary queue is clear"
-						description="No ancillary verification applications pending at this time."
-					/>
-				) : (
-					<AppTable
-						columns={nurseColumns}
-						rows={nursesQueue}
-						emptyMessage="No ancillary applications awaiting verification."
-						onRowClick={(nurse) => handleOpenReview('nurse', nurse)}
-						page={nursePage}
-						pageSize={nursePageSize}
-						totalRows={nurseTotalRows}
-						onPageChange={(newPage) => setNursePage(newPage)}
-						onPageSizeChange={(newSize) => {
-							setNursePageSize(newSize)
-							setNursePage(1)
-						}}
-					/>
-				)
-			) : provTotalRows === 0 ? (
+			) : nurseTotalRows === 0 ? (
 				<AdminEmptyState
-					icon={<VerifiedUserIcon />}
-					title="Providers queue is clear"
-					description="No diagnostic applications pending."
+					icon={<MedicalServicesIcon />}
+					title="Ancillary queue is clear"
+					description="No ancillary verification applications pending at this time."
 				/>
 			) : (
 				<AppTable
-					columns={providerColumns}
-					rows={providersQueue}
-					emptyMessage="No providers awaiting verification."
-					onRowClick={(prov) => handleOpenReview('provider', prov)}
-					page={provPage}
-					pageSize={provPageSize}
-					totalRows={provTotalRows}
-					onPageChange={(newPage) => setProvPage(newPage)}
+					columns={nurseColumns}
+					rows={nursesQueue}
+					emptyMessage="No ancillary applications awaiting verification."
+					onRowClick={(nurse) => handleOpenReview('nurse', nurse)}
+					page={nursePage}
+					pageSize={nursePageSize}
+					totalRows={nurseTotalRows}
+					onPageChange={(newPage) => setNursePage(newPage)}
 					onPageSizeChange={(newSize) => {
-						setProvPageSize(newSize)
-						setProvPage(1)
+						setNursePageSize(newSize)
+						setNursePage(1)
 					}}
 				/>
 			)}

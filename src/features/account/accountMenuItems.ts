@@ -28,8 +28,6 @@ export function targetOf(key: string, role: string): string | null {
 			return doctor ? null : `${ROUTES.BOOKINGS}?category=doctor`
 		case 'medical_records':
 			return doctor ? null : ROUTES.MEDICAL_RECORDS
-		case 'radiology_bookings':
-			return doctor ? null : ROUTES.RADIOLOGY.BOOKINGS
 		case 'doctor_availability':
 			return doctor ? `${PROFILE}?tab=availability` : null
 		case 'settings':
@@ -48,7 +46,6 @@ export const DEFAULT_ROWS: Record<string, NavigationRow[]> = {
 		{ key: 'appointments', label: 'My Bookings', icon: 'appointments', group: 'BOOKINGS & ORDERS' },
 		{ key: 'medicine_orders', label: 'Medicine Orders', icon: 'medicine', group: 'BOOKINGS & ORDERS' },
 		{ key: 'lab_bookings', label: 'Lab Bookings', icon: 'lab', group: 'BOOKINGS & ORDERS' },
-		{ key: 'radiology_bookings', label: 'Radiology Bookings', icon: 'radiology', group: 'BOOKINGS & ORDERS' },
 		{ key: 'home_care_orders', label: 'Home Care Orders', icon: 'home-care', group: 'BOOKINGS & ORDERS' },
 		{ key: 'care_ai', label: 'Care AI', icon: 'care-ai', group: 'HEALTH' },
 		{ key: 'treatment_history', label: 'Treatment History', icon: 'treatment', group: 'HEALTH' },
@@ -92,7 +89,6 @@ export const ICON_PATHS: Record<string, string> = {
 	appointments: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',
 	medicine: 'M10.5 20.5a4.95 4.95 0 0 1-7-7l6-6a4.95 4.95 0 0 1 7 7zM8.5 8.5l7 7',
 	lab: 'M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3M7.5 15h9',
-	radiology: 'M4 8V4h4M20 8V4h-4M4 16v4h4M20 16v4h-4M12 7v10M9 9h6M8.5 12h7M9 15h6',
 	'home-care': 'M3 11l9-7 9 7M5 10v10h14V10M12 17.5s-3-1.8-3-4a1.5 1.5 0 0 1 3-.8 1.5 1.5 0 0 1 3 .8c0 2.2-3 4-3 4z',
 	'care-ai':
 		'M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z',

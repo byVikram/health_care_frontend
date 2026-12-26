@@ -165,13 +165,13 @@ export default function AdminDashboardPage() {
 						</Grid>
 						<Grid size={{ xs: 12, sm: 6, md: 3 }}>
 							<AdminStatCard
-								label="Pending Providers"
+								label="Pending Ancillary"
 								value={providerCount}
 								icon={<StorefrontIcon />}
 								iconColor="#0d9488"
 								iconBg="rgba(13,148,136,0.12)"
-								description="Radiology centers"
-								onClick={() => navigate(`${ROUTES.ADMIN.VERIFICATIONS}?tab=providers`)}
+								description="Home care providers"
+								onClick={() => navigate(`${ROUTES.ADMIN.VERIFICATIONS}?tab=ancillary`)}
 							/>
 						</Grid>
 						<Grid size={{ xs: 12, sm: 6, md: 3 }}>

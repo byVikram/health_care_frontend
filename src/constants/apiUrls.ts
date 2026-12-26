@@ -89,7 +89,6 @@ export const API_ENDPOINTS = {
 		FAVOURITES: '/api/doctors/favourites',
 		TOGGLE_FAVOURITE: (doctorPublicId: string) => `/api/doctors/favourites/${doctorPublicId}`,
 		LABORATORY_REPORTS: (id: string) => `/api/patients/${id}/laboratory-reports`,
-		RADIOLOGY_REPORTS: (id: string) => `/api/patients/${id}/radiology-reports`,
 		APPOINTMENTS_HOSPITALS: '/api/patients/appointments/hospitals',
 		/** GET: the signed-in patient's header data: name, display id (KH-...), photo, profile completion %, family count. */
 		SUMMARY: '/api/patients/me/summary',
@@ -175,19 +174,6 @@ export const API_ENDPOINTS = {
 		SUBMIT_NOTES: (appointmentId: string) => `/api/treatments/appointment/${appointmentId}/notes`,
 		/** GET: a fresh signed link (about 5 minutes) to the prescription image the server drew from the submitted notes; 404 until submitted. */
 		PRESCRIPTION: (appointmentId: string) => `/api/treatments/appointment/${appointmentId}/prescription`,
-	},
-	RADIOLOGY_PROFILE: {
-		DETAILS: '/api/radiology/profile',
-		UPDATE: '/api/radiology/profile',
-		SCAN_TYPES: '/api/radiology/scan-types',
-		SCANS: '/api/radiology/scans',
-		BOOKINGS: '/api/radiology/bookings',
-		BOOKING_DETAIL: (id: string) => `/api/radiology/bookings/${id}`,
-		SUBMIT_QUOTE: (id: string) => `/api/radiology/bookings/${id}/quote`,
-		VERIFY_PRESCRIPTION: (id: string) => `/api/radiology/bookings/${id}/verify`,
-		UPLOAD_REPORT: (id: string) => `/api/radiology/bookings/${id}/report`,
-		UPDATE_STATUS: (id: string) => `/api/radiology/bookings/${id}/status`,
-		SEARCH: '/api/radiology/search',
 	},
 	CHATBOT: {
 		SESSIONS: '/api/chatbot/sessions',

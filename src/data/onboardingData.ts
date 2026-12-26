@@ -6,8 +6,8 @@ import doctorOrders from '../assets/onboarding/doctor-orders.png'
 import patientOrders from '../assets/onboarding/patient-orders.png'
 // import patient from '../assets/onboarding/patient.png'
 
-// The roles that register through the app, and so have intro slides before sign-up. Pharmacy and radiology are third-party
-// integrations and do not self-register. ANCILLARY is the healthcare provider (nurse, physio, ...): the backend role is
+// The roles that register through the app, and so have intro slides before sign-up. Pharmacy is a third-party
+// integration and does not self-register. ANCILLARY is the healthcare provider (nurse, physio, ...): the backend role is
 // labelled "ancillary" and the kind of provider travels separately as `specialty_id` (see RegisterPage).
 export type UserRole = 'PATIENT' | 'DOCTOR' | 'ANCILLARY'
 

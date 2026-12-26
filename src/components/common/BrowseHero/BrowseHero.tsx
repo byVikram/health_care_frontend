@@ -1,6 +1,6 @@
 // src/components/common/BrowseHero/BrowseHero.tsx
 //
-// The light header band of the patient browse pages (Lab tests, home-care services, Radiology): breadcrumb, title, one-line promise, the search
+// The light header band of the patient browse pages (Lab tests, home-care services): breadcrumb, title, one-line promise, the search
 // (passed in as `search`, normally HeroSearchBox variant="hero") and four trust tiles on the right.
 import { Box } from '@mui/material'
 import type { ReactNode } from 'react'

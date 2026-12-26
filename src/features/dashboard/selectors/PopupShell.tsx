@@ -1,6 +1,6 @@
 // src/features/dashboard/selectors/PopupShell.tsx
 //
-// The frame of the V2 landing page's pop-ups (care at home, radiology, more services): a white rounded panel over a dimmed, blurred page, with a title,
+// The frame of the V2 landing page's pop-ups (care at home, more services): a white rounded panel over a dimmed, blurred page, with a title,
 // a subtitle and a close button. It grows OUT OF the tile that was clicked (design video): a small window opens at the tile with the full-size content
 // clipped inside it, then widens and slides to the middle while the page dims. Closing plays it backwards into the tile.
 import { useEffect, useLayoutEffect, useState } from 'react'

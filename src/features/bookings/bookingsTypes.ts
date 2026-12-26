@@ -2,7 +2,7 @@
 //
 // The patient's combined bookings list (GET /api/patients/me/bookings): doctor appointments, home-care orders, lab bookings and
 // pharmacy orders, the signed-in patient's and their family members', merged, sorted and paged by the backend (the same list the
-// mobile app's Bookings tab shows). Radiology is not part of it.
+// mobile app's Bookings tab shows).
 
 export type BookingCategory = 'doctor' | 'ancillary' | 'lab' | 'pharmacy'
 export type BookingsCategoryFilter = 'all' | BookingCategory

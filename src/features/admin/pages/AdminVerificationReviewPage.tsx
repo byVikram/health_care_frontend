@@ -26,7 +26,6 @@ import VerificationActionBar from '../../../components/admin/verification/Verifi
 
 import {
 	getDoctorVerificationDetail,
-	getProvidersVerificationQueue,
 	getNursesVerificationQueue,
 	getProviderAdminDetail,
 	verifyDoctor,
@@ -243,8 +242,6 @@ export default function AdminVerificationReviewPage() {
 	const [auditEvents, setAuditEvents] = useState<AuditTimelineEvent[]>([])
 
 	const isDoctor = type === 'doctor'
-	const isDiagnostic = type === 'radiology'
-	const isAncillary = !isDoctor && !isDiagnostic
 
 	const fetchData = useCallback(async () => {
 		if (!id) return
@@ -252,7 +249,7 @@ export default function AdminVerificationReviewPage() {
 		setError(null)
 
 		try {
-			const targetType = isDoctor ? 'doctor' : isAncillary ? 'ancillary' : type || 'provider'
+			const targetType = isDoctor ? 'doctor' : 'ancillary'
 			const auditRes = await getVerificationAuditHistory(targetType, id)
 			let fetchedAuditLogs: AuditHistoryEventItem[] = []
 
@@ -341,7 +338,7 @@ export default function AdminVerificationReviewPage() {
 				let backendDocs: DoctorVerificationDocument[] = []
 
 				try {
-					const detailRes = await getProviderAdminDetail(isAncillary ? 'ancillary' : type || 'radiology', id)
+					const detailRes = await getProviderAdminDetail('ancillary', id)
 					if (detailRes.success && detailRes.data) {
 						const d = detailRes.data
 						if (d.documents && Array.isArray(d.documents) && d.documents.length > 0) {
@@ -358,10 +355,7 @@ export default function AdminVerificationReviewPage() {
 							provider_type: (d.provider_type ||
 								type ||
 								'ancillary') as ProviderVerificationItem['provider_type'],
-							name:
-								d.owner_name ||
-								d.business_name ||
-								(isAncillary ? 'Ancillary Professional' : 'Provider'),
+							name: d.owner_name || d.business_name || 'Ancillary Professional',
 							owner_name: (d.owner_name || d.business_name) ?? undefined,
 							email: d.email || undefined,
 							contact_number: d.contact_number || undefined,
@@ -380,52 +374,29 @@ export default function AdminVerificationReviewPage() {
 				}
 
 				if (!matchedProvider) {
-					if (isAncillary) {
-						const res = await getNursesVerificationQueue()
-						if (res && res.success && res.data && res.data.items) {
-							const matched = res.data.items.find((p) => p.id === id || p.public_id === id)
-							if (matched) {
-								matchedProvider = {
-									id: matched.id,
-									public_id: matched.public_id,
-									provider_type: 'ancillary',
-									name: matched.name,
-									owner_name: matched.owner_name,
-									email: matched.email,
-									contact_number: matched.contact_number,
-									license_number: matched.license_number,
-									license_proof_s3_key: matched.license_proof_s3_key,
-									specialty: matched.speciality,
-									qualifications: matched.qualifications,
-									capabilities: matched.capabilities,
-									is_verified: matched.is_verified,
-									verification_status: matched.verification_status,
-									created_at: matched.created_at,
-								}
-								if (matched.qualifications && Array.isArray(matched.qualifications)) {
-									providerQualifications = matched.qualifications
-								}
+					const res = await getNursesVerificationQueue()
+					if (res && res.success && res.data && res.data.items) {
+						const matched = res.data.items.find((p) => p.id === id || p.public_id === id)
+						if (matched) {
+							matchedProvider = {
+								id: matched.id,
+								public_id: matched.public_id,
+								provider_type: 'ancillary',
+								name: matched.name,
+								owner_name: matched.owner_name,
+								email: matched.email,
+								contact_number: matched.contact_number,
+								license_number: matched.license_number,
+								license_proof_s3_key: matched.license_proof_s3_key,
+								specialty: matched.speciality,
+								qualifications: matched.qualifications,
+								capabilities: matched.capabilities,
+								is_verified: matched.is_verified,
+								verification_status: matched.verification_status,
+								created_at: matched.created_at,
 							}
-						}
-					} else {
-						const res = await getProvidersVerificationQueue()
-						if (res.success && res.data) {
-							// the queue comes back as a list, as { items }, or grouped by provider type
-							const queue = res.data as unknown as
-								| ProviderVerificationItem[]
-								| ({ items?: ProviderVerificationItem[] } & Partial<
-										Record<'ancillary' | 'radiology', ProviderVerificationItem[]>
-								  >)
-							const items: ProviderVerificationItem[] = Array.isArray(queue)
-								? queue
-								: Array.isArray(queue.items)
-									? queue.items
-									: [...(queue.ancillary || []), ...(queue.radiology || [])]
-							const matched = items.find(
-								(p: ProviderVerificationItem) => p.id === id || p.public_id === id
-							)
-							if (matched) {
-								matchedProvider = matched
+							if (matched.qualifications && Array.isArray(matched.qualifications)) {
+								providerQualifications = matched.qualifications
 							}
 						}
 					}
@@ -465,13 +436,10 @@ export default function AdminVerificationReviewPage() {
 						})
 					} else {
 						if (matchedProvider.license_proof_s3_key) {
-							const dName = isAncillary
-								? 'Professional Registration & License Proof'
-								: 'Business License Proof'
 							docs.push({
 								id: null,
 								document_type: 'license',
-								name: dName,
+								name: 'Professional Registration & License Proof',
 								url: matchedProvider.license_proof_s3_key,
 								type: 'registration_license',
 								status: getDocStatusFromLogs(null, 'license', fetchedAuditLogs),
@@ -511,7 +479,7 @@ export default function AdminVerificationReviewPage() {
 		} finally {
 			setLoading(false)
 		}
-	}, [id, isDoctor, isAncillary, type])
+	}, [id, isDoctor, type])
 
 	useEffect(() => {
 		fetchData()
@@ -567,7 +535,7 @@ export default function AdminVerificationReviewPage() {
 		])
 
 		try {
-			const targetType = isDoctor ? 'doctor' : isAncillary ? 'ancillary' : type || 'provider'
+			const targetType = isDoctor ? 'doctor' : 'ancillary'
 			await recordSingleDocumentReview({
 				target_type: targetType,
 				target_id: id,
@@ -614,8 +582,7 @@ export default function AdminVerificationReviewPage() {
 					navigate(ROUTES.ADMIN.VERIFICATIONS)
 				}
 			} else {
-				const pType = isAncillary ? 'ancillary' : providerItem?.provider_type || type || 'radiology'
-				const res = await verifyProvider(pType, id, {
+				const res = await verifyProvider('ancillary', id, {
 					is_verified: isApproved,
 					rejection_reason: !isApproved ? notesPayload.trim() || undefined : undefined,
 					reviewer_notes: reviewerNotes.trim() || undefined,
@@ -624,7 +591,7 @@ export default function AdminVerificationReviewPage() {
 				})
 				if (res.success) {
 					toast.success(
-						`${isAncillary ? 'Ancillary Provider' : 'Provider'} ${providerItem?.name || id} verification verdict submitted: ${verdict.toUpperCase()}.`
+						`Ancillary Provider ${providerItem?.name || id} verification verdict submitted: ${verdict.toUpperCase()}.`
 					)
 					navigate(ROUTES.ADMIN.VERIFICATIONS)
 				}
@@ -657,17 +624,9 @@ export default function AdminVerificationReviewPage() {
 					.join(', ')
 			: typeof providerItem?.qualifications === 'string'
 				? providerItem.qualifications
-				: isAncillary
-					? 'Qualifications Registered'
-					: undefined
+				: 'Qualifications Registered'
 
-	const roleLabel = (
-		isDoctor
-			? 'Doctor'
-			: isAncillary
-				? providerItem?.specialty || 'Ancillary'
-				: providerItem?.provider_type || 'Provider'
-	).toUpperCase()
+	const roleLabel = (isDoctor ? 'Doctor' : providerItem?.specialty || 'Ancillary').toUpperCase()
 
 	return (
 		<Box sx={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
@@ -775,11 +734,7 @@ export default function AdminVerificationReviewPage() {
 									fontSize: '11px',
 								}}
 							>
-								{isAncillary
-									? 'ANCILLARY PROVIDER PROFILE & CREDENTIALS'
-									: isDoctor
-										? 'DOCTOR PROFILE & DEMOGRAPHICS'
-										: 'PROVIDER PROFILE & BUSINESS CREDENTIALS'}
+								{isDoctor ? 'DOCTOR PROFILE & DEMOGRAPHICS' : 'ANCILLARY PROVIDER PROFILE & CREDENTIALS'}
 							</Typography>
 
 							<Grid container spacing={1}>
@@ -789,9 +744,7 @@ export default function AdminVerificationReviewPage() {
 										value={
 											isDoctor
 												? `${doctorDetail?.gender || 'Gender N/A'} • ${doctorAge != null ? `${doctorAge} yrs` : 'N/A'}`
-												: isAncillary
-													? providerItem?.specialty || 'Certified Healthcare Provider'
-													: 'Provider Organization'
+												: providerItem?.specialty || 'Certified Healthcare Provider'
 										}
 										icon={<PersonIcon sx={{ fontSize: 12, color: '#0d9488' }} />}
 									/>
@@ -835,19 +788,17 @@ export default function AdminVerificationReviewPage() {
 								</Grid>
 								<Grid size={{ xs: 12, sm: 6, md: 3 }}>
 									<InfoTile
-										label={isAncillary ? 'Specialty / Care Focus' : 'Specialization / Location'}
+										label={isDoctor ? 'Specialization / Location' : 'Specialty / Care Focus'}
 										value={
 											isDoctor
 												? doctorDetail?.specialities?.join(', ')
-												: isAncillary
-													? providerItem?.specialty || 'Ancillary Care'
-													: 'Diagnostic Services'
+												: providerItem?.specialty || 'Ancillary Care'
 										}
 										icon={
-											isAncillary ? (
-												<MedicalServicesIcon sx={{ fontSize: 12, color: '#0d9488' }} />
-											) : (
+											isDoctor ? (
 												<LocationOnIcon sx={{ fontSize: 12, color: '#0d9488' }} />
+											) : (
+												<MedicalServicesIcon sx={{ fontSize: 12, color: '#0d9488' }} />
 											)
 										}
 									/>
@@ -858,9 +809,7 @@ export default function AdminVerificationReviewPage() {
 										value={
 											isDoctor
 												? `${doctorDetail?.hospital || 'Hospital N/A'}`
-												: isAncillary
-													? 'Healthcare Service Delivery'
-													: providerItem?.name
+												: 'Healthcare Service Delivery'
 										}
 										icon={<LocalHospitalIcon sx={{ fontSize: 12, color: '#0d9488' }} />}
 									/>

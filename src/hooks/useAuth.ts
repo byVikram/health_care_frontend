@@ -5,7 +5,6 @@ import { AppointmentStatus } from '../types/appointment'
 export type UserRole =
 	| 'doctor'
 	| 'patient'
-	| 'radiology'
 	| 'super_admin'
 	| 'support_admin'
 	| 'billing_admin'

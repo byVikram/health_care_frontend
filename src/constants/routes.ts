@@ -24,12 +24,6 @@ export const ROUTES = {
 		SEARCH: '/doctors/search',
 	},
 
-	RADIOLOGY: {
-		PROFILE: '/radiology/profile',
-		BOOKINGS: '/radiology/bookings',
-		BOOKING_DETAIL: '/radiology/bookings/:bookingId',
-	},
-
 	ANCILLARY: {
 		SEARCH: '/ancillary/search',
 	},
