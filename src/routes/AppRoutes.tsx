@@ -71,12 +71,13 @@ import AdminBlogEditPage from '../features/admin/pages/AdminBlogEditPage'
 import AdminArticlesPage from '../features/admin/pages/AdminArticlesPage'
 import AdminArticleCreatePage from '../features/admin/pages/AdminArticleCreatePage'
 import AdminArticleEditPage from '../features/admin/pages/AdminArticleEditPage'
-import AdminCommentsPage from '../features/admin/pages/AdminCommentsPage'
-import AdminReviewsPage from '../features/admin/pages/AdminReviewsPage'
+import AdminCommentsPage from '../features/admin/moderation/CommentsPage'
+import AdminReviewsPage from '../features/admin/moderation/ReviewsPage'
 import AdminAdsPage from '../features/admin/pages/AdminAdsPage'
-import AdminCommunitiesPage from '../features/admin/pages/AdminCommunitiesPage'
+import AdminCommunitiesPage from '../features/admin/moderation/CommunitiesPage'
+import AdminCommunityFormPage from '../features/admin/moderation/CommunityFormPage'
 import AdminEventsPage from '../features/admin/pages/AdminEventsPage'
-import AdminQAPage from '../features/admin/pages/AdminQAPage'
+import AdminQAPage from '../features/admin/moderation/QuestionsPage'
 import AdminAdminsPage from '../features/admin/pages/AdminAdminsPage'
 import AdminAncillaryPage from '../features/admin/ancillary-visits/AncillaryVisitsPage'
 import AdminOrdersPage from '../features/admin/orders/OrdersPage'
@@ -85,7 +86,6 @@ import AdminOrderPage from '../features/admin/orders/OrderPage'
 import BlogListPage from '../features/portal/BlogListPage'
 import BlogArticlePage from '../features/portal/BlogArticlePage'
 import CommunityForumPage from '../features/portal/CommunityForumPage'
-import CommunityThreadPage from '../features/portal/CommunityThreadPage'
 import EventDetailsPage from '../features/portal/EventDetailsPage'
 import EventsListPage from '../features/portal/EventsListPage'
 import ContactPage from '../features/contact/ContactPage'
@@ -199,8 +199,11 @@ export default function AppRoutes() {
 					<Route path={ROUTES.BLOGS.LIST} element={<BlogListPage />} />
 					<Route path={ROUTES.BLOGS.DETAIL} element={<BlogArticlePage />} />
 					<Route path={ROUTES.COMMUNITIES.LIST} element={<CommunityForumPage />} />
-					<Route path={ROUTES.COMMUNITIES.DETAIL} element={<CommunityThreadPage />} />
-					<Route path={ROUTES.COMMUNITIES.THREAD} element={<CommunityThreadPage />} />
+					{/* old links to a group or a post: communities are now links only */}
+					<Route
+						path={`${ROUTES.COMMUNITIES.LIST}/*`}
+						element={<Navigate to={ROUTES.COMMUNITIES.LIST} replace />}
+					/>
 					{/* Doctors can be browsed without logging in; booking asks for login (DoctorDetailPage) */}
 					<Route path={ROUTES.DOCTORS.SEARCH} element={<DoctorSearchPage />} />
 					<Route path={ROUTES.DOCTORS.DETAIL} element={<DoctorDetailPage />} />
@@ -246,6 +249,8 @@ export default function AppRoutes() {
 						<Route path={ROUTES.ADMIN.REVIEWS} element={<AdminReviewsPage />} />
 						<Route path={ROUTES.ADMIN.ADS} element={<AdminAdsPage />} />
 						<Route path={ROUTES.ADMIN.COMMUNITIES} element={<AdminCommunitiesPage />} />
+						<Route path={ROUTES.ADMIN.COMMUNITY_NEW} element={<AdminCommunityFormPage />} />
+						<Route path={ROUTES.ADMIN.COMMUNITY_EDIT} element={<AdminCommunityFormPage />} />
 						<Route path={ROUTES.ADMIN.EVENTS} element={<AdminEventsPage />} />
 						<Route path={ROUTES.ADMIN.QA} element={<AdminQAPage />} />
 						<Route path={ROUTES.ADMIN.ADMINS} element={<AdminAdminsPage />} />

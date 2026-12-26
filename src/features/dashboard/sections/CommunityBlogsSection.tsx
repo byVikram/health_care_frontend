@@ -6,15 +6,14 @@ import { useEffect, useRef, useState } from 'react'
 import { Link as RouterLink, useNavigate } from 'react-router-dom'
 import { Box, Grid, Skeleton, Typography } from '@mui/material'
 import AppButton from '../../../components/common/Button/AppButton'
-import DeskButton from '../../../components/common/Button/DeskButton'
-import { useLoginPrompt } from '../../../components/common/AuthModal/useLoginPrompt'
 import DashboardEmptyState from '../components/DashboardEmptyState'
 import { DESK } from '../../../styles/deskTokens'
 import { ROUTES } from '../../../constants/routes'
 import { listBlogs, type BlogPost } from '../../../services/blogService'
 import { listCommunityGroups, type CommunityGroup } from '../../../services/communityService'
+import JoinLink from '../../../components/common/JoinLink/JoinLink'
 import { ReadCard } from '../../portal/BlogListPage'
-import { TONES, focusSx, initials, topicStyle, useGroupJoin } from '../../portal/readsHelpers'
+import { TONES, focusSx, initials, topicStyle } from '../../portal/readsHelpers'
 
 interface CommunityBlogsProps {
 	variant?: string
@@ -27,8 +26,6 @@ export default function CommunityBlogsSection({ variant = 'row' }: CommunityBlog
 	const navigate = useNavigate()
 	const [blogs, setBlogs] = useState<BlogPost[]>([])
 	const [groups, setGroups] = useState<CommunityGroup[]>([])
-	const login = useLoginPrompt('Login to join a community')
-	const { toggle: toggleJoin, busy: joinBusy } = useGroupJoin(login.prompt)
 	const [loading, setLoading] = useState(true)
 	const trackRef = useRef<HTMLDivElement>(null)
 	const [atEnd, setAtEnd] = useState(false)
@@ -38,10 +35,10 @@ export default function CommunityBlogsSection({ variant = 'row' }: CommunityBlog
 		const load = async () => {
 			setLoading(true)
 			try {
-				// Blogs: only featured posts of type "blog", newest first. Communities: featured only.
+				// Blogs: only featured posts of type "blog", newest first. Communities: the first few.
 				const [blogsRes, groupsRes] = await Promise.all([
 					listBlogs(undefined, 1, 6, true, 'blog'),
-					listCommunityGroups(true, { limit: 4 }),
+					listCommunityGroups({ limit: 4 }),
 				])
 				if (!active) return
 				setBlogs(blogsRes.data)
@@ -74,12 +71,8 @@ export default function CommunityBlogsSection({ variant = 'row' }: CommunityBlog
 		else el.scrollBy({ left: CARD_WIDTH + 16, behavior: 'smooth' })
 	}
 
-	const setJoined = (id: string, isJoined: boolean) =>
-		setGroups((prev) => prev.map((g) => (g.id === id ? { ...g, is_joined: isJoined } : g)))
-
 	return (
 		<Box>
-			{login.modal}
 			<Box
 				sx={{
 					position: 'relative',
@@ -133,12 +126,11 @@ export default function CommunityBlogsSection({ variant = 'row' }: CommunityBlog
 						{loading ? (
 							Array.from({ length: 3 }).map((_, i) => <Skeleton key={i} variant="rounded" height={84} />)
 						) : groups.length === 0 ? (
-							<DashboardEmptyState message="No featured networks configured." />
+							<DashboardEmptyState message="No communities yet." />
 						) : (
 							groups.map((g) => {
-								const { tone } = topicStyle(g.category || g.name)
+								const { tone } = topicStyle(g.name)
 								const [bg, ink] = TONES[tone]
-								const isJoined = !!g.is_joined
 								return (
 									<Box
 										key={g.id}
@@ -196,17 +188,10 @@ export default function CommunityBlogsSection({ variant = 'row' }: CommunityBlog
 												>
 													{g.name}
 												</Box>
-												<Box sx={{ fontSize: 13, color: DESK.muted }}>{g.category} Forum</Box>
+												<Box sx={{ fontSize: 13, color: DESK.muted }}>{g.description}</Box>
 											</Box>
 										</Box>
-										<DeskButton
-											label={isJoined ? 'Joined' : 'Join'}
-											kind={isJoined ? 'secondary' : 'primary'}
-											size="md"
-											fullWidth={false}
-											disabled={joinBusy}
-											onClick={() => void toggleJoin(g.id, isJoined, (j) => setJoined(g.id, j))}
-										/>
+										<JoinLink href={g.link} name={g.name} />
 									</Box>
 								)
 							})

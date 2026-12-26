@@ -20,6 +20,7 @@ import {
 	type BlogPost,
 } from '../../services/blogService'
 import { listCommunityGroups, type CommunityGroup } from '../../services/communityService'
+import JoinLink from '../../components/common/JoinLink/JoinLink'
 import {
 	AdSlot,
 	Column,
@@ -45,11 +46,8 @@ import {
 	timeAgo,
 	topicStyle,
 	useAds,
-	useGroupJoin,
 	type SubNavKey,
 } from './readsHelpers'
-import DeskButton from '../../components/common/Button/DeskButton'
-import { useLoginPrompt } from '../../components/common/AuthModal/useLoginPrompt'
 import { safeUrl, sanitizeHtml } from '../../utils/sanitize'
 
 const bodySx = {
@@ -127,7 +125,7 @@ export default function BlogArticlePage() {
 					// keep reading stays empty
 				}
 				try {
-					const g = await listCommunityGroups(undefined, { limit: 1 })
+					const g = await listCommunityGroups({ limit: 1 })
 					if (active) setGroup(g.data[0] ?? null)
 				} catch {
 					// the community card stays hidden
@@ -367,14 +365,10 @@ export default function BlogArticlePage() {
 }
 
 function GroupCard({ group }: { group: CommunityGroup }) {
-	const [joined, setJoined] = useState(!!group.is_joined)
-	const login = useLoginPrompt('Login to join a community')
-	const { toggle, busy } = useGroupJoin(login.prompt)
-	const { tone, icon } = topicStyle(group.category || group.name)
+	const { tone, icon } = topicStyle(group.name)
 	const [bg, ink] = TONES[tone]
 	return (
 		<SideCard>
-			{login.modal}
 			<Box sx={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
 				<Box
 					sx={{
@@ -395,21 +389,10 @@ function GroupCard({ group }: { group: CommunityGroup }) {
 					<Box component="b" sx={{ fontSize: 15 }}>
 						{group.name}
 					</Box>
-					{!!group.member_count && (
-						<Box sx={{ fontSize: 12, color: DESK.muted }}>
-							{group.member_count.toLocaleString('en-IN')} members
-						</Box>
-					)}
+					<Box sx={{ fontSize: 12, color: DESK.muted }}>{group.description}</Box>
 				</Box>
 			</Box>
-			<DeskButton
-				label={joined ? 'Joined' : 'Join group'}
-				kind={joined ? 'secondary' : 'primary'}
-				size="lg"
-				fullWidth={!joined}
-				loading={busy}
-				onClick={() => void toggle(group.id, joined, setJoined)}
-			/>
+			<JoinLink href={group.link} name={group.name} fullWidth />
 		</SideCard>
 	)
 }

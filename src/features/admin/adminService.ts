@@ -240,12 +240,6 @@ export const clearChatbotSessionMemory = async (sessionId: string) => {
 	return res.data
 }
 
-/** DELETE /api/admin/reviews/:review_public_id */
-export const deleteReview = async (reviewPublicId: string) => {
-	const res = await ApiService.delete<AdminMutationResponse>(API_ENDPOINTS.ADMIN.DELETE_REVIEW(reviewPublicId))
-	return res.data
-}
-
 /** POST /api/admin/specialities */
 export const createSpeciality = async (payload: SpecialityCreatePayload) => {
 	const res = await ApiService.post<AdminMutationResponse<AdminSpecialityItem>>(
@@ -261,7 +255,7 @@ export const listSpecialities = async () => {
 	return res.data
 }
 
-// ── 5. Blogs, Comments & Ads Management ─────────────────────────────────────
+// ── 5. Blogs & Ads Management ─────────────────────────────────────
 
 export interface AdminBlogItem {
 	id: string
@@ -276,17 +270,6 @@ export interface AdminBlogItem {
 	created_at: string
 	author_name: string
 	comments_count: number
-}
-
-export interface AdminCommentItem {
-	id: string
-	content: string
-	status: string
-	created_at: string
-	user_email: string
-	user_name: string
-	post_title: string
-	post_slug: string
 }
 
 export interface AdminAdItem {
@@ -386,77 +369,6 @@ export const deleteAdminBlog = async (blogId: string) => {
 	return res.data
 }
 
-export const listPendingComments = async () => {
-	const res = await ApiService.get<AdminMutationResponse<AdminCommentItem[]>>(API_ENDPOINTS.ADMIN.PENDING_COMMENTS)
-	return res.data
-}
-
-export const approveComment = async (commentId: string) => {
-	const res = await ApiService.post<AdminMutationResponse>(API_ENDPOINTS.ADMIN.APPROVE_COMMENT(commentId), {})
-	return res.data
-}
-
-export const moderateComment = async (commentId: string, status: 'approved' | 'flagged' | 'hidden') => {
-	const res = await ApiService.post<AdminMutationResponse>(
-		`${API_ENDPOINTS.ADMIN.MODERATE_COMMENT(commentId)}?status=${status}`,
-		{}
-	)
-	return res.data
-}
-
-export type ReviewStatus = 'pending' | 'approved' | 'hidden' | 'deleted'
-
-export interface AdminReviewItem {
-	id: string
-	patient_name?: string
-	doctor_name?: string
-	hospital_name?: string | null
-	rating: number
-	comment?: string | null
-	status: ReviewStatus
-	review_date?: string
-}
-
-export interface AdminReviewListParams {
-	page?: number
-	pageSize?: number
-	search?: string
-	status?: ReviewStatus | ''
-	sortOrder?: 'newest' | 'oldest'
-}
-
-export interface AdminReviewListResult {
-	items: AdminReviewItem[]
-	total: number
-	page: number
-	page_size: number
-}
-
-/** GET /api/admin/reviews */
-export const listReviews = async (params: AdminReviewListParams = {}) => {
-	const { page = 1, pageSize = 10, search, status, sortOrder } = params
-	const res = await ApiService.getWithParams<{ success: boolean; data: AdminReviewListResult }>(
-		API_ENDPOINTS.ADMIN.REVIEWS,
-		{
-			page,
-			page_size: pageSize,
-			...(search ? { search } : {}),
-			...(status ? { status } : {}),
-			...(sortOrder ? { sort_order: sortOrder } : {}),
-		}
-	)
-	return res.data
-}
-
-/** PATCH /api/admin/reviews/:review_public_id/status */
-export const updateReviewStatus = async (reviewId: string, status: ReviewStatus) => {
-	const res = await ApiService.patch<AdminMutationResponse<{ id: string; status: ReviewStatus }>>(
-		API_ENDPOINTS.ADMIN.REVIEW_STATUS(reviewId),
-		{ status }
-	)
-	return res.data
-}
-
 export const listAllAds = async () => {
 	const res = await ApiService.get<AdminMutationResponse<AdminAdItem[]>>(API_ENDPOINTS.ADMIN.ADS)
 	return res.data
@@ -512,142 +424,6 @@ export const createAdPlacement = async (payload: {
 
 export const deleteAdPlacement = async (placementId: string) => {
 	const res = await ApiService.delete<AdminMutationResponse>(API_ENDPOINTS.ADMIN.AD_PLACEMENT_DETAIL(placementId))
-	return res.data
-}
-
-// ── 6. Admin Communities Management ──────────────────────────────────────────
-
-export interface AdminCommunityItem {
-	id: string
-	name: string
-	description?: string
-	category: string
-	icon_name?: string
-	is_featured: boolean
-}
-
-export const listAdminCommunities = async () => {
-	const res = await ApiService.get<AdminMutationResponse<AdminCommunityItem[]>>(API_ENDPOINTS.ADMIN.COMMUNITIES)
-	return res.data
-}
-
-export const createAdminCommunity = async (payload: {
-	name: string
-	description?: string
-	category: string
-	icon_name?: string
-	is_featured?: boolean
-}) => {
-	const res = await ApiService.post<AdminMutationResponse>(API_ENDPOINTS.ADMIN.COMMUNITIES, payload)
-	return res.data
-}
-
-export const updateAdminCommunity = async (
-	groupId: string,
-	payload: { name?: string; description?: string; category?: string; icon_name?: string; is_featured?: boolean }
-) => {
-	const res = await ApiService.put<AdminMutationResponse>(API_ENDPOINTS.ADMIN.COMMUNITY_DETAIL(groupId), payload)
-	return res.data
-}
-
-export const deleteAdminCommunity = async (groupId: string) => {
-	const res = await ApiService.delete<AdminMutationResponse>(API_ENDPOINTS.ADMIN.COMMUNITY_DETAIL(groupId))
-	return res.data
-}
-
-// ── Q&A Moderation ────────────────────────────────────────────────────────────
-
-export type QAStatus = 'pending' | 'approved' | 'flagged' | 'hidden'
-
-export interface AdminQAReply {
-	id: string
-	content: string
-	status: QAStatus
-	user_name: string
-	created_at: string | null
-}
-
-export interface AdminQAAnswer {
-	id: string
-	answer: string
-	likes: number
-	status: QAStatus
-	doctor_name: string
-	doctor_id: string | null
-	created_at: string | null
-	replies: AdminQAReply[]
-	replies_count: number
-}
-
-export interface AdminQAQuestion {
-	id: string
-	gender: string
-	age: string
-	location: string
-	tag: string
-	question: string
-	short_description: string
-	full_description: string
-	history: string | null
-	patient_avatar: string | null
-	status: QAStatus
-	answers_count: number
-	created_at: string | null
-}
-
-export interface AdminQAQuestionDetail extends AdminQAQuestion {
-	answers: AdminQAAnswer[]
-}
-
-export interface AdminQAListResult {
-	questions: AdminQAQuestion[]
-	total: number
-	page: number
-	pages: number
-}
-
-export const listAdminQAQuestions = async (
-	params: {
-		search?: string
-		status?: string
-		page?: number
-		page_size?: number
-	} = {}
-) => {
-	const { search, status, page = 1, page_size = 20 } = params
-	const query: Record<string, unknown> = { page, page_size }
-	if (search) query.search = search
-	if (status) query.status = status
-	const res = await ApiService.getWithParams<{ success: boolean; data: AdminQAListResult }>(
-		API_ENDPOINTS.ADMIN.QA_QUESTIONS,
-		query
-	)
-	return res.data
-}
-
-export const getAdminQAQuestionDetail = async (questionId: string) => {
-	const res = await ApiService.get<{ success: boolean; data: AdminQAQuestionDetail }>(
-		API_ENDPOINTS.ADMIN.QA_QUESTION_DETAIL(questionId)
-	)
-	return res.data
-}
-
-export const updateAdminQAQuestionStatus = async (questionId: string, status: QAStatus) => {
-	const res = await ApiService.patch<AdminMutationResponse>(API_ENDPOINTS.ADMIN.QA_QUESTION_STATUS(questionId), {
-		status,
-	})
-	return res.data
-}
-
-export const updateAdminQAAnswerStatus = async (answerId: string, status: QAStatus) => {
-	const res = await ApiService.patch<AdminMutationResponse>(API_ENDPOINTS.ADMIN.QA_ANSWER_STATUS(answerId), {
-		status,
-	})
-	return res.data
-}
-
-export const updateAdminQAReplyStatus = async (replyId: string, status: QAStatus) => {
-	const res = await ApiService.patch<AdminMutationResponse>(API_ENDPOINTS.ADMIN.QA_REPLY_STATUS(replyId), { status })
 	return res.data
 }
 

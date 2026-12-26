@@ -56,7 +56,6 @@ const PAGE_ROUTES = [
 	{ label: 'Blogs Main Feed', value: '/blogs' },
 	{ label: 'Blog Article Reader', value: '/blogs/:slug' },
 	{ label: 'Communities List', value: '/communities' },
-	{ label: 'Community Discussion Details', value: '/communities/threads/:threadId' },
 ]
 
 const PLACEMENT_KEYS = ['sidebar', 'header', 'in-feed']

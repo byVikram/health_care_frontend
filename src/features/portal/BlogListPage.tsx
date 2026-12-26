@@ -186,7 +186,7 @@ export default function BlogListPage() {
 		let active = true
 		const load = async () => {
 			try {
-				const res = await listCommunityGroups(undefined, { limit: 2 })
+				const res = await listCommunityGroups({ limit: 2 })
 				if (active) setGroups(res.data)
 			} catch {
 				// the side card just stays empty
@@ -406,13 +406,9 @@ export default function BlogListPage() {
 									<MiniRow
 										key={g.id}
 										to={ROUTES.COMMUNITIES.LIST}
-										topic={g.category || g.name}
+										topic={g.name}
 										title={g.name}
-										meta={
-											g.member_count
-												? `${g.member_count.toLocaleString('en-IN')} members`
-												: g.category
-										}
+										meta={g.description}
 										size={40}
 									/>
 								))}

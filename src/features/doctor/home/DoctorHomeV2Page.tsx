@@ -233,7 +233,6 @@ function DoctorHome() {
 						<LearnSection
 							onViewAllReads={(type) => navigate(`${ROUTES.BLOGS.LIST}?type=${type}`)}
 							onExplore={() => navigate(ROUTES.COMMUNITIES.LIST)}
-							onOpenGroup={(group) => navigate(ROUTES.COMMUNITIES.DETAIL.replace(':groupId', group.id))}
 						/>
 
 						<PatientQuestionsCard

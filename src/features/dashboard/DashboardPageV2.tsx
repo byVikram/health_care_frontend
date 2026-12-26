@@ -32,7 +32,7 @@ import { fetchCategories as fetchNursingCategories, NURSING_SERVICE_KEY } from '
 import { likeDoctorAnswer, listHealthQuestions, type PatientQuestion } from '../../services/qaService'
 import { listCommunityGroups, type CommunityGroup } from '../../services/communityService'
 import { listBlogs, type BlogContentType, type BlogPost } from '../../services/blogService'
-import { useGroupJoin } from '../portal/readsHelpers'
+import JoinLink from '../../components/common/JoinLink/JoinLink'
 import type { SpecialityItem, SymptomItem } from '../../types/speciality'
 import CareAtHomeDialog from './selectors/CareAtHomeDialog'
 import MoreServicesDialog from './selectors/MoreServicesDialog'
@@ -999,8 +999,7 @@ function Learn() {
 	]
 	const [tab, setTab] = useState(tabs[0])
 	const { items: posts, loading } = useList<BlogPost>(async () => (await listBlogs(undefined, 1, 12, true, tab.type)).data, [tab.type])
-	const { items: groups, setItems: setGroups, loading: lGroups } = useList<CommunityGroup>(async () => (await listCommunityGroups(true, { limit: 12 })).data)
-	const { toggle, busy } = useGroupJoin()
+	const { items: groups, loading: lGroups } = useList<CommunityGroup>(async () => (await listCommunityGroups({ limit: 12 })).data)
 	const rail = useRef<HTMLDivElement>(null)
 	const [edge, setEdge] = useState({ start: true, end: false })
 	const updateEdge = () => {
@@ -1056,7 +1055,7 @@ function Learn() {
 								<ChevronRightIcon sx={{ fontSize: 17 }} />
 							</Box>
 						</Box>
-						<Typography sx={{ fontSize: 11, color: C.muted, mt: 0.75, lineHeight: 1.45 }}>Talk to people going through the same thing, with doctors in the room.</Typography>
+						<Typography sx={{ fontSize: 11, color: C.muted, mt: 0.75, lineHeight: 1.45 }}>Talk to people going through the same thing.</Typography>
 						<Box sx={{ mt: 1.25, flex: 1, minHeight: 0, overflowY: 'auto', display: 'flex', flexDirection: 'column', scrollbarWidth: 'none', '&::-webkit-scrollbar': { display: 'none' } }}>
 							{lGroups && <CardSkeletons n={4} h={40} />}
 							{groups.map((g) => {
@@ -1067,20 +1066,11 @@ function Learn() {
 										<Box sx={{ width: 34, height: 34, borderRadius: '10px', bgcolor: a.bg, color: a.c, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
 											<GroupsOutlinedIcon sx={{ fontSize: 18 }} />
 										</Box>
-										<Box onClick={() => navigate(ROUTES.COMMUNITIES.DETAIL.replace(':groupId', g.id))} sx={{ flex: 1, minWidth: 0, cursor: 'pointer' }}>
+										<Box onClick={() => navigate(ROUTES.COMMUNITIES.LIST)} sx={{ flex: 1, minWidth: 0, cursor: 'pointer' }}>
 											<Typography sx={{ fontSize: 12.5, fontWeight: 800, color: C.dark, lineHeight: 1.3 }} noWrap>{g.name}</Typography>
-											<Typography sx={{ fontSize: 10, color: C.muted, lineHeight: 1.35 }} noWrap>{[g.category, g.group_type].filter(Boolean).join(' · ')}</Typography>
+											<Typography sx={{ fontSize: 10, color: C.muted, lineHeight: 1.35 }} noWrap>{g.description}</Typography>
 										</Box>
-										<Button
-											disabled={busy}
-											onClick={() => void toggle(g.id, !!g.is_joined, (j) => setGroups((prev) => prev.map((x) => (x.id === g.id ? { ...x, is_joined: j } : x))))}
-											variant={g.is_joined ? 'contained' : 'outlined'}
-											disableElevation
-											size="small"
-											sx={{ minWidth: 52, color: g.is_joined ? '#fff' : C.dark, bgcolor: g.is_joined ? C.teal : undefined, borderColor: C.teal, borderWidth: 1.5, textTransform: 'none', fontWeight: 800, borderRadius: '99px', py: 0.35, fontSize: 11.5 }}
-										>
-											{g.is_joined ? 'Joined' : 'Join'}
-										</Button>
+										<JoinLink href={g.link} name={g.name} />
 									</Box>
 								)
 							})}

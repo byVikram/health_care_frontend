@@ -246,11 +246,10 @@ export const API_ENDPOINTS = {
 		CHATBOT_SESSION_LOGS: '/api/admin/chatbot/session-logs',
 		CLEAR_CHATBOT_MEMORY: (sessionId: string) => `/api/admin/chatbot/sessions/${sessionId}/memory`,
 		REVIEWS: '/api/admin/reviews',
-		DELETE_REVIEW: (reviewPublicId: string) => `/api/admin/reviews/${reviewPublicId}`,
-		REVIEW_STATUS: (reviewPublicId: string) => `/api/admin/reviews/${reviewPublicId}/status`,
+		REVIEW_STATS: '/api/admin/reviews/stats',
+		REVIEW_STATUS: (kind: 'doctor' | 'home_care', id: string) => `/api/admin/reviews/${kind}/${id}/status`,
 		SPECIALITIES: '/api/admin/specialities',
 		PENDING_COMMENTS: '/api/admin/comments/pending',
-		APPROVE_COMMENT: (commentId: string) => `/api/admin/comments/${commentId}/approve`,
 		MODERATE_COMMENT: (commentId: string) => `/api/admin/comments/${commentId}/moderate`,
 		/** POST (multipart `kind` + `file`): a picture for a blog, an ad or an event, stored in the public bucket. */
 		CONTENT_IMAGES: '/api/admin/content-images',
@@ -262,9 +261,11 @@ export const API_ENDPOINTS = {
 		AD_PLACEMENT_DETAIL: (placementId: string) => `/api/admin/ads/placements/${placementId}`,
 		COMMUNITIES: '/api/admin/communities',
 		COMMUNITY_DETAIL: (id: string) => `/api/admin/communities/${id}`,
+		COMMUNITY_VISIBILITY: (id: string) => `/api/admin/communities/${id}/visibility`,
 		EVENTS: '/api/admin/events',
 		EVENT_DETAIL: (id: string) => `/api/admin/events/${id}`,
 		QA_QUESTIONS: '/api/admin/qa/questions',
+		QA_STATS: '/api/admin/qa/stats',
 		QA_QUESTION_DETAIL: (id: string) => `/api/admin/qa/questions/${id}`,
 		QA_QUESTION_STATUS: (id: string) => `/api/admin/qa/questions/${id}/status`,
 		QA_ANSWER_STATUS: (id: string) => `/api/admin/qa/answers/${id}/status`,
@@ -300,7 +301,6 @@ export const API_ENDPOINTS = {
 	},
 	COMMUNITIES: {
 		LIST: '/api/communities',
-		CATEGORIES: '/api/communities/categories',
 	},
 	QA: {
 		LIST: '/api/qa',

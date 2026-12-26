@@ -77,7 +77,8 @@ const pageButton = (active: boolean, disabled: boolean) => ({
 	cursor: disabled ? 'default' : 'pointer',
 })
 
-function Footer({
+/** "Showing x–y of z", the page size and the page buttons; also under a list that is not a table. */
+export function PageFooter({
 	page,
 	pageSize,
 	total,
@@ -355,7 +356,7 @@ export default function DataTable<T>({
 			{footnote && !error && (
 				<Box sx={{ p: '10px 16px', borderTop: HAIRLINE, fontSize: 12, color: DESK.muted }}>{footnote}</Box>
 			)}
-			{pagination && !error && <Footer {...pagination} />}
+			{pagination && !error && <PageFooter {...pagination} />}
 		</Box>
 	)
 }

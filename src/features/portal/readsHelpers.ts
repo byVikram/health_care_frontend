@@ -3,10 +3,7 @@
 // Constants, tones, text helpers and the ads hook shared by the Health reads / Communities / Ask a doctor pages
 // (the components that use them are in readsKit.tsx).
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
-import { ROUTES } from '../../constants/routes'
-import { useAuth } from '../../hooks/useAuth'
-import { joinCommunityGroup, leaveCommunityGroup } from '../../services/communityService'
+import { useSearchParams } from 'react-router-dom'
 import { getActiveAds, trackAdMetric, type AdPlacementConfig } from '../../services/adService'
 import type { BlogPost } from '../../services/blogService'
 import { DESK } from '../../styles/deskTokens'
@@ -242,34 +239,3 @@ export const outlineBtnSx = {
 } as const
 
 // ── Join / leave a community group ───────────────────────────────────────────
-
-/**
- * Join or leave a group (POST / DELETE /api/communities/{id}/join). A visitor who is not signed in gets the login pop-up
- * (`askLogin`, from `useLoginPrompt`) and the join goes through once they have signed in; without `askLogin` they go to the login page.
- */
-export function useGroupJoin(askLogin?: (after: () => void) => void) {
-	const { accessToken } = useAuth()
-	const navigate = useNavigate()
-	const [busy, setBusy] = useState(false)
-	const toggle = async (groupId: string, joined: boolean, onChange: (joined: boolean) => void) => {
-		if (!accessToken) {
-			if (askLogin) askLogin(() => void run(groupId, joined, onChange))
-			else navigate(ROUTES.AUTH.LOGIN)
-			return
-		}
-		await run(groupId, joined, onChange)
-	}
-	const run = async (groupId: string, joined: boolean, onChange: (joined: boolean) => void) => {
-		setBusy(true)
-		try {
-			if (joined) await leaveCommunityGroup(groupId)
-			else await joinCommunityGroup(groupId)
-			onChange(!joined)
-		} catch {
-			// ApiService already toasted the server's message
-		} finally {
-			setBusy(false)
-		}
-	}
-	return { toggle, busy }
-}

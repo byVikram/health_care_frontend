@@ -43,8 +43,6 @@ export const ROUTES = {
 
 	COMMUNITIES: {
 		LIST: '/communities',
-		DETAIL: '/communities/:groupId',
-		THREAD: '/communities/threads/:threadId',
 	},
 
 	EVENTS: {
@@ -137,6 +135,8 @@ export const ROUTES = {
 		REVIEWS: '/admin/reviews',
 		ADS: '/admin/ads',
 		COMMUNITIES: '/admin/communities',
+		COMMUNITY_NEW: '/admin/communities/new',
+		COMMUNITY_EDIT: '/admin/communities/:id',
 		EVENTS: '/admin/events',
 		QA: '/admin/qa',
 		ARTICLES: '/admin/articles',
