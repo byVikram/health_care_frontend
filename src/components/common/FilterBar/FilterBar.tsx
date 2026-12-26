@@ -16,13 +16,16 @@ export default function FilterBar({ search, children, actions }: FilterBarProps)
 	return (
 		<Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '10px' }}>
 			{search && (
-				<SearchField
-					value={search.value}
-					onChange={search.onChange}
-					placeholder={search.placeholder}
-					onClear={() => search.onChange('')}
-					width="min(320px, 100%)"
-				/>
+				// gives up some width before the row would wrap
+				<Box sx={{ flex: '1 1 210px', maxWidth: 320, minWidth: 0 }}>
+					<SearchField
+						value={search.value}
+						onChange={search.onChange}
+						placeholder={search.placeholder}
+						onClear={() => search.onChange('')}
+						width="100%"
+					/>
+				</Box>
 			)}
 			{children}
 			<Box sx={{ flexGrow: 1 }} />

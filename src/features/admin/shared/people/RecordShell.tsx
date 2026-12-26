@@ -16,7 +16,11 @@ interface RecordShellProps<T extends string> {
 	/** The list the back button returns to. */
 	backTo: string
 	name: string
+	/** Whose initials the avatar shows, when the title is not a person's name. */
+	initialsFrom?: string
 	avatar?: string | null
+	/** At the right of the title (an amount). */
+	aside?: ReactNode
 	chips: ReactNode
 	/** Phone, email, area... The empty ones are left out. */
 	facts: (string | null | undefined)[]
@@ -28,7 +32,9 @@ interface RecordShellProps<T extends string> {
 export default function RecordShell<T extends string>({
 	backTo,
 	name,
+	initialsFrom,
 	avatar,
+	aside,
 	chips,
 	facts,
 	tabs,
@@ -53,7 +59,7 @@ export default function RecordShell<T extends string>({
 					</Box>
 					<AvatarTile
 						src={avatar}
-						initials={initialsOf(name)}
+						initials={initialsOf(initialsFrom ?? name)}
 						size={44}
 						radius="round"
 						bg={DESK.primarySoft}
@@ -70,6 +76,7 @@ export default function RecordShell<T extends string>({
 							{facts.filter(Boolean).join(' · ')}
 						</Box>
 					</Box>
+					{aside}
 				</Box>
 				<Box
 					sx={{

@@ -16,6 +16,7 @@ import { LAB_ICONS } from './labConstants'
 import { commaDate, plural, stampLabel } from '../booking/bookingFormat'
 import { fetchOrder, labErrorMessage, type ApiOrder } from './labService'
 import PatientPageShell from '../../components/layout/PatientPageShell'
+import { orderCode } from '../../utils/orderCode'
 
 const NOT_YET = 'Not available yet'
 
@@ -109,7 +110,7 @@ export default function LabReportPage() {
 		)
 	}
 
-	const id = `KH-${order.id.slice(0, 8).toUpperCase()}`
+	const id = orderCode(order.id)
 	const ready = order.status === 'report_ready'
 	const collected = order.timeline?.find((step) => step.key === 'collected' && step.state === 'done')?.at
 	const patient = order.patient_name || 'Myself'

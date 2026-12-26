@@ -35,6 +35,12 @@ interface PeopleListProps<T> {
 	filters: ListFilter[]
 	/** Offers "Show: All / Needs attention". */
 	attention?: boolean
+	/** How many need attention, beside that choice. */
+	attentionCount?: number
+	/** A date filter after the others: its control, the chip it shows, and the values that clear it. */
+	date?: { control: ReactNode; chip: string | null; clear: Record<string, string> }
+	/** A choice above the table, on the left of "Show". */
+	tabs?: ReactNode
 	/** How each sort reads: [descending, ascending]. */
 	sortNames: Record<string, [string, string]>
 	defaultSort: string
@@ -65,6 +71,9 @@ export default function PeopleList<T>({
 	searchPlaceholder,
 	filters,
 	attention = false,
+	attentionCount,
+	date,
+	tabs,
 	sortNames,
 	defaultSort,
 	defaultOrder = 'desc',
@@ -92,6 +101,7 @@ export default function PeopleList<T>({
 				key: filter.key,
 				label: `${filter.label}: ${filter.options.find((o) => o.value === list.filter(filter.key))?.label ?? list.filter(filter.key)}`,
 			})),
+		...(date?.chip ? [{ key: 'date', label: date.chip }] : []),
 	]
 
 	return (
@@ -111,18 +121,29 @@ export default function PeopleList<T>({
 			{banner}
 
 			<Box sx={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+				{tabs && !attention && <Box>{tabs}</Box>}
 				{attention && (
 					<Box
 						role="group"
 						aria-label="Show"
-						sx={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: '6px' }}
+						sx={{
+							display: 'flex',
+							flexWrap: 'wrap',
+							justifyContent: 'flex-end',
+							alignItems: 'center',
+							gap: '6px',
+						}}
 					>
+						{tabs && <Box sx={{ mr: 'auto' }}>{tabs}</Box>}
 						<Box component="span" sx={{ fontSize: 13, fontWeight: 600, color: DESK.muted, mr: '6px' }}>
 							Show
 						</Box>
 						{[
 							{ value: 'all', label: 'All' },
-							{ value: 'attention', label: 'Needs attention' },
+							{
+								value: 'attention',
+								label: attentionCount ? `Needs attention · ${attentionCount}` : 'Needs attention',
+							},
 						].map((option) => {
 							const on = show === option.value
 							return (
@@ -229,6 +250,7 @@ export default function PeopleList<T>({
 												onChange={(value) => list.setFilter(filter.key, value)}
 											/>
 										))}
+										{date?.control}
 									</FilterBar>
 
 									<Box
@@ -248,7 +270,11 @@ export default function PeopleList<T>({
 												component="button"
 												type="button"
 												aria-label={`Remove filter ${chip.label}`}
-												onClick={() => list.setFilter(chip.key, '')}
+												onClick={() =>
+													chip.key === 'date' && date
+														? list.setFilters(date.clear)
+														: list.setFilter(chip.key, '')
+												}
 												sx={{
 													border: `1px solid ${DESK.primary}`,
 													borderRadius: '999px',
@@ -269,9 +295,10 @@ export default function PeopleList<T>({
 												component="button"
 												type="button"
 												onClick={() =>
-													list.setFilters(
-														Object.fromEntries(chips.map((chip) => [chip.key, '']))
-													)
+													list.setFilters({
+														...Object.fromEntries(chips.map((chip) => [chip.key, ''])),
+														...date?.clear,
+													})
 												}
 												sx={{
 													border: 0,

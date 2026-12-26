@@ -5,7 +5,8 @@
 import { Box } from '@mui/material'
 import { useCallback, useEffect, useState } from 'react'
 import { toast } from 'react-toastify'
-import FilterSelect from '../../../components/common/FilterBar/FilterSelect'
+import DateRangeFilter from '../../../components/common/FilterBar/DateRangeFilter'
+import { rangeFrom, rangeParams } from '../../../components/common/FilterBar/dateRange'
 import DeskIcon from '../../../components/common/Icon/DeskIcon'
 import ReasonDialog from '../../../components/common/Modal/ReasonDialog'
 import StatTile from '../../../components/common/StatTile/StatTile'
@@ -31,27 +32,22 @@ const CANCEL_REASONS = [
 	'Problem in the app',
 ] as const
 
-const fetchPage = ({ page, pageSize, q, filters }: AdminListQuery) =>
-	listVisits({
+const fetchPage = ({ page, pageSize, q, filters }: AdminListQuery) => {
+	const range = rangeFrom(filters, 'today')
+	return listVisits({
 		page,
 		page_size: pageSize,
 		q,
 		specialty_id: filters.service,
 		state: filters.state,
-		when: filters.when ?? 'today',
+		date_from: range.from || undefined,
+		date_to: range.to || undefined,
 		sort: filters.sort ?? 'time',
 		order: filters.order ?? 'asc',
 	})
+}
 
 const under = { fontSize: 12, color: DESK.muted } as const
-
-const DAYS = [
-	{ value: '', label: 'Today' },
-	{ value: 'tomorrow', label: 'Tomorrow' },
-	{ value: 'next7', label: 'Next 7 days' },
-	{ value: 'past30', label: 'Past 30 days' },
-	{ value: 'all', label: 'Any date' },
-]
 
 export default function AncillaryVisitsPage() {
 	const list = useAdminList<VisitItem>(fetchPage)
@@ -192,6 +188,14 @@ export default function AncillaryVisitsPage() {
 	]
 
 	const today = stats?.today
+	const range = rangeFrom(
+		{
+			...(list.filter('period') ? { period: list.filter('period') } : {}),
+			from: list.filter('from'),
+			to: list.filter('to'),
+		},
+		'today'
+	)
 
 	return (
 		<>
@@ -232,11 +236,10 @@ export default function AncillaryVisitsPage() {
 				}
 				banner={<TodayBar counts={today ?? null} what="home visits" />}
 				headerActions={
-					<FilterSelect
-						label="Date"
-						value={list.filter('when')}
-						options={DAYS}
-						onChange={(value) => list.setFilter('when', value)}
+					<DateRangeFilter
+						value={range}
+						forward
+						onApply={(next) => list.setFilters(rangeParams(next, 'today'))}
 					/>
 				}
 				side={<Escalations items={escalations} onOpen={setOpenId} />}

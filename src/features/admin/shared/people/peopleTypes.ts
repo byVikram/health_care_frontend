@@ -5,6 +5,7 @@
 export interface Envelope<T> {
 	success: boolean
 	data: T
+	message?: string
 }
 
 export type DocumentsState = 'valid' | 'reupload' | 'rejected' | 'pending' | 'none'

@@ -332,7 +332,7 @@ export default function PatientBookings({ patientId, name }: { patientId: string
 			{selected.category === 'ancillary' && (
 				<Box
 					component={Link}
-					to={`${ROUTES.ADMIN.ANCILLARY}?when=all&q=${encodeURIComponent(selected.id)}`}
+					to={`${ROUTES.ADMIN.ANCILLARY}?period=all&q=${encodeURIComponent(selected.id)}`}
 					sx={{
 						...BUTTON,
 						display: 'flex',

@@ -3,6 +3,8 @@
 // Every clinic visit and video consult with a doctor: today's figures, the list and one booking in a side panel.
 import { Box, Tooltip } from '@mui/material'
 import { useCallback, useEffect, useState, type MouseEvent } from 'react'
+import DateRangeFilter from '../../../components/common/FilterBar/DateRangeFilter'
+import { rangeFrom, rangeOf, rangeParams, rangeText } from '../../../components/common/FilterBar/dateRange'
 import DeskIcon from '../../../components/common/Icon/DeskIcon'
 import StatTile from '../../../components/common/StatTile/StatTile'
 import StatusPill from '../../../components/common/StatusPill/StatusPill'
@@ -15,28 +17,15 @@ import { clockText, dayText, rupees, shortId } from '../shared/people/peopleForm
 import TodayBar from '../shared/TodayBar'
 import { useAdminList, type AdminListQuery } from '../shared/useAdminList'
 import { BUTTON } from '../verification/consoleStyles'
-import { APPOINTMENT_STATUS, dateKey, doctorName, statusOf } from './appointmentFormat'
+import { APPOINTMENT_STATUS, doctorName, statusOf } from './appointmentFormat'
 import AppointmentPanel from './AppointmentPanel'
 import { getAppointmentStats, listAppointments } from './appointmentsService'
 import CancelAppointmentDialog from './CancelAppointmentDialog'
 import type { AdminAppointmentItem, AppointmentStats } from './types'
 
-/** The Date filter's choices as a range of days. */
-const range = (when: string) => {
-	const day = (offset: number) => {
-		const date = new Date()
-		date.setDate(date.getDate() + offset)
-		return dateKey(date)
-	}
-	if (when === 'today') return { date_from: day(0), date_to: day(0) }
-	if (when === 'tomorrow') return { date_from: day(1), date_to: day(1) }
-	if (when === 'next7') return { date_from: day(0), date_to: day(6) }
-	if (when === 'past30') return { date_from: day(-29), date_to: day(0) }
-	return {}
-}
-
-const fetchPage = ({ page, pageSize, q, filters }: AdminListQuery) =>
-	listAppointments({
+const fetchPage = ({ page, pageSize, q, filters }: AdminListQuery) => {
+	const range = rangeFrom(filters, 'all')
+	return listAppointments({
 		page,
 		page_size: pageSize,
 		q,
@@ -46,8 +35,10 @@ const fetchPage = ({ page, pageSize, q, filters }: AdminListQuery) =>
 		show: filters.show,
 		sort: filters.sort ?? 'when',
 		order: filters.order ?? 'asc',
-		...range(filters.when ?? ''),
+		date_from: range.from || undefined,
+		date_to: range.to || undefined,
 	})
+}
 
 const two = (first: string, second: string) => (
 	<Box sx={{ minWidth: 0 }}>
@@ -154,6 +145,14 @@ export default function AppointmentsPage() {
 	]
 
 	const today = stats?.today
+	const range = rangeFrom(
+		{
+			...(list.filter('period') ? { period: list.filter('period') } : {}),
+			from: list.filter('from'),
+			to: list.filter('to'),
+		},
+		'all'
+	)
 	const pending = actions.apptPendingCancel
 
 	return (
@@ -221,19 +220,20 @@ export default function AppointmentsPage() {
 							...(stats?.cities ?? []).map((city) => ({ value: city, label: city })),
 						],
 					},
-					{
-						key: 'when',
-						label: 'Date',
-						options: [
-							{ value: '', label: 'Any date' },
-							{ value: 'today', label: 'Today' },
-							{ value: 'tomorrow', label: 'Tomorrow' },
-							{ value: 'next7', label: 'Next 7 days' },
-							{ value: 'past30', label: 'Past 30 days' },
-						],
-					},
 				]}
 				attention
+				date={{
+					control: (
+						<DateRangeFilter
+							value={range}
+							forward
+							emptyText="Date"
+							onApply={(next) => list.setFilters(rangeParams(next, 'all'))}
+						/>
+					),
+					chip: range.preset === 'all' ? null : `Date: ${rangeText(range)}`,
+					clear: rangeParams(rangeOf('all'), 'all'),
+				}}
 				sortNames={{
 					booking: ['booking ID, Z to A', 'booking ID, A to Z'],
 					patient: ['patient, Z to A', 'patient, A to Z'],

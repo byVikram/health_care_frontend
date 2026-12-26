@@ -79,6 +79,8 @@ import AdminEventsPage from '../features/admin/pages/AdminEventsPage'
 import AdminQAPage from '../features/admin/pages/AdminQAPage'
 import AdminAdminsPage from '../features/admin/pages/AdminAdminsPage'
 import AdminAncillaryPage from '../features/admin/ancillary-visits/AncillaryVisitsPage'
+import AdminOrdersPage from '../features/admin/orders/OrdersPage'
+import AdminOrderPage from '../features/admin/orders/OrderPage'
 
 import BlogListPage from '../features/portal/BlogListPage'
 import BlogArticlePage from '../features/portal/BlogArticlePage'
@@ -139,7 +141,7 @@ function AppointmentsRedirect() {
 /** /admin/ancillary/<booking> used to be a page of its own. */
 function OldAncillaryLink() {
 	const id = useLocation().pathname.split('/').pop() ?? ''
-	return <Navigate to={`${ROUTES.ADMIN.ANCILLARY}?when=all&q=${encodeURIComponent(id)}`} replace />
+	return <Navigate to={`${ROUTES.ADMIN.ANCILLARY}?period=all&q=${encodeURIComponent(id)}`} replace />
 }
 
 function AuthenticatedNavbarLayout() {
@@ -248,6 +250,16 @@ export default function AppRoutes() {
 						<Route path={ROUTES.ADMIN.QA} element={<AdminQAPage />} />
 						<Route path={ROUTES.ADMIN.ADMINS} element={<AdminAdminsPage />} />
 						<Route path={ROUTES.ADMIN.ANCILLARY} element={<AdminAncillaryPage />} />
+						<Route path={ROUTES.ADMIN.LAB_ORDERS} element={<AdminOrdersPage key="lab" kind="lab" />} />
+						<Route path={ROUTES.ADMIN.LAB_ORDER} element={<AdminOrderPage key="lab-order" kind="lab" />} />
+						<Route
+							path={ROUTES.ADMIN.PHARMACY_ORDERS}
+							element={<AdminOrdersPage key="pharmacy" kind="pharmacy" />}
+						/>
+						<Route
+							path={ROUTES.ADMIN.PHARMACY_ORDER}
+							element={<AdminOrderPage key="pharmacy-order" kind="pharmacy" />}
+						/>
 						{/* an old link to one booking's page: the visits list, filtered to it */}
 						<Route path={ROUTES.ADMIN.ANCILLARY_DETAIL} element={<OldAncillaryLink />} />
 					</Route>
