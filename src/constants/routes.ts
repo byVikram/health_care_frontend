@@ -140,8 +140,6 @@ export const ROUTES = {
 		EVENTS: '/admin/events',
 		QA: '/admin/qa',
 		ARTICLES: '/admin/articles',
-		ARTICLE_CREATE: '/admin/articles/create',
-		ARTICLE_EDIT: '/admin/articles/edit/:id',
 		ADMINS: '/admin/admins',
 		LAB_ORDERS: '/admin/lab-orders',
 		LAB_ORDER: '/admin/lab-orders/:id',

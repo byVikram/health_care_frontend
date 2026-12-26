@@ -38,7 +38,6 @@ export const ADMIN_ICONS = {
 	communities:
 		'M17 20v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2M10 10a4 4 0 1 0 0-8 4 4 0 0 0 0 8M21 20v-2a4 4 0 0 0-3-3.9M16 2.1a4 4 0 0 1 0 7.8',
 	blog: 'M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5',
-	articles: 'M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h10',
 	ads: 'M4 5h16v14H4zM4 15l4-4 4 4 3-3 5 5M15 9.5a1.5 1.5 0 1 0 0-.01',
 	events: 'M5 21V4h11l-1 4 1 4H5',
 	specialities: 'M6 3v6a4 4 0 0 0 8 0V3M10 13v2a5 5 0 0 0 10 0v-2M20 13a2 2 0 1 0 0-4 2 2 0 0 0 0 4z',
@@ -99,8 +98,7 @@ export const ADMIN_NAV: AdminNavSection[] = [
 			{ label: 'Comments', path: ROUTES.ADMIN.COMMENTS, icon: ADMIN_ICONS.comments, area: 'moderation' },
 			{ label: 'Ask a doctor', path: ROUTES.ADMIN.QA, icon: ADMIN_ICONS.ask, area: 'moderation' },
 			{ label: 'Communities', path: ROUTES.ADMIN.COMMUNITIES, icon: ADMIN_ICONS.communities, area: 'moderation' },
-			{ label: 'Blog posts', path: ROUTES.ADMIN.BLOGS, icon: ADMIN_ICONS.blog, area: 'moderation' },
-			{ label: 'Articles', path: ROUTES.ADMIN.ARTICLES, icon: ADMIN_ICONS.articles, area: 'moderation' },
+			{ label: 'Blog & articles', path: ROUTES.ADMIN.BLOGS, icon: ADMIN_ICONS.blog, area: 'moderation' },
 			{ label: 'Advertisements', path: ROUTES.ADMIN.ADS, icon: ADMIN_ICONS.ads, area: 'moderation' },
 			{ label: 'Events', path: ROUTES.ADMIN.EVENTS, icon: ADMIN_ICONS.events, area: 'moderation' },
 		],

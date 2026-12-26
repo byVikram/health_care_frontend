@@ -257,21 +257,6 @@ export const listSpecialities = async () => {
 
 // ── 5. Blogs & Ads Management ─────────────────────────────────────
 
-export interface AdminBlogItem {
-	id: string
-	title: string
-	slug: string
-	content?: string
-	category: string
-	status: string
-	image_url?: string
-	is_featured: boolean
-	published_at?: string
-	created_at: string
-	author_name: string
-	comments_count: number
-}
-
 export interface AdminAdItem {
 	id: string
 	title: string
@@ -296,16 +281,6 @@ export interface AdminAdPlacementItem {
 		title: string
 		image_url: string
 	}
-}
-
-export const listAdminBlogs = async () => {
-	const res = await ApiService.get<AdminMutationResponse<AdminBlogItem[]>>(API_ENDPOINTS.ADMIN.BLOGS)
-	return res.data
-}
-
-export const getAdminBlog = async (blogId: string) => {
-	const res = await ApiService.get<AdminMutationResponse<AdminBlogItem>>(API_ENDPOINTS.ADMIN.BLOG_DETAIL(blogId))
-	return res.data
 }
 
 export const CONTENT_IMAGE_MAX_BYTES = 5 * 1024 * 1024
@@ -335,38 +310,6 @@ export const uploadContentImage = async (file: File, kind: ContentImageKind): Pr
 	const url = res.data?.data?.url || res.data?.data?.key
 	if (!url) throw new Error('The server did not return the uploaded image')
 	return url
-}
-
-export const createAdminBlog = async (payload: {
-	title: string
-	content: string
-	category: string
-	status?: string
-	image_url?: string
-	is_featured?: boolean
-}) => {
-	const res = await ApiService.post<AdminMutationResponse>(API_ENDPOINTS.ADMIN.BLOGS, payload)
-	return res.data
-}
-
-export const updateAdminBlog = async (
-	blogId: string,
-	payload: {
-		title?: string
-		content?: string
-		category?: string
-		status?: string
-		image_url?: string
-		is_featured?: boolean
-	}
-) => {
-	const res = await ApiService.put<AdminMutationResponse>(API_ENDPOINTS.ADMIN.BLOG_DETAIL(blogId), payload)
-	return res.data
-}
-
-export const deleteAdminBlog = async (blogId: string) => {
-	const res = await ApiService.delete<AdminMutationResponse>(API_ENDPOINTS.ADMIN.BLOG_DETAIL(blogId))
-	return res.data
 }
 
 export const listAllAds = async () => {
@@ -465,53 +408,6 @@ export const updateAdminEvent = async (eventId: string, payload: Partial<AdminEv
 
 export const deleteAdminEvent = async (eventId: string) => {
 	const res = await ApiService.delete<AdminMutationResponse>(API_ENDPOINTS.ADMIN.EVENT_DETAIL(eventId))
-	return res.data
-}
-
-// ── 11. Admin Articles Management ──────────────────────────────────────────
-
-export interface AdminArticleItem {
-	id: string
-	title: string
-	summary: string
-	content: string
-	category: string
-	cover_image?: string
-	coverImage?: string
-	author: string
-	tags?: string
-	status: 'draft' | 'published' | string
-	is_featured?: boolean
-	publish_date?: string
-	publishDate?: string
-	created_at: string
-	createdAt?: string
-}
-
-export const listAdminArticles = async () => {
-	const res = await ApiService.get<AdminMutationResponse<AdminArticleItem[]>>(API_ENDPOINTS.ADMIN.ARTICLES)
-	return res.data
-}
-
-export const getAdminArticle = async (articleId: string) => {
-	const res = await ApiService.get<AdminMutationResponse<AdminArticleItem>>(
-		API_ENDPOINTS.ADMIN.ARTICLE_DETAIL(articleId)
-	)
-	return res.data
-}
-
-export const createAdminArticle = async (payload: Partial<AdminArticleItem>) => {
-	const res = await ApiService.post<AdminMutationResponse>(API_ENDPOINTS.ADMIN.ARTICLES, payload)
-	return res.data
-}
-
-export const updateAdminArticle = async (articleId: string, payload: Partial<AdminArticleItem>) => {
-	const res = await ApiService.put<AdminMutationResponse>(API_ENDPOINTS.ADMIN.ARTICLE_DETAIL(articleId), payload)
-	return res.data
-}
-
-export const deleteAdminArticle = async (articleId: string) => {
-	const res = await ApiService.delete<AdminMutationResponse>(API_ENDPOINTS.ADMIN.ARTICLE_DETAIL(articleId))
 	return res.data
 }
 

@@ -65,12 +65,8 @@ import AdminAppointmentsPage from '../features/admin/appointments/AppointmentsPa
 import AdminAuditsPage from '../features/admin/pages/AdminAuditsPage'
 import AdminSpecialitiesPage from '../features/admin/pages/AdminSpecialitiesPage'
 import AdminAncillaryCategoriesPage from '../features/admin/pages/AdminAncillaryCategoriesPage'
-import AdminBlogsPage from '../features/admin/pages/AdminBlogsPage'
-import AdminBlogCreatePage from '../features/admin/pages/AdminBlogCreatePage'
-import AdminBlogEditPage from '../features/admin/pages/AdminBlogEditPage'
-import AdminArticlesPage from '../features/admin/pages/AdminArticlesPage'
-import AdminArticleCreatePage from '../features/admin/pages/AdminArticleCreatePage'
-import AdminArticleEditPage from '../features/admin/pages/AdminArticleEditPage'
+import PostsPage from '../features/admin/posts/PostsPage'
+import PostEditorPage from '../features/admin/posts/PostEditorPage'
 import AdminCommentsPage from '../features/admin/moderation/CommentsPage'
 import AdminReviewsPage from '../features/admin/moderation/ReviewsPage'
 import AdminAdsPage from '../features/admin/pages/AdminAdsPage'
@@ -239,12 +235,13 @@ export default function AppRoutes() {
 						<Route path={ROUTES.ADMIN.AUDITS} element={<AdminAuditsPage />} />
 						<Route path={ROUTES.ADMIN.SPECIALITIES} element={<AdminSpecialitiesPage />} />
 						<Route path={ROUTES.ADMIN.ANCILLARY_CATEGORIES} element={<AdminAncillaryCategoriesPage />} />
-						<Route path={ROUTES.ADMIN.BLOGS} element={<AdminBlogsPage />} />
-						<Route path={ROUTES.ADMIN.BLOG_CREATE} element={<AdminBlogCreatePage />} />
-						<Route path={ROUTES.ADMIN.BLOG_EDIT} element={<AdminBlogEditPage />} />
-						<Route path={ROUTES.ADMIN.ARTICLES} element={<AdminArticlesPage />} />
-						<Route path={ROUTES.ADMIN.ARTICLE_CREATE} element={<AdminArticleCreatePage />} />
-						<Route path={ROUTES.ADMIN.ARTICLE_EDIT} element={<AdminArticleEditPage />} />
+						<Route path={ROUTES.ADMIN.BLOGS} element={<PostsPage />} />
+						<Route path={ROUTES.ADMIN.BLOG_CREATE} element={<PostEditorPage />} />
+						<Route path={ROUTES.ADMIN.BLOG_EDIT} element={<PostEditorPage />} />
+						<Route
+							path={`${ROUTES.ADMIN.ARTICLES}/*`}
+							element={<Navigate to={ROUTES.ADMIN.BLOGS} replace />}
+						/>
 						<Route path={ROUTES.ADMIN.COMMENTS} element={<AdminCommentsPage />} />
 						<Route path={ROUTES.ADMIN.REVIEWS} element={<AdminReviewsPage />} />
 						<Route path={ROUTES.ADMIN.ADS} element={<AdminAdsPage />} />
