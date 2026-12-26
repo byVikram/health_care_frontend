@@ -25,7 +25,18 @@ interface NursingDetailsDrawerProps {
 
 function Tile({ icon, label, value }: { icon: string; label: string; value: string }) {
 	return (
-		<Box component="span" sx={{ p: '12px', borderRadius: '12px', bgcolor: DESK.page, display: 'flex', flexDirection: 'column', gap: '4px', minWidth: 0 }}>
+		<Box
+			component="span"
+			sx={{
+				p: '12px',
+				borderRadius: '12px',
+				bgcolor: DESK.page,
+				display: 'flex',
+				flexDirection: 'column',
+				gap: '4px',
+				minWidth: 0,
+			}}
+		>
 			<Box component="span" sx={{ display: 'flex', color: DESK.primary }}>
 				<DeskIcon d={icon} size={18} />
 			</Box>
@@ -43,7 +54,12 @@ const headingSx = { fontSize: 16 } as const
 const textSx = { fontSize: 15, lineHeight: '23px', color: DESK.inkSoft } as const
 const BOX = 'M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8M12 13v8'
 
-export default function NursingDetailsDrawer({ item: opened, added: openedAdded, onToggle, onClose }: NursingDetailsDrawerProps) {
+export default function NursingDetailsDrawer({
+	item: opened,
+	added: openedAdded,
+	onToggle,
+	onClose,
+}: NursingDetailsDrawerProps) {
 	const care = useCareService()
 	// The panel slides out slowly, so it keeps showing the last card until it is gone (otherwise it empties the moment it starts to close).
 	const [last, setLast] = useState<{ item: NursingItem; added: boolean } | undefined>(undefined)
@@ -103,23 +119,44 @@ export default function NursingDetailsDrawer({ item: opened, added: openedAdded,
 								</Box>
 							) : null}
 						</Box>
-						<AddToggleButton noun="booking" added={added} onClick={() => {
-									onToggle(item)
-									// adding closes the drawer, so the patient is back on the list with the cart updated; removing keeps it open
-									if (!added) onClose()
-								}} labels={['Add to booking', 'Added to booking']} height={48} minWidth={170} />
+						<AddToggleButton
+							noun="booking"
+							added={added}
+							onClick={() => {
+								onToggle(item)
+								// adding closes the drawer, so the patient is back on the list with the cart updated; removing keeps it open
+								if (!added) onClose()
+							}}
+							labels={['Add to booking', 'Added to booking']}
+							height={48}
+							minWidth={170}
+						/>
 					</Box>
 				) : null
 			}
 		>
 			{item ? (
 				<Box sx={{ display: 'flex', flexDirection: 'column', gap: '20px', py: '4px' }}>
-					<Box sx={{ display: 'grid', gridAutoFlow: 'column', gridAutoColumns: 'minmax(0, 1fr)', gap: '10px' }}>
+					<Box
+						sx={{ display: 'grid', gridAutoFlow: 'column', gridAutoColumns: 'minmax(0, 1fr)', gap: '10px' }}
+					>
 						{isPackage ? (
 							<>
-								{item.visitsCount ? <Tile icon={DESK_ICONS.calendar} label="Visits" value={plural(item.visitsCount, 'visit', 'visits')} /> : null}
+								{item.visitsCount ? (
+									<Tile
+										icon={DESK_ICONS.calendar}
+										label="Visits"
+										value={plural(item.visitsCount, 'visit', 'visits')}
+									/>
+								) : null}
 								{duration ? <Tile icon={DESK_ICONS.clock} label="Per visit" value={duration} /> : null}
-								{item.validityDays ? <Tile icon={BOX} label="Valid for" value={plural(item.validityDays, 'day', 'days')} /> : null}
+								{item.validityDays ? (
+									<Tile
+										icon={BOX}
+										label="Valid for"
+										value={plural(item.validityDays, 'day', 'days')}
+									/>
+								) : null}
 								<Tile icon={DESK_ICONS.user} label="Visit by" value={care.nounTitle} />
 							</>
 						) : (
@@ -161,7 +198,17 @@ export default function NursingDetailsDrawer({ item: opened, added: openedAdded,
 								</Box>
 							) : null}
 							{included.map((name) => (
-								<Box key={name} sx={{ display: 'flex', alignItems: 'center', gap: '8px', py: '10px', borderBottom: `1px solid ${DESK.lineSoft}`, fontSize: 14 }}>
+								<Box
+									key={name}
+									sx={{
+										display: 'flex',
+										alignItems: 'center',
+										gap: '8px',
+										py: '10px',
+										borderBottom: `1px solid ${DESK.lineSoft}`,
+										fontSize: 14,
+									}}
+								>
 									<Box component="span" sx={{ display: 'flex', color: DESK.success }}>
 										<DeskIcon d={DESK_ICONS.tick} size={15} strokeWidth={2.6} />
 									</Box>
@@ -177,7 +224,22 @@ export default function NursingDetailsDrawer({ item: opened, added: openedAdded,
 							</Box>
 							{item.prepSteps.map((step, index) => (
 								<Box key={step} sx={{ display: 'flex', gap: '10px', alignItems: 'flex-start' }}>
-									<Box component="span" sx={{ width: 24, height: 24, flexShrink: 0, borderRadius: '9999px', bgcolor: DESK.primarySoft, color: DESK.primary, fontSize: 12, fontWeight: 800, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+									<Box
+										component="span"
+										sx={{
+											width: 24,
+											height: 24,
+											flexShrink: 0,
+											borderRadius: '9999px',
+											bgcolor: DESK.primarySoft,
+											color: DESK.primary,
+											fontSize: 12,
+											fontWeight: 800,
+											display: 'flex',
+											alignItems: 'center',
+											justifyContent: 'center',
+										}}
+									>
 										{index + 1}
 									</Box>
 									<Box component="span" sx={textSx}>
@@ -187,8 +249,23 @@ export default function NursingDetailsDrawer({ item: opened, added: openedAdded,
 							))}
 						</Box>
 					) : null}
-					<Box component="span" sx={{ p: '12px 14px', borderRadius: '12px', bgcolor: DESK.primarySoft, fontSize: 13, lineHeight: '19px', color: DESK.ink, display: 'flex', gap: '10px' }}>
-						{care.key === 'nursing-care' ? 'A verified, qualified nurse comes to your home with sterile supplies.' : `A verified ${care.noun} comes to your home.`} You pay after the visit.
+					<Box
+						component="span"
+						sx={{
+							p: '12px 14px',
+							borderRadius: '12px',
+							bgcolor: DESK.primarySoft,
+							fontSize: 13,
+							lineHeight: '19px',
+							color: DESK.ink,
+							display: 'flex',
+							gap: '10px',
+						}}
+					>
+						{care.key === 'nursing-care'
+							? 'A verified, qualified nurse comes to your home with sterile supplies.'
+							: `A verified ${care.noun} comes to your home.`}{' '}
+						You pay after the visit.
 					</Box>
 				</Box>
 			) : null}

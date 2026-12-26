@@ -58,16 +58,50 @@ export function ProfilePageSkeleton() {
 		<Box sx={{ bgcolor: DESK.page, minHeight: 'calc(100vh - 64px)', py: 3, px: { xs: 2, md: 3 } }}>
 			<Box sx={{ maxWidth: 1200, mx: 'auto', display: 'flex', flexDirection: 'column', gap: '18px' }}>
 				<AppSkeleton variant="text" width={220} height={20} />
-				<Box sx={{ display: 'flex', gap: '28px', alignItems: 'flex-start', flexDirection: { xs: 'column', md: 'row' } }}>
-					<Box sx={{ flexShrink: 0, width: { xs: '100%', md: 330 }, display: 'flex', flexDirection: 'column', gap: '16px' }}>
+				<Box
+					sx={{
+						display: 'flex',
+						gap: '28px',
+						alignItems: 'flex-start',
+						flexDirection: { xs: 'column', md: 'row' },
+					}}
+				>
+					<Box
+						sx={{
+							flexShrink: 0,
+							width: { xs: '100%', md: 330 },
+							display: 'flex',
+							flexDirection: 'column',
+							gap: '16px',
+						}}
+					>
 						<AppSkeleton height={180} sx={{ borderRadius: '20px' }} />
-						<Box sx={{ bgcolor: DESK.raised, border: `1px solid ${DESK.line}`, borderRadius: '16px', p: '16px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+						<Box
+							sx={{
+								bgcolor: DESK.raised,
+								border: `1px solid ${DESK.line}`,
+								borderRadius: '16px',
+								p: '16px',
+								display: 'flex',
+								flexDirection: 'column',
+								gap: '12px',
+							}}
+						>
 							{Array.from({ length: 6 }, (_, i) => (
 								<AppSkeleton key={i} height={48} />
 							))}
 						</Box>
 					</Box>
-					<Box sx={{ flexGrow: 1, minWidth: 0, width: '100%', display: 'flex', flexDirection: 'column', gap: '18px' }}>
+					<Box
+						sx={{
+							flexGrow: 1,
+							minWidth: 0,
+							width: '100%',
+							display: 'flex',
+							flexDirection: 'column',
+							gap: '18px',
+						}}
+					>
 						<Box>
 							<AppSkeleton variant="text" width={260} height={36} />
 							<AppSkeleton variant="text" width={320} height={20} />

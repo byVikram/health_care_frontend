@@ -76,6 +76,8 @@ type CommonProps = {
 	 * fill the width, so it looks right in a narrow column (doctor details) and in a wide card (Lab, home care). Unset: the week strip.
 	 */
 	rollingDays?: number
+	/** With `rollingDays`: days that cannot be picked (shown faded, not clickable). */
+	isDateDisabled?: (date: Date) => boolean
 	compactAppointmentToggle?: boolean
 	timeSlotColumns?: number
 	availableSlots?: SlotGroup[]
@@ -111,10 +113,12 @@ function RollingDayGrid({
 	dates,
 	isSelected,
 	onPick,
+	isDisabled,
 }: {
 	dates: Date[]
 	isSelected: (date: Date) => boolean
 	onPick: (date: Date) => void
+	isDisabled?: (date: Date) => boolean
 }) {
 	const pages = Math.ceil(dates.length / ROLLING_PER_PAGE)
 	const picked = dates.findIndex(isSelected)
@@ -180,6 +184,7 @@ function RollingDayGrid({
 				{shown.map((date, i) => {
 					const isToday = page === 0 && i === 0
 					const selected = isSelected(date)
+					const disabled = !!isDisabled?.(date)
 					const isSat = date.getDay() === 6
 					return (
 						<Box
@@ -187,6 +192,7 @@ function RollingDayGrid({
 							component="button"
 							type="button"
 							aria-pressed={selected}
+							disabled={disabled}
 							aria-label={`${DAYS[date.getDay()]} ${date.getDate()} ${MONTHS[date.getMonth()]}${isToday ? ', today' : ''}`}
 							onClick={() => onPick(date)}
 							sx={{
@@ -196,14 +202,17 @@ function RollingDayGrid({
 								border: selected ? '1px solid #0c7c7c' : '1px solid #33333366',
 								bgcolor: selected ? '#0c7c7c' : 'transparent',
 								fontFamily: 'inherit',
-								cursor: 'pointer',
+								cursor: disabled ? 'not-allowed' : 'pointer',
+								opacity: disabled ? 0.4 : 1,
 								display: 'flex',
 								flexDirection: 'column',
 								alignItems: 'center',
 								justifyContent: 'center',
 								gap: '2px',
 								transition: 'background 0.2s',
-								'&:hover': { bgcolor: selected ? '#0c7c7c' : 'rgba(12,124,124,0.08)' },
+								'&:hover': {
+									bgcolor: selected ? '#0c7c7c' : disabled ? 'transparent' : 'rgba(12,124,124,0.08)',
+								},
 								'&:focus-visible': { outline: '2px solid #0c7c7c', outlineOffset: 2 },
 							}}
 						>
@@ -252,6 +261,7 @@ export default function DateSlotPicker(props: DateSlotPickerProps) {
 		disablePast = true,
 		maxDaysAhead,
 		rollingDays,
+		isDateDisabled,
 		compactAppointmentToggle = false,
 		timeSlotColumns = 4,
 		availableSlots,
@@ -272,7 +282,10 @@ export default function DateSlotPicker(props: DateSlotPickerProps) {
 
 	// Rolling mode: the days from today, in order (local midnights).
 	const rollingDates = rollingDays
-		? Array.from({ length: rollingDays }, (_, i) => new Date(today.getFullYear(), today.getMonth(), today.getDate() + i))
+		? Array.from(
+				{ length: rollingDays },
+				(_, i) => new Date(today.getFullYear(), today.getMonth(), today.getDate() + i)
+			)
 		: null
 
 	const [weekStart, setWeekStart] = useState(() => {
@@ -421,7 +434,10 @@ export default function DateSlotPicker(props: DateSlotPickerProps) {
 				<>
 					{/* Date label - only shown when non-empty */}
 					{dateLabel && (
-						<Typography variant="h6" sx={{ fontWeight: 600, mb: 1, fontSize: '15.5px', color: 'text.primary' }}>
+						<Typography
+							variant="h6"
+							sx={{ fontWeight: 600, mb: 1, fontSize: '15.5px', color: 'text.primary' }}
+						>
 							{dateLabel}
 						</Typography>
 					)}
@@ -431,9 +447,12 @@ export default function DateSlotPicker(props: DateSlotPickerProps) {
 						<RollingDayGrid
 							dates={rollingDates}
 							isSelected={(date) =>
-								selectedDates ? selectedDates.some((d) => isSameDay(d, date)) : isSameDay(date, selectedDate)
+								selectedDates
+									? selectedDates.some((d) => isSameDay(d, date))
+									: isSameDay(date, selectedDate)
 							}
 							onPick={(date) => (onDateToggle ? onDateToggle(date) : onDateChange(date))}
+							isDisabled={isDateDisabled}
 						/>
 					)}
 
@@ -488,7 +507,9 @@ export default function DateSlotPicker(props: DateSlotPickerProps) {
 							{/* Day strip */}
 							<Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 0.5 }}>
 								{weekDates.map((date) => {
-									const isSelected = selectedDates ? selectedDates.some((d) => isSameDay(d, date)) : isSameDay(date, selectedDate)
+									const isSelected = selectedDates
+										? selectedDates.some((d) => isSameDay(d, date))
+										: isSameDay(date, selectedDate)
 									const past = isPast(date) || isBeyondWindow(date)
 									const isSat = date.getDay() === 6
 									return (
@@ -514,7 +535,9 @@ export default function DateSlotPicker(props: DateSlotPickerProps) {
 												alignItems: 'center',
 												justifyContent: 'center',
 												transition: 'background 0.2s',
-												'&:hover': { bgcolor: isSelected ? '#0c7c7c' : 'rgba(12,124,124,0.08)' },
+												'&:hover': {
+													bgcolor: isSelected ? '#0c7c7c' : 'rgba(12,124,124,0.08)',
+												},
 											}}
 										>
 											<Typography
@@ -567,11 +590,19 @@ export default function DateSlotPicker(props: DateSlotPickerProps) {
 							<PillToggle
 								value={selectedAppointmentType}
 								options={[
-									{ value: 'clinic', label: 'Clinic Visit', sub: clinicPrice !== undefined ? formatINR(clinicPrice) : undefined },
+									{
+										value: 'clinic',
+										label: 'Clinic Visit',
+										sub: clinicPrice !== undefined ? formatINR(clinicPrice) : undefined,
+									},
 									{
 										value: 'video',
 										label: 'Video Call',
-										sub: videoDisabled ? 'Coming soon' : videoPrice !== undefined ? formatINR(videoPrice) : undefined,
+										sub: videoDisabled
+											? 'Coming soon'
+											: videoPrice !== undefined
+												? formatINR(videoPrice)
+												: undefined,
 										disabled: videoDisabled,
 									},
 								]}
@@ -617,152 +648,156 @@ export default function DateSlotPicker(props: DateSlotPickerProps) {
 							</Box>
 						) : (
 							<>
-						{/* No slots message */}
-						{availableSlots && availableSlots.length === 0 && (
-							<Typography variant="body2" sx={{ color: 'text.secondary', mt: 1 }}>
-								No slots available for the selected day.
-							</Typography>
-						)}
+								{/* No slots message */}
+								{availableSlots && availableSlots.length === 0 && (
+									<Typography variant="body2" sx={{ color: 'text.secondary', mt: 1 }}>
+										No slots available for the selected day.
+									</Typography>
+								)}
 
-						{/* Time slots grouped by period */}
-						{slotsToRender.map((group, index) => (
-							<Box key={`${group.label}-${index}`} sx={{ mb: 1.25 }}>
-								<Typography
-									variant="caption"
-									sx={{ fontWeight: 600, color: 'text.secondary', mb: 0.5, display: 'block' }}
-								>
-									{group.label}
-								</Typography>
+								{/* Time slots grouped by period */}
+								{slotsToRender.map((group, index) => (
+									<Box key={`${group.label}-${index}`} sx={{ mb: 1.25 }}>
+										<Typography
+											variant="caption"
+											sx={{ fontWeight: 600, color: 'text.secondary', mb: 0.5, display: 'block' }}
+										>
+											{group.label}
+										</Typography>
 
-								<Box
-									sx={{
-										display: 'grid',
-										gridTemplateColumns: `repeat(${timeSlotColumns}, 1fr)`,
-										gap: 1,
-									}}
-								>
-									{group.slots.map((slot) => {
-										const isPatientView = disableBookedSlots
+										<Box
+											sx={{
+												display: 'grid',
+												gridTemplateColumns: `repeat(${timeSlotColumns}, 1fr)`,
+												gap: 1,
+											}}
+										>
+											{group.slots.map((slot) => {
+												const isPatientView = disableBookedSlots
 
-										// Patient view: hide BLOCKED slots and doctor-disabled slots entirely
-										if (isPatientView && (slot.status === 'BLOCKED' || !slot.is_enabled))
-											return null
+												// Patient view: hide BLOCKED slots and doctor-disabled slots entirely
+												if (isPatientView && (slot.status === 'BLOCKED' || !slot.is_enabled))
+													return null
 
-										const isSelected = isSlotSelected(slot.start_time)
-										const isBooked = slot.is_booked
-										const isDisabled = !slot.is_enabled
+												const isSelected = isSlotSelected(slot.start_time)
+												const isBooked = slot.is_booked
+												const isDisabled = !slot.is_enabled
 
-										const accentColor =
-											isCardSlotVariant && isBooked
-												? 'transparent'
-												: props.multiSelect
-													? slot.status === 'BLOCKED'
-														? 'error.main'
-														: isSelected
-															? 'success.main'
-															: 'error.main'
-													: isSelected
-														? 'primary.main'
-														: 'success.main'
-
-										return (
-											<Box
-												key={slot.start_time}
-												onClick={() => {
-													if (isBooked || isDisabled) return
-													handleSlotClick(slot.start_time)
-												}}
-												sx={{
-													...(isCardSlotVariant && {
-														position: 'relative',
-														display: 'flex',
-														alignItems: 'center',
-														justifyContent: 'center',
-														pl: '14px',
-														pr: '8px',
-														overflow: 'hidden',
-														boxShadow: '0 1px 2px rgba(0,0,0,0.05)',
-														'&:before': {
-															content: '""',
-															position: 'absolute',
-															left: 0,
-															top: 0,
-															bottom: 0,
-															width: '4px',
-															bgcolor: accentColor,
-														},
-													}),
-													py: isCardSlotVariant ? 1.1 : 0.6,
-													px: isCardSlotVariant ? undefined : 0.4,
-													textAlign: 'center',
-													bgcolor: isCardSlotVariant
-														? isBooked
-															? 'rgba(0,0,0,0.04)'
-															: 'background.paper'
-														: isBooked
-															? 'rgba(0,0,0,0.08)'
-															: props.multiSelect
-																? slot.status === 'BLOCKED'
-																	? 'error.main'
-																	: isSelected
-																		? 'success.main'
-																		: 'error.main'
+												const accentColor =
+													isCardSlotVariant && isBooked
+														? 'transparent'
+														: props.multiSelect
+															? slot.status === 'BLOCKED'
+																? 'error.main'
 																: isSelected
-																	? 'primary.main'
-																	: 'background.paper',
-													border: isCardSlotVariant ? '1px solid' : '1.5px solid',
-													borderColor: isCardSlotVariant
-														? 'divider'
-														: isSelected
-															? 'primary.main'
-															: 'divider',
-													borderRadius: isCardSlotVariant ? '10px' : '8px',
-													cursor: isBooked
-														? 'default'
-														: isDisabled
-															? 'not-allowed'
-															: 'pointer',
-													transition: 'all 0.15s',
-													'&:hover': isBooked
-														? {}
-														: {
-															borderColor: 'primary.main',
+																	? 'success.main'
+																	: 'error.main'
+															: isSelected
+																? 'primary.main'
+																: 'success.main'
+
+												return (
+													<Box
+														key={slot.start_time}
+														onClick={() => {
+															if (isBooked || isDisabled) return
+															handleSlotClick(slot.start_time)
+														}}
+														sx={{
+															...(isCardSlotVariant && {
+																position: 'relative',
+																display: 'flex',
+																alignItems: 'center',
+																justifyContent: 'center',
+																pl: '14px',
+																pr: '8px',
+																overflow: 'hidden',
+																boxShadow: '0 1px 2px rgba(0,0,0,0.05)',
+																'&:before': {
+																	content: '""',
+																	position: 'absolute',
+																	left: 0,
+																	top: 0,
+																	bottom: 0,
+																	width: '4px',
+																	bgcolor: accentColor,
+																},
+															}),
+															py: isCardSlotVariant ? 1.1 : 0.6,
+															px: isCardSlotVariant ? undefined : 0.4,
+															textAlign: 'center',
 															bgcolor: isCardSlotVariant
-																? undefined
+																? isBooked
+																	? 'rgba(0,0,0,0.04)'
+																	: 'background.paper'
+																: isBooked
+																	? 'rgba(0,0,0,0.08)'
+																	: props.multiSelect
+																		? slot.status === 'BLOCKED'
+																			? 'error.main'
+																			: isSelected
+																				? 'success.main'
+																				: 'error.main'
+																		: isSelected
+																			? 'primary.main'
+																			: 'background.paper',
+															border: isCardSlotVariant ? '1px solid' : '1.5px solid',
+															borderColor: isCardSlotVariant
+																? 'divider'
 																: isSelected
 																	? 'primary.main'
-																	: 'rgba(43,111,113,0.06)',
-															boxShadow: isCardSlotVariant
-																? '0 2px 6px rgba(0,0,0,0.1)'
-																: undefined,
-														},
-												}}
-											>
-												<Typography
-													variant="body1"
-													sx={{
-														fontWeight: isCardSlotVariant ? 600 : isSelected ? 600 : 400,
-														color: isCardSlotVariant
-															? isBooked
-																? 'text.disabled'
-																: '#0f2a4a'
-															: props.multiSelect
-																? '#fff'
-																: isSelected
-																	? '#fff'
-																	: isBooked
+																	: 'divider',
+															borderRadius: isCardSlotVariant ? '10px' : '8px',
+															cursor: isBooked
+																? 'default'
+																: isDisabled
+																	? 'not-allowed'
+																	: 'pointer',
+															transition: 'all 0.15s',
+															'&:hover': isBooked
+																? {}
+																: {
+																		borderColor: 'primary.main',
+																		bgcolor: isCardSlotVariant
+																			? undefined
+																			: isSelected
+																				? 'primary.main'
+																				: 'rgba(43,111,113,0.06)',
+																		boxShadow: isCardSlotVariant
+																			? '0 2px 6px rgba(0,0,0,0.1)'
+																			: undefined,
+																	},
+														}}
+													>
+														<Typography
+															variant="body1"
+															sx={{
+																fontWeight: isCardSlotVariant
+																	? 600
+																	: isSelected
+																		? 600
+																		: 400,
+																color: isCardSlotVariant
+																	? isBooked
 																		? 'text.disabled'
-																		: 'text.primary',
-													}}
-												>
-													{to12hr(slot.start_time)}
-												</Typography>
-											</Box>
-										)
-									})}
-								</Box>
-							</Box>
-						))}
+																		: '#0f2a4a'
+																	: props.multiSelect
+																		? '#fff'
+																		: isSelected
+																			? '#fff'
+																			: isBooked
+																				? 'text.disabled'
+																				: 'text.primary',
+															}}
+														>
+															{to12hr(slot.start_time)}
+														</Typography>
+													</Box>
+												)
+											})}
+										</Box>
+									</Box>
+								))}
 							</>
 						)}
 					</>

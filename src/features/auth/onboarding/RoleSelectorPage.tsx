@@ -15,7 +15,7 @@ import { PROVIDER_KINDS, isProviderRole } from '../roleDisplay'
 const ROLE_VISUALS: Record<string, { image: string; bg: string }> = {
 	patient: { image: patientImg, bg: '#f0fdf6' },
 	doctor: { image: doctorImg, bg: '#f0f8ff' },
-	
+
 	radiology: { image: radiologyImg, bg: '#f0f4ff' },
 	ancillary: { image: homeCareImg, bg: '#f0fdfa' },
 }
@@ -106,9 +106,7 @@ export default function RoleSelectorPage({ onSelectRole }: Props) {
 				}}
 			>
 				{/* Heading */}
-				<Typography
-					sx={{ color: '#fff', fontWeight: 700, fontSize: '1.4rem', mb: 1, alignSelf: 'flex-start' }}
-				>
+				<Typography sx={{ color: '#fff', fontWeight: 700, fontSize: '1.4rem', mb: 1, alignSelf: 'flex-start' }}>
 					Who are you?
 				</Typography>
 
@@ -117,116 +115,141 @@ export default function RoleSelectorPage({ onSelectRole }: Props) {
 
 				{/* Error */}
 				{!loading && error && (
-					<Typography sx={{ color: '#ffcccc', fontSize: '0.95rem', textAlign: 'center' }}>
-						{error}
-					</Typography>
+					<Typography sx={{ color: '#ffcccc', fontSize: '0.95rem', textAlign: 'center' }}>{error}</Typography>
 				)}
 
 				{/* Role cards */}
-				{!loading && !error && roles.map(({ id, label }) => {
-					const provider = isProviderRole(label)
-					const { image, bg } = ROLE_VISUALS[label.toLowerCase()] ?? fallbackVisual
-					const open = provider && openProviderId === id
-					const title = provider ? 'Healthcare provider' : label
-					const subtitle = provider ? 'Nurse, physio, care attendant or rehab · home visits' : `Register as ${label}`
+				{!loading &&
+					!error &&
+					roles.map(({ id, label }) => {
+						const provider = isProviderRole(label)
+						const { image, bg } = ROLE_VISUALS[label.toLowerCase()] ?? fallbackVisual
+						const open = provider && openProviderId === id
+						const title = provider ? 'Healthcare provider' : label
+						const subtitle = provider
+							? 'Nurse, physio, care attendant or rehab · home visits'
+							: `Register as ${label}`
 
-					return (
-						<Box key={id} sx={{ width: '100%' }}>
-							<Box
-								onClick={() => (provider ? setOpenProviderId(open ? null : id) : onSelectRole(id, label))}
-								sx={{
-									width: '100%',
-									display: 'flex',
-									alignItems: 'center',
-									gap: 2,
-									bgcolor: bg,
-									borderRadius: '16px',
-									px: 2,
-									py: 1.5,
-									cursor: 'pointer',
-									boxShadow: '0 2px 12px rgba(0,0,0,0.10)',
-									transition: 'transform 0.15s, box-shadow 0.15s',
-									'&:hover': {
-										transform: 'translateY(-2px)',
-										boxShadow: '0 6px 20px rgba(0,0,0,0.15)',
-									},
-									'&:active': { transform: 'scale(0.98)' },
-								}}
-							>
+						return (
+							<Box key={id} sx={{ width: '100%' }}>
 								<Box
+									onClick={() =>
+										provider ? setOpenProviderId(open ? null : id) : onSelectRole(id, label)
+									}
 									sx={{
-										width: 56,
-										height: 56,
-										borderRadius: '12px',
-										bgcolor: 'rgba(0,0,0,0.05)',
+										width: '100%',
 										display: 'flex',
 										alignItems: 'center',
-										justifyContent: 'center',
-										flexShrink: 0,
-										overflow: 'hidden',
+										gap: 2,
+										bgcolor: bg,
+										borderRadius: '16px',
+										px: 2,
+										py: 1.5,
+										cursor: 'pointer',
+										boxShadow: '0 2px 12px rgba(0,0,0,0.10)',
+										transition: 'transform 0.15s, box-shadow 0.15s',
+										'&:hover': {
+											transform: 'translateY(-2px)',
+											boxShadow: '0 6px 20px rgba(0,0,0,0.15)',
+										},
+										'&:active': { transform: 'scale(0.98)' },
 									}}
 								>
 									<Box
-										component="img"
-										src={image}
-										alt={title}
-										sx={{ width: 44, height: 44, objectFit: 'contain' }}
-									/>
+										sx={{
+											width: 56,
+											height: 56,
+											borderRadius: '12px',
+											bgcolor: 'rgba(0,0,0,0.05)',
+											display: 'flex',
+											alignItems: 'center',
+											justifyContent: 'center',
+											flexShrink: 0,
+											overflow: 'hidden',
+										}}
+									>
+										<Box
+											component="img"
+											src={image}
+											alt={title}
+											sx={{ width: 44, height: 44, objectFit: 'contain' }}
+										/>
+									</Box>
+
+									<Box sx={{ flex: 1 }}>
+										<Typography
+											sx={{
+												fontWeight: 700,
+												fontSize: '16px',
+												color: '#1a1a1a',
+												lineHeight: 1.3,
+											}}
+										>
+											{title}
+										</Typography>
+										<Typography sx={{ fontSize: '12px', color: '#888', mt: 0.2 }}>
+											{subtitle}
+										</Typography>
+									</Box>
+
+									{provider ? (
+										<ExpandMoreIcon
+											sx={{
+												color: '#aaa',
+												fontSize: 22,
+												transform: open ? 'rotate(180deg)' : 'none',
+												transition: 'transform 0.15s',
+											}}
+										/>
+									) : (
+										<ChevronRightIcon sx={{ color: '#aaa', fontSize: 22 }} />
+									)}
 								</Box>
 
-								<Box sx={{ flex: 1 }}>
-									<Typography sx={{ fontWeight: 700, fontSize: '16px', color: '#1a1a1a', lineHeight: 1.3 }}>
-										{title}
-									</Typography>
-									<Typography sx={{ fontSize: '12px', color: '#888', mt: 0.2 }}>{subtitle}</Typography>
-								</Box>
-
-								{provider ? (
-									<ExpandMoreIcon
-										sx={{ color: '#aaa', fontSize: 22, transform: open ? 'rotate(180deg)' : 'none', transition: 'transform 0.15s' }}
-									/>
-								) : (
-									<ChevronRightIcon sx={{ color: '#aaa', fontSize: 22 }} />
+								{open && (
+									<Box sx={{ mt: 1.5, px: 0.5 }}>
+										<Typography sx={{ color: 'rgba(255,255,255,0.85)', fontSize: '13px', mb: 1 }}>
+											What do you do?
+										</Typography>
+										<Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
+											{PROVIDER_KINDS.map((kind) => (
+												<Chip
+													key={kind.key}
+													label={kind.label}
+													clickable
+													onClick={() => onSelectRole(id, label, kind.key)}
+													sx={{
+														bgcolor: '#fff',
+														color: '#1a4f4f',
+														fontWeight: 600,
+														'&:hover': { bgcolor: '#e6f7f6' },
+													}}
+												/>
+											))}
+										</Box>
+									</Box>
 								)}
 							</Box>
+						)
+					})}
 
-							{open && (
-								<Box sx={{ mt: 1.5, px: 0.5 }}>
-									<Typography sx={{ color: 'rgba(255,255,255,0.85)', fontSize: '13px', mb: 1 }}>What do you do?</Typography>
-									<Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
-										{PROVIDER_KINDS.map((kind) => (
-											<Chip
-												key={kind.key}
-												label={kind.label}
-												clickable
-												onClick={() => onSelectRole(id, label, kind.key)}
-												sx={{ bgcolor: '#fff', color: '#1a4f4f', fontWeight: 600, '&:hover': { bgcolor: '#e6f7f6' } }}
-											/>
-										))}
-									</Box>
-								</Box>
-							)}
-						</Box>
-					)
-				})}
-
-			{/* Already have an account */}
-			<Typography sx={{ color: 'rgba(255,255,255,0.7)', fontSize: '16px', mt: 2}}>
-				Already have an account?{' '}
-				<Box
-					component="span"
-					onClick={() => navigate('/login')}
-					sx={{
-						cursor: 'pointer',
-						color: '#fff',
-						fontWeight: 600,
-						textDecoration: 'underline',
-						'&:hover': { opacity: 0.8 },
-					}}
-				>
-					Login
-				</Box>
-			</Typography>
+				{/* Already have an account */}
+				<Typography sx={{ color: 'rgba(255,255,255,0.7)', fontSize: '16px', mt: 2 }}>
+					Already have an account?{' '}
+					<Box
+						component="span"
+						onClick={() => navigate('/login')}
+						sx={{
+							cursor: 'pointer',
+							color: '#fff',
+							fontWeight: 600,
+							textDecoration: 'underline',
+							'&:hover': { opacity: 0.8 },
+						}}
+					>
+						Login
+					</Box>
+				</Typography>
 				{/* Footer */}
 				<Typography sx={{ color: 'rgba(255,255,255,0.4)', fontSize: '15px', mt: 2 }}>
 					© {new Date().getFullYear()} Whisper ai. All rights reserved.

@@ -41,8 +41,13 @@ function Panel({ item, variant }: { item: NursingItem; variant: 'side' | 'top' }
 				background: `linear-gradient(150deg, ${media.light} 0%, ${media.deep} 100%)`,
 				color: media.ink,
 				...(side
-					? { width: 170, m: '-20px 0 -20px -20px', borderRadius: '16px 0 0 16px' }
-					: { height: 112, m: '-18px -18px 4px', borderRadius: '16px 16px 0 0' }),
+					? {
+							width: { xs: 'auto', sm: 170 },
+							height: { xs: 120, sm: 'auto' },
+							m: { xs: '-20px -20px 0', sm: '-20px 0 -20px -20px' },
+							borderRadius: { xs: '16px 16px 0 0', sm: '16px 0 0 16px' },
+						}
+					: { height: 160, m: '-18px -18px 4px', borderRadius: '16px 16px 0 0' }),
 			}}
 		>
 			<Box
@@ -171,7 +176,6 @@ const nameButtonSx = {
 } as const
 
 export function NursingPackageCard({ item, added, onToggle, onOpen }: NursingItemCardProps) {
-	const care = useCareService()
 	const duration = durationLabel(item.durationMinutes)
 	return (
 		<Box
@@ -182,6 +186,7 @@ export function NursingPackageCard({ item, added, onToggle, onOpen }: NursingIte
 				p: '20px',
 				overflow: 'hidden',
 				display: 'flex',
+				flexDirection: { xs: 'column', sm: 'row' },
 				gap: '18px',
 			}}
 		>
@@ -231,16 +236,15 @@ export function NursingPackageCard({ item, added, onToggle, onOpen }: NursingIte
 					{item.procedureCount ? (
 						<Fact icon={DESK_ICONS.check}>{plural(item.procedureCount, 'procedure', 'procedures')}</Fact>
 					) : null}
-					<Fact icon={DESK_ICONS.user}>{`${care.nounTitle} visits you at home`}</Fact>
 				</Box>
 			</Box>
 			<Box
 				sx={{
 					flexShrink: 0,
-					width: 124,
+					width: { xs: 'auto', sm: 124 },
 					display: 'flex',
-					flexDirection: 'column',
-					alignItems: 'flex-end',
+					flexDirection: { xs: 'row', sm: 'column' },
+					alignItems: { xs: 'center', sm: 'flex-end' },
 					justifyContent: 'space-between',
 					gap: '10px',
 				}}
@@ -317,11 +321,17 @@ export function NursingProcedureCard({ item, added, onToggle, onOpen }: NursingI
 					gap: '8px',
 				}}
 			>
-				<Box sx={{ flexGrow: 1 }}>
+				<Box
+					sx={{
+						flexGrow: 1,
+						display: 'flex',
+						flexDirection: 'column',
+						alignItems: 'flex-start',
+						gap: '4px',
+						mt: '-6px',
+					}}
+				>
 					<Price item={item} size={18} />
-				</Box>
-				<Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '6px' }}>
-					<AddToggleButton noun="booking" added={added} onClick={() => onToggle(item)} name={item.name} />
 					<Box
 						component="button"
 						type="button"
@@ -340,6 +350,7 @@ export function NursingProcedureCard({ item, added, onToggle, onOpen }: NursingI
 						View details
 					</Box>
 				</Box>
+				<AddToggleButton noun="booking" added={added} onClick={() => onToggle(item)} name={item.name} />
 			</Box>
 		</Box>
 	)

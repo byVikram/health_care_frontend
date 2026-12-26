@@ -6,6 +6,9 @@ import { useNavigate } from 'react-router-dom'
 import AppInput from '../../../components/common/Input/AppInput'
 import { sendOtp } from '../authService'
 import axios from 'axios'
+import { isValidMobile, MOBILE_ERROR } from '../../../utils/regex'
+import logoImg from '../../../assets/Banner/logo.png'
+import bannerImg from '../../../assets/Banner/banner.png'
 
 interface LoginFormProps {
 	onSubmit: (contactNumber: string) => void
@@ -15,7 +18,12 @@ interface LoginFormProps {
 	initialContactNumber?: string
 }
 
-export default function LoginForm({ onSubmit, mode = 'page', onSwitchToRegister, initialContactNumber = '' }: LoginFormProps) {
+export default function LoginForm({
+	onSubmit,
+	mode = 'page',
+	onSwitchToRegister,
+	initialContactNumber = '',
+}: LoginFormProps) {
 	const navigate = useNavigate()
 	// const isMobile = useMediaQuery('(max-width: 600px)') // ← true on phone, false on desktop
 
@@ -38,8 +46,8 @@ export default function LoginForm({ onSubmit, mode = 'page', onSwitchToRegister,
 			setError('Mobile number is required')
 			return false
 		}
-		if (!/^[6-9]\d{9}$/.test(contactNumber.trim())) {
-			setError('Enter a valid 10-digit mobile number')
+		if (!isValidMobile(contactNumber.trim())) {
+			setError(MOBILE_ERROR)
 			return false
 		}
 		setError('')
@@ -162,7 +170,7 @@ export default function LoginForm({ onSubmit, mode = 'page', onSwitchToRegister,
 			>
 				<Box sx={{ display: 'flex', alignItems: 'center', gap: '16px', alignSelf: 'flex-start' }}>
 					<img
-						src="/src/assets/Banner/logo.png"
+						src={logoImg}
 						alt="Whisper AI"
 						style={{ width: '80px', height: '80px', objectFit: 'contain' }}
 					/>
@@ -174,7 +182,7 @@ export default function LoginForm({ onSubmit, mode = 'page', onSwitchToRegister,
 					</Box>
 				</Box>
 
-				<img src="/src/assets/Banner/banner.png" alt="Doctor" style={{ width: '70%', objectFit: 'contain' }} />
+				<img src={bannerImg} alt="Doctor" style={{ width: '70%', objectFit: 'contain' }} />
 
 				<Typography sx={{ color: 'white', fontSize: '12px' }}>
 					&copy; {new Date().getFullYear()} Whisper ai. All rights reserved.

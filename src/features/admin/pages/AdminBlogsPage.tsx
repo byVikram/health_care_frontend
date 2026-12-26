@@ -1,17 +1,7 @@
 // src/features/admin/pages/AdminBlogsPage.tsx
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import {
-	Box,
-	Typography,
-	Button,
-	IconButton,
-	Stack,
-	Chip,
-	CircularProgress,
-	Tooltip,
-	Avatar,
-} from '@mui/material'
+import { Box, Typography, Button, IconButton, Stack, Chip, CircularProgress, Tooltip, Avatar } from '@mui/material'
 import AddIcon from '@mui/icons-material/Add'
 import EditIcon from '@mui/icons-material/Edit'
 import DeleteIcon from '@mui/icons-material/Delete'
@@ -24,11 +14,7 @@ import AdminPageHeader from '../../../components/admin/AdminPageHeader'
 // import SectionCard from '../../../components/common/Card/SectionCard'
 import StatusBadge from '../../../components/admin/StatusBadge'
 import ConfirmModal from '../../../components/common/Modal/ConfirmModal'
-import {
-	listAdminBlogs,
-	deleteAdminBlog,
-	AdminBlogItem,
-} from '../adminService'
+import { listAdminBlogs, deleteAdminBlog, AdminBlogItem } from '../adminService'
 import { ROUTES } from '../../../constants/routes'
 import { toast } from 'react-toastify'
 
@@ -86,7 +72,15 @@ export default function AdminBlogsPage() {
 			label: 'Article',
 			render: (_, blog) => (
 				<Stack direction="row" spacing={1.5} alignItems="center">
-					<Avatar sx={{ bgcolor: 'rgba(13,148,136,0.12)', color: '#0d9488', width: 36, height: 36, flexShrink: 0 }}>
+					<Avatar
+						sx={{
+							bgcolor: 'rgba(13,148,136,0.12)',
+							color: '#0d9488',
+							width: 36,
+							height: 36,
+							flexShrink: 0,
+						}}
+					>
 						<ArticleIcon sx={{ fontSize: 18 }} />
 					</Avatar>
 					<Box sx={{ minWidth: 0 }}>
@@ -96,10 +90,18 @@ export default function AdminBlogsPage() {
 							</Typography>
 							{blog.is_featured && (
 								<Chip
-									icon={<StarIcon sx={{ fontSize: '11px !important', color: '#d97706 !important' }} />}
+									icon={
+										<StarIcon sx={{ fontSize: '11px !important', color: '#d97706 !important' }} />
+									}
 									label="Featured"
 									size="small"
-									sx={{ bgcolor: '#fef3c7', color: '#d97706', fontWeight: 700, fontSize: '0.6rem', height: 18 }}
+									sx={{
+										bgcolor: '#fef3c7',
+										color: '#d97706',
+										fontWeight: 700,
+										fontSize: '0.6rem',
+										height: 18,
+									}}
 								/>
 							)}
 						</Stack>
@@ -117,7 +119,14 @@ export default function AdminBlogsPage() {
 				<Chip
 					label={blog.category}
 					size="small"
-					sx={{ bgcolor: '#f1f5f9', color: '#475569', fontWeight: 600, fontSize: '0.68rem', borderRadius: '6px', height: 22 }}
+					sx={{
+						bgcolor: '#f1f5f9',
+						color: '#475569',
+						fontWeight: 600,
+						fontSize: '0.68rem',
+						borderRadius: '6px',
+						height: 22,
+					}}
 				/>
 			),
 		},
@@ -133,12 +142,7 @@ export default function AdminBlogsPage() {
 		{
 			field: 'status',
 			label: 'Status',
-			render: (_, blog) => (
-				<StatusBadge
-					status={blog.status}
-					label={blog.status.toUpperCase()}
-				/>
-			),
+			render: (_, blog) => <StatusBadge status={blog.status} label={blog.status.toUpperCase()} />,
 		},
 		{
 			field: 'comments_count',
@@ -154,7 +158,11 @@ export default function AdminBlogsPage() {
 			label: 'Created At',
 			render: (_, blog) => (
 				<Typography variant="caption" color="text.secondary">
-					{new Date(blog.created_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+					{new Date(blog.created_at).toLocaleDateString('en-IN', {
+						day: 'numeric',
+						month: 'short',
+						year: 'numeric',
+					})}
 				</Typography>
 			),
 		},
@@ -168,7 +176,12 @@ export default function AdminBlogsPage() {
 						<IconButton
 							size="small"
 							onClick={() => handleOpenEdit(blog)}
-							sx={{ border: '1px solid #e2e8f0', borderRadius: 1.5, color: '#0d9488', '&:hover': { bgcolor: 'rgba(13,148,136,0.06)' } }}
+							sx={{
+								border: '1px solid #e2e8f0',
+								borderRadius: 1.5,
+								color: '#0d9488',
+								'&:hover': { bgcolor: 'rgba(13,148,136,0.06)' },
+							}}
 						>
 							<EditIcon sx={{ fontSize: 16 }} />
 						</IconButton>
@@ -177,7 +190,13 @@ export default function AdminBlogsPage() {
 						<IconButton
 							size="small"
 							onClick={() => setBlogPendingDelete(blog)}
-							sx={{ border: '1px solid #fecaca', borderRadius: 1.5, color: '#dc2626', bgcolor: '#fff1f2', '&:hover': { bgcolor: '#fee2e2' } }}
+							sx={{
+								border: '1px solid #fecaca',
+								borderRadius: 1.5,
+								color: '#dc2626',
+								bgcolor: '#fff1f2',
+								'&:hover': { bgcolor: '#fee2e2' },
+							}}
 						>
 							<DeleteIcon sx={{ fontSize: 16 }} />
 						</IconButton>
@@ -199,7 +218,12 @@ export default function AdminBlogsPage() {
 						<Tooltip title="Refresh list">
 							<IconButton
 								onClick={fetchBlogs}
-								sx={{ border: '1px solid #e2e8f0', borderRadius: 1.5, color: '#64748b', '&:hover': { color: '#0f172a' } }}
+								sx={{
+									border: '1px solid #e2e8f0',
+									borderRadius: 1.5,
+									color: '#64748b',
+									'&:hover': { color: '#0f172a' },
+								}}
 							>
 								<RefreshIcon fontSize="small" />
 							</IconButton>
@@ -208,7 +232,13 @@ export default function AdminBlogsPage() {
 							variant="contained"
 							startIcon={<AddIcon />}
 							onClick={handleOpenCreate}
-							sx={{ bgcolor: '#0d9488', textTransform: 'none', borderRadius: 2, fontWeight: 700, '&:hover': { bgcolor: '#0f766e' } }}
+							sx={{
+								bgcolor: '#0d9488',
+								textTransform: 'none',
+								borderRadius: 2,
+								fontWeight: 700,
+								'&:hover': { bgcolor: '#0f766e' },
+							}}
 						>
 							Create Article
 						</Button>
@@ -224,11 +254,7 @@ export default function AdminBlogsPage() {
 					</Typography>
 				</Stack>
 			) : (
-				<AppTable<AdminBlogItem>
-					columns={columns}
-					rows={blogs}
-					emptyMessage="No blog articles found."
-				/>
+				<AppTable<AdminBlogItem> columns={columns} rows={blogs} emptyMessage="No blog articles found." />
 			)}
 
 			<ConfirmModal

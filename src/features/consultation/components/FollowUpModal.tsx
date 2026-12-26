@@ -1,5 +1,15 @@
 import React, { useState, useEffect } from 'react'
-import { Box, Typography, Dialog, DialogContent, DialogTitle, IconButton, Chip, TextField, CircularProgress } from '@mui/material'
+import {
+	Box,
+	Typography,
+	Dialog,
+	DialogContent,
+	DialogTitle,
+	IconButton,
+	Chip,
+	TextField,
+	CircularProgress,
+} from '@mui/material'
 import CloseIcon from '@mui/icons-material/Close'
 import CalendarMonthIcon from '@mui/icons-material/CalendarMonth'
 import EventRepeatIcon from '@mui/icons-material/EventRepeat'
@@ -82,7 +92,6 @@ export default function FollowUpModal({
 		}
 	}
 
-
 	const handleSave = async () => {
 		if (!dueDate) {
 			setError('Please select a valid future follow-up date.')
@@ -151,7 +160,10 @@ export default function FollowUpModal({
 						<EventRepeatIcon />
 					</Box>
 					<Box>
-						<Typography variant="h6" sx={{ fontWeight: 700, color: '#1e293b', fontSize: '1.1rem', lineHeight: 1.2 }}>
+						<Typography
+							variant="h6"
+							sx={{ fontWeight: 700, color: '#1e293b', fontSize: '1.1rem', lineHeight: 1.2 }}
+						>
 							Doctor Follow-up (Reconnect)
 						</Typography>
 						<Typography variant="caption" sx={{ color: '#64748b' }}>
@@ -232,7 +244,9 @@ export default function FollowUpModal({
 						<Typography variant="subtitle2" sx={{ color: '#2b6f71', fontWeight: 600, mb: 1 }}>
 							Select Custom Date
 						</Typography>
-						<Box sx={{ mb: 3, p: 2, bgcolor: '#ffffff', borderRadius: '12px', border: '1px solid #e2e8f0' }}>
+						<Box
+							sx={{ mb: 3, p: 2, bgcolor: '#ffffff', borderRadius: '12px', border: '1px solid #e2e8f0' }}
+						>
 							<TextField
 								type="date"
 								fullWidth
@@ -244,7 +258,6 @@ export default function FollowUpModal({
 						</Box>
 					</>
 				)}
-
 
 				{error && (
 					<Typography variant="caption" sx={{ color: '#ef4444', display: 'block', mb: 2, fontWeight: 600 }}>

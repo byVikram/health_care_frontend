@@ -16,17 +16,34 @@ interface PatientPageShellProps {
 	maxWidth?: number
 	/** A full-width band above the centred column (the browse page's dark hero). */
 	hero?: ReactNode
+	/** The page shows a fixed bar at the bottom on phones: leave room so it does not cover the last content. */
+	bottomBar?: boolean
 }
 
-export default function PatientPageShell({ children, maxWidth = 1240, hero }: PatientPageShellProps) {
+export default function PatientPageShell({
+	children,
+	maxWidth = 1240,
+	hero,
+	bottomBar = false,
+}: PatientPageShellProps) {
 	const { role } = useAuth()
 	if (role === USER_ROLES.DOCTOR) return <Navigate to={ROUTES.SCHEDULE} replace />
 
 	return (
 		<Box sx={{ bgcolor: DESK.page, color: DESK.ink, minHeight: 'calc(100vh - 64px)' }}>
 			{hero}
-			<Box sx={{ px: '24px' }}>
-				<Box sx={{ maxWidth, mx: 'auto', pt: '22px', pb: '48px', display: 'flex', flexDirection: 'column', gap: '18px' }}>
+			<Box sx={{ px: { xs: '16px', sm: '24px' } }}>
+				<Box
+					sx={{
+						maxWidth,
+						mx: 'auto',
+						pt: '22px',
+						pb: { xs: bottomBar ? '104px' : '40px', lg: '48px' },
+						display: 'flex',
+						flexDirection: 'column',
+						gap: '18px',
+					}}
+				>
 					{children}
 				</Box>
 			</Box>

@@ -11,7 +11,16 @@ import AppSkeleton from '../../../../components/common/Skeleton/AppSkeleton'
 import { DESK, DESK_ICONS } from '../../../../styles/deskTokens'
 import type { SectionSlots, TimeSlot } from '../../../../types/doctor-profile'
 
-import { MAX_BLOCKS_PER_SESSION, SESSIONS, defaultBlockEnd, formatTime, timeOptions, toMinutes, toTime, withCurrent } from './sessionBlocks'
+import {
+	MAX_BLOCKS_PER_SESSION,
+	SESSIONS,
+	defaultBlockEnd,
+	formatTime,
+	timeOptions,
+	toMinutes,
+	toTime,
+	withCurrent,
+} from './sessionBlocks'
 
 interface SessionBlocksEditorProps {
 	/** The blocks of the day, by session key. */
@@ -25,7 +34,13 @@ interface SessionBlocksEditorProps {
 	loading?: boolean
 }
 
-export default function SessionBlocksEditor({ sections, slotDuration, onChange, clashFor, loading = false }: SessionBlocksEditorProps) {
+export default function SessionBlocksEditor({
+	sections,
+	slotDuration,
+	onChange,
+	clashFor,
+	loading = false,
+}: SessionBlocksEditorProps) {
 	/** Where the next block of a session would start (after the last one), or null when the session is full. */
 	const nextBlockStart = (sessionKey: string, blocks: TimeSlot[]): number | null => {
 		const session = SESSIONS.find((s) => s.key === sessionKey)
@@ -66,7 +81,11 @@ export default function SessionBlocksEditor({ sections, slotDuration, onChange, 
 				const start = toMinutes(value)
 				const chosenEnd = toMinutes(slot.end)
 				const fits = chosenEnd >= start + slotDuration && chosenEnd <= limit
-				return { ...slot, start: value, end: fits ? slot.end : toTime(defaultBlockEnd(start, limit, slotDuration)) }
+				return {
+					...slot,
+					start: value,
+					end: fits ? slot.end : toTime(defaultBlockEnd(start, limit, slotDuration)),
+				}
 			})
 		)
 	}
@@ -98,7 +117,12 @@ export default function SessionBlocksEditor({ sections, slotDuration, onChange, 
 				const addIcon = showAdd ? (
 					<Tooltip title={canAdd ? 'Add another time block' : 'Shorten the last block to add another one'}>
 						<Box component="span" sx={{ display: 'inline-flex' }}>
-							<IconAction icon={PROFILE_ICONS.plus} label="Add another time block" disabled={!canAdd} onClick={() => addSlot(session.key)} />
+							<IconAction
+								icon={PROFILE_ICONS.plus}
+								label="Add another time block"
+								disabled={!canAdd}
+								onClick={() => addSlot(session.key)}
+							/>
 						</Box>
 					</Tooltip>
 				) : null
@@ -140,10 +164,25 @@ export default function SessionBlocksEditor({ sections, slotDuration, onChange, 
 				return (
 					<Box
 						key={session.key}
-						sx={{ display: 'flex', flexDirection: 'column', gap: '10px', py: '16px', borderTop: sessionIdx === 0 ? 0 : `1px solid ${DESK.lineSoft}` }}
+						sx={{
+							display: 'flex',
+							flexDirection: 'column',
+							gap: '10px',
+							py: '16px',
+							borderTop: sessionIdx === 0 ? 0 : `1px solid ${DESK.lineSoft}`,
+						}}
 					>
 						<Box sx={{ display: 'flex', alignItems: 'baseline', gap: '8px' }}>
-							<Box component="span" sx={{ fontSize: 12, fontWeight: 800, letterSpacing: '0.06em', textTransform: 'uppercase', color: DESK.ink }}>
+							<Box
+								component="span"
+								sx={{
+									fontSize: 12,
+									fontWeight: 800,
+									letterSpacing: '0.06em',
+									textTransform: 'uppercase',
+									color: DESK.ink,
+								}}
+							>
 								{session.label}
 							</Box>
 							<Box component="span" sx={{ fontSize: 12, color: DESK.faint }}>
@@ -166,9 +205,12 @@ export default function SessionBlocksEditor({ sections, slotDuration, onChange, 
 							)
 							// a block cannot run into the next one
 							const endLimit = blocks[slotIdx + 1] ? toMinutes(blocks[slotIdx + 1].start) : windowEnd
-							const endChoices = timeOptions(toMinutes(slot.start) + slotDuration, endLimit, slotDuration, true).filter(
-								(o) => o.value > slot.start
-							)
+							const endChoices = timeOptions(
+								toMinutes(slot.start) + slotDuration,
+								endLimit,
+								slotDuration,
+								true
+							).filter((o) => o.value > slot.start)
 							const clash = clashFor?.(slot) ?? ''
 							const isLast = slotIdx === blocks.length - 1
 
@@ -177,7 +219,9 @@ export default function SessionBlocksEditor({ sections, slotDuration, onChange, 
 									<Box sx={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
 										<AppSelect
 											value={slot.start}
-											onChange={(e) => updateSlotTime(session.key, slotIdx, 'start', e.target.value)}
+											onChange={(e) =>
+												updateSlotTime(session.key, slotIdx, 'start', e.target.value)
+											}
 											size="small"
 											error={Boolean(clash)}
 											options={withCurrent(startChoices, slot.start)}
@@ -188,14 +232,21 @@ export default function SessionBlocksEditor({ sections, slotDuration, onChange, 
 										</Box>
 										<AppSelect
 											value={slot.end}
-											onChange={(e) => updateSlotTime(session.key, slotIdx, 'end', e.target.value)}
+											onChange={(e) =>
+												updateSlotTime(session.key, slotIdx, 'end', e.target.value)
+											}
 											size="small"
 											error={Boolean(clash)}
 											options={withCurrent(endChoices, slot.end)}
 											sx={{ width: 150 }}
 										/>
 										{isLast ? addIcon : null}
-										<IconAction icon={PROFILE_ICONS.trash} label="Remove this time block" danger onClick={() => removeSlot(session.key, slotIdx)} />
+										<IconAction
+											icon={PROFILE_ICONS.trash}
+											label="Remove this time block"
+											danger
+											onClick={() => removeSlot(session.key, slotIdx)}
+										/>
 									</Box>
 									{clash && (
 										<Box role="alert" sx={{ mt: '4px', fontSize: 12, color: DESK.danger }}>

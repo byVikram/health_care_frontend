@@ -30,11 +30,7 @@ import AppSelect from '../../../components/common/Select/AppSelect'
 import ConfirmModal from '../../../components/common/Modal/ConfirmModal'
 import { ARTICLE_CATEGORIES } from '../../../constants/constants'
 
-import {
-	listAdminArticles,
-	deleteAdminArticle,
-	AdminArticleItem,
-} from '../adminService'
+import { listAdminArticles, deleteAdminArticle, AdminArticleItem } from '../adminService'
 import { ROUTES } from '../../../constants/routes'
 import { toast } from 'react-toastify'
 
@@ -144,7 +140,10 @@ export default function AdminArticlesPage() {
 				const style = CATEGORY_COLORS[art.category] || { bg: '#f1f5f9', color: '#475569' }
 				const coverImg = art.cover_image || art.coverImage
 				const tagList = art.tags
-					? art.tags.split(',').map((t) => t.trim()).filter(Boolean)
+					? art.tags
+							.split(',')
+							.map((t) => t.trim())
+							.filter(Boolean)
 					: []
 
 				return (
@@ -153,7 +152,13 @@ export default function AdminArticlesPage() {
 							<Avatar
 								src={coverImg}
 								variant="rounded"
-								sx={{ width: 44, height: 44, borderRadius: 1.5, flexShrink: 0, border: '1px solid #e2e8f0' }}
+								sx={{
+									width: 44,
+									height: 44,
+									borderRadius: 1.5,
+									flexShrink: 0,
+									border: '1px solid #e2e8f0',
+								}}
 							/>
 						) : (
 							<Avatar
@@ -174,7 +179,12 @@ export default function AdminArticlesPage() {
 							<Typography fontWeight={700} color="#0f172a" fontSize={13.5} noWrap>
 								{art.title}
 							</Typography>
-							<Typography variant="caption" color="text.secondary" noWrap sx={{ display: 'block', maxWidth: 360, mb: 0.5 }}>
+							<Typography
+								variant="caption"
+								color="text.secondary"
+								noWrap
+								sx={{ display: 'block', maxWidth: 360, mb: 0.5 }}
+							>
 								{art.summary}
 							</Typography>
 							{tagList.length > 0 && (
@@ -195,7 +205,11 @@ export default function AdminArticlesPage() {
 										/>
 									))}
 									{tagList.length > 3 && (
-										<Typography variant="caption" color="text.secondary" sx={{ fontSize: '0.65rem' }}>
+										<Typography
+											variant="caption"
+											color="text.secondary"
+											sx={{ fontSize: '0.65rem' }}
+										>
 											+{tagList.length - 3} more
 										</Typography>
 									)}
@@ -239,12 +253,7 @@ export default function AdminArticlesPage() {
 		{
 			field: 'status',
 			label: 'Status',
-			render: (_, art) => (
-				<StatusBadge
-					status={art.status}
-					label={art.status.toUpperCase()}
-				/>
-			),
+			render: (_, art) => <StatusBadge status={art.status} label={art.status.toUpperCase()} />,
 		},
 		{
 			field: 'publish_date',
@@ -380,10 +389,7 @@ export default function AdminArticlesPage() {
 						<AppSelect
 							value={categoryFilter}
 							onChange={(e: any) => setCategoryFilter(e.target.value)}
-							options={[
-								{ value: 'all', label: 'All Categories' },
-								...ARTICLE_CATEGORIES,
-							]}
+							options={[{ value: 'all', label: 'All Categories' }, ...ARTICLE_CATEGORIES]}
 							sx={{ minWidth: 160 }}
 						/>
 					</Stack>

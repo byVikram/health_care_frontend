@@ -72,11 +72,15 @@ export function useLabSlots({ addressId, cart, service, date, nextDate, enabled 
 				const res = await fetchSlots({ addressId, itemIds: cartKey.split(','), date: nextDate, service })
 				if (!active) return
 				setLogos((cur) => ({
-					...Object.fromEntries(res.labs.filter((l) => l.logo_url).map((l) => [l.lab_id, l.logo_url as string])),
+					...Object.fromEntries(
+						res.labs.filter((l) => l.logo_url).map((l) => [l.lab_id, l.logo_url as string])
+					),
 					...cur,
 				}))
 				setDistances((cur) => ({
-					...Object.fromEntries(res.labs.filter((l) => l.distance_km != null).map((l) => [l.lab_id, l.distance_km as number])),
+					...Object.fromEntries(
+						res.labs.filter((l) => l.distance_km != null).map((l) => [l.lab_id, l.distance_km as number])
+					),
 					...cur,
 				}))
 			} catch {

@@ -17,6 +17,7 @@ import {
 	DialogActions,
 	DialogContent,
 	DialogTitle,
+	Alert,
 } from '@mui/material'
 import ArrowBackIosNewIcon from '@mui/icons-material/ArrowBackIosNew'
 import PhoneIcon from '@mui/icons-material/Phone'
@@ -40,7 +41,6 @@ import axios from 'axios'
 import { toast } from 'react-toastify'
 import { updateAppointmentsStatus } from '../../services/appointmentService'
 import {
-	getPrescriptionLink,
 	getTreatmentByAppointment,
 	saveFollowUpDate,
 	submitConsultationNotes,
@@ -49,6 +49,21 @@ import {
 import AppSkeleton from '../../components/common/Skeleton/AppSkeleton'
 import { customCardStyle } from '../../styles/commonStyles'
 import AppointmentDetailsDrawer from '../appointments/components/AppointmentDetailsDrawer'
+import MedicinesCard from './components/MedicinesCard'
+import TestsCard from './components/TestsCard'
+import ReferralCard from './components/ReferralCard'
+import ReferredByBanner from '../referrals/ReferredByBanner'
+import RxPreview from './components/RxPreview'
+import RecordDetailPanel from '../medical-records/RecordDetailPanel'
+import { usePrescriptionLook } from './usePrescriptionLook'
+import {
+	buildPrescription,
+	composeRxNotes,
+	followUpLine,
+	type RxMedicine,
+	type RxReferral,
+	type RxTest,
+} from './consultationRx'
 
 interface PatientDetailsResponse {
 	success: boolean
@@ -79,30 +94,30 @@ const MOCK_DOCTOR: ConsultationDoctor = {
 const splitCsv = (value: string | string[]) =>
 	(Array.isArray(value) ? value : value.split(',')).map((item) => item.trim()).filter(Boolean)
 
-const formatDisplayValue = (
-	value: string | number | null | undefined
-): string => {
-	if (value == null) return '';
+const formatDisplayValue = (value: string | number | null | undefined): string => {
+	if (value == null) return ''
 
 	return String(value)
 		.trim()
 		.replace(/[_-]+/g, ' ')
-		.replace(/\b\w/g, (char) => char.toUpperCase());
-};
+		.replace(/\b\w/g, (char) => char.toUpperCase())
+}
 
-const formatMetricValue = (
-	value: string | number | null | undefined,
-	unit: string
-) => {
-	if (value == null) return '';
+const formatMetricValue = (value: string | number | null | undefined, unit: string) => {
+	if (value == null) return ''
 
-	const stringValue = String(value).trim();
-	if (!stringValue) return '';
+	const stringValue = String(value).trim()
+	if (!stringValue) return ''
 
-	return /^-?\d+(\.\d+)?$/.test(stringValue)
-		? `${Number(stringValue)} ${unit}`
-		: stringValue;
-};
+	return /^-?\d+(\.\d+)?$/.test(stringValue) ? `${Number(stringValue)} ${unit}` : stringValue
+}
+
+/** "12 November 2026" for the prescription's DATE, from the visit's 'YYYY-MM-DD' (the clinic's calendar). */
+const visitDateLabel = (isoDate: string | undefined): string => {
+	const [year, month, day] = (isoDate ?? '').slice(0, 10).split('-').map(Number)
+	const date = year && month && day ? new Date(year, month - 1, day) : new Date()
+	return date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
+}
 
 const formatDateOfBirth = (dateOfBirth: string) => {
 	if (!dateOfBirth) return ''
@@ -113,10 +128,10 @@ const formatDateOfBirth = (dateOfBirth: string) => {
 	return Number.isNaN(parsedDate.getTime())
 		? dateOfBirth
 		: parsedDate.toLocaleDateString('en-GB', {
-			day: '2-digit',
-			month: 'long',
-			year: 'numeric',
-		})
+				day: '2-digit',
+				month: 'long',
+				year: 'numeric',
+			})
 }
 
 const getAge = (dateOfBirth: string) => {
@@ -127,8 +142,7 @@ const getAge = (dateOfBirth: string) => {
 
 	const today = new Date()
 	let age = today.getFullYear() - year
-	const hasBirthdayPassed =
-		today.getMonth() + 1 > month || (today.getMonth() + 1 === month && today.getDate() >= day)
+	const hasBirthdayPassed = today.getMonth() + 1 > month || (today.getMonth() + 1 === month && today.getDate() >= day)
 
 	if (!hasBirthdayPassed) {
 		age -= 1
@@ -166,9 +180,7 @@ const mapPatientToConsultationPatient = (patient: Patient): ConsultationPatient 
 	dietType: formatDisplayValue(patient.lifestyle.food_preference),
 })
 
-const mapAppointmentToConsultationDoctor = (
-	appointment: Appointment | null
-): ConsultationDoctor => ({
+const mapAppointmentToConsultationDoctor = (appointment: Appointment | null): ConsultationDoctor => ({
 	name: appointment?.doctor?.name || MOCK_DOCTOR.name,
 	degree: MOCK_DOCTOR.degree,
 	specialization: MOCK_DOCTOR.specialization,
@@ -181,14 +193,18 @@ const mapDoctorProfileToConsultationDoctor = (
 	activeHospital: { label: string; address?: string } | null,
 	appointment: Appointment | null
 ): ConsultationDoctor => {
-	const primaryHospital = doctorProfile?.hospitals.find((hospital) => hospital.isPrimary) ?? doctorProfile?.hospitals[0]
+	const primaryHospital =
+		doctorProfile?.hospitals.find((hospital) => hospital.isPrimary) ?? doctorProfile?.hospitals[0]
 
 	return {
 		name: doctorProfile?.personal.name || appointment?.doctor?.name || MOCK_DOCTOR.name,
 		degree: doctorProfile?.professional.degree || MOCK_DOCTOR.degree,
 		specialization:
-			doctorProfile?.professional.specialization_label || doctorProfile?.specialization || MOCK_DOCTOR.specialization,
-		clinicName: activeHospital?.label || primaryHospital?.name || appointment?.hospital?.name || MOCK_DOCTOR.clinicName,
+			doctorProfile?.professional.specialization_label ||
+			doctorProfile?.specialization ||
+			MOCK_DOCTOR.specialization,
+		clinicName:
+			activeHospital?.label || primaryHospital?.name || appointment?.hospital?.name || MOCK_DOCTOR.clinicName,
 		clinicAddress:
 			activeHospital?.address ||
 			primaryHospital?.fullAddress ||
@@ -218,7 +234,15 @@ export default function ConsultationPage() {
 	const [notesText, setNotesText] = useState('')
 	const [submittedTreatment, setSubmittedTreatment] = useState<Treatment | null>(null)
 	const [confirmNotesOpen, setConfirmNotesOpen] = useState(false)
-	const [openingPrescription, setOpeningPrescription] = useState(false)
+	// What the doctor writes besides the notes (the same as the mobile app's Today's consultation): medicines and tests (sent as data), the
+	// referral (a line of the notes) and the follow-up (a date sent with the notes). The preview dialog shows the prescription before it is signed.
+	const [meds, setMeds] = useState<RxMedicine[]>([])
+	const [tests, setTests] = useState<RxTest[]>([])
+	const [referral, setReferral] = useState<RxReferral | null>(null)
+	// The follow-up date ('YYYY-MM-DD') is chosen with the header's Reconnect button (saved at once) and goes with the notes on Sign & send.
+	const [followUpDate, setFollowUpDate] = useState<string | null>(null)
+	const [previewOpen, setPreviewOpen] = useState(false)
+	const look = usePrescriptionLook()
 	// const [timelineDrawerOpen, setTimelineDrawerOpen] = useState(false)
 
 	// Patient + appointment gate the loading screen — both tabs (Info & Timeline,
@@ -279,22 +303,29 @@ export default function ConsultationPage() {
 		}
 	}, [patientId, appointmentId, role])
 
-	// Notes the doctor already submitted for this appointment (a reopened consultation): shown read-only, as they were submitted.
+	// The visit's saved record (a reopened consultation): notes already submitted show as the saved prescription, and a follow-up date
+	// already saved (the Reconnect box, or an earlier visit to this page) comes back as it was chosen.
 	useEffect(() => {
 		if (!appointmentId || role !== 'doctor') return
 		let cancelled = false
-		getTreatmentByAppointment(appointmentId)
-			.then((treatment) => {
-				if (!cancelled && treatment?.notes_submitted_at) setSubmittedTreatment(treatment)
-			})
-			.catch((error) => console.error('Error fetching the consultation notes', error))
+		const fetchSavedTreatment = async () => {
+			try {
+				const treatment = await getTreatmentByAppointment(appointmentId)
+				if (cancelled || !treatment) return
+				if (treatment.notes_submitted_at) setSubmittedTreatment(treatment)
+				if (treatment.follow_up_date) setFollowUpDate(treatment.follow_up_date.slice(0, 10))
+			} catch (error) {
+				console.error('Error fetching the consultation notes', error)
+			}
+		}
+		void fetchSavedTreatment()
 		return () => {
 			cancelled = true
 		}
 	}, [appointmentId, role])
 
-	// Doctor profile is only used by the Info tab's ConsultationNotes header — fetch it in the
-	// background instead of blocking the loading screen for tabs (e.g. Vitals) that don't need it.
+	// The doctor's profile (the prescription preview's doctor, degree and clinic) is fetched in the background instead of
+	// blocking the loading screen for tabs (e.g. Vitals) that don't need it.
 	// (A doctor does not reschedule from here with a date: they ask the patient to choose, see DoctorAppointments.)
 	useEffect(() => {
 		if (!patientId || !appointmentId || role !== 'doctor') return
@@ -352,7 +383,15 @@ export default function ConsultationPage() {
 				</Box>
 
 				{/* Skeleton Tabs */}
-				<Box sx={{ borderBottom: '1px solid', borderColor: 'divider', bgcolor: 'background.paper', px: 3, py: 1 }}>
+				<Box
+					sx={{
+						borderBottom: '1px solid',
+						borderColor: 'divider',
+						bgcolor: 'background.paper',
+						px: 3,
+						py: 1,
+					}}
+				>
 					<Box sx={{ display: 'flex', gap: 3 }}>
 						<AppSkeleton variant="text" width={60} height={28} />
 						<AppSkeleton variant="text" width={60} height={28} />
@@ -425,7 +464,9 @@ export default function ConsultationPage() {
 		}
 		setFollowUpLoading(true)
 		try {
-			await saveFollowUpDate(appointmentId, dueDate.toISOString().split('T')[0])
+			const iso = dueDate.toISOString().split('T')[0]
+			await saveFollowUpDate(appointmentId, iso)
+			setFollowUpDate(iso)
 			toast.success('Follow-up recommendation saved successfully.')
 			setFollowUpOpen(false)
 		} catch (err) {
@@ -436,11 +477,13 @@ export default function ConsultationPage() {
 		}
 	}
 
-
-	// Doctor-only: ends the consultation. Notes that were typed or dictated are submitted first: that is FINAL (the server draws them
-	// onto the prescription image and locks them), so the doctor is asked once; then the appointment is marked Completed. With nothing
-	// written it only completes the appointment. A retry after a failed completion does not send the notes again (they are locked).
-	const hasNotesToSubmit = notesText.trim().length > 0 && !submittedTreatment
+	// Doctor-only: ends the consultation. The notes, the medicines and the tests are submitted together: that is FINAL (the server draws
+	// them onto the prescription image and locks them), so the doctor is asked once; then the appointment is marked Completed. With
+	// nothing written it only completes the appointment (and saves the follow-up). A retry after a failed completion does not send the
+	// notes again (they are locked).
+	const composedNotes = composeRxNotes({ notes: notesText, referral })
+	const hasNotesToSubmit = (composedNotes.length > 0 || meds.length > 0 || tests.length > 0) && !submittedTreatment
+	const isCompleted = (appointment?.status || '').toString().toLowerCase() === 'completed'
 
 	const saveConsultation = async () => {
 		if (!appointment) {
@@ -455,13 +498,49 @@ export default function ConsultationPage() {
 		}
 		setSaveConsultationLoading(true)
 		try {
-			if (hasNotesToSubmit) {
-				const treatment = await submitConsultationNotes(appointment.id, { notes: notesText })
-				setSubmittedTreatment(treatment)
+			if (!submittedTreatment) {
+				if (hasNotesToSubmit) {
+					try {
+						const treatment = await submitConsultationNotes(
+							appointment.id,
+							{
+								notes: composedNotes,
+								follow_up_date: followUpDate ?? undefined,
+								prescription: buildPrescription(meds, tests),
+							},
+							{ quiet: true }
+						)
+						setSubmittedTreatment(treatment)
+					} catch (error) {
+						// 409: the notes were already submitted (another tab, or a double click): carry on and finish, no error shown.
+						// Anything else is said here, in the server's words (the call is quiet so that a 409 does not show an error).
+						const fresh =
+							axios.isAxiosError(error) && error.response?.status === 409
+								? await getTreatmentByAppointment(appointment.id)
+								: null
+						if (fresh?.notes_submitted_at) {
+							setSubmittedTreatment(fresh)
+						} else {
+							const reason = axios.isAxiosError(error) ? error.response?.data?.message : undefined
+							toast.error(
+								typeof reason === 'string' && reason
+									? reason
+									: 'Could not send the prescription. Please try again.'
+							)
+							return
+						}
+					}
+				}
 			}
 			const res = await updateAppointmentsStatus(appointment.id, completedStatusId)
 			if (res.success) {
-				toast.success(res.message || 'Consultation saved.')
+				const firstName = patient?.personal?.name?.split(' ')[0] || 'the patient'
+				toast.success(
+					hasNotesToSubmit || submittedTreatment
+						? `Consultation ended · notes shared with ${firstName}`
+						: res.message || 'Consultation saved.'
+				)
+				setPreviewOpen(false)
 				setAppointment((prev) => (prev ? { ...prev, status: 'completed' } : prev))
 			} else {
 				toast.error(res.message || 'Failed to save consultation.')
@@ -472,6 +551,15 @@ export default function ConsultationPage() {
 		} finally {
 			setSaveConsultationLoading(false)
 		}
+	}
+
+	// "Review & send" opens the preview of the prescription; "Sign & send" in it asks the one last question, then submits.
+	const handleReview = () => {
+		if (!appointment) {
+			toast.warning('Appointment details are not available yet.')
+			return
+		}
+		setPreviewOpen(true)
 	}
 
 	const handleSaveConsultation = () => {
@@ -486,20 +574,33 @@ export default function ConsultationPage() {
 		void saveConsultation()
 	}
 
-	// The submitted prescription opens in a new tab through a fresh signed link (the links expire after about 5 minutes).
-	const handleViewPrescription = async () => {
-		if (!appointment) return
-		setOpeningPrescription(true)
-		try {
-			const url = await getPrescriptionLink(appointment.id)
-			if (url) window.open(url, '_blank', 'noopener,noreferrer')
-			else toast.info('The prescription is not available yet.')
-		} catch {
-			toast.error('Could not open the prescription. Please try again.')
-		} finally {
-			setOpeningPrescription(false)
-		}
-	}
+	// The draft of the prescription, to check before sending (the saved one is drawn by the server: SavedPrescription).
+	const rxPreview = (
+		<RxPreview
+			clinicName={consultationDoctor.clinicName || appointment?.hospital?.name || 'KarolaHealth'}
+			doctorName={consultationDoctor.name}
+			qualifications={consultationDoctor.degree || null}
+			designation={consultationDoctor.specialization || null}
+			patientLine={[
+				patient.personal.name,
+				[
+					consultationPatient.age ? `${consultationPatient.age} yrs` : '',
+					consultationPatient.gender.trim().charAt(0).toUpperCase(),
+				]
+					.filter(Boolean)
+					.join(', '),
+			]
+				.filter(Boolean)
+				.join(' · ')}
+			dateLabel={visitDateLabel(appointment?.appointment_date)}
+			meds={meds}
+			tests={tests}
+			referral={referral}
+			notes={notesText}
+			followUp={followUpLine(followUpDate)}
+			look={look}
+		/>
+	)
 
 	return (
 		<Box sx={{ bgcolor: 'background.default', minHeight: '100vh' }}>
@@ -558,23 +659,39 @@ export default function ConsultationPage() {
 
 				{/* Right: Follow up button */}
 				<Box sx={{ display: 'flex', gap: 1.5 }}>
-					{role === 'doctor' && appointment && (() => {
-						// Clicking it again afterward is still allowed (idempotent), not disabled.
-						const isSaved = (appointment.status || '').toString().toLowerCase() === 'completed' && !hasNotesToSubmit
-						return (
-							<AppButton
-								variant='contained'
-								color='primary'
-								label={isSaved ? 'Saved' : 'Save'}
-								borderRadius='20px'
-								loading={saveConsultationLoading}
-								sx={{ px: 4 }}
-								onClick={handleSaveConsultation}
-							/>
-						)
-					})()}
+					{role === 'doctor' &&
+						appointment &&
+						(() => {
+							// Live and not yet submitted: Review & send opens the preview. Submitted: only the visit's status is left
+							// ("Mark visit completed"), and once it is completed the button reads Saved (clicking it again is idempotent).
+							const label = submittedTreatment
+								? isCompleted
+									? 'Saved'
+									: 'Mark visit completed'
+								: isCompleted && !hasNotesToSubmit
+									? 'Saved'
+									: 'Review & send'
+							const reviewing = label === 'Review & send'
+							return (
+								<AppButton
+									variant="contained"
+									color="primary"
+									label={label}
+									borderRadius="20px"
+									loading={saveConsultationLoading}
+									sx={{ px: 4 }}
+									onClick={reviewing ? handleReview : handleSaveConsultation}
+								/>
+							)
+						})()}
 					{role === 'doctor' && (
-						<AppButton variant='contained' label=' Reconnect' borderRadius='20px' sx={{ px: 4 }} onClick={handleOpenReconnect} />
+						<AppButton
+							variant="contained"
+							label=" Reconnect"
+							borderRadius="20px"
+							sx={{ px: 4 }}
+							onClick={handleOpenReconnect}
+						/>
 					)}
 				</Box>
 			</Box>
@@ -619,6 +736,17 @@ export default function ConsultationPage() {
 
 			{/* Tab content */}
 			<Container maxWidth="lg" sx={{ py: 3 }}>
+				{activeTab === 0 && role === 'doctor' && !!appointment?.is_free_followup && (
+					<Alert severity="success" sx={{ mb: 2 }}>
+						Free follow-up: this visit follows an earlier one with you at this clinic. No fee to collect.
+					</Alert>
+				)}
+				{activeTab === 0 && role === 'doctor' && !!appointment?.referral?.referring_doctor?.name && (
+					<ReferredByBanner
+						doctorName={appointment.referral.referring_doctor.name}
+						subtitle={appointment.referral.notes || 'This patient was referred to you for this visit.'}
+					/>
+				)}
 				{activeTab === 0 && (
 					<Grid container spacing={3}>
 						<Grid size={{ xs: 12, md: 6 }}>
@@ -626,25 +754,39 @@ export default function ConsultationPage() {
 							<PastMedicalHistory patientPublicId={patientId} />
 						</Grid>
 						<Grid size={{ xs: 12, md: 6 }} display={'flex'} flexDirection={'column'}>
-							{/* Writing the notes (and so the prescription) is the doctor's: a patient never gets the editor. */}
-							{role === 'doctor' && (
-								<ConsultationNotes
-									doctor={consultationDoctor}
-									onTextChange={setNotesText}
-									locked={!!submittedTreatment}
-									submittedText={submittedTreatment?.notes ?? null}
-								/>
+							{/* Writing the notes (and so the prescription) is the doctor's: a patient never gets the editor. Once sent, only the saved prescription is shown. */}
+							{role === 'doctor' && !submittedTreatment && (
+								<>
+									<ConsultationNotes onTextChange={setNotesText} />
+									<Box sx={{ mt: 2 }}>
+										<MedicinesCard meds={meds} onChange={setMeds} />
+										<TestsCard tests={tests} onChange={setTests} />
+										<ReferralCard
+											referral={referral}
+											appointmentId={appointmentId ?? null}
+											onChange={setReferral}
+										/>
+									</Box>
+								</>
 							)}
-							{submittedTreatment && (
-								<Box sx={{ mt: 1.5 }}>
-									<AppButton
-										variant='outlined'
-										label='View prescription'
-										borderRadius='20px'
-										loading={openingPrescription}
-										onClick={handleViewPrescription}
-									/>
-								</Box>
+							{role === 'doctor' && submittedTreatment && appointment && (
+								// The same panel as the patient's Medical records page: the prescription the server drew, with Download and Open full size.
+								<RecordDetailPanel
+									fullWidth
+									record={{
+										id: appointment.id,
+										memberId: patientId ?? '',
+										type: 'rx',
+										kind: 'prescription',
+										title: consultationDoctor.name,
+										subtitle:
+											consultationDoctor.clinicName || appointment.hospital?.name || undefined,
+										date: appointment.appointment_date,
+										appointmentId: appointment.id,
+									}}
+									// Only a patient's own upload can be deleted, and this is a visit's prescription: the panel never offers it.
+									onDelete={async () => {}}
+								/>
 							)}
 							{/* <ShareWith appointmentId={appointmentId} /> */}
 						</Grid>
@@ -657,23 +799,51 @@ export default function ConsultationPage() {
 				onClose={() => setTimelineDrawerOpen(false)}
 				appointmentId={appointmentId ?? null}
 			/>
-			<Dialog open={confirmNotesOpen} onClose={() => setConfirmNotesOpen(false)} maxWidth='xs' fullWidth>
+			<Dialog open={confirmNotesOpen} onClose={() => setConfirmNotesOpen(false)} maxWidth="xs" fullWidth>
 				<DialogTitle sx={{ fontWeight: 700 }}>Submit your notes?</DialogTitle>
 				<DialogContent>
-					<Typography variant='body2' sx={{ color: 'text.secondary' }}>
-						Once submitted, your notes can’t be edited. {patient?.personal?.name?.split(' ')[0] || 'The patient'} will be able to see
-						them as a prescription.
+					<Typography variant="body2" sx={{ color: 'text.secondary' }}>
+						Once submitted, your notes can’t be edited.{' '}
+						{patient?.personal?.name?.split(' ')[0] || 'The patient'} will be able to see them as a
+						prescription.
 					</Typography>
 				</DialogContent>
 				<DialogActions sx={{ px: 3, pb: 2 }}>
-					<AppButton variant='outlined' label='Keep editing' borderRadius='20px' onClick={() => setConfirmNotesOpen(false)} />
 					<AppButton
-						variant='contained'
-						label='Submit and save'
-						borderRadius='20px'
+						variant="outlined"
+						label="Keep editing"
+						borderRadius="20px"
+						onClick={() => setConfirmNotesOpen(false)}
+					/>
+					<AppButton
+						variant="contained"
+						label="Submit and save"
+						borderRadius="20px"
 						onClick={() => {
 							setConfirmNotesOpen(false)
 							void saveConsultation()
+						}}
+					/>
+				</DialogActions>
+			</Dialog>
+			<Dialog open={previewOpen} onClose={() => setPreviewOpen(false)} maxWidth="sm" fullWidth scroll="paper">
+				<DialogContent sx={{ bgcolor: 'background.default' }}>{rxPreview}</DialogContent>
+				<DialogActions sx={{ px: 3, py: 2 }}>
+					<AppButton
+						variant="outlined"
+						label="Edit"
+						borderRadius="20px"
+						onClick={() => setPreviewOpen(false)}
+					/>
+					<AppButton
+						variant="contained"
+						label="Sign & send"
+						borderRadius="20px"
+						loading={saveConsultationLoading}
+						onClick={() => {
+							// Submitting is final: asked once, then the notes, medicines and tests go together.
+							if (hasNotesToSubmit) setConfirmNotesOpen(true)
+							else void saveConsultation()
 						}}
 					/>
 				</DialogActions>
@@ -688,8 +858,3 @@ export default function ConsultationPage() {
 		</Box>
 	)
 }
-
-
-
-
-

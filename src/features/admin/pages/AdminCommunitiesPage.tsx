@@ -46,11 +46,11 @@ const COMMUNITY_CATEGORIES = ['Endocrinology', 'Oncology', 'Geriatrics', 'Physic
 const COMMUNITY_ICONS = ['bloodtype', 'favorite', 'elderly', 'accessibility', 'forum']
 
 const CATEGORY_COLORS: Record<string, { bg: string; color: string }> = {
-	Endocrinology:    { bg: '#dbeafe', color: '#1d4ed8' },
-	Oncology:         { bg: '#fee2e2', color: '#dc2626' },
-	Geriatrics:       { bg: '#fef9c3', color: '#a16207' },
+	Endocrinology: { bg: '#dbeafe', color: '#1d4ed8' },
+	Oncology: { bg: '#fee2e2', color: '#dc2626' },
+	Geriatrics: { bg: '#fef9c3', color: '#a16207' },
 	'Physical Therapy': { bg: '#f3e8ff', color: '#7e22ce' },
-	General:          { bg: '#ccfbf1', color: '#0f766e' },
+	General: { bg: '#ccfbf1', color: '#0f766e' },
 }
 
 export default function AdminCommunitiesPage() {
@@ -106,8 +106,14 @@ export default function AdminCommunitiesPage() {
 	}
 
 	const handleSubmit = async () => {
-		if (!name.trim()) { toast.warning('Name is required'); return }
-		if (!category) { toast.warning('Category is required'); return }
+		if (!name.trim()) {
+			toast.warning('Name is required')
+			return
+		}
+		if (!category) {
+			toast.warning('Category is required')
+			return
+		}
 		try {
 			const payload = { name, description, category, icon_name: iconName, is_featured: isFeatured }
 			if (editingGroup) {
@@ -161,9 +167,7 @@ export default function AdminCommunitiesPage() {
 				const style = CATEGORY_COLORS[group.category] ?? { bg: '#f1f5f9', color: '#475569' }
 				return (
 					<Stack direction="row" spacing={1.5} alignItems="center">
-						<Avatar
-							sx={{ width: 36, height: 36, bgcolor: style.bg, color: style.color, flexShrink: 0 }}
-						>
+						<Avatar sx={{ width: 36, height: 36, bgcolor: style.bg, color: style.color, flexShrink: 0 }}>
 							<GroupsIcon sx={{ fontSize: 18 }} />
 						</Avatar>
 						<Box sx={{ minWidth: 0 }}>
@@ -173,14 +177,29 @@ export default function AdminCommunitiesPage() {
 								</Typography>
 								{group.is_featured && (
 									<Chip
-										icon={<StarIcon sx={{ fontSize: '11px !important', color: '#d97706 !important' }} />}
+										icon={
+											<StarIcon
+												sx={{ fontSize: '11px !important', color: '#d97706 !important' }}
+											/>
+										}
 										label="Featured"
 										size="small"
-										sx={{ bgcolor: '#fef3c7', color: '#d97706', fontWeight: 700, fontSize: '0.6rem', height: 18 }}
+										sx={{
+											bgcolor: '#fef3c7',
+											color: '#d97706',
+											fontWeight: 700,
+											fontSize: '0.6rem',
+											height: 18,
+										}}
 									/>
 								)}
 							</Stack>
-							<Typography variant="caption" color="text.secondary" noWrap sx={{ maxWidth: 260, display: 'block' }}>
+							<Typography
+								variant="caption"
+								color="text.secondary"
+								noWrap
+								sx={{ maxWidth: 260, display: 'block' }}
+							>
 								{group.description || 'No description provided.'}
 							</Typography>
 						</Box>
@@ -197,7 +216,14 @@ export default function AdminCommunitiesPage() {
 					<Chip
 						label={group.category}
 						size="small"
-						sx={{ bgcolor: style.bg, color: style.color, fontWeight: 700, fontSize: '0.68rem', borderRadius: '6px', height: 22 }}
+						sx={{
+							bgcolor: style.bg,
+							color: style.color,
+							fontWeight: 700,
+							fontSize: '0.68rem',
+							borderRadius: '6px',
+							height: 22,
+						}}
 					/>
 				)
 			},
@@ -206,7 +232,18 @@ export default function AdminCommunitiesPage() {
 			field: 'icon_name',
 			label: 'Icon',
 			render: (_, group) => (
-				<Typography variant="caption" sx={{ fontFamily: 'monospace', color: '#64748b', bgcolor: '#f8fafc', px: 1, py: 0.5, borderRadius: 1, border: '1px solid #e2e8f0' }}>
+				<Typography
+					variant="caption"
+					sx={{
+						fontFamily: 'monospace',
+						color: '#64748b',
+						bgcolor: '#f8fafc',
+						px: 1,
+						py: 0.5,
+						borderRadius: 1,
+						border: '1px solid #e2e8f0',
+					}}
+				>
 					{group.icon_name || 'forum'}
 				</Typography>
 			),
@@ -216,14 +253,13 @@ export default function AdminCommunitiesPage() {
 			label: 'Featured',
 			render: (_, group) => (
 				<FormControlLabel
-					control={
-						<AppSwitch
-							checked={group.is_featured}
-							onChange={() => handleToggleFeatured(group)}
-						/>
-					}
+					control={<AppSwitch checked={group.is_featured} onChange={() => handleToggleFeatured(group)} />}
 					label={
-						<Typography variant="caption" fontWeight={600} color={group.is_featured ? '#0d9488' : 'text.secondary'}>
+						<Typography
+							variant="caption"
+							fontWeight={600}
+							color={group.is_featured ? '#0d9488' : 'text.secondary'}
+						>
 							{group.is_featured ? 'Featured' : 'Standard'}
 						</Typography>
 					}
@@ -241,7 +277,12 @@ export default function AdminCommunitiesPage() {
 						<IconButton
 							size="small"
 							onClick={() => handleOpenEdit(group)}
-							sx={{ border: '1px solid #e2e8f0', borderRadius: 1.5, color: '#0d9488', '&:hover': { bgcolor: 'rgba(13,148,136,0.06)' } }}
+							sx={{
+								border: '1px solid #e2e8f0',
+								borderRadius: 1.5,
+								color: '#0d9488',
+								'&:hover': { bgcolor: 'rgba(13,148,136,0.06)' },
+							}}
 						>
 							<EditIcon sx={{ fontSize: 16 }} />
 						</IconButton>
@@ -250,7 +291,13 @@ export default function AdminCommunitiesPage() {
 						<IconButton
 							size="small"
 							onClick={() => setGroupPendingDelete(group)}
-							sx={{ border: '1px solid #fecaca', borderRadius: 1.5, color: '#dc2626', bgcolor: '#fff1f2', '&:hover': { bgcolor: '#fee2e2' } }}
+							sx={{
+								border: '1px solid #fecaca',
+								borderRadius: 1.5,
+								color: '#dc2626',
+								bgcolor: '#fff1f2',
+								'&:hover': { bgcolor: '#fee2e2' },
+							}}
 						>
 							<DeleteIcon sx={{ fontSize: 16 }} />
 						</IconButton>
@@ -272,7 +319,12 @@ export default function AdminCommunitiesPage() {
 						<Tooltip title="Refresh list">
 							<IconButton
 								onClick={fetchGroups}
-								sx={{ border: '1px solid #e2e8f0', borderRadius: 1.5, color: '#64748b', '&:hover': { color: '#0f172a' } }}
+								sx={{
+									border: '1px solid #e2e8f0',
+									borderRadius: 1.5,
+									color: '#64748b',
+									'&:hover': { color: '#0f172a' },
+								}}
 							>
 								<RefreshIcon fontSize="small" />
 							</IconButton>
@@ -291,7 +343,9 @@ export default function AdminCommunitiesPage() {
 			{loading ? (
 				<Stack alignItems="center" justifyContent="center" sx={{ py: 8 }}>
 					<CircularProgress sx={{ color: '#0d9488' }} />
-					<Typography variant="body2" sx={{ color: '#64748b', mt: 2 }}>Loading communities...</Typography>
+					<Typography variant="body2" sx={{ color: '#64748b', mt: 2 }}>
+						Loading communities...
+					</Typography>
 				</Stack>
 			) : (
 				<AppTable<AdminCommunityItem>
@@ -302,13 +356,25 @@ export default function AdminCommunitiesPage() {
 			)}
 
 			{/* Create/Edit Dialog */}
-			<Dialog open={dialogOpen} onClose={() => setDialogOpen(false)} maxWidth="sm" fullWidth PaperProps={{ sx: { borderRadius: 2 } }}>
+			<Dialog
+				open={dialogOpen}
+				onClose={() => setDialogOpen(false)}
+				maxWidth="sm"
+				fullWidth
+				PaperProps={{ sx: { borderRadius: 2 } }}
+			>
 				<DialogTitle sx={{ fontWeight: 800, color: '#0f172a', pb: 1 }}>
 					{editingGroup ? 'Edit Support Group' : 'Create New Support Group'}
 				</DialogTitle>
 				<DialogContent>
 					<Stack spacing={2.5} sx={{ pt: 1.5 }}>
-						<AppInput fullWidth label="Group Name" value={name} onChange={(e) => setName(e.target.value)} placeholder="E.g., Cardiology Support Network" />
+						<AppInput
+							fullWidth
+							label="Group Name"
+							value={name}
+							onChange={(e) => setName(e.target.value)}
+							placeholder="E.g., Cardiology Support Network"
+						/>
 						<Grid container spacing={2}>
 							<Grid size={{ xs: 6 }}>
 								<AppSelect
@@ -329,16 +395,38 @@ export default function AdminCommunitiesPage() {
 								/>
 							</Grid>
 						</Grid>
-						<AppInput fullWidth multiline rows={3} label="Short Description" placeholder="Introduce the support group purpose..." value={description} onChange={(e) => setDescription(e.target.value)} />
+						<AppInput
+							fullWidth
+							multiline
+							rows={3}
+							label="Short Description"
+							placeholder="Introduce the support group purpose..."
+							value={description}
+							onChange={(e) => setDescription(e.target.value)}
+						/>
 						<FormControlLabel
-							control={<AppSwitch checked={isFeatured} onChange={(e) => setIsFeatured(e.target.checked)} />}
-							label={<Typography variant="body2">Show this group on the patient home page banner</Typography>}
+							control={
+								<AppSwitch checked={isFeatured} onChange={(e) => setIsFeatured(e.target.checked)} />
+							}
+							label={
+								<Typography variant="body2">Show this group on the patient home page banner</Typography>
+							}
 						/>
 					</Stack>
 				</DialogContent>
 				<DialogActions sx={{ p: 3, pt: 1.5, gap: 1 }}>
-					<AppButton variant="text" onClick={() => setDialogOpen(false)} label="Cancel" sx={{ color: '#64748b' }} />
-					<AppButton variant="contained" onClick={handleSubmit} label={editingGroup ? 'Save Changes' : 'Create Group'} sx={{ bgcolor: '#0d9488', fontWeight: 700, '&:hover': { bgcolor: '#0f766e' } }} />
+					<AppButton
+						variant="text"
+						onClick={() => setDialogOpen(false)}
+						label="Cancel"
+						sx={{ color: '#64748b' }}
+					/>
+					<AppButton
+						variant="contained"
+						onClick={handleSubmit}
+						label={editingGroup ? 'Save Changes' : 'Create Group'}
+						sx={{ bgcolor: '#0d9488', fontWeight: 700, '&:hover': { bgcolor: '#0f766e' } }}
+					/>
 				</DialogActions>
 			</Dialog>
 

@@ -231,7 +231,15 @@ export default function AllSpecialitiesPage() {
 	}
 
 	return (
-		<Box sx={{ display: 'flex', flexDirection: 'column', height: 'calc(100vh - 64px)', overflow: 'hidden', bgcolor: 'background.default' }}>
+		<Box
+			sx={{
+				display: 'flex',
+				flexDirection: 'column',
+				height: 'calc(100vh - 64px)',
+				overflow: 'hidden',
+				bgcolor: 'background.default',
+			}}
+		>
 			{/* Sticky header */}
 			<Box
 				sx={{

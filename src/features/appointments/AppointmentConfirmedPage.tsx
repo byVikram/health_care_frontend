@@ -6,18 +6,18 @@
 // server has no endpoint for them.
 import { useEffect, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { Avatar, Box, Chip, Container, Divider, Typography } from '@mui/material'
-import CheckRoundedIcon from '@mui/icons-material/CheckRounded'
-import DownloadRoundedIcon from '@mui/icons-material/DownloadRounded'
+import { Box, Container, Typography } from '@mui/material'
 import { toast } from 'react-toastify'
 import AppButton from '../../components/common/Button/AppButton'
-import SectionCard from '../../components/common/Card/SectionCard'
+import BookingConfirmed from '../../components/common/BookingConfirmed/BookingConfirmed'
+import type { ConfirmedFact } from '../../components/common/BookingConfirmed/BookingConfirmed'
 import AppLoader from '../../components/common/Loader/AppLoader'
 import { ROUTES } from '../../constants/routes'
 import { getAppointmentById } from '../../services/appointmentService'
 import type { Appointment } from '../../types/appointment'
 import { buildS3Url } from '../../utils/s3'
 import { formatINR } from '../../utils/Utils'
+import { NO_BACK, useOneShotPage } from '../../hooks/useGoBack'
 
 interface ConfirmedState {
 	appointmentId: string
@@ -83,6 +83,7 @@ const capitalise = (s: string) => s.replace(/_/g, ' ').replace(/\b\w/g, (c) => c
 
 export default function AppointmentConfirmedPage() {
 	const location = useLocation()
+	useOneShotPage()
 	const navigate = useNavigate()
 	const state = (location.state as ConfirmedState | null) ?? null
 	const appointmentId = state?.appointmentId ?? ''
@@ -90,7 +91,6 @@ export default function AppointmentConfirmedPage() {
 	const [appt, setAppt] = useState<Appointment | null>(null)
 	const [loading, setLoading] = useState(Boolean(appointmentId))
 	const [error, setError] = useState(false)
-
 	// A refresh keeps the router state, but a pasted link has none: there is nothing to show, so go to the patient's bookings.
 	useEffect(() => {
 		if (!appointmentId) navigate(ROUTES.BOOKINGS, { replace: true })
@@ -116,7 +116,7 @@ export default function AppointmentConfirmedPage() {
 
 	if (!appointmentId) return null
 
-	const goToAppointment = () => navigate(ROUTES.PORTAL.APPOINTMENT_DETAIL.replace(':appointmentId', appointmentId))
+	const goToMyBookings = () => navigate(`${ROUTES.BOOKINGS}?category=doctor`)
 
 	if (loading) {
 		return <AppLoader message="Loading your appointment" />
@@ -133,7 +133,7 @@ export default function AppointmentConfirmedPage() {
 					We could not load the details just now. Your appointment is saved.
 				</Typography>
 				<Box sx={{ display: 'flex', gap: 1.5 }}>
-					<AppButton label="View appointment" fullWidth borderRadius="10px" onClick={goToAppointment} />
+					<AppButton label="My bookings" fullWidth borderRadius="10px" onClick={goToMyBookings} />
 				</Box>
 			</Container>
 		)
@@ -143,6 +143,7 @@ export default function AppointmentConfirmedPage() {
 	const payAtClinic = state?.paymentChoice === 'later'
 	const status = statusLabel(appt)
 	const confirmed = status.toLowerCase() === 'confirmed'
+	const pending = status.toLowerCase() === 'pending'
 	const steps = isVideo ? VIDEO_STEPS : CLINIC_STEPS
 	const doctorName = appt.doctor?.name ?? ''
 	const specialty = appt.doctor?.speciality ?? appt.doctor?.specialty ?? appt.doctor?.specialization ?? ''
@@ -157,251 +158,89 @@ export default function AppointmentConfirmedPage() {
 		.filter(Boolean)
 		.join(' ')
 
-	const fields: { label: string; value: string; sub?: string }[] = [
-		{ label: 'When', value: time, sub: formatDay(appt.appointment_date) },
+	const facts: ConfirmedFact[] = [
 		{
-			label: 'Booking ID',
-			value: shortenId(appt.booking_id ?? appt.id),
-			sub: appt.patient?.name ? `For ${appt.patient.name}` : undefined,
+			label: 'When',
+			value: appt.end_time ? `${time} – ${formatTime(appt.end_time)}` : time,
+			sub: formatDay(appt.appointment_date),
+			big: true,
 		},
+		{ label: 'For', value: appt.patient?.name || 'You' },
 		{
 			label: 'Where',
 			value: isVideo ? 'Video consultation' : place || '—',
 			sub: isVideo ? undefined : appt.hospital?.address || undefined,
+			link:
+				!isVideo && (appt.hospital?.address || place)
+					? {
+							label: 'Get directions',
+							href: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+								[place, appt.hospital?.address].filter(Boolean).join(', ')
+							)}`,
+						}
+					: undefined,
 		},
 	]
+	// A free follow-up (the server's answer): nothing to pay, so no amount and no payment wording.
+	const free = !!appt.is_free_followup
+	const fee = appt.fees > 0 ? formatINR(appt.fees) : ''
 	// As the mobile app words it: what is owed or paid, and how. No amount is shown when the server has none.
-	const paymentText = payAtClinic
-		? appt.fees > 0
-			? `${formatINR(appt.fees)} to pay at the clinic`
-			: 'Pay at the clinic'
-		: `${appt.fees > 0 ? `${formatINR(appt.fees)} paid` : 'Paid'}${state?.paymentMethodLabel ? ` via ${state.paymentMethodLabel}` : ''}`
-	const payLabel = `${payAtClinic ? 'Pay at clinic' : 'Payment successful'}${appt.fees > 0 ? ` · ${formatINR(appt.fees)}` : ''}`
+	const payment = {
+		lines: [
+			free
+				? { label: 'Free follow-up', value: 'Free', good: true }
+				: { label: 'Consultation fee', value: fee || '—' },
+			{ label: 'Booking fee', value: 'Free', good: true },
+		],
+		totalLabel: free
+			? 'To pay'
+			: payAtClinic
+				? 'To pay at the clinic'
+				: state?.paymentMethodLabel
+					? `Paid via ${state.paymentMethodLabel}`
+					: 'Paid',
+		total: free ? 'Free' : fee || '—',
+		note: free
+			? 'Free follow-up. Nothing to pay.'
+			: payAtClinic
+				? 'Nothing was charged online. Pay at the clinic after your visit.'
+				: 'Your payment was successful.',
+		receipt: payAtClinic || free ? undefined : () => toast.info('Coming soon'),
+	}
 
 	return (
-		<Box sx={{ bgcolor: 'background.default' }}>
-			<Box sx={{ pb: { xs: 4, md: 3 } }}>
-				{/* Hero: a band across the page, the message beside the check mark on a wide screen */}
-				<Box sx={{ bgcolor: 'primary.main', color: '#fff', pt: { xs: 3, md: 3 }, pb: { xs: 8, md: 8 } }}>
-					<Container
-						maxWidth="lg"
-						sx={{
-							display: 'flex',
-							flexDirection: { xs: 'column', md: 'row' },
-							alignItems: 'center',
-							textAlign: { xs: 'center', md: 'left' },
-							gap: { xs: 2, md: 3 },
-							px: { xs: 2, sm: 3 },
-						}}
-					>
-						<Box
-							sx={{
-								width: 72,
-								height: 72,
-								flexShrink: 0,
-								borderRadius: '50%',
-								bgcolor: 'rgba(255,255,255,0.18)',
-								display: 'flex',
-								alignItems: 'center',
-								justifyContent: 'center',
-							}}
-						>
-							<CheckRoundedIcon sx={{ fontSize: 44 }} />
-						</Box>
-						<Box>
-							<Chip
-								label={payLabel}
-								size="small"
-								sx={{ bgcolor: 'rgba(255,255,255,0.2)', color: '#fff', fontWeight: 600, mb: 1 }}
-							/>
-							<Typography fontWeight={700} fontSize={{ xs: 26, md: 32 }}>
-								You&apos;re all booked
-							</Typography>
-							<Typography fontSize={{ xs: 14, md: 16 }} sx={{ opacity: 0.9, mt: 0.5 }}>
-								{sentence}.
-							</Typography>
-						</Box>
-					</Container>
-				</Box>
-
-				{/* Two columns on a laptop: the appointment (with the actions) and what to do before the visit */}
-				<Container maxWidth="lg" sx={{ mt: -5, px: { xs: 2, sm: 3 } }}>
-					<Box
-						sx={{
-							display: 'grid',
-							gridTemplateColumns: { xs: '1fr', md: 'minmax(0, 1.5fr) minmax(0, 1fr)' },
-							gap: 3,
-							alignItems: 'start',
-						}}
-					>
-						{/* Appointment */}
-						<SectionCard title="Appointment" noPadding sx={{ overflow: 'hidden' }}>
-							<Divider />
-							<Box sx={{ px: 3, py: 2.5, display: 'flex', alignItems: 'center', gap: 2 }}>
-								<Avatar
-									src={buildS3Url(appt.doctor?.avatar_s3_key) || undefined}
-									alt={doctorName}
-									sx={{
-										width: 56,
-										height: 56,
-										bgcolor: 'primary.main',
-										fontSize: 20,
-										fontWeight: 700,
-									}}
-								>
-									{doctorName.replace(/^Dr\.?\s*/i, '').charAt(0)}
-								</Avatar>
-								<Box sx={{ flex: 1, minWidth: 0 }}>
-									<Typography fontWeight={700} fontSize={17} color="text.primary">
-										{doctorName}
-									</Typography>
-									<Typography variant="body2" color="text.secondary">
-										{[specialty, isVideo ? 'Video call' : 'In-clinic'].filter(Boolean).join(' · ')}
-									</Typography>
-								</Box>
-								<Chip
-									label={
-										confirmed
-											? 'Confirmed'
-											: status.toLowerCase() === 'pending'
-												? 'Awaiting confirmation'
-												: capitalise(status)
-									}
-									size="small"
-									sx={{
-										fontWeight: 600,
-										bgcolor: confirmed ? '#e8f5e9' : '#fff8e1',
-										color: confirmed ? '#2e7d32' : '#e65100',
-									}}
-								/>
-							</Box>
-
-							<Divider />
-
-							<Box
-								sx={{
-									px: 3,
-									py: 2.5,
-									display: 'grid',
-									gridTemplateColumns: {
-										xs: '1fr',
-										sm: 'minmax(0, 0.9fr) minmax(0, 1.5fr) minmax(0, 1.2fr)',
-									},
-									gap: { xs: 2, sm: 3 },
-								}}
-							>
-								{fields.map((field) => (
-									<Box key={field.label} sx={{ minWidth: 0 }}>
-										<Typography
-											variant="caption"
-											color="text.secondary"
-											sx={{
-												fontWeight: 700,
-												letterSpacing: '0.06em',
-												textTransform: 'uppercase',
-											}}
-										>
-											{field.label}
-										</Typography>
-										<Typography
-											fontWeight={600}
-											fontSize={15}
-											color="text.primary"
-											sx={{ wordBreak: 'break-word' }}
-										>
-											{field.value}
-										</Typography>
-										{field.sub && (
-											<Typography
-												variant="body2"
-												color="text.secondary"
-												sx={{ wordBreak: 'break-word' }}
-											>
-												{field.sub}
-											</Typography>
-										)}
-									</Box>
-								))}
-							</Box>
-
-							<Divider />
-
-							{/* Payment and receipt */}
-							<Box
-								sx={{
-									px: 3,
-									py: 1.5,
-									display: 'flex',
-									alignItems: 'center',
-									justifyContent: 'space-between',
-									gap: 2,
-								}}
-							>
-								<Typography variant="body2" fontWeight={600} color="text.primary">
-									{paymentText}
-								</Typography>
-								<AppButton
-									variant="text"
-									label="Receipt"
-									startIcon={<DownloadRoundedIcon fontSize="small" />}
-									onClick={() => toast.info('Coming soon')}
-								/>
-							</Box>
-						</SectionCard>
-
-						{/* Right column: what to do before the visit, and the way into the appointment */}
-						<Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-							{/* Before your visit */}
-							<SectionCard
-								title={isVideo ? 'Get ready for the call' : 'Before your visit'}
-								noPadding
-								sx={{ height: 'auto', overflow: 'hidden' }}
-							>
-								<Divider />
-								<Box sx={{ px: 3, py: 2.5 }}>
-									<Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-										{steps.map((step, i) => (
-											<Box key={step.title} sx={{ display: 'flex', gap: 1.5 }}>
-												<Box
-													sx={{
-														width: 26,
-														height: 26,
-														flexShrink: 0,
-														borderRadius: '50%',
-														bgcolor: 'rgba(43,111,113,0.12)',
-														color: 'primary.main',
-														fontSize: 13,
-														fontWeight: 700,
-														display: 'flex',
-														alignItems: 'center',
-														justifyContent: 'center',
-													}}
-												>
-													{i + 1}
-												</Box>
-												<Box>
-													<Typography fontSize={14.5} fontWeight={600} color="text.primary">
-														{step.title}
-													</Typography>
-													<Typography variant="body2" color="text.secondary">
-														{step.body}
-													</Typography>
-												</Box>
-											</Box>
-										))}
-									</Box>
-								</Box>
-							</SectionCard>
-							<AppButton
-								label="View appointment"
-								fullWidth
-								borderRadius="10px"
-								onClick={goToAppointment}
-							/>
-						</Box>
-					</Box>
-				</Container>
-			</Box>
-		</Box>
+		<>
+			<BookingConfirmed
+				crumbs={{ section: 'Find doctors', to: ROUTES.DOCTORS.SEARCH, page: 'Appointment confirmed' }}
+				hero={{
+					eyebrow: pending ? 'AWAITING CONFIRMATION' : 'APPOINTMENT CONFIRMED',
+					title: "You're all booked",
+					sub: `${sentence}.`,
+					tone: pending ? 'wait' : 'ok',
+					sentNote: 'Details sent by SMS and to your email',
+				}}
+				ticket={{
+					label: 'Appointment',
+					avatar: {
+						src: buildS3Url(appt.doctor?.avatar_s3_key) || undefined,
+						initials: doctorName.replace(/^Dr\.?\s*/i, '').charAt(0),
+					},
+					title: doctorName,
+					sub: [specialty, isVideo ? 'Video call' : 'In-clinic visit'].filter(Boolean).join(' · '),
+					chip: confirmed
+						? { label: 'Confirmed', tone: 'ok' }
+						: { label: pending ? 'Awaiting confirmation' : capitalise(status), tone: 'wait' },
+					facts,
+					bookingId: shortenId(appt.booking_id ?? appt.id),
+				}}
+				stepsTitle={isVideo ? 'Get ready for the call' : 'Before your visit'}
+				steps={steps}
+				payment={payment}
+				actions={{
+					primary: { label: 'My bookings', onClick: goToMyBookings },
+					secondary: { label: 'Back to home', onClick: () => navigate(ROUTES.ROOT, NO_BACK) },
+				}}
+			/>
+		</>
 	)
 }

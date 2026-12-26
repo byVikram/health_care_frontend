@@ -7,7 +7,9 @@
 import { fetchSlots } from './labService'
 import type { LabBookingState } from './labBookingStore'
 
-export async function slotStillOffered(b: Pick<LabBookingState, 'addressId' | 'cart' | 'where' | 'lab' | 'slot'>): Promise<boolean> {
+export async function slotStillOffered(
+	b: Pick<LabBookingState, 'addressId' | 'cart' | 'where' | 'lab' | 'slot'>
+): Promise<boolean> {
 	if (!b.slot || !b.lab || !b.addressId) return true
 	try {
 		const res = await fetchSlots({

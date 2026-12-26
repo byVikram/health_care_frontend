@@ -4,7 +4,12 @@
 // booking store (the review page reads the store). Shared by the booking and review pages. Until the lists load, what the store holds is kept.
 import { useEffect, useState } from 'react'
 import { useBookingAddresses, addressLineOf } from '../booking/useBookingAddresses'
-import { bookingPatientKey, bookingPatientId, useBookingPatients, type BookingPatient } from '../booking/useBookingPatients'
+import {
+	bookingPatientKey,
+	bookingPatientId,
+	useBookingPatients,
+	type BookingPatient,
+} from '../booking/useBookingPatients'
 import { nursingBooking, useNursingBooking } from './nursingBookingStore'
 import { fetchBookingRestriction } from './nursingService'
 
@@ -24,18 +29,23 @@ export function useBookingPeople() {
 	const addressText = address ? addressLineOf(address) : ''
 	useEffect(() => {
 		nursingBooking.set({
-			...(patientKey && patientName ? { patientKey, patientName, patientRelation: patientRelation ?? 'Self' } : {}),
+			...(patientKey && patientName
+				? { patientKey, patientName, patientRelation: patientRelation ?? 'Self' }
+				: {}),
 			// until the addresses have loaded `address` is missing: keep what the store holds
 			...(addressId ? { addressId, addressTag: addressTag ?? '', addressLine: addressText } : {}),
 		})
 	}, [patientKey, patientName, patientRelation, addressId, addressTag, addressText])
 
-	const selectPatient = (p: BookingPatient) => nursingBooking.set({ patientKey: bookingPatientKey(p), patientName: p.name, patientRelation: p.relationship })
-	const selectAddress = (a: (typeof addresses)[number]) => nursingBooking.set({ addressId: a.id, addressTag: a.label, addressLine: addressLineOf(a) })
+	const selectPatient = (p: BookingPatient) =>
+		nursingBooking.set({ patientKey: bookingPatientKey(p), patientName: p.name, patientRelation: p.relationship })
+	const selectAddress = (a: (typeof addresses)[number]) =>
+		nursingBooking.set({ addressId: a.id, addressTag: a.label, addressLine: addressLineOf(a) })
 
 	const saveAddress = async (payload: Parameters<typeof add>[0]) => {
 		const saved = await add(payload)
-		if (saved) nursingBooking.set({ addressId: saved.id, addressTag: saved.label, addressLine: addressLineOf(saved) })
+		if (saved)
+			nursingBooking.set({ addressId: saved.id, addressTag: saved.label, addressLine: addressLineOf(saved) })
 		return saved
 	}
 

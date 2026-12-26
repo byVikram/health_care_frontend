@@ -16,7 +16,9 @@ import {
 } from '../../patient/patientService'
 
 // One API per tab: the visits' history (prescription) and the laboratory reports.
-const HISTORY_FETCHERS: Partial<Record<PastMedicalHistoryCategory, (patientPublicId: string) => Promise<PastMedicalHistoryItem[]>>> = {
+const HISTORY_FETCHERS: Partial<
+	Record<PastMedicalHistoryCategory, (patientPublicId: string) => Promise<PastMedicalHistoryItem[]>>
+> = {
 	prescription: getPatientPrescriptionHistory,
 	laboratory: getPatientLaboratoryHistory,
 }
@@ -122,9 +124,16 @@ export default function PastMedicalHistory({ patientPublicId }: Props) {
 	// Cache fetched results per category so switching tabs back and forth
 	// doesn't re-call laboratory-reports/radiology-reports/history APIs.
 	const historyCacheRef = useRef<Partial<Record<PastMedicalHistoryCategory, PastMedicalHistoryItem[]>>>({})
+	const cachedForRef = useRef(patientPublicId)
 
 	useEffect(() => {
 		if (!patientPublicId) return
+
+		// Another patient: what was cached belongs to the one before.
+		if (cachedForRef.current !== patientPublicId) {
+			historyCacheRef.current = {}
+			cachedForRef.current = patientPublicId
+		}
 
 		const fetcher = HISTORY_FETCHERS[activeTab]
 		if (!fetcher) {
@@ -344,7 +353,11 @@ export default function PastMedicalHistory({ patientPublicId }: Props) {
 					filteredHistoryItems.map((item) =>
 						item.category === 'prescription' ? (
 							// Prescriptions and lab reports are the same card with a button that opens the file in a dialog, not inline.
-							<PrescriptionHistoryCard key={item.id} item={item} dateLabel={formatHistoryDate(item.date)} />
+							<PrescriptionHistoryCard
+								key={item.id}
+								item={item}
+								dateLabel={formatHistoryDate(item.date)}
+							/>
 						) : (
 							<LabHistoryCard key={item.id} item={item} dateLabel={formatHistoryDate(item.date)} />
 						)

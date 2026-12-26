@@ -44,6 +44,11 @@ export default function SegmentTabs<T extends string>({ value, options, onChange
 						}}
 					>
 						{option.label}
+						{option.count !== undefined ? (
+							<Box component="span" sx={{ ml: '6px', fontSize: 12, fontWeight: 700, color: DESK.faint }}>
+								{option.count}
+							</Box>
+						) : null}
 					</Box>
 				)
 			})}

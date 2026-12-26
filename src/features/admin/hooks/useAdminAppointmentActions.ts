@@ -133,7 +133,9 @@ export function useAdminAppointmentActions(onMutated: () => void) {
 				avatar_s3_key: undefined,
 				speciality: row.doctor_speciality || 'General',
 			},
-			patient: row.patient_id ? { id: row.patient_id, name: row.patient_name || '', avatar_s3_key: null, age: 0, gender: '' } : null,
+			patient: row.patient_id
+				? { id: row.patient_id, name: row.patient_name || '', avatar_s3_key: null, age: 0, gender: '' }
+				: null,
 			hospital: targetHospitalId ? { id: targetHospitalId, name: row.hospital_name || '', address: '' } : null,
 		}
 

@@ -1,6 +1,17 @@
 // src/components/common/Select/AppSelect.tsx
 import React, { forwardRef, ReactNode } from 'react'
-import { TextField, MenuItem, InputAdornment, Typography, SxProps, Theme, TextFieldProps, Chip, Box, Checkbox } from '@mui/material'
+import {
+	TextField,
+	MenuItem,
+	InputAdornment,
+	Typography,
+	SxProps,
+	Theme,
+	TextFieldProps,
+	Chip,
+	Box,
+	Checkbox,
+} from '@mui/material'
 import { customScrollbar } from '../../../styles/commonStyles'
 
 interface SelectOption {
@@ -59,9 +70,7 @@ const AppSelect = forwardRef<HTMLDivElement, AppSelectProps>((props, ref) => {
 		endAdornment: endIcon ? <InputAdornment position="end">{endIcon}</InputAdornment> : InputProps?.endAdornment,
 	}
 
-	const selectedValues: string[] = multiple
-		? Array.isArray(value) ? (value as string[]) : []
-		: []
+	const selectedValues: string[] = multiple ? (Array.isArray(value) ? (value as string[]) : []) : []
 
 	const hasEmptyOption = options.some((o) => o.value === '')
 

@@ -95,7 +95,7 @@ export async function getReferralsByAppointment(): Promise<Record<string, Referr
 		const byAppointment: Record<string, Referral> = {}
 		list.forEach((r) => {
 			const id = r.appointment?.id
-			if (id && r.is_active && r.status !== 'cancelled' && !byAppointment[id]) byAppointment[id] = r
+			if (id && r.status !== 'cancelled' && !byAppointment[id]) byAppointment[id] = r
 		})
 		return byAppointment
 	} catch {

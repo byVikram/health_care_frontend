@@ -79,7 +79,9 @@ export const listQuestionTags = async (): Promise<string[]> => {
 	return res.data.data
 }
 
-export const getQuestionDetail = async (id: string): Promise<{ success: boolean; message: string; data: PatientQuestion }> => {
+export const getQuestionDetail = async (
+	id: string
+): Promise<{ success: boolean; message: string; data: PatientQuestion }> => {
 	const res = await ApiService.get<{ success: boolean; message: string; data: PatientQuestion }>(`/api/qa/${id}`)
 	return res.data
 }
@@ -97,13 +99,26 @@ export const submitHealthQuestion = async (payload: {
 	return res.data
 }
 
-export const submitDoctorAnswer = async (questionId: string, answer: string): Promise<{ success: boolean; data: DoctorAnswer }> => {
-	const res = await ApiService.post<{ success: boolean; data: DoctorAnswer }>(`/api/qa/questions/${questionId}/answers`, { answer })
+export const submitDoctorAnswer = async (
+	questionId: string,
+	answer: string
+): Promise<{ success: boolean; data: DoctorAnswer }> => {
+	const res = await ApiService.post<{ success: boolean; data: DoctorAnswer }>(
+		`/api/qa/questions/${questionId}/answers`,
+		{ answer }
+	)
 	return res.data
 }
 
-export const submitAnswerReply = async (answerId: string, content: string, parentId?: string): Promise<{ success: boolean; data: DoctorAnswerReply }> => {
-	const res = await ApiService.post<{ success: boolean; data: DoctorAnswerReply }>(`/api/qa/answers/${answerId}/replies`, { content, parent_id: parentId })
+export const submitAnswerReply = async (
+	answerId: string,
+	content: string,
+	parentId?: string
+): Promise<{ success: boolean; data: DoctorAnswerReply }> => {
+	const res = await ApiService.post<{ success: boolean; data: DoctorAnswerReply }>(
+		`/api/qa/answers/${answerId}/replies`,
+		{ content, parent_id: parentId }
+	)
 	return res.data
 }
 

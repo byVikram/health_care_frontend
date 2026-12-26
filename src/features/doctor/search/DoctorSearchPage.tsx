@@ -3,11 +3,12 @@
 // Find doctors: hero with the search box, the filter card and the doctor rows. Every filter is a parameter of the search endpoint (see
 // doctorSearchFilters.ts), so the server returns the filtered list; it is loaded lazily, the next batch when the end of the list scrolls
 // into view.
-import { useState, useEffect, useMemo, useRef, type ChangeEvent, type FormEvent } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { useState, useEffect, useMemo, useRef } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { Box } from '@mui/material'
 import DoctorResultCard from './components/DoctorResultCard'
 import SearchFilters from './components/SearchFilters'
+import SortControl from '../../../components/common/FilterSheet/SortControl'
 import {
 	DEFAULT_FILTERS,
 	DEFAULT_SORT,
@@ -21,12 +22,10 @@ import {
 	type FilterState,
 	type SortKey,
 } from './doctorSearchFilters'
-import DeskIcon from '../../../components/common/Icon/DeskIcon'
 import DeskButton from '../../../components/common/Button/DeskButton'
-import VoiceMicButton from '../../../components/common/Voice/VoiceMicButton'
+import HeroSearchBox from '../../dashboard/HeroSearchBox'
+import BrowseHero from '../../../components/common/BrowseHero/BrowseHero'
 import AppSkeleton from '../../../components/common/Skeleton/AppSkeleton'
-import AppSelect from '../../../components/common/Select/AppSelect'
-import { ROUTES } from '../../../constants/routes'
 import { DESK, DESK_ICONS } from '../../../styles/deskTokens'
 import { BOOKING_CARD } from '../../booking/bookingStyles'
 import type { DoctorSearchItem } from '../../../types/doctor-search'
@@ -40,7 +39,10 @@ const DEFAULT_LOCATION = { latitude: 12.9716, longitude: 77.5946 }
 
 type Coordinates = { latitude: number; longitude: number }
 
-type Located = { coords: Coordinates; /** false: not found for now (timed out, unavailable), so ask again next time */ final: boolean }
+type Located = {
+	coords: Coordinates
+	/** false: not found for now (timed out, unavailable), so ask again next time */ final: boolean
+}
 
 /**
  * The user's position, or the default one. The page asks ONCE per visit (see `locationRef`): asking again for every page would make
@@ -49,14 +51,21 @@ type Located = { coords: Coordinates; /** false: not found for now (timed out, u
  * `final`: the page asks again on the next request, so allowing location later is picked up. A refusal (or no support) is final.
  */
 function resolveLocation(): Promise<Located> {
-	return getBrowserPosition({ enableHighAccuracy: true, timeout: 10000, maximumAge: 5 * 60 * 1000 }).then((here): Located => {
-		if (here.coords) return { coords: here.coords, final: true }
-		console.warn('Geolocation is unavailable or was refused, using default coordinates.')
-		return { coords: DEFAULT_LOCATION, final: here.unsupported || here.denied }
-	})
+	return getBrowserPosition({ enableHighAccuracy: true, timeout: 10000, maximumAge: 5 * 60 * 1000 }).then(
+		(here): Located => {
+			if (here.coords) return { coords: here.coords, final: true }
+			console.warn('Geolocation is unavailable or was refused, using default coordinates.')
+			return { coords: DEFAULT_LOCATION, final: here.unsupported || here.denied }
+		}
+	)
 }
 
-const linkSx = { color: DESK.primary, fontWeight: 700, textDecoration: 'none' } as const
+const TRUST = [
+	{ icon: DESK_ICONS.shield, label: 'Verified doctors' },
+	{ icon: DESK_ICONS.clinic, label: 'Clinic visits near you' },
+	{ icon: DESK_ICONS.check, label: 'Instant slot booking' },
+	{ icon: DESK_ICONS.user, label: 'Free cancellation' },
+]
 
 export default function DoctorSearchPage() {
 	const [searchParams, setSearchParams] = useSearchParams()
@@ -64,7 +73,7 @@ export default function DoctorSearchPage() {
 
 	// ── URL-persisted state ────────────────────────────────────────────────
 	const [searchQuery, setSearchQuery] = useState(searchParams.get('search') || '')
-	// What is typed in the box. It becomes `searchQuery` (and so a request) 300 ms after the last keystroke, or at once on Search / Enter.
+	// What is typed in the box. It only feeds the suggestion list; it becomes `searchQuery` (and so a request) on Search / Enter, or when the box is cleared.
 	const [searchInput, setSearchInput] = useState(searchQuery)
 	const [sortBy, setSortBy] = useState<SortKey>(() => {
 		const saved = searchParams.get('sort')
@@ -97,17 +106,6 @@ export default function DoctorSearchPage() {
 		setError(null)
 		setPage(1)
 	}
-
-	// ── Search box: ask the server after the typing stops, not on every key ─
-	useEffect(() => {
-		if (searchInput.trim() === searchQuery.trim()) return
-		const timer = window.setTimeout(() => {
-			setError(null)
-			setSearchQuery(searchInput)
-			setPage(1)
-		}, 300)
-		return () => window.clearTimeout(timer)
-	}, [searchInput, searchQuery])
 
 	// ── Sync URL params ────────────────────────────────────────────────────
 	useEffect(() => {
@@ -196,7 +194,10 @@ export default function DoctorSearchPage() {
 		}
 	}, [filters, page, searchQuery, nearestFirst, isNearby, retryKey])
 
-	const sortedDoctors = useMemo(() => sortDoctors(doctors, sortBy, filters.consultationType), [doctors, sortBy, filters.consultationType])
+	const sortedDoctors = useMemo(
+		() => sortDoctors(doctors, sortBy, filters.consultationType),
+		[doctors, sortBy, filters.consultationType]
+	)
 
 	// The next batch is asked for when the marker under the list comes within 400 px of the screen. The observer is made again after
 	// every batch, because an observer only reports changes: on a tall screen the marker can still be in view once a batch was added.
@@ -230,120 +231,40 @@ export default function DoctorSearchPage() {
 			if (filters.speciality) dropSpeciality()
 		})
 
-	const commitSearch = (event?: FormEvent) => {
-		event?.preventDefault()
+	const commitSearch = () => {
 		restart(() => setSearchQuery(searchInput))
 	}
 
-	const title = specialityLabel ? `${specialityLabel} doctors` : isNearby ? 'Doctors near you' : 'Find doctors'
+	const sortControl = (
+		<SortControl value={sortBy} onChange={(key) => restart(() => setSortBy(key))} options={SORT_OPTIONS} />
+	)
+
+	const title = isNearby ? 'Doctors near you' : 'Find doctors'
 	const subtitle = 'Clinic visits and video consults'
 
 	return (
 		<Box sx={{ bgcolor: DESK.page, color: DESK.ink, minHeight: 'calc(100vh - 64px)' }}>
-			{/* Hero: breadcrumb, title and the search box */}
-			<Box component="section" sx={{ background: `linear-gradient(180deg, ${DESK.primarySoft} 0%, ${DESK.page} 100%)` }}>
-				<Box
-					sx={{
-						maxWidth: 1240,
-						mx: 'auto',
-						px: '24px',
-						boxSizing: 'border-box',
-						pt: '26px',
-						pb: '34px',
-						display: 'flex',
-						flexDirection: { xs: 'column', md: 'row' },
-						alignItems: { md: 'flex-end' },
-						justifyContent: 'space-between',
-						gap: '20px 40px',
-					}}
-				>
-					<Box sx={{ display: 'flex', flexDirection: 'column', gap: '10px', minWidth: 0 }}>
-						<Box component="nav" aria-label="Breadcrumb" sx={{ fontSize: 13, color: DESK.muted }}>
-							<Box component={Link} to={ROUTES.PORTAL.HOME} sx={linkSx}>
-								Home
-							</Box>{' '}
-							/{' '}
-							{specialityLabel ? (
-								<>
-									<Box component={Link} to={ROUTES.DOCTORS.SEARCH} sx={linkSx}>
-										Find doctors
-									</Box>{' '}
-									/ <span>{specialityLabel}</span>
-								</>
-							) : (
-								<span>Find doctors</span>
-							)}
-						</Box>
-						<Box component="h1" sx={{ m: 0, fontSize: 38, lineHeight: '46px', fontWeight: 800, letterSpacing: '-0.02em' }}>
-							{title}
-						</Box>
-						<Box component="span" sx={{ fontSize: 16, color: DESK.muted }}>
-							{subtitle}
-						</Box>
-					</Box>
-					<Box
-						component="form"
-						role="search"
-						onSubmit={commitSearch}
-						sx={{
-							width: { xs: '100%', md: 612 },
-							maxWidth: '100%',
-							flexShrink: 0,
-							height: 62,
-							boxSizing: 'border-box',
-							pl: '18px',
-							pr: '8px',
-							borderRadius: '16px',
-							bgcolor: DESK.raised,
-							boxShadow: '0 6px 20px #12373E1A',
-							display: 'flex',
-							alignItems: 'center',
-							gap: '10px',
+			{/* Hero: the same header as Lab tests and the home-care pages */}
+			<BrowseHero
+				crumb="Find doctors"
+				title={title}
+				subtitle={subtitle}
+				trust={TRUST}
+				search={
+					<HeroSearchBox
+						variant="hero"
+						query={searchInput}
+						onQueryChange={(value) => {
+							setSearchInput(value)
+							if (!value.trim() && searchQuery.trim()) restart(() => setSearchQuery(''))
 						}}
-					>
-						<Box component="span" sx={{ display: 'flex', color: DESK.muted }}>
-							<DeskIcon d={DESK_ICONS.search} size={20} />
-						</Box>
-						<Box
-							component="input"
-							type="search"
-							value={searchInput}
-							onChange={(e: ChangeEvent<HTMLInputElement>) => setSearchInput(e.target.value)}
-							placeholder="Search by doctor name, speciality, clinic..."
-							aria-label="Search doctors"
-							sx={{
-								flexGrow: 1,
-								minWidth: 0,
-								height: 48,
-								border: 0,
-								outline: 0,
-								bgcolor: 'transparent',
-								fontFamily: 'inherit',
-								fontSize: 17,
-								fontWeight: 600,
-								color: DESK.ink,
-								'&::placeholder': { color: DESK.faint, fontWeight: 400 },
-								'&::-webkit-search-cancel-button': { display: 'none' },
-							}}
-						/>
-						<VoiceMicButton
-							onResult={(text) =>
-								restart(() => {
-									setSearchInput(text)
-									setSearchQuery(text)
-								})
-							}
-						/>
-						<Box
-							component="button"
-							type="submit"
-							sx={{ height: 46, px: '24px', border: 0, borderRadius: '12px', bgcolor: DESK.primary, color: '#FFFFFF', fontFamily: 'inherit', fontSize: 16, fontWeight: 800, cursor: 'pointer' }}
-						>
-							Search
-						</Box>
-					</Box>
-				</Box>
-			</Box>
+						onSubmit={commitSearch}
+						mode="doctors"
+						showLocation={false}
+						placeholder="Search by doctor name, speciality..."
+					/>
+				}
+			/>
 
 			<Box sx={{ px: '24px' }}>
 				<Box
@@ -359,65 +280,56 @@ export default function DoctorSearchPage() {
 					}}
 				>
 					{/* LEFT: Filters */}
-					<Box sx={{ position: { lg: 'sticky' }, top: { lg: 20 }, flexShrink: 0 }}>
-						<SearchFilters filters={filters} hasFilters={hasFilters} onClear={clearFilters} onChange={(next) => restart(() => setFilters(next))} />
+					{/* top: 64px navbar + 20px gap */}
+					<Box sx={{ position: { lg: 'sticky' }, top: { lg: 84 }, flexShrink: 0 }}>
+						<SearchFilters
+							filters={filters}
+							hasFilters={hasFilters}
+							onClear={clearFilters}
+							onChange={(next) => restart(() => setFilters(next))}
+							mobileSort={sortControl}
+						/>
 					</Box>
 
 					{/* RIGHT: Results */}
-					<Box component="section" sx={{ flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '16px' }}>
-						<Box sx={{ display: 'flex', alignItems: 'center', gap: '12px', justifyContent: 'flex-end', flexWrap: 'wrap' }}>
-							{filters.speciality && specialityLabel ? (
-								<Box
-									component="button"
-									type="button"
-									onClick={() =>
-										restart(() => {
-											setFilters((prev) => ({ ...prev, speciality: '' }))
-											dropSpeciality()
-										})
-									}
-									sx={{
-										mr: 'auto',
-										height: 32,
-										pl: '12px',
-										pr: '10px',
-										borderRadius: '9999px',
-										border: `1.5px solid ${DESK.primary}`,
-										bgcolor: DESK.primaryTint,
-										color: DESK.primary,
-										fontFamily: 'inherit',
-										fontSize: 13,
-										fontWeight: 700,
-										display: 'flex',
-										alignItems: 'center',
-										gap: '6px',
-										cursor: 'pointer',
-									}}
-								>
-									{specialityLabel}
-									<DeskIcon d={DESK_ICONS.close} size={13} strokeWidth={2.6} />
-								</Box>
-							) : null}
-							<Box sx={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: 15, color: DESK.muted }}>
-								Sort by
-								<Box sx={{ width: 190 }}>
-									<AppSelect
-										value={sortBy}
-										onChange={(e) => restart(() => setSortBy(e.target.value as SortKey))}
-										options={SORT_OPTIONS}
-									/>
-								</Box>
-							</Box>
+					<Box
+						component="section"
+						sx={{ flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '16px' }}
+					>
+						<Box
+							sx={{
+								display: 'flex',
+								alignItems: 'center',
+								gap: '12px',
+								justifyContent: 'flex-end',
+								flexWrap: 'wrap',
+							}}
+						>
+							<Box sx={{ display: { xs: 'none', lg: 'block' } }}>{sortControl}</Box>
 						</Box>
 
 						{loading ? (
 							<Box sx={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
 								{[0, 1, 2, 3].map((i) => (
-									<AppSkeleton key={i} height={190} sx={{ borderRadius: '18px', transform: 'none' }} />
+									<AppSkeleton
+										key={i}
+										height={190}
+										sx={{ borderRadius: '18px', transform: 'none' }}
+									/>
 								))}
 							</Box>
 						) : error ? (
-							<Box sx={{ ...BOOKING_CARD, p: '32px 24px', textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '10px' }}>
+							<Box
+								sx={{
+									...BOOKING_CARD,
+									p: '32px 24px',
+									textAlign: 'center',
+									display: 'flex',
+									flexDirection: 'column',
+									alignItems: 'center',
+									gap: '10px',
+								}}
+							>
 								<Box component="b" sx={{ fontSize: 18 }}>
 									We could not load the doctors
 								</Box>
@@ -425,14 +337,23 @@ export default function DoctorSearchPage() {
 									{error}
 								</Box>
 								<Box sx={{ width: 160 }}>
-									<DeskButton label="Try again" kind="primary" onClick={() => setRetryKey((k) => k + 1)} />
+									<DeskButton
+										label="Try again"
+										kind="primary"
+										onClick={() => setRetryKey((k) => k + 1)}
+									/>
 								</Box>
 							</Box>
 						) : doctors.length > 0 ? (
 							<>
 								<Box sx={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
 									{sortedDoctors.map((doctor, i) => (
-										<DoctorResultCard key={doctor.id} doctor={doctor} mode={filters.consultationType} index={i} />
+										<DoctorResultCard
+											key={doctor.id}
+											doctor={doctor}
+											mode={filters.consultationType}
+											index={i}
+										/>
 									))}
 								</Box>
 
@@ -441,24 +362,52 @@ export default function DoctorSearchPage() {
 								{loadingMore ? (
 									<Box sx={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
 										{[0, 1].map((i) => (
-											<AppSkeleton key={i} height={190} sx={{ borderRadius: '18px', transform: 'none' }} />
+											<AppSkeleton
+												key={i}
+												height={190}
+												sx={{ borderRadius: '18px', transform: 'none' }}
+											/>
 										))}
 									</Box>
 								) : null}
 
 								{loadMoreError ? (
-									<Box sx={{ textAlign: 'center', py: 2, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px' }}>
+									<Box
+										sx={{
+											textAlign: 'center',
+											py: 2,
+											display: 'flex',
+											flexDirection: 'column',
+											alignItems: 'center',
+											gap: '8px',
+										}}
+									>
 										<Box component="span" sx={{ fontSize: 14, color: DESK.danger }}>
 											Couldn't load more doctors.
 										</Box>
 										<Box sx={{ width: 160 }}>
-											<DeskButton label="Try again" kind="secondary" onClick={() => setRetryKey((k) => k + 1)} />
+											<DeskButton
+												label="Try again"
+												kind="secondary"
+												onClick={() => setRetryKey((k) => k + 1)}
+											/>
 										</Box>
 									</Box>
 								) : null}
 							</>
 						) : (
-							<Box sx={{ ...BOOKING_CARD, borderStyle: 'dashed', p: '48px 24px', textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px' }}>
+							<Box
+								sx={{
+									...BOOKING_CARD,
+									borderStyle: 'dashed',
+									p: '48px 24px',
+									textAlign: 'center',
+									display: 'flex',
+									flexDirection: 'column',
+									alignItems: 'center',
+									gap: '8px',
+								}}
+							>
 								<Box component="b" sx={{ fontSize: 18 }}>
 									No doctors found
 								</Box>

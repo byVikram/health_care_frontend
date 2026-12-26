@@ -73,11 +73,11 @@ export default function OnBoardingPage({ role, roleId, onFinish, onBack, holdAtL
 						onClick={handleBack}
 						sx={{
 							color: '#fff',
-							cursor: (isFirst && !onBack) ? 'default' : 'pointer',
-							opacity: (isFirst && !onBack) ? 0.3 : 1,
+							cursor: isFirst && !onBack ? 'default' : 'pointer',
+							opacity: isFirst && !onBack ? 0.3 : 1,
 							fontSize: 28,
 							transition: 'transform 0.2s ease',
-							'&:hover': { transform: (isFirst && !onBack) ? 'none' : 'scale(1.1)' },
+							'&:hover': { transform: isFirst && !onBack ? 'none' : 'scale(1.1)' },
 						}}
 					/>
 					<AppButton

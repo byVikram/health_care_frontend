@@ -118,12 +118,23 @@ export default function ArticleSection() {
 										</Typography>
 
 										{/* Title */}
-										<Typography variant="body1" fontWeight={600} sx={{ color: '#0f172a', lineHeight: 1.35 }}>
+										<Typography
+											variant="body1"
+											fontWeight={600}
+											sx={{ color: '#0f172a', lineHeight: 1.35 }}
+										>
 											{article.title}
 										</Typography>
 
 										{/* Author */}
-										<Typography variant="body2" fontSize={'11px'} fontWeight={500} color="text.secondary" mt="auto" pt={1.5}>
+										<Typography
+											variant="body2"
+											fontSize={'11px'}
+											fontWeight={500}
+											color="text.secondary"
+											mt="auto"
+											pt={1.5}
+										>
 											By {article.author}
 										</Typography>
 									</Box>
@@ -139,13 +150,10 @@ export default function ArticleSection() {
 								Read top articles from health experts
 							</Typography>
 							<Typography variant="body2" sx={{ fontWeight: 400, color: 'text.secondary' }} my={3}>
-								Health articles that keep you informed about good health practices and achieve your goals.
+								Health articles that keep you informed about good health practices and achieve your
+								goals.
 							</Typography>
-							<AppButton
-								label="See all articles"
-								borderRadius="4px"
-								onClick={() => navigate('/blogs')}
-							/>
+							<AppButton label="See all articles" borderRadius="4px" onClick={() => navigate('/blogs')} />
 						</Box>
 					</Grid>
 				</Grid>

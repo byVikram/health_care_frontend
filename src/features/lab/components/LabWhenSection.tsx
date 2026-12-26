@@ -38,7 +38,20 @@ interface LabWhenSectionProps {
 	onPick: (time: string) => void
 }
 
-export default function LabWhenSection({ sub, days, dayIdx, onDay, fasting, hasLab, times, loading, error, onRetry, selectedTime, onPick }: LabWhenSectionProps) {
+export default function LabWhenSection({
+	sub,
+	days,
+	dayIdx,
+	onDay,
+	fasting,
+	hasLab,
+	times,
+	loading,
+	error,
+	onRetry,
+	selectedTime,
+	onPick,
+}: LabWhenSectionProps) {
 	const late = fasting && !!selectedTime && hourOf(selectedTime) >= 11
 	const selectedDate = dateOf(days[dayIdx] ?? days[0])
 
@@ -47,12 +60,23 @@ export default function LabWhenSection({ sub, days, dayIdx, onDay, fasting, hasL
 			{fasting ? (
 				<Box
 					component="span"
-					sx={{ p: '10px 12px', borderRadius: '10px', bgcolor: late ? DESK.dangerSoft : DESK.warningSoft, color: late ? DESK.danger : DESK.warning, fontSize: 13, lineHeight: '18px', display: 'flex', gap: '8px' }}
+					sx={{
+						p: '10px 12px',
+						borderRadius: '10px',
+						bgcolor: late ? DESK.dangerSoft : DESK.warningSoft,
+						color: late ? DESK.danger : DESK.warning,
+						fontSize: 13,
+						lineHeight: '18px',
+						display: 'flex',
+						gap: '8px',
+					}}
 				>
 					<Box component="span" sx={{ display: 'flex', flexShrink: 0 }}>
 						<DeskIcon d={DESK_ICONS.clock} size={16} />
 					</Box>
-					{late ? 'Your cart has a fasting test. This time means a long fast. A slot before 11 AM is better.' : 'Your cart has a fasting test. A morning slot is best.'}
+					{late
+						? 'Your cart has a fasting test. This time means a long fast. A slot before 11 AM is better.'
+						: 'Your cart has a fasting test. A morning slot is best.'}
 				</Box>
 			) : null}
 
@@ -69,7 +93,11 @@ export default function LabWhenSection({ sub, days, dayIdx, onDay, fasting, hasL
 				<DateSlotPicker
 					selectedDate={selectedDate}
 					onDateChange={(date) => {
-						const index = days.findIndex((iso) => dateOf(iso).getTime() === new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime())
+						const index = days.findIndex(
+							(iso) =>
+								dateOf(iso).getTime() ===
+								new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime()
+						)
 						if (index >= 0) onDay(index)
 					}}
 					selectedTime={selectedTime ?? ''}

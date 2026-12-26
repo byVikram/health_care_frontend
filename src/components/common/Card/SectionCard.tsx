@@ -44,7 +44,7 @@ export default function SectionCard({
 					direction="row"
 					justifyContent="space-between"
 					alignItems={subtitle ? 'flex-start' : 'center'}
-				// sx={{ mb: 2 }}
+					// sx={{ mb: 2 }}
 				>
 					<Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
 						{stepNumber !== undefined && (
@@ -61,7 +61,9 @@ export default function SectionCard({
 									boxShadow: '0 2px 8px rgba(13, 148, 136, 0.3)',
 								}}
 							>
-								<Typography sx={{ color: '#fff', fontSize: 12, fontWeight: 700 }}>{stepNumber}</Typography>
+								<Typography sx={{ color: '#fff', fontSize: 12, fontWeight: 700 }}>
+									{stepNumber}
+								</Typography>
 							</Box>
 						)}
 						<Box>
@@ -69,7 +71,11 @@ export default function SectionCard({
 								{title}
 							</Typography>
 							{subtitle && (
-								<Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.25 }}>
+								<Typography
+									variant="caption"
+									color="text.secondary"
+									sx={{ display: 'block', mt: 0.25 }}
+								>
 									{subtitle}
 								</Typography>
 							)}
@@ -78,9 +84,7 @@ export default function SectionCard({
 					{action && <Box sx={{ flexShrink: 0, ml: 2 }}>{action}</Box>}
 				</Stack>
 
-				{(title || subtitle || action) && !noPadding && (
-					<Divider sx={{ mb: 2.5, borderColor: '#f1f5f9' }} />
-				)}
+				{(title || subtitle || action) && !noPadding && <Divider sx={{ mb: 2.5, borderColor: '#f1f5f9' }} />}
 
 				{children}
 			</CardContent>

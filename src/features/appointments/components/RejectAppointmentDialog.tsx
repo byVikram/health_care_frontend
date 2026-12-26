@@ -1,14 +1,6 @@
 // src/features/appointments/components/RejectAppointmentDialog.tsx
 import { useEffect, useState } from 'react'
-import {
-	Dialog,
-	DialogContent,
-	Typography,
-	Box,
-	RadioGroup,
-	FormControlLabel,
-	Radio,
-} from '@mui/material'
+import { Dialog, DialogContent, Typography, Box, RadioGroup, FormControlLabel, Radio } from '@mui/material'
 
 // Fixed set of reasons a doctor can choose from when rejecting an appointment.
 // Kept here (rather than fetched from the backend) since this is a small,
@@ -70,10 +62,14 @@ export default function RejectAppointmentDialog({
 			}}
 		>
 			<DialogContent sx={{ px: 3, py: 3.5 }}>
-				<Typography sx={{ fontWeight: 700, fontSize: '16px', color: 'text.primary', textAlign: 'center', mb: 0.5 }}>
+				<Typography
+					sx={{ fontWeight: 700, fontSize: '16px', color: 'text.primary', textAlign: 'center', mb: 0.5 }}
+				>
 					Are you sure?
 				</Typography>
-				<Typography sx={{ fontSize: '14px', color: 'text.primary', fontWeight: 600, textAlign: 'center', mb: 2.5 }}>
+				<Typography
+					sx={{ fontSize: '14px', color: 'text.primary', fontWeight: 600, textAlign: 'center', mb: 2.5 }}
+				>
 					You want to reject appointment
 				</Typography>
 
@@ -89,7 +85,9 @@ export default function RejectAppointmentDialog({
 						<FormControlLabel
 							key={reason}
 							value={reason}
-							control={<Radio size="small" sx={{ color: '#0c7c7c', '&.Mui-checked': { color: '#0c7c7c' } }} />}
+							control={
+								<Radio size="small" sx={{ color: '#0c7c7c', '&.Mui-checked': { color: '#0c7c7c' } }} />
+							}
 							label={<Typography sx={{ fontSize: '13px', color: 'text.primary' }}>{reason}</Typography>}
 							sx={{
 								m: 0,

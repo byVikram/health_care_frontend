@@ -104,7 +104,8 @@ export default function RichTextEditor({
 	const openUrlDialog = (kind: 'link' | 'image') => {
 		const sel = window.getSelection()
 		const range = sel && sel.rangeCount > 0 ? sel.getRangeAt(0) : null
-		savedRange.current = range && editorRef.current?.contains(range.commonAncestorContainer) ? range.cloneRange() : null
+		savedRange.current =
+			range && editorRef.current?.contains(range.commonAncestorContainer) ? range.cloneRange() : null
 		setUrlInput('https://')
 		setUrlDialog(kind)
 	}
@@ -116,7 +117,11 @@ export default function RichTextEditor({
 		if (!kind || !urlInput.trim() || urlInput.trim() === 'https://') return
 		const url = safeUrl(urlInput.trim())
 		if (!url) {
-			toast.error(kind === 'link' ? 'Only http:// or https:// links are allowed' : 'Only http:// or https:// image URLs are allowed')
+			toast.error(
+				kind === 'link'
+					? 'Only http:// or https:// links are allowed'
+					: 'Only http:// or https:// image URLs are allowed'
+			)
 			return
 		}
 		setUrlDialog(null)
@@ -509,7 +514,11 @@ export default function RichTextEditor({
 						autoFocus
 						fullWidth
 						margin="dense"
-						label={urlDialog === 'image' ? 'Public image URL (http or https)' : 'Destination web link (http or https)'}
+						label={
+							urlDialog === 'image'
+								? 'Public image URL (http or https)'
+								: 'Destination web link (http or https)'
+						}
 						value={urlInput}
 						onChange={(e) => setUrlInput(e.target.value)}
 						onKeyDown={(e) => {

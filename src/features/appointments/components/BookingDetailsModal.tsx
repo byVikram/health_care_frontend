@@ -36,9 +36,39 @@ interface PaymentOption {
 
 const PAYMENT_OPTIONS: PaymentOption[] = [
 	{ id: 'phonepe', label: 'Phone Pe', icon: <PhoneAndroid sx={{ color: '#5f259f', fontSize: 22 }} /> },
-	{ id: 'googlepay', label: 'Google Pay', icon: <Box component="img" src="https://upload.wikimedia.org/wikipedia/commons/thumb/f/f2/Google_Pay_Logo.svg/512px-Google_Pay_Logo.svg.png" sx={{ width: 22, height: 22, objectFit: 'contain' }} /> },
-	{ id: 'paytm', label: 'Paytm', icon: <Box component="img" src="https://upload.wikimedia.org/wikipedia/commons/4/42/Paytm_logo.png" sx={{ width: 22, height: 22, objectFit: 'contain' }} /> },
-	{ id: 'amazonpay', label: 'Amazon Pay', icon: <Box component="img" src="https://upload.wikimedia.org/wikipedia/commons/thumb/2/29/Amazon_Pay_logo.svg/512px-Amazon_Pay_logo.svg.png" sx={{ width: 22, height: 22, objectFit: 'contain' }} /> },
+	{
+		id: 'googlepay',
+		label: 'Google Pay',
+		icon: (
+			<Box
+				component="img"
+				src="https://upload.wikimedia.org/wikipedia/commons/thumb/f/f2/Google_Pay_Logo.svg/512px-Google_Pay_Logo.svg.png"
+				sx={{ width: 22, height: 22, objectFit: 'contain' }}
+			/>
+		),
+	},
+	{
+		id: 'paytm',
+		label: 'Paytm',
+		icon: (
+			<Box
+				component="img"
+				src="https://upload.wikimedia.org/wikipedia/commons/4/42/Paytm_logo.png"
+				sx={{ width: 22, height: 22, objectFit: 'contain' }}
+			/>
+		),
+	},
+	{
+		id: 'amazonpay',
+		label: 'Amazon Pay',
+		icon: (
+			<Box
+				component="img"
+				src="https://upload.wikimedia.org/wikipedia/commons/thumb/2/29/Amazon_Pay_logo.svg/512px-Amazon_Pay_logo.svg.png"
+				sx={{ width: 22, height: 22, objectFit: 'contain' }}
+			/>
+		),
+	},
 	{ id: 'card', label: 'Credit Card', icon: <CreditCard sx={{ color: '#e53935', fontSize: 22 }} /> },
 	{ id: 'cash', label: 'Cash On Visit', icon: <LocalAtm sx={{ color: '#43a047', fontSize: 22 }} /> },
 ]
@@ -46,10 +76,10 @@ const PAYMENT_OPTIONS: PaymentOption[] = [
 export interface BookingInfo {
 	doctorName: string
 	specialty: string
-	date: string       // e.g. "11 October 2025"
-	time: string       // e.g. "01:00 PM - 01:30 PM"
-	type: string       // e.g. "Clinic Visit"
-	location: string   // e.g. "Arogya Clinic, KR Market"
+	date: string // e.g. "11 October 2025"
+	time: string // e.g. "01:00 PM - 01:30 PM"
+	type: string // e.g. "Clinic Visit"
+	location: string // e.g. "Arogya Clinic, KR Market"
 	consultationFee: number
 	serviceFee?: number
 }
@@ -70,10 +100,26 @@ export default function BookingDetailsModal({ open, onClose, onConfirm, bookingI
 	const total = bookingInfo.consultationFee + serviceFee
 
 	const infoRows = [
-		{ icon: <CalendarToday sx={{ fontSize: 16, color: 'text.secondary' }} />, label: 'Date:', value: bookingInfo.date },
-		{ icon: <AccessTime sx={{ fontSize: 16, color: 'text.secondary' }} />, label: 'Time:', value: bookingInfo.time },
-		{ icon: <LocalHospital sx={{ fontSize: 16, color: 'text.secondary' }} />, label: 'Type:', value: bookingInfo.type },
-		{ icon: <LocationOn sx={{ fontSize: 16, color: 'text.secondary' }} />, label: 'Location:', value: bookingInfo.location },
+		{
+			icon: <CalendarToday sx={{ fontSize: 16, color: 'text.secondary' }} />,
+			label: 'Date:',
+			value: bookingInfo.date,
+		},
+		{
+			icon: <AccessTime sx={{ fontSize: 16, color: 'text.secondary' }} />,
+			label: 'Time:',
+			value: bookingInfo.time,
+		},
+		{
+			icon: <LocalHospital sx={{ fontSize: 16, color: 'text.secondary' }} />,
+			label: 'Type:',
+			value: bookingInfo.type,
+		},
+		{
+			icon: <LocationOn sx={{ fontSize: 16, color: 'text.secondary' }} />,
+			label: 'Location:',
+			value: bookingInfo.location,
+		},
 	]
 
 	return (
@@ -145,10 +191,7 @@ export default function BookingDetailsModal({ open, onClose, onConfirm, bookingI
 				{/* Appointment Info Rows */}
 				<Box sx={{ px: 2.5, pb: 1.5 }}>
 					{infoRows.map((row) => (
-						<Box
-							key={row.label}
-							sx={{ display: 'flex', alignItems: 'flex-start', gap: 1, mb: 0.75 }}
-						>
+						<Box key={row.label} sx={{ display: 'flex', alignItems: 'flex-start', gap: 1, mb: 0.75 }}>
 							{row.icon}
 							<Typography variant="body2" color="text.secondary" sx={{ minWidth: 68 }}>
 								{row.label}
@@ -262,10 +305,7 @@ export default function BookingDetailsModal({ open, onClose, onConfirm, bookingI
 							Payment Method
 						</Typography>
 						<FormControl component="fieldset" fullWidth>
-							<RadioGroup
-								value={selectedPayment}
-								onChange={(e) => setSelectedPayment(e.target.value)}
-							>
+							<RadioGroup value={selectedPayment} onChange={(e) => setSelectedPayment(e.target.value)}>
 								{PAYMENT_OPTIONS.map((opt) => (
 									<FormControlLabel
 										key={opt.id}
@@ -293,7 +333,15 @@ export default function BookingDetailsModal({ open, onClose, onConfirm, bookingI
 											/>
 										}
 										label={
-											<Box sx={{ display: 'flex', alignItems: 'center', gap: 1, order: 1, flex: 1 }}>
+											<Box
+												sx={{
+													display: 'flex',
+													alignItems: 'center',
+													gap: 1,
+													order: 1,
+													flex: 1,
+												}}
+											>
 												{opt.icon}
 												<Typography variant="body2" fontWeight={500} fontSize={13}>
 													{opt.label}

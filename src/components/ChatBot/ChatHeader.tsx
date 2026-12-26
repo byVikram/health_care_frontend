@@ -1,10 +1,12 @@
 // src/components/ChatBot/ChatHeader.tsx
-import React from 'react'
-import { Box, Typography, IconButton } from '@mui/material'
-import SmartToyIcon from '@mui/icons-material/SmartToy'
-import CloseIcon from '@mui/icons-material/Close'
-import RefreshIcon from '@mui/icons-material/Refresh'
-import HistoryIcon from '@mui/icons-material/History'
+//
+// Care AI header (mobile design): the sparkle badge, "Care AI / Your health assistant" with its online dot, then Recent
+// chats, New chat and Close.
+import { Box, IconButton, Typography } from '@mui/material'
+import CareAiAvatar from './CareAiAvatar'
+import { CARE_AI, CARE_AI_ICONS, INK } from './chatTheme'
+import PathIcon from './PathIcon'
+import { DESK } from '../../styles/deskTokens'
 
 interface ChatHeaderProps {
 	onNewChat: () => void
@@ -13,131 +15,45 @@ interface ChatHeaderProps {
 	showHistoryButton: boolean
 }
 
+const iconButtonSx = { width: 40, height: 40, color: INK, '&:hover': { bgcolor: CARE_AI.softSurface } }
+
 export default function ChatHeader({ onNewChat, onClose, onToggleHistory, showHistoryButton }: ChatHeaderProps) {
 	return (
 		<Box
 			sx={{
-				p: 2,
 				display: 'flex',
 				alignItems: 'center',
-				justifyContent: 'space-between',
-				borderBottom: '1px solid',
-				borderColor: 'divider',
-				bgcolor: 'background.paper',
-				borderTopLeftRadius: '20px',
-				borderTopRightRadius: '20px',
+				gap: 1.25,
+				py: 1.25,
+				pl: 2,
+				pr: 1,
+				bgcolor: '#fff',
+				borderBottom: `1px solid ${CARE_AI.hairline}`,
 			}}
 		>
-			<Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-				{/* Avatar Container with rounded-square background and subtle gradient */}
-				<Box
-					sx={{
-						width: 48,
-						height: 48,
-						borderRadius: '12px',
-						background: 'linear-gradient(135deg, #eef5f6 0%, #fbeff5 100%)',
-						boxShadow: '0 2px 6px rgba(0, 0, 0, 0.05)',
-						display: 'flex',
-						alignItems: 'center',
-						justifyContent: 'center',
-						flexShrink: 0,
-					}}
-				>
-					<SmartToyIcon sx={{ color: 'primary.main', fontSize: 26 }} />
-				</Box>
-
-				<Box sx={{ minWidth: 0 }}>
-					<Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-						<Typography
-							variant="subtitle1"
-							sx={{
-								fontWeight: 700,
-								fontSize: '1rem',
-								color: 'text.primary',
-								lineHeight: 1.2,
-							}}
-						>
-							Care AI
-						</Typography>
-
-						{/* Static Online Indicator */}
-						<Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-							<Box
-								sx={{
-									width: 6,
-									height: 6,
-									borderRadius: '50%',
-									bgcolor: '#13854E', // theme success green
-								}}
-							/>
-							<Typography
-								variant="caption"
-								sx={{
-									color: '#13854E',
-									fontWeight: 600,
-									fontSize: '11px',
-								}}
-							>
-								Online
-							</Typography>
-						</Box>
-					</Box>
-
-					<Typography
-						variant="caption"
-						sx={{
-							color: 'text.secondary',
-							fontSize: '12px',
-							display: 'block',
-							mt: 0.25,
-						}}
-					>
-						Your AI Healthcare Assistant
+			<CareAiAvatar size={36} ring={3} iconSize={18} />
+			<Box sx={{ flex: 1, minWidth: 0 }}>
+				<Typography component="h2" sx={{ fontSize: 17, lineHeight: '22px', fontWeight: 800, color: INK }}>
+					Care AI
+				</Typography>
+				<Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
+					<Box sx={{ width: 6, height: 6, borderRadius: '50%', bgcolor: CARE_AI.online }} />
+					<Typography sx={{ fontSize: 12, lineHeight: '16px', color: DESK.muted }}>
+						Your health assistant
 					</Typography>
 				</Box>
 			</Box>
-
-			{/* Control actions */}
-			<Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-				{showHistoryButton && (
-					<IconButton
-						onClick={onToggleHistory}
-						size="small"
-						sx={{
-							color: 'text.secondary',
-							p: 0.75,
-							'&:hover': { bgcolor: 'action.hover' },
-						}}
-						title="Chat History"
-					>
-						<HistoryIcon fontSize="small" />
-					</IconButton>
-				)}
-				<IconButton
-					onClick={onNewChat}
-					size="small"
-					sx={{
-						color: 'text.secondary',
-						p: 0.75,
-						'&:hover': { bgcolor: 'action.hover' },
-					}}
-					title="New Chat"
-				>
-					<RefreshIcon fontSize="small" />
+			{showHistoryButton && (
+				<IconButton onClick={onToggleHistory} aria-label="Recent chats" title="Recent chats" sx={iconButtonSx}>
+					<PathIcon d={CARE_AI_ICONS.history} size={22} />
 				</IconButton>
-				<IconButton
-					onClick={onClose}
-					size="small"
-					sx={{
-						color: 'text.secondary',
-						p: 0.75,
-						'&:hover': { bgcolor: 'action.hover' },
-					}}
-					title="Close"
-				>
-					<CloseIcon fontSize="small" />
-				</IconButton>
-			</Box>
+			)}
+			<IconButton onClick={onNewChat} aria-label="New chat" title="New chat" sx={iconButtonSx}>
+				<PathIcon d={CARE_AI_ICONS.compose} size={21} />
+			</IconButton>
+			<IconButton onClick={onClose} aria-label="Close" title="Close" sx={iconButtonSx}>
+				<PathIcon d={CARE_AI_ICONS.close} size={21} />
+			</IconButton>
 		</Box>
 	)
 }

@@ -1,4 +1,18 @@
-import { Box, Typography, Container, Grid, Popper, Paper, keyframes, Grow, Dialog, DialogTitle, DialogContent, DialogActions, Button } from '@mui/material'
+import {
+	Box,
+	Typography,
+	Container,
+	Grid,
+	Popper,
+	Paper,
+	keyframes,
+	Grow,
+	Dialog,
+	DialogTitle,
+	DialogContent,
+	DialogActions,
+	Button,
+} from '@mui/material'
 import AccessTimeIcon from '@mui/icons-material/AccessTime'
 import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
@@ -32,7 +46,6 @@ import UpcomingEventsSection from '../dashboard/sections/UpcomingEventsSection'
 import CommunityBlogsSection from '../dashboard/sections/CommunityBlogsSection'
 import { useDebouncedValue } from '../../utils/debounce'
 import { ROUTES } from '../../constants/routes'
-
 
 // ----------------------------- Video Slide Component -----------------------------
 interface VideoSlideProps {
@@ -237,7 +250,6 @@ const stats = [
 	{ label: 'Emergency Patients', value: '01', color: '#DE3B40' },
 ]
 
-
 const othersPopupItems = [
 	{ title: 'Ancillary', image: AncilaryIcon },
 	{ title: 'Ambulance', image: AmbulanceIcon },
@@ -312,10 +324,24 @@ export default function PortalPage() {
 	const [adContainerWidth, setAdContainerWidth] = useState(0)
 	const adScrollRef = useRef<HTMLDivElement>(null)
 
-	const displayAds = ads.length > 0 ? ads : [
-		{ id: 'fallback-1', ad: { id: 'fallback-1', title: 'Consult Online', image_url: adImage, target_url: '/portal' } },
-		{ id: 'fallback-2', ad: { id: 'fallback-2', title: 'Healthcare Support', image_url: adImage, target_url: '/portal' } }
-	]
+	const displayAds =
+		ads.length > 0
+			? ads
+			: [
+					{
+						id: 'fallback-1',
+						ad: { id: 'fallback-1', title: 'Consult Online', image_url: adImage, target_url: '/portal' },
+					},
+					{
+						id: 'fallback-2',
+						ad: {
+							id: 'fallback-2',
+							title: 'Healthcare Support',
+							image_url: adImage,
+							target_url: '/portal',
+						},
+					},
+				]
 
 	const adAutoScrollEnabled = adContainerWidth > 0 && displayAds.length > 1
 
@@ -474,7 +500,7 @@ export default function PortalPage() {
 			try {
 				const status = await getDoctorStatus()
 				setDoctorStatus(status)
-				
+
 				if (status.profile_completed && !status.is_verified) {
 					setShowUnverifiedBanner(true)
 				}
@@ -485,8 +511,6 @@ export default function PortalPage() {
 
 		fetchStatus()
 	}, [role])
-
-
 
 	// ----------------------------- Render -----------------------------
 
@@ -512,9 +536,8 @@ export default function PortalPage() {
 									alignItems: 'center',
 									gap: 2,
 									position: 'relative',
-							}}
-						>
-			
+								}}
+							>
 								<Box
 									component="img"
 									src={user?.avatar || drImage}
@@ -815,7 +838,12 @@ export default function PortalPage() {
 									{displayAds.map((item, idx) => (
 										<Box
 											key={item.id || idx}
-											sx={{ scrollSnapAlign: 'start', width: '100%', flexShrink: 0, cursor: 'pointer' }}
+											sx={{
+												scrollSnapAlign: 'start',
+												width: '100%',
+												flexShrink: 0,
+												cursor: 'pointer',
+											}}
 											onClick={() => handleAdClick(item.ad.id, item.ad.target_url)}
 										>
 											<AdSlide width={adContainerWidth} src={item.ad.image_url} />
@@ -876,7 +904,8 @@ export default function PortalPage() {
 										Verification Pending
 									</Typography>
 									<Typography sx={{ fontSize: 14, color: '#616161', lineHeight: 1.4 }}>
-										Your profile is under review. You'll get full access once your account is verified.
+										Your profile is under review. You'll get full access once your account is
+										verified.
 									</Typography>
 								</Box>
 								<Button
@@ -891,7 +920,7 @@ export default function PortalPage() {
 										'&:hover': {
 											borderColor: '#E65100',
 											backgroundColor: 'rgba(245, 124, 0, 0.04)',
-										}
+										},
 									}}
 								>
 									Learn More
@@ -964,7 +993,6 @@ export default function PortalPage() {
 					</DialogActions>
 				</Dialog>
 			)}
-
 		</Box>
 	)
 }

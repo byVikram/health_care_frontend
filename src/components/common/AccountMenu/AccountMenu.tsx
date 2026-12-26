@@ -128,9 +128,20 @@ export default function AccountMenu({
 				}}
 			>
 				{/* Profile card */}
-				<Box sx={{ p: '14px', borderRadius: '14px', bgcolor: DESK.primarySoft, display: 'flex', flexDirection: 'column', gap: '12px' }}>
+				<Box
+					sx={{
+						p: '14px',
+						borderRadius: '14px',
+						bgcolor: DESK.primarySoft,
+						display: 'flex',
+						flexDirection: 'column',
+						gap: '12px',
+					}}
+				>
 					<Box sx={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-						<Box sx={{ flexShrink: 0, borderRadius: '9999px', border: '2px solid #FFFFFF', display: 'flex' }}>
+						<Box
+							sx={{ flexShrink: 0, borderRadius: '9999px', border: '2px solid #FFFFFF', display: 'flex' }}
+						>
 							<AvatarTile
 								src={avatarSrc}
 								alt={name}
@@ -140,8 +151,19 @@ export default function AccountMenu({
 								bg="#FFFFFF"
 							/>
 						</Box>
-						<Box component="span" sx={{ flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '1px' }}>
-							<Box component="b" sx={{ fontSize: 17, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+						<Box
+							component="span"
+							sx={{ flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '1px' }}
+						>
+							<Box
+								component="b"
+								sx={{
+									fontSize: 17,
+									overflow: 'hidden',
+									textOverflow: 'ellipsis',
+									whiteSpace: 'nowrap',
+								}}
+							>
 								{name}
 							</Box>
 							{idLine ? (
@@ -149,7 +171,12 @@ export default function AccountMenu({
 									{idLine}
 								</Box>
 							) : null}
-							<Box component="button" type="button" onClick={onViewProfile} sx={{ ...linkButtonSx, alignSelf: 'flex-start' }}>
+							<Box
+								component="button"
+								type="button"
+								onClick={onViewProfile}
+								sx={{ ...linkButtonSx, alignSelf: 'flex-start' }}
+							>
 								View profile
 								<DeskIcon d={DESK_ICONS.chevronRight} size={14} strokeWidth={2.4} />
 							</Box>
@@ -175,8 +202,14 @@ export default function AccountMenu({
 									cursor: 'pointer',
 								}}
 							>
-								<DeskIcon d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2v2M14 18h2v2M18 18h2v2" size={26} />
-								<Box component="span" sx={{ fontSize: 9, fontWeight: 800, letterSpacing: '0.06em', color: DESK.primary }}>
+								<DeskIcon
+									d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2v2M14 18h2v2M18 18h2v2"
+									size={26}
+								/>
+								<Box
+									component="span"
+									sx={{ fontSize: 9, fontWeight: 800, letterSpacing: '0.06em', color: DESK.primary }}
+								>
 									MY QR
 								</Box>
 							</Box>
@@ -219,7 +252,15 @@ export default function AccountMenu({
 									title={`${member.name} (${member.relationship})`}
 									aria-label={`Open ${member.name}'s profile`}
 									onClick={() => family.onOpenMember(member.id)}
-									sx={{ p: 0, ml: '-8px', border: 0, bgcolor: 'transparent', borderRadius: '9999px', cursor: 'pointer', display: 'flex' }}
+									sx={{
+										p: 0,
+										ml: '-8px',
+										border: 0,
+										bgcolor: 'transparent',
+										borderRadius: '9999px',
+										cursor: 'pointer',
+										display: 'flex',
+									}}
 								>
 									<Box sx={{ borderRadius: '9999px', border: '2px solid #FFFFFF', display: 'flex' }}>
 										<AvatarTile
@@ -267,7 +308,10 @@ export default function AccountMenu({
 
 				{/* Menu rows */}
 				{groups.map((group) => (
-					<Box key={group.title ?? 'rows'} sx={{ display: 'flex', flexDirection: 'column', pt: group.title ? 0 : '6px' }}>
+					<Box
+						key={group.title ?? 'rows'}
+						sx={{ display: 'flex', flexDirection: 'column', pt: group.title ? 0 : '6px' }}
+					>
 						{group.title ? (
 							<Box component="span" sx={{ ...capsSx, p: '10px 10px 2px' }}>
 								{group.title}
@@ -318,7 +362,14 @@ export default function AccountMenu({
 								{row.meta ? (
 									<Box
 										component="span"
-										sx={{ fontSize: 11, fontWeight: 800, color: DESK.success, bgcolor: DESK.successSoft, p: '2px 8px', borderRadius: '6px' }}
+										sx={{
+											fontSize: 11,
+											fontWeight: 800,
+											color: DESK.success,
+											bgcolor: DESK.successSoft,
+											p: '2px 8px',
+											borderRadius: '6px',
+										}}
 									>
 										{row.meta}
 									</Box>

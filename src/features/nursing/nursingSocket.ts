@@ -23,7 +23,10 @@ const wsUrlOf = (requestId: string): string => {
 }
 
 /** Opens the channel of a request; `onEvent` gets every parsed push. Call `close()` when the page goes away. */
-export function openNursingSocket(requestId: string, onEvent: (event: { type?: string; data?: unknown }) => void): NursingSocket {
+export function openNursingSocket(
+	requestId: string,
+	onEvent: (event: { type?: string; data?: unknown }) => void
+): NursingSocket {
 	let socket: WebSocket | null = null
 	let closedByCaller = false
 	let retryTimer: ReturnType<typeof setTimeout> | null = null

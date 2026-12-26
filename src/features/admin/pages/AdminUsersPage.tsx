@@ -44,24 +44,29 @@ const ROLE_OPTIONS = [
 ]
 
 const ROLE_COLORS: Record<string, { bg: string; color: string }> = {
-	doctor:     { bg: '#dbeafe', color: '#1d4ed8' },
-	patient:    { bg: '#dcfce7', color: '#15803d' },
-	ancillary:  { bg: '#ccfbf1', color: '#0f766e' },
-	nurse:      { bg: '#ccfbf1', color: '#0f766e' },
-	radiology:  { bg: '#fff7ed', color: '#c2410c' },
-	admin:      { bg: '#fce7f3', color: '#be185d' },
+	doctor: { bg: '#dbeafe', color: '#1d4ed8' },
+	patient: { bg: '#dcfce7', color: '#15803d' },
+	ancillary: { bg: '#ccfbf1', color: '#0f766e' },
+	nurse: { bg: '#ccfbf1', color: '#0f766e' },
+	radiology: { bg: '#fff7ed', color: '#c2410c' },
+	admin: { bg: '#fce7f3', color: '#be185d' },
 }
 
 const getErrorMessage = (err: unknown, fallback: string) => (err instanceof Error ? err.message : fallback)
 
 function resolveDetailId(user: AdminUserItem): string | null {
 	switch (user.role) {
-		case 'patient':    return user.patient_id || user.public_id || String(user.id) || null
-		case 'doctor':     return user.doctor_id || user.public_id || String(user.id) || null
-		case 'radiology':  return user.radiology_id || user.public_id || String(user.id) || null
+		case 'patient':
+			return user.patient_id || user.public_id || String(user.id) || null
+		case 'doctor':
+			return user.doctor_id || user.public_id || String(user.id) || null
+		case 'radiology':
+			return user.radiology_id || user.public_id || String(user.id) || null
 		case 'ancillary':
-		case 'nurse':      return user.ancillary_id || user.public_id || String(user.id) || null
-		default:           return user.public_id || String(user.id) || null
+		case 'nurse':
+			return user.ancillary_id || user.public_id || String(user.id) || null
+		default:
+			return user.public_id || String(user.id) || null
 	}
 }
 
@@ -211,7 +216,13 @@ export default function AdminUsersPage() {
 				const isBusy = actionLoadingId === (row.public_id || String(row.id))
 				return (
 					<Stack direction="row" spacing={1} alignItems="center">
-						<Tooltip title={row.is_suspended ? 'Account Suspended (Click to activate)' : 'Account Active (Click to suspend)'}>
+						<Tooltip
+							title={
+								row.is_suspended
+									? 'Account Suspended (Click to activate)'
+									: 'Account Active (Click to suspend)'
+							}
+						>
 							<span>
 								<AppSwitch
 									checked={!row.is_suspended}
@@ -251,7 +262,11 @@ export default function AdminUsersPage() {
 										},
 									}}
 								>
-									{row.is_suspended ? <CheckCircleOutlineIcon sx={{ fontSize: 16 }} /> : <BlockIcon sx={{ fontSize: 16 }} />}
+									{row.is_suspended ? (
+										<CheckCircleOutlineIcon sx={{ fontSize: 16 }} />
+									) : (
+										<BlockIcon sx={{ fontSize: 16 }} />
+									)}
 								</IconButton>
 							</span>
 						</Tooltip>
@@ -266,7 +281,11 @@ export default function AdminUsersPage() {
 										border: '1px solid #e2e8f0',
 										borderRadius: 1.5,
 										color: '#64748b',
-										'&:hover': { borderColor: '#0d9488', color: '#0d9488', bgcolor: 'rgba(13,148,136,0.06)' },
+										'&:hover': {
+											borderColor: '#0d9488',
+											color: '#0d9488',
+											bgcolor: 'rgba(13,148,136,0.06)',
+										},
 									}}
 								>
 									<LockResetIcon sx={{ fontSize: 16 }} />
@@ -357,7 +376,10 @@ export default function AdminUsersPage() {
 								key={opt.value}
 								icon={opt.icon}
 								label={opt.label}
-								onClick={() => { setSelectedRole(opt.value); setPage(1) }}
+								onClick={() => {
+									setSelectedRole(opt.value)
+									setPage(1)
+								}}
 								sx={{
 									bgcolor: isSelected ? '#0f172a' : '#ffffff',
 									color: isSelected ? '#ffffff' : '#475569',
@@ -387,7 +409,10 @@ export default function AdminUsersPage() {
 						size="small"
 						placeholder="Search by phone number..."
 						value={phoneNumber}
-						onChange={(e) => { setPhoneNumber(e.target.value); setPage(1) }}
+						onChange={(e) => {
+							setPhoneNumber(e.target.value)
+							setPage(1)
+						}}
 						InputProps={{
 							startAdornment: (
 								<InputAdornment position="start">
@@ -423,7 +448,10 @@ export default function AdminUsersPage() {
 					pageSize={pageSize}
 					totalRows={total}
 					onPageChange={(newPage) => setPage(newPage)}
-					onPageSizeChange={(newSize) => { setPageSize(newSize); setPage(1) }}
+					onPageSizeChange={(newSize) => {
+						setPageSize(newSize)
+						setPage(1)
+					}}
 				/>
 			)}
 		</Box>

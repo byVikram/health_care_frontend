@@ -9,7 +9,8 @@ export type BookingPatient = FamilyMemberOption
 export const bookingPatientKey = (p: Pick<BookingPatient, 'id' | 'isSelf'>) => (p.isSelf ? 'self' : p.id)
 
 /** The `patientId` for `placeOrder`: undefined for the account holder (the server uses the signed-in patient), else the member's id. */
-export const bookingPatientId = (p: Pick<BookingPatient, 'id' | 'isSelf'>): string | undefined => (p.isSelf ? undefined : p.id)
+export const bookingPatientId = (p: Pick<BookingPatient, 'id' | 'isSelf'>): string | undefined =>
+	p.isSelf ? undefined : p.id
 
 export function useBookingPatients() {
 	const { members, loading, reload } = useFamilyMembers()

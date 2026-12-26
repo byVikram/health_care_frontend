@@ -85,14 +85,27 @@ export default function AdminSpecialitiesPage() {
 			label: 'Speciality',
 			render: (_: unknown, row: AdminSpecialityItem) => (
 				<Stack direction="row" spacing={1.5} alignItems="center">
-					<Avatar sx={{ bgcolor: 'rgba(13,148,136,0.12)', color: '#0d9488', width: 36, height: 36, fontSize: 13, fontWeight: 800 }}>
+					<Avatar
+						sx={{
+							bgcolor: 'rgba(13,148,136,0.12)',
+							color: '#0d9488',
+							width: 36,
+							height: 36,
+							fontSize: 13,
+							fontWeight: 800,
+						}}
+					>
 						{(row.label || 'S').substring(0, 1).toUpperCase()}
 					</Avatar>
 					<Box sx={{ minWidth: 0 }}>
 						<Typography variant="subtitle2" fontWeight={700} color="#0f172a">
 							{row.label}
 						</Typography>
-						<Typography variant="caption" color="text.secondary" sx={{ fontFamily: 'monospace', fontSize: 11 }}>
+						<Typography
+							variant="caption"
+							color="text.secondary"
+							sx={{ fontFamily: 'monospace', fontSize: 11 }}
+						>
 							{row.id}
 						</Typography>
 					</Box>
@@ -103,7 +116,11 @@ export default function AdminSpecialitiesPage() {
 			field: 'description',
 			label: 'Description',
 			render: (_: unknown, row: AdminSpecialityItem) => (
-				<Typography variant="body2" color="text.secondary" sx={{ maxWidth: 360, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+				<Typography
+					variant="body2"
+					color="text.secondary"
+					sx={{ maxWidth: 360, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
+				>
 					{row.description || '—'}
 				</Typography>
 			),
@@ -116,7 +133,15 @@ export default function AdminSpecialitiesPage() {
 					<Chip
 						label={row.icon_key}
 						size="small"
-						sx={{ bgcolor: '#f8fafc', color: '#475569', fontFamily: 'monospace', fontSize: '0.68rem', borderRadius: '6px', height: 22, border: '1px solid #e2e8f0' }}
+						sx={{
+							bgcolor: '#f8fafc',
+							color: '#475569',
+							fontFamily: 'monospace',
+							fontSize: '0.68rem',
+							borderRadius: '6px',
+							height: 22,
+							border: '1px solid #e2e8f0',
+						}}
 					/>
 				) : (
 					<Typography variant="caption" color="text.secondary">
@@ -143,7 +168,11 @@ export default function AdminSpecialitiesPage() {
 					>
 						<form onSubmit={handleSubmit}>
 							<Stack spacing={2.5}>
-								{error && <Alert severity="error" sx={{ borderRadius: 2 }}>{error}</Alert>}
+								{error && (
+									<Alert severity="error" sx={{ borderRadius: 2 }}>
+										{error}
+									</Alert>
+								)}
 
 								<AppInput
 									label="Speciality Name"
@@ -178,7 +207,14 @@ export default function AdminSpecialitiesPage() {
 										type="submit"
 										disabled={submitting}
 										startIcon={<AddCircleIcon />}
-										sx={{ bgcolor: '#0d9488', py: 1.2, px: 3, fontWeight: 700, borderRadius: 2, '&:hover': { bgcolor: '#0f766e' } }}
+										sx={{
+											bgcolor: '#0d9488',
+											py: 1.2,
+											px: 3,
+											fontWeight: 700,
+											borderRadius: 2,
+											'&:hover': { bgcolor: '#0f766e' },
+										}}
 									/>
 								</Box>
 							</Stack>
@@ -205,7 +241,8 @@ export default function AdminSpecialitiesPage() {
 							</Typography>
 						</Stack>
 						<Typography variant="body2" sx={{ color: '#94a3b8', lineHeight: 1.6 }}>
-							Medical specialities registered in this master catalog are immediately available across system workflows:
+							Medical specialities registered in this master catalog are immediately available across
+							system workflows:
 						</Typography>
 						<Box component="ul" sx={{ pl: 2, mt: 1.5, color: '#cbd5e1', fontSize: 13, lineHeight: 1.8 }}>
 							<li>Doctor profile onboarding & verification checklists.</li>
@@ -231,7 +268,13 @@ export default function AdminSpecialitiesPage() {
 					startIcon={<RefreshIcon />}
 					onClick={loadSpecialities}
 					disabled={loading}
-					sx={{ textTransform: 'none', borderRadius: 2, borderColor: '#e2e8f0', color: '#64748b', '&:hover': { borderColor: '#0d9488', color: '#0d9488' } }}
+					sx={{
+						textTransform: 'none',
+						borderRadius: 2,
+						borderColor: '#e2e8f0',
+						color: '#64748b',
+						'&:hover': { borderColor: '#0d9488', color: '#0d9488' },
+					}}
 				>
 					Refresh Catalog
 				</Button>

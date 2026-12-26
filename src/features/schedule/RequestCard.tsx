@@ -9,8 +9,11 @@ import DeskIcon from '../../components/common/Icon/DeskIcon'
 import DeskMenu, { type DeskMenuItem } from '../../components/common/Menu/DeskMenu'
 import StatusReasonNote from '../appointments/components/StatusReasonNote'
 import { RESCHEDULE_ASK_STATUSES } from '../doctor/appointmentRules'
+import { buildS3Url } from '../../utils/s3'
+import { drName } from '../../services/referralService'
 import { DESK, DESK_ICONS } from '../../styles/deskTokens'
 import type { Appointment } from '../../types/appointment'
+import { mainButtonBoxSx } from '../doctor/home/homeStyles'
 import type { ScheduleActions } from './useScheduleActions'
 import { requestWho } from './scheduleView'
 import { initialsOf, isUrgentRequest, isVideoMode, reasonOf, slotWhenOf, statusLabelOf } from './scheduleUtils'
@@ -22,14 +25,23 @@ interface RequestCardProps {
 
 export default function RequestCard({ appt, actions }: RequestCardProps) {
 	const flag = isUrgentRequest(appt)
+	// "Free follow-up" stays visible for a video visit too: the doctor has no fee to collect either way.
+	const videoMode = isVideoMode(appt.appointment_mode)
+	const slotNote = appt.is_free_followup
+		? videoMode
+			? 'Video consult · Free follow-up'
+			: 'Free follow-up'
+		: videoMode
+			? 'Video consult'
+			: 'Pay at clinic'
 	const busy = actions.busyIds.has(appt.id)
 	const reason = reasonOf(appt)
 	const status = statusLabelOf(appt).toLowerCase()
 	const items: DeskMenuItem[] = [
 		{
 			key: 'accept',
-			label: 'Accept',
-			sub: 'Confirm the booking · patient is notified',
+			label: 'Accept request',
+			sub: 'Patient is notified',
 			icon: DESK_ICONS.check,
 			tileBg: DESK.successSoft,
 			tileInk: DESK.success,
@@ -59,11 +71,12 @@ export default function RequestCard({ appt, actions }: RequestCardProps) {
 		},
 		{
 			key: 'decline',
-			label: 'Decline',
-			sub: 'The patient is shown other doctors',
+			label: 'Decline request',
+			sub: 'Patient is notified',
 			icon: DESK_ICONS.close,
 			tileBg: DESK.dangerSoft,
 			tileInk: DESK.danger,
+			danger: true,
 			onSelect: () => actions.askDecline(appt),
 		},
 	]
@@ -81,7 +94,13 @@ export default function RequestCard({ appt, actions }: RequestCardProps) {
 			}}
 		>
 			<Box sx={{ display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
-				<AvatarTile initials={initialsOf(appt.patient?.name)} size={36} radius="round" />
+				<AvatarTile
+					src={buildS3Url(appt.patient?.avatar_s3_key) || undefined}
+					alt={appt.patient?.name}
+					initials={initialsOf(appt.patient?.name)}
+					size={36}
+					radius="round"
+				/>
 				<Box component="span" sx={{ flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
 					<Box component="b" sx={{ fontSize: 14 }}>
 						{appt.patient?.name ?? 'Patient'}
@@ -98,9 +117,32 @@ export default function RequestCard({ appt, actions }: RequestCardProps) {
 				</Box>
 				{slotWhenOf(appt)}
 				<Box component="span" sx={{ fontWeight: 500, color: DESK.muted }}>
-					· {isVideoMode(appt.appointment_mode) ? 'Video consult' : 'Pay at clinic'}
+					· {slotNote}
 				</Box>
 			</Box>
+			{appt.referral?.referring_doctor?.name ? (
+				<Box
+					sx={{
+						display: 'flex',
+						alignItems: 'flex-start',
+						gap: '8px',
+						p: '8px 10px',
+						borderRadius: '9px',
+						bgcolor: DESK.primarySoft,
+						color: DESK.ink,
+						fontSize: 12,
+						lineHeight: '17px',
+					}}
+				>
+					<Box component="span" aria-hidden="true" sx={{ display: 'flex', color: DESK.primary, pt: '1px' }}>
+						<DeskIcon d={DESK_ICONS.refer} size={14} />
+					</Box>
+					<Box component="span" sx={{ minWidth: 0 }}>
+						<b>{`Referred by ${drName(appt.referral.referring_doctor.name)}`}</b>
+						{appt.referral.notes ? ` · ${appt.referral.notes}` : ''}
+					</Box>
+				</Box>
+			) : null}
 			{reason ? (
 				<Box component="p" sx={{ m: 0, fontSize: 13, lineHeight: '19px', color: DESK.inkSoft }}>
 					<b>Reason · </b>
@@ -152,24 +194,24 @@ export default function RequestCard({ appt, actions }: RequestCardProps) {
 					</Box>
 				</Box>
 			) : null}
-			<Box sx={{ display: 'flex', gap: '8px' }}>
-				<Box sx={{ flex: 1 }}>
+			<Box sx={{ display: 'flex', justifyContent: 'space-between', gap: '8px' }}>
+				<Box sx={{ ...mainButtonBoxSx, width: 'min(170px, calc(50% - 4px))' }}>
 					<DeskButton
 						label="Decline"
 						kind="danger"
-						size="md"
+						size="sm"
 						disabled={busy}
 						onClick={() => actions.askDecline(appt)}
 					/>
 				</Box>
-				<Box sx={{ flex: 1 }}>
+				<Box sx={{ ...mainButtonBoxSx, width: 'min(170px, calc(50% - 4px))' }}>
 					<DeskButton
 						label="Accept"
 						kind="primary"
-						size="md"
-						icon={DESK_ICONS.check}
-						loading={busy}
-						onClick={() => actions.accept(appt)}
+						size="sm"
+						onClick={() => {
+							if (!busy) actions.accept(appt)
+						}}
 					/>
 				</Box>
 			</Box>

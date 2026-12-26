@@ -122,7 +122,13 @@ export default function AppProfileSidebar({
 							aria-label="Remove photo"
 							onClick={onAvatarRemove}
 							disabled={avatarBusy}
-							sx={{ position: 'absolute', top: 2, right: 2, color: 'error.main', '&:focus': { outline: 'none' } }}
+							sx={{
+								position: 'absolute',
+								top: 2,
+								right: 2,
+								color: 'error.main',
+								'&:focus': { outline: 'none' },
+							}}
 						>
 							<DeleteOutlineIcon sx={{ fontSize: 22 }} />
 						</IconButton>
@@ -256,5 +262,3 @@ export default function AppProfileSidebar({
 		</Box>
 	)
 }
-
-

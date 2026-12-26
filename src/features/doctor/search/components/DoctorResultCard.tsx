@@ -44,7 +44,17 @@ const initialsOf = (name: string) =>
 		.join('')
 
 const chipSx = (bg: string, fg: string) =>
-	({ height: 24, px: '10px', borderRadius: '9999px', bgcolor: bg, color: fg, fontSize: 12, fontWeight: 800, display: 'flex', alignItems: 'center' }) as const
+	({
+		height: 24,
+		px: '10px',
+		borderRadius: '9999px',
+		bgcolor: bg,
+		color: fg,
+		fontSize: 12,
+		fontWeight: 800,
+		display: 'flex',
+		alignItems: 'center',
+	}) as const
 
 /** "mbbs" -> "MBBS" (short degree codes are capital letters), "fellowship in diabetology" -> "Fellowship in diabetology". */
 const degreeText = (text: string) => {
@@ -78,7 +88,11 @@ export default function DoctorResultCard({ doctor, mode, index }: DoctorResultCa
 
 	// The free times the database gave for the clinic shown, and which visit type they are for
 	const next = doctor.next_slots && doctor.next_slots.times.length ? doctor.next_slots : null
-	const slotVisit: 'clinic' | 'video' | null = next ? (next.appointment_mode === 'video_call' ? 'video' : 'clinic') : null
+	const slotVisit: 'clinic' | 'video' | null = next
+		? next.appointment_mode === 'video_call'
+			? 'video'
+			: 'clinic'
+		: null
 	// a visit type is offered when it has a fee, or when the clinic has free times for it (a fee of 0 can still be booked)
 	const modes = doctor.visit_modes ?? []
 	const offersClinic = clinicFee > 0 || modes.includes('clinic_visit') || slotVisit === 'clinic'
@@ -87,7 +101,10 @@ export default function DoctorResultCard({ doctor, mode, index }: DoctorResultCa
 	const whenText = (() => {
 		if (!next) return ''
 		const today = new Date()
-		const days = Math.round((dateOf(next.date).getTime() - new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime()) / 86400000)
+		const days = Math.round(
+			(dateOf(next.date).getTime() - new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime()) /
+				86400000
+		)
 		if (days <= 0) return 'Available today'
 		if (days === 1) return 'Next available tomorrow'
 		const d = dateOf(next.date)
@@ -110,19 +127,30 @@ export default function DoctorResultCard({ doctor, mode, index }: DoctorResultCa
 	return (
 		<Box
 			component="article"
+			onClick={() => open()}
 			sx={{
+				cursor: 'pointer',
+				alignItems: { md: 'flex-start' },
 				...BOOKING_CARD,
-				p: '24px',
-				minHeight: { md: 230 },
+				borderRadius: '12px',
+				p: '20px',
 				display: 'flex',
 				flexDirection: { xs: 'column', md: 'row' },
-				gap: '24px',
+				gap: '20px',
 				transition: 'box-shadow 0.2s',
 				'&:hover': { boxShadow: '0 8px 24px #12373E1A' },
 			}}
 		>
 			<Box sx={{ flexShrink: 0 }}>
-				<AvatarTile src={avatar} alt={doctor.name} initials={initialsOf(doctor.name)} size={122} radius={16} bg={tint.bg} ink={tint.ink} />
+				<AvatarTile
+					src={avatar}
+					alt={doctor.name}
+					initials={initialsOf(doctor.name)}
+					size={140}
+					radius={12}
+					bg={tint.bg}
+					ink={tint.ink}
+				/>
 			</Box>
 
 			<Box sx={{ flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '7px' }}>
@@ -130,19 +158,40 @@ export default function DoctorResultCard({ doctor, mode, index }: DoctorResultCa
 					<Box
 						component="button"
 						type="button"
-						onClick={() => open()}
-						sx={{ p: 0, border: 0, bgcolor: 'transparent', color: DESK.ink, fontFamily: 'inherit', fontSize: 22, lineHeight: '28px', fontWeight: 800, textAlign: 'left', cursor: 'pointer', '&:hover': { color: DESK.primary } }}
+						sx={{
+							p: 0,
+							border: 0,
+							bgcolor: 'transparent',
+							color: DESK.ink,
+							fontFamily: 'inherit',
+							fontSize: 22,
+							lineHeight: '28px',
+							fontWeight: 800,
+							textAlign: 'left',
+							cursor: 'pointer',
+							'&:hover': { color: DESK.primary },
+						}}
 					>
 						{doctor.name}
 					</Box>
 					{doctor.is_verified ? (
-						<Box component="span" sx={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: 13, fontWeight: 800, color: DESK.success }}>
+						<Box
+							component="span"
+							sx={{
+								display: 'flex',
+								alignItems: 'center',
+								gap: '4px',
+								fontSize: 13,
+								fontWeight: 800,
+								color: DESK.success,
+							}}
+						>
 							<DeskIcon d={DESK_ICONS.check} size={14} strokeWidth={2.6} />
 							Verified
 						</Box>
 					) : null}
 				</Box>
-				<Box component="span" sx={{ fontSize: 16, fontWeight: 700 }}>
+				<Box component="span" sx={{ fontSize: 16, lineHeight: '24px', fontWeight: 700 }}>
 					{speciality}
 					{doctor.experience_years ? ` · ${doctor.experience_years} yrs experience` : ''}
 				</Box>
@@ -152,7 +201,10 @@ export default function DoctorResultCard({ doctor, mode, index }: DoctorResultCa
 					</Box>
 				) : null}
 				{clinic ? (
-					<Box component="span" sx={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: 14, color: DESK.inkSoft }}>
+					<Box
+						component="span"
+						sx={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: 14, color: DESK.inkSoft }}
+					>
 						<Box component="span" sx={{ display: 'flex', color: DESK.primary }}>
 							<DeskIcon d={DESK_ICONS.clinic} size={16} />
 						</Box>
@@ -168,7 +220,10 @@ export default function DoctorResultCard({ doctor, mode, index }: DoctorResultCa
 					</Box>
 				) : null}
 				{languages.length ? (
-					<Box component="span" sx={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: 14, color: DESK.inkSoft }}>
+					<Box
+						component="span"
+						sx={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: 14, color: DESK.inkSoft }}
+					>
 						<Box component="span" sx={{ display: 'flex', color: DESK.primary }}>
 							<DeskIcon d={DESK_ICONS.globe} size={16} />
 						</Box>
@@ -194,37 +249,62 @@ export default function DoctorResultCard({ doctor, mode, index }: DoctorResultCa
 			<Box
 				sx={{
 					flexShrink: 0,
-					width: { xs: '100%', md: 308 },
+					alignSelf: 'stretch',
+					width: { xs: '100%', md: 360 },
 					boxSizing: 'border-box',
 					display: 'flex',
 					flexDirection: 'column',
-					gap: '10px',
-					pl: { md: '24px' },
+					gap: '7px',
+					pl: { md: '20px' },
 					borderLeft: { md: `1px dashed ${DESK.lineStrong}` },
 				}}
 			>
 				{offersClinic || offersVideo ? (
-					<Box sx={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between' }}>
-						<Box component="span" sx={{ fontSize: 14, color: DESK.muted }}>
+					<Box
+						sx={{
+							display: 'flex',
+							alignItems: 'center',
+							justifyContent: 'space-between',
+							minHeight: 28,
+							mt: '-2px',
+						}}
+					>
+						<Box component="span" sx={{ fontSize: 14, lineHeight: '28px', color: DESK.muted }}>
 							Consultation fee
 						</Box>
-						<Box component="b" sx={{ fontSize: 24 }}>
+						<Box component="b" sx={{ fontSize: 24, lineHeight: '28px' }}>
 							{formatINR(fee).replace(/\.00$/, '')}
 						</Box>
 					</Box>
 				) : null}
-				{/* the same space on every card, so the buttons line up whether or not the doctor has free times */}
-				<Box sx={{ minHeight: { md: 82 }, display: 'flex', flexDirection: 'column', gap: '10px' }}>
+				<Box sx={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
 					{whenText ? (
-						<Box component="span" sx={{ fontSize: 14, fontWeight: 800, color: whenText === 'Available today' ? DESK.success : DESK.warning }}>
+						<Box
+							component="span"
+							sx={{
+								fontSize: 14,
+								lineHeight: '24px',
+								fontWeight: 800,
+								color: whenText === 'Available today' ? DESK.success : DESK.warning,
+							}}
+						>
 							{whenText}
 						</Box>
 					) : null}
 					{next ? (
-						<Box role="group" aria-label="Free times" sx={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: '10px' }}>
+						<Box
+							role="group"
+							aria-label="Free times"
+							onClick={(e) => e.stopPropagation()}
+							sx={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: '8px' }}
+						>
 							{next.times.map((time) => (
-							<SlotPill key={time} label={slotLong(time)} onClick={() => open(slotVisit ?? 'clinic', time)} />
-						))}
+								<SlotPill
+									key={time}
+									label={slotLong(time)}
+									onClick={() => open(slotVisit ?? 'clinic', time)}
+								/>
+							))}
 						</Box>
 					) : null}
 					{!next ? (
@@ -233,12 +313,27 @@ export default function DoctorResultCard({ doctor, mode, index }: DoctorResultCa
 						</Box>
 					) : null}
 				</Box>
-				<Box sx={{ mt: 'auto', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+				<Box
+					onClick={(e) => e.stopPropagation()}
+					sx={{ mt: 'auto', display: 'flex', flexDirection: 'column', gap: '8px', cursor: 'default' }}
+				>
 					{offersClinic || !offersVideo ? (
-						<DeskButton label={offersClinic ? 'Book clinic visit' : 'Book appointment'} kind="primary" onClick={() => open(offersClinic ? 'clinic' : undefined)} />
+						<DeskButton
+							label={offersClinic ? 'Book clinic visit' : 'Book appointment'}
+							kind="primary"
+							size="sm"
+							onClick={() => open(offersClinic ? 'clinic' : undefined)}
+						/>
 					) : null}
 					{offersVideo ? (
-						<DeskButton label="Video consult" kind="secondary" icon={DESK_ICONS.video} disabled onClick={() => open('video')} />
+						<DeskButton
+							label="Video consult"
+							kind="secondary"
+							size="sm"
+							icon={DESK_ICONS.video}
+							disabled
+							onClick={() => open('video')}
+						/>
 					) : null}
 				</Box>
 			</Box>

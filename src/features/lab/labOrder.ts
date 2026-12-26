@@ -14,7 +14,15 @@ export const itemSubLine = (item: ReturnType<typeof cartItems>[number]) =>
 export function orderFromApi(api: ApiOrder, b?: LabBookingState): LabOrder {
 	// From the booking in progress when there is one (it knows the fasting / sample details); else from the server's lines.
 	const items = b
-		? totalsOf(b).items.map((i) => ({ id: i.id, name: i.name, kind: i.kind, price: i.price, mrp: i.mrp, sub: itemSubLine(i), fasting: i.fasting }))
+		? totalsOf(b).items.map((i) => ({
+				id: i.id,
+				name: i.name,
+				kind: i.kind,
+				price: i.price,
+				mrp: i.mrp,
+				sub: itemSubLine(i),
+				fasting: i.fasting,
+			}))
 		: api.items.map((i, n) => ({
 				id: String(n),
 				name: i.name,
@@ -41,13 +49,22 @@ export function orderFromApi(api: ApiOrder, b?: LabBookingState): LabOrder {
 		canReschedule: api.can_reschedule,
 		placedAt: api.created_at ?? new Date().toISOString(),
 		where: isHome ? 'home' : 'lab',
-		items: items.map((item) => ({ id: item.id, name: item.name, kind: item.kind, price: item.price, mrp: item.mrp, sub: item.sub })),
+		items: items.map((item) => ({
+			id: item.id,
+			name: item.name,
+			kind: item.kind,
+			price: item.price,
+			mrp: item.mrp,
+			sub: item.sub,
+		})),
 		visits: date ? [{ date, time }] : [],
 		visitCount: 1,
 		patientName: api.patient_name || b?.patientName || 'Myself',
 		patientRelation: b?.patientRelation ?? '',
 		addressTitle: isHome ? 'At home' : (api.lab_name ?? ''),
-		addressSub: isHome ? (b?.addressLine ?? [api.address_line, api.city, api.pincode].filter(Boolean).join(', ')) : '',
+		addressSub: isHome
+			? (b?.addressLine ?? [api.address_line, api.city, api.pincode].filter(Boolean).join(', '))
+			: '',
 		labName: api.lab_name ?? undefined,
 		labLogoUrl: api.lab_logo_url ?? b?.lab?.logoUrl ?? null,
 		labTatHours: api.lab_tat_hours ?? null,
@@ -67,7 +84,8 @@ export function orderFromApi(api: ApiOrder, b?: LabBookingState): LabOrder {
 /** The same order after a cancel / reschedule / refresh: what the server changed (step, time, lab, phlebotomist, what is still allowed). */
 export function applyApi(order: LabOrder, api: ApiOrder): LabOrder {
 	const stamp = api.appointment_at ?? ''
-	const visit = stamp.length >= 16 ? { date: stamp.slice(0, 10), time: timeLabel(stamp.slice(11, 16)) } : order.visits[0]
+	const visit =
+		stamp.length >= 16 ? { date: stamp.slice(0, 10), time: timeLabel(stamp.slice(11, 16)) } : order.visits[0]
 	return {
 		...order,
 		status: api.status,

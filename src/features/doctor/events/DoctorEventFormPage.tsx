@@ -1,17 +1,7 @@
 // src/features/doctor/events/DoctorEventFormPage.tsx
 import React, { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import {
-	Box,
-	Container,
-	Typography,
-	Stack,
-	Grid,
-	Card,
-	CardContent,
-	Paper,
-	CircularProgress,
-} from '@mui/material'
+import { Box, Container, Typography, Stack, Grid, Card, CardContent, Paper, CircularProgress } from '@mui/material'
 import ArrowBackIcon from '@mui/icons-material/ArrowBack'
 import SaveIcon from '@mui/icons-material/Save'
 import PublishIcon from '@mui/icons-material/Publish'
@@ -23,12 +13,8 @@ import AdminPageHeader from '../../../components/admin/AdminPageHeader'
 import AppInput from '../../../components/common/Input/AppInput'
 import AppButton from '../../../components/common/Button/AppButton'
 import AppSelect from '../../../components/common/Select/AppSelect'
-import {
-	createEvent,
-	updateEvent,
-	getEventDetail,
-	EVENT_CATEGORIES,
-} from './eventService'
+import { createEvent, updateEvent, getEventDetail, EVENT_CATEGORIES } from './eventService'
+import { NO_BACK } from '../../../hooks/useGoBack'
 
 export default function DoctorEventFormPage() {
 	const navigate = useNavigate()
@@ -78,7 +64,7 @@ export default function DoctorEventFormPage() {
 			} catch (err) {
 				console.error('Error loading event:', err)
 				toast.error('Failed to load event details')
-				navigate(ROUTES.DOCTOR.EVENTS)
+				navigate(ROUTES.DOCTOR.EVENTS, { replace: true })
 			} finally {
 				setFetching(false)
 			}
@@ -89,7 +75,7 @@ export default function DoctorEventFormPage() {
 		}
 	}, [id, role, isEditMode, navigate])
 
-	const handleBack = () => navigate(ROUTES.DOCTOR.EVENTS)
+	const handleBack = () => navigate(ROUTES.DOCTOR.EVENTS, NO_BACK)
 
 	const handleSave = async (status: 'draft' | 'published') => {
 		const trimmedTitle = title.trim()
@@ -180,7 +166,7 @@ export default function DoctorEventFormPage() {
 				await createEvent(payload)
 				toast.success(`Event successfully created and saved as ${status.toUpperCase()}!`)
 			}
-			navigate(ROUTES.DOCTOR.EVENTS)
+			navigate(ROUTES.DOCTOR.EVENTS, { replace: true })
 		} catch (err) {
 			console.error('Error saving event:', err)
 		} finally {
@@ -194,7 +180,15 @@ export default function DoctorEventFormPage() {
 
 	if (fetching) {
 		return (
-			<Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', py: 12 }}>
+			<Box
+				sx={{
+					display: 'flex',
+					flexDirection: 'column',
+					alignItems: 'center',
+					justifyContent: 'center',
+					py: 12,
+				}}
+			>
 				<CircularProgress sx={{ color: '#0d9488', mb: 2 }} />
 				<Typography variant="body2" color="text.secondary">
 					Loading event details...
@@ -208,7 +202,11 @@ export default function DoctorEventFormPage() {
 			<Container maxWidth="lg" sx={{ px: { xs: 2, sm: 3, md: 4 } }}>
 				<AdminPageHeader
 					title={isEditMode ? 'Edit Event & Seminar' : 'Schedule Event & Seminar'}
-					subtitle={isEditMode ? 'Modify details of your scheduled event.' : 'Schedule a new medical drive, webinar, or public seminar for patients.'}
+					subtitle={
+						isEditMode
+							? 'Modify details of your scheduled event.'
+							: 'Schedule a new medical drive, webinar, or public seminar for patients.'
+					}
 					actions={
 						<AppButton
 							variant="outlined"
@@ -239,7 +237,12 @@ export default function DoctorEventFormPage() {
 								boxShadow: '0 4px 16px rgba(15, 23, 42, 0.03)',
 							}}
 						>
-							<Typography variant="subtitle2" fontWeight={800} color="#0d9488" sx={{ textTransform: 'uppercase', mb: 3, letterSpacing: '0.05em' }}>
+							<Typography
+								variant="subtitle2"
+								fontWeight={800}
+								color="#0d9488"
+								sx={{ textTransform: 'uppercase', mb: 3, letterSpacing: '0.05em' }}
+							>
 								Event Information
 							</Typography>
 
@@ -350,7 +353,15 @@ export default function DoctorEventFormPage() {
 					<Grid size={{ xs: 12, md: 4 }}>
 						<Stack spacing={3}>
 							{/* Actions Card */}
-							<Card elevation={0} sx={{ borderRadius: 2, border: '1px solid #e2e8f0', boxShadow: '0 4px 16px rgba(15, 23, 42, 0.03)', bgcolor: '#ffffff' }}>
+							<Card
+								elevation={0}
+								sx={{
+									borderRadius: 2,
+									border: '1px solid #e2e8f0',
+									boxShadow: '0 4px 16px rgba(15, 23, 42, 0.03)',
+									bgcolor: '#ffffff',
+								}}
+							>
 								<CardContent sx={{ p: { xs: 2.5, sm: 3 } }}>
 									<Typography variant="subtitle2" fontWeight={800} color="#0f172a" sx={{ mb: 2 }}>
 										Actions
@@ -404,7 +415,15 @@ export default function DoctorEventFormPage() {
 							</Card>
 
 							{/* Cover Photo Card */}
-							<Card elevation={0} sx={{ borderRadius: 2, border: '1px solid #e2e8f0', boxShadow: '0 4px 16px rgba(15, 23, 42, 0.03)', bgcolor: '#ffffff' }}>
+							<Card
+								elevation={0}
+								sx={{
+									borderRadius: 2,
+									border: '1px solid #e2e8f0',
+									boxShadow: '0 4px 16px rgba(15, 23, 42, 0.03)',
+									bgcolor: '#ffffff',
+								}}
+							>
 								<CardContent sx={{ p: { xs: 2.5, sm: 3 } }}>
 									<Typography variant="subtitle2" fontWeight={800} color="#0f172a" sx={{ mb: 2 }}>
 										Cover Photo
@@ -419,7 +438,12 @@ export default function DoctorEventFormPage() {
 										/>
 										{coverImageUrl.trim() ? (
 											<Box>
-												<Typography variant="caption" fontWeight={700} color="text.secondary" sx={{ display: 'block', mb: 0.75 }}>
+												<Typography
+													variant="caption"
+													fontWeight={700}
+													color="text.secondary"
+													sx={{ display: 'block', mb: 0.75 }}
+												>
 													Cover Preview
 												</Typography>
 												<Box
@@ -458,7 +482,12 @@ export default function DoctorEventFormPage() {
 												<Typography variant="caption" display="block" sx={{ fontWeight: 600 }}>
 													No cover image URL provided.
 												</Typography>
-												<Typography variant="caption" display="block" color="text.disabled" sx={{ mt: 0.5 }}>
+												<Typography
+													variant="caption"
+													display="block"
+													color="text.disabled"
+													sx={{ mt: 0.5 }}
+												>
 													Will default to standard medical banner.
 												</Typography>
 											</Box>

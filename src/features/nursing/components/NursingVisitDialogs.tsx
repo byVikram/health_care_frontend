@@ -7,30 +7,23 @@
 //   - Reschedule a visit: another day (a day another open visit uses is greyed) and time, from the same hourly grid as booking; the visit keeps its length.
 // The server decides what is allowed (can_cancel / can_reschedule on each visit); these dialogs only show it and send the choice.
 import { Box } from '@mui/material'
-import { useEffect, useState } from 'react'
+import { Fragment, useEffect, useState } from 'react'
+import DateSlotPicker from '../../../components/common/DateSlotPicker/DateSlotPicker'
+import { slotGroupsFromTimes } from '../../../components/common/DateSlotPicker/slotGroups'
+import ReasonList from '../../../components/common/Modal/ReasonList'
 import DeskDialog from '../../../components/common/Modal/DeskDialog'
 import { DESK } from '../../../styles/deskTokens'
-import { dayNum, dowShort, monShort } from '../../booking/bookingFormat'
+import { timeLabel, toIso } from '../../booking/bookingFormat'
 import { VISIT_CANCEL_REASONS } from '../nursingConstants'
 import type { OrderVisit, VisitPolicy } from '../nursingService'
-import { SLOT_GROUPS, bookingDays, chipTime, dayLabel, minutesOf, rangeLabel, slotTooSoon } from '../nursingTime'
+import { SLOT_GROUPS, chipTime, dayLabel, istTodayIso, minutesOf, slotTooSoon } from '../nursingTime'
 import { isOpenVisit, lockedReason, visitTitle } from '../nursingVisit'
 import { useCareService } from '../useCareService'
 
-const chipSx = (on: boolean, disabled = false) =>
-	({
-		height: 38,
-		px: '14px',
-		borderRadius: '9999px',
-		border: `1.5px solid ${on ? DESK.primary : DESK.lineChoice}`,
-		bgcolor: on ? DESK.primaryTint : DESK.raised,
-		color: on ? DESK.primary : DESK.ink,
-		fontFamily: 'inherit',
-		fontSize: 13,
-		fontWeight: 800,
-		cursor: disabled ? 'not-allowed' : 'pointer',
-		opacity: disabled ? 0.5 : 1,
-	}) as const
+const ALL_TIMES = SLOT_GROUPS.flatMap((g) => g.slots)
+
+/** '2026-12-16' -> 'Wed 16 Dec'. */
+const shortDay = (iso: string) => dayLabel(iso).replace(/^(Today|Tomorrow), /, '')
 
 // ---------------------------------------------------------------------------------------------------------
 
@@ -48,8 +41,13 @@ export function NursingCancelVisitsDialog({ open, visits, policy, busy, onClose,
 	const open_ = visits.filter(isOpenVisit)
 	const cancellable = open_.filter((v) => v.can_cancel !== false)
 	// The page mounts the dialog only while it is open, so each opening starts from here.
-	const [picked, setPicked] = useState<string[]>(() => (cancellable.length === 1 ? [cancellable[0].visit_public_id] : []))
+	const [picked, setPicked] = useState<string[]>(() =>
+		cancellable.length === 1 ? [cancellable[0].visit_public_id] : []
+	)
 	const [reason, setReason] = useState('')
+
+	// One visit to cancel: no list to pick from, just the reasons (the app's cancel sheet)
+	const single = cancellable.length === 1 && open_.length === 1 ? cancellable[0] : null
 
 	const toggle = (id: string) => setPicked((cur) => (cur.includes(id) ? cur.filter((c) => c !== id) : [...cur, id]))
 	const allPicked = cancellable.length > 0 && cancellable.every((v) => picked.includes(v.visit_public_id))
@@ -57,60 +55,100 @@ export function NursingCancelVisitsDialog({ open, visits, policy, busy, onClose,
 	return (
 		<DeskDialog
 			open={open}
-			title="Cancel visits"
-			sub="Nothing is charged. A visit can be cancelled until shortly before it starts."
+			title={single ? 'Cancel this visit?' : 'Cancel visits'}
+			sub={
+				single
+					? `${dayLabel(single.date)} at ${timeLabel(single.start_time)} · nothing is charged.`
+					: 'Nothing is charged. A visit can be cancelled until shortly before it starts.'
+			}
 			okLabel={picked.length > 1 ? `Cancel ${picked.length} visits` : 'Cancel visit'}
-			cancelLabel="Keep visits"
 			danger
 			busy={busy}
-			okDisabled={picked.length === 0 || !reason}
+			okDisabled={picked.length === 0}
 			width={540}
 			onClose={onClose}
 			onOk={() => onConfirm(picked, reason)}
 		>
-			<Box sx={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-				{cancellable.length > 1 ? (
-					<Box
-						component="label"
-						sx={{ display: 'flex', alignItems: 'center', gap: '10px', p: '10px 12px', borderRadius: '10px', bgcolor: DESK.page, fontSize: 14, fontWeight: 800, cursor: 'pointer' }}
-					>
-						<Box component="input" type="checkbox" checked={allPicked} onChange={() => setPicked(allPicked ? [] : cancellable.map((v) => v.visit_public_id))} sx={{ width: 18, height: 18, m: 0, accentColor: DESK.primary }} />
-						All remaining visits
-					</Box>
-				) : null}
-				{open_.map((v, i) => {
-					const locked = v.can_cancel === false
-					return (
+			{single ? null : (
+				<Box sx={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+					{cancellable.length > 1 ? (
 						<Box
-							key={v.visit_public_id}
 							component="label"
-							sx={{ display: 'flex', alignItems: 'center', gap: '10px', p: '10px 12px', borderRadius: '10px', border: `1px solid ${DESK.lineSoft}`, opacity: locked ? 0.6 : 1, cursor: locked ? 'not-allowed' : 'pointer' }}
+							sx={{
+								display: 'flex',
+								alignItems: 'center',
+								gap: '10px',
+								p: '10px 12px',
+								borderRadius: '10px',
+								bgcolor: DESK.page,
+								fontSize: 14,
+								fontWeight: 800,
+								cursor: 'pointer',
+							}}
 						>
-							<Box component="input" type="checkbox" disabled={locked} checked={picked.includes(v.visit_public_id)} onChange={() => toggle(v.visit_public_id)} sx={{ width: 18, height: 18, m: 0, accentColor: DESK.primary }} />
-							<Box component="span" sx={{ display: 'flex', flexDirection: 'column' }}>
-								<Box component="b" sx={{ fontSize: 14 }}>
-									{visitTitle(v, i)}
-								</Box>
-								<Box component="span" sx={{ fontSize: 12, color: DESK.muted }}>
-									{locked ? lockedReason(v.status, !!v.provider, policy.cancelCutoffMinutes, care.noun) : rangeLabel(v.start_time, v.end_time)}
+							<Box
+								component="input"
+								type="checkbox"
+								checked={allPicked}
+								onChange={() => setPicked(allPicked ? [] : cancellable.map((v) => v.visit_public_id))}
+								sx={{ width: 18, height: 18, m: 0, accentColor: DESK.primary }}
+							/>
+							All remaining visits
+						</Box>
+					) : null}
+					{open_.map((v, i) => {
+						const locked = v.can_cancel === false
+						return (
+							<Box
+								key={v.visit_public_id}
+								component="label"
+								sx={{
+									display: 'flex',
+									alignItems: 'center',
+									gap: '10px',
+									p: '10px 12px',
+									borderRadius: '10px',
+									border: `1px solid ${DESK.lineSoft}`,
+									opacity: locked ? 0.6 : 1,
+									cursor: locked ? 'not-allowed' : 'pointer',
+								}}
+							>
+								<Box
+									component="input"
+									type="checkbox"
+									disabled={locked}
+									checked={picked.includes(v.visit_public_id)}
+									onChange={() => toggle(v.visit_public_id)}
+									sx={{ width: 18, height: 18, m: 0, accentColor: DESK.primary }}
+								/>
+								<Box component="span" sx={{ display: 'flex', flexDirection: 'column' }}>
+									<Box component="b" sx={{ fontSize: 14 }}>
+										{visitTitle(v, i)}
+									</Box>
+									<Box component="span" sx={{ fontSize: 12, color: DESK.muted }}>
+										{locked
+											? lockedReason(
+													v.status,
+													!!v.provider,
+													policy.cancelCutoffMinutes,
+													care.noun
+												)
+											: timeLabel(v.start_time)}
+									</Box>
 								</Box>
 							</Box>
-						</Box>
-					)
-				})}
-			</Box>
-			<Box sx={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-				<Box component="span" sx={{ fontSize: 13, fontWeight: 600, color: DESK.inkSoft }}>
-					Why are you cancelling?
+						)
+					})}
 				</Box>
-				<Box sx={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
-					{VISIT_CANCEL_REASONS.map((r) => (
-						<Box key={r} component="button" type="button" aria-pressed={reason === r} onClick={() => setReason(r)} sx={chipSx(reason === r)}>
-							{r}
-						</Box>
-					))}
-				</Box>
-			</Box>
+			)}
+			<ReasonList
+				reasons={VISIT_CANCEL_REASONS}
+				value={reason}
+				onChange={setReason}
+				label="Reason"
+				optional
+				disabled={busy}
+			/>
 		</DeskDialog>
 	)
 }
@@ -127,11 +165,26 @@ interface RescheduleDialogProps {
 	busy: boolean
 	onClose: () => void
 	onConfirm: (date: string, time: string) => void
+	/** Moves these visits together (earliest first): one new day is picked for each, and one time for all of them (`onConfirmAll`). */
+	moveAll?: OrderVisit[]
+	onConfirmAll?: (dates: string[], time: string) => void
 }
 
-export function NursingRescheduleDialog({ open, visit, visits, policy, busy, onClose, onConfirm }: RescheduleDialogProps) {
+export function NursingRescheduleDialog({
+	open,
+	visit,
+	visits,
+	policy,
+	busy,
+	onClose,
+	onConfirm,
+	moveAll,
+	onConfirmAll,
+}: RescheduleDialogProps) {
 	// The page mounts the dialog only while it is open, so each opening starts from here.
 	const [date, setDate] = useState<string | null>(null)
+	// moving all: the new days, one for each visit
+	const [pickedDays, setPickedDays] = useState<string[]>([])
 	const [time, setTime] = useState<string | null>(null)
 	const [now, setNow] = useState(() => new Date())
 
@@ -141,80 +194,148 @@ export function NursingRescheduleDialog({ open, visit, visits, policy, busy, onC
 		return () => clearInterval(id)
 	}, [])
 
-	const usedDays = new Set(visits.filter((v) => isOpenVisit(v) && v.visit_public_id !== visit?.visit_public_id).map((v) => v.date))
-	const days = bookingDays(now)
+	const need = moveAll?.length ?? 0
+	const movingIds = new Set((moveAll ?? (visit ? [visit] : [])).map((v) => v.visit_public_id))
+	// days other open visits (not part of this move) use
+	const usedDays = new Set(
+		visits.filter((v) => isOpenVisit(v) && !movingIds.has(v.visit_public_id)).map((v) => v.date.slice(0, 10))
+	)
+	const blocked = (iso: string) => usedDays.has(iso)
+
+	const dateOf = (iso: string) => {
+		const [y, m, d] = iso.slice(0, 10).split('-').map(Number)
+		return new Date(y, m - 1, d)
+	}
+	// the days a time has to work for: the picked days (all), or the one day (single)
+	const timeDays = moveAll ? pickedDays : date ? [date] : []
+	// the times shown: the whole day's list, without those too soon for a picked day and (one visit) the time it already has
+	const slotGroups = slotGroupsFromTimes(ALL_TIMES, undefined, (t) => {
+		if (timeDays.length === 0) return true
+		if (!moveAll && visit && date === visit.date.slice(0, 10) && minutesOf(t) === minutesOf(visit.start_time))
+			return true
+		return timeDays.some((d) => slotTooSoon(d, minutesOf(t), policy.assignLeadMinutes, now))
+	})
+	// moving all: the earliest visit goes to the earliest new day, and so on
+	const sortedDays = [...pickedDays].sort()
+	// the change, so it can be checked before confirming (all visits: each day to its new day; one visit: day and time, before and after)
+	const preview =
+		moveAll && sortedDays.length === need && time
+			? moveAll.map((v, i) => ({ from: shortDay(v.date), to: shortDay(sortedDays[i]) }))
+			: !moveAll && visit && date && time
+				? [
+						{
+							from: `${shortDay(visit.date)}, ${timeLabel(visit.start_time)}`,
+							to: `${shortDay(date)}, ${timeLabel(time)}`,
+						},
+					]
+				: []
+
+	const toggleDay = (iso: string) => {
+		setTime(null)
+		if (!moveAll) {
+			setDate(iso)
+			return
+		}
+		setPickedDays((cur) =>
+			cur.includes(iso) ? cur.filter((d) => d !== iso) : cur.length < need ? [...cur, iso] : cur
+		)
+	}
+	const ready = moveAll ? pickedDays.length === need && !!time : !!date && !!time
 
 	return (
 		<DeskDialog
 			open={open && !!visit}
-			title="Reschedule visit"
-			sub={visit ? `Now: ${dayLabel(visit.date)} · ${rangeLabel(visit.start_time, visit.end_time)}. The visit keeps its length.` : undefined}
-			okLabel="Move visit"
+			title={moveAll ? 'Reschedule all visits' : 'Reschedule visit'}
+			sub={
+				visit
+					? moveAll
+						? `Pick ${need} new days, one for each visit, and a time. Your earliest visit goes to the earliest day you pick, and so on.`
+						: `Now: ${dayLabel(visit.date)} · ${timeLabel(visit.start_time)}. The visit keeps its length.`
+					: undefined
+			}
+			okLabel="Reschedule"
 			busy={busy}
-			okDisabled={!date || !time}
-			width={600}
+			okDisabled={!ready}
+			width={680}
 			onClose={onClose}
-			onOk={() => date && time && onConfirm(date, time)}
+			onOk={() => {
+				if (!time) return
+				if (moveAll) onConfirmAll?.(sortedDays, time)
+				else if (date) onConfirm(date, time)
+			}}
 		>
-			<Box role="group" aria-label="Days" sx={{ display: 'grid', gridTemplateColumns: 'repeat(7, minmax(0, 1fr))', gap: '6px' }}>
-				{days.map((iso, i) => {
-					const used = usedDays.has(iso)
-					const on = date === iso
-					return (
-						<Box
-							key={iso}
-							component="button"
-							type="button"
-							disabled={used}
-							aria-pressed={on}
-							aria-label={`${dowShort(iso)} ${dayNum(iso)} ${monShort(iso)}${used ? ', used by another visit' : ''}`}
-							onClick={() => setDate(iso)}
-							sx={{
-								height: 62,
-								borderRadius: '10px',
-								border: `1.5px solid ${on ? DESK.primary : DESK.lineChoice}`,
-								bgcolor: on ? DESK.primary : DESK.raised,
-								color: on ? '#FFFFFF' : DESK.ink,
-								fontFamily: 'inherit',
-								display: 'flex',
-								flexDirection: 'column',
-								alignItems: 'center',
-								justifyContent: 'center',
-								cursor: used ? 'not-allowed' : 'pointer',
-								opacity: used ? 0.4 : 1,
-							}}
-						>
-							<Box component="span" sx={{ fontSize: 11, fontWeight: 700 }}>
-								{i === 0 ? 'Today' : dowShort(iso)}
-							</Box>
-							<Box component="b" sx={{ fontSize: 17 }}>
-								{dayNum(iso)}
-							</Box>
-						</Box>
-					)
-				})}
-			</Box>
-			{date
-				? SLOT_GROUPS.map((group) => (
-						<Box key={group.label} sx={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-							<Box component="span" sx={{ fontSize: 13, fontWeight: 800, color: DESK.inkSoft }}>
-								{group.label}
-							</Box>
-							<Box sx={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
-								{group.slots.map((slot) => {
-									// too soon, or the visit's own day and time (moving a visit to where it already is does nothing)
-									const current = !!visit && date === visit.date && minutesOf(slot) === minutesOf(visit.start_time)
-									const soon = current || slotTooSoon(date, minutesOf(slot), policy.assignLeadMinutes, now)
-									return (
-										<Box key={slot} component="button" type="button" disabled={soon} aria-pressed={time === slot} onClick={() => setTime(slot)} sx={{ ...chipSx(time === slot, soon), textDecoration: soon ? 'line-through' : 'none' }}>
-											{chipTime(slot)}
-										</Box>
-									)
-								})}
-							</Box>
-						</Box>
-					))
-				: null}
+			{/* the same day strip and time grid as the booking page */}
+			<DateSlotPicker
+				selectedDate={
+					moveAll
+						? pickedDays[0]
+							? dateOf(pickedDays[0])
+							: dateOf(istTodayIso(now))
+						: date
+							? dateOf(date)
+							: dateOf(istTodayIso(now))
+				}
+				onDateChange={(d) => toggleDay(toIso(d))}
+				selectedDates={(moveAll ? pickedDays : date ? [date] : []).map(dateOf)}
+				onDateToggle={(d) => toggleDay(toIso(d))}
+				selectedTime={time ?? ''}
+				onTimeChange={(tm) => {
+					if (tm) setTime(tm)
+				}}
+				dateLabel={moveAll ? `New days · ${pickedDays.length} of ${need} picked` : 'Which day?'}
+				timeLabel="What time?"
+				rollingDays={14}
+				isDateDisabled={(d) => blocked(toIso(d))}
+				// India's date, not the browser's: the day grid and the 14-day window must match what the server accepts
+				today={dateOf(istTodayIso(now))}
+				timeSlotColumns={5}
+				hideLegend
+				// no times to pick until the day(s) are picked
+				availableSlots={
+					moveAll ? (pickedDays.length === need ? slotGroups : undefined) : date ? slotGroups : undefined
+				}
+			/>
+			{(moveAll ? pickedDays.length < need : !date) ? (
+				<Box component="span" sx={{ fontSize: 14, color: DESK.muted }}>
+					{moveAll ? `Pick ${need} days to see the times.` : 'Pick a day to see the times.'}
+				</Box>
+			) : null}
+			{preview.length > 0 ? (
+				<Box
+					sx={{
+						p: '12px 14px',
+						borderRadius: '12px',
+						bgcolor: DESK.primaryTint,
+						fontSize: 14,
+						lineHeight: '22px',
+						color: DESK.inkSoft,
+					}}
+				>
+					<b>{moveAll ? `Your visits at ${time ? chipTime(time) : ''}` : 'Your visit will move'}</b>
+					{/* three columns (from, arrow, to), so the arrows and the new days line up */}
+					<Box
+						sx={{
+							mt: '6px',
+							display: 'grid',
+							gridTemplateColumns: 'max-content max-content max-content',
+							columnGap: '14px',
+							rowGap: '4px',
+							alignItems: 'center',
+							justifyContent: 'start',
+						}}
+					>
+						{preview.map((row) => (
+							<Fragment key={row.from}>
+								<Box component="span">{row.from}</Box>
+								<Box component="span" sx={{ color: DESK.primary, fontWeight: 700 }}>
+									→
+								</Box>
+								<Box component="b">{row.to}</Box>
+							</Fragment>
+						))}
+					</Box>
+				</Box>
+			) : null}
 		</DeskDialog>
 	)
 }

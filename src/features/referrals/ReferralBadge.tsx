@@ -1,8 +1,11 @@
 // src/features/referrals/ReferralBadge.tsx
 import { Chip } from '@mui/material'
+import { formatDoctorName } from '../../utils/Utils'
 
 interface Props {
 	size?: 'small' | 'medium'
+	/** The referring doctor: the badge then reads "Referred by Dr. X". */
+	referredBy?: string | null
 }
 
 /**
@@ -10,10 +13,11 @@ interface Props {
  * Styled to match the Pending status Chip in DoctorAppointments.tsx —
  * same font-size (9px), height (16), font-weight (600), and border-radius.
  */
-export default function ReferralBadge({ size = 'small' }: Props) {
+export default function ReferralBadge({ size = 'small', referredBy }: Props) {
+	const label = referredBy ? `Referred by ${formatDoctorName(referredBy)}` : 'referred'
 	return (
 		<Chip
-			label="referred"
+			label={label}
 			size={size}
 			sx={{
 				fontSize: size === 'small' ? '9px' : '11px',

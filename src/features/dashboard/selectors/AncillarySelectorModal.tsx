@@ -42,5 +42,12 @@ export default function AncillarySelectorModal({ open, onClose }: AncillarySelec
 		onClick: () => choose(c.key, c.label),
 	}))
 
-	return <CardGridSelectorModal open={open} onClose={onClose} title="Which ancillary service do you need?" cards={cards} />
+	return (
+		<CardGridSelectorModal
+			open={open}
+			onClose={onClose}
+			title="Which ancillary service do you need?"
+			cards={cards}
+		/>
+	)
 }

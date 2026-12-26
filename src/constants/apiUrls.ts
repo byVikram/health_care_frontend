@@ -25,6 +25,7 @@ export const API_ENDPOINTS = {
 		DETAIL: (id: string) => `/api/doctors/${id}`,
 		AVAILABILITY: '/api/doctors/availability',
 		OVERRIDES: '/api/doctors/availability/overrides',
+		OVERRIDES_PREVIEW: '/api/doctors/availability/overrides/preview',
 		/** GET: the signed-in doctor's clinics (primary first) with today's workload. */
 		CLINICS: '/api/doctors/clinics',
 	},
@@ -70,6 +71,13 @@ export const API_ENDPOINTS = {
 		FAMILY_MEMBER_BY_ID: (id: string) => `/api/patients/family-members/${id}`,
 		FAMILY_MEMBER_IDENTITY_DOCUMENT: (id: string) => `/api/patients/family-members/${id}/identity-document`,
 		GET_BY_ID: (id: string) => `/api/patients/${id}/details`,
+		/** "Needs your action" on My bookings: what a doctor prescribed that is not ordered yet (GET the list; GET one booking's, what a click puts in the cart). */
+		PRESCRIPTION_ACTIONS: '/api/patients/me/prescription-actions',
+		PRESCRIPTION_ACTION: (appointmentId: string) => `/api/patients/me/prescription-actions/${appointmentId}`,
+		/** The medical records: GET a person's list (uploads and visit prescriptions), POST an upload (multipart). */
+		RECORDS: '/api/patients/records',
+		/** GET one record with a signed link to its file; DELETE one the patient uploaded. */
+		RECORD_BY_ID: (id: string) => `/api/patients/records/${id}`,
 		ADDRESSES: '/api/patients/me/addresses',
 		ADDRESS_UPDATE: (id: string) => `/api/patients/me/addresses/${id}`,
 		VITALS_CREATE: '/api/patients/vitals',
@@ -85,8 +93,12 @@ export const API_ENDPOINTS = {
 		APPOINTMENTS_HOSPITALS: '/api/patients/appointments/hospitals',
 		/** GET: the signed-in patient's header data: name, display id (KH-...), photo, profile completion %, family count. */
 		SUMMARY: '/api/patients/me/summary',
-		/** GET ?when=upcoming|past&category=all|doctor|ancillary|lab|pharmacy&page&limit: the combined bookings list (the app's Bookings tab). */
+		/** GET ?category=all|doctor|ancillary|lab|pharmacy&page&limit: the combined bookings list (the app's Bookings tab). */
 		BOOKINGS: '/api/patients/me/bookings',
+	},
+	/** Medicines (LabStack through our backend): the doctor's search while writing a prescription. Ordering is not built on the web yet. */
+	PHARMACY: {
+		DRUG_SEARCH: '/api/pharmacy/drugs/search',
 	},
 	/** Lab tests (LabStack through our backend): the catalogue, live availability / slots / quote and the patient's orders. */
 	LABS: {
@@ -113,7 +125,8 @@ export const API_ENDPOINTS = {
 		SEARCH_AGAIN: (id: string) => `/api/ancillary/patient/requests/${id}/search-again`,
 		CANCEL: (id: string) => `/api/ancillary/patient/requests/${id}/cancel`,
 		CANCEL_VISITS: (id: string) => `/api/ancillary/patient/requests/${id}/visits/cancel`,
-		RESCHEDULE_VISIT: (id: string, visitId: string) => `/api/ancillary/patient/requests/${id}/visits/${visitId}/reschedule`,
+		RESCHEDULE_VISIT: (id: string, visitId: string) =>
+			`/api/ancillary/patient/requests/${id}/visits/${visitId}/reschedule`,
 		BOOKING_RESTRICTION: '/api/ancillary/patient/booking-restriction',
 		REVIEWS: '/api/ancillary/reviews',
 		REVIEW_BY_BOOKING: (id: string) => `/api/ancillary/reviews/booking/${id}`,
@@ -147,6 +160,8 @@ export const API_ENDPOINTS = {
 		ACTIVE_CONSENT: '/api/appointments/active/consent',
 		/** GET: is online booking paused for the signed-in patient (repeated missed appointments), and until when. */
 		BOOKING_RESTRICTION: '/api/appointments/me/booking-restriction',
+		/** GET ?doctor_id&appointment_date&hospital_id&patient_id: would this booking be a free follow-up (the booking decides again). */
+		FREE_FOLLOWUP: '/api/appointments/me/free-followup',
 		STATUSES: '/api/appointments/statuses',
 		/** Doctor only: the "Auto-confirm bookings" switch (GET reads it, PUT {enabled} sets it). */
 		AUTO_CONFIRM: '/api/appointments/me/auto-confirm',
@@ -182,6 +197,7 @@ export const API_ENDPOINTS = {
 	},
 	REFERRALS: {
 		CREATE: '/api/referrals',
+		PENDING: '/api/referrals/pending',
 		SENT: '/api/referrals/sent',
 		RECEIVED: '/api/referrals/received',
 		DETAIL: (id: string) => `/api/referrals/${id}`,
@@ -256,7 +272,8 @@ export const API_ENDPOINTS = {
 		ANCILLARY_SPECIALTIES: '/api/admin/ancillary/specialties',
 		ANCILLARY_CATEGORIES: '/api/admin/ancillary/categories',
 		ANCILLARY_CATEGORY_DETAIL: (categoryId: string) => `/api/admin/ancillary/categories/${categoryId}`,
-		ANCILLARY_CATEGORY_PROCEDURES: (categoryId: string) => `/api/admin/ancillary/categories/${categoryId}/procedures`,
+		ANCILLARY_CATEGORY_PROCEDURES: (categoryId: string) =>
+			`/api/admin/ancillary/categories/${categoryId}/procedures`,
 		ANCILLARY_PROCEDURE_DETAIL: (procedureId: string) => `/api/admin/ancillary/procedures/${procedureId}`,
 	},
 	EVENTS: {
@@ -277,6 +294,7 @@ export const API_ENDPOINTS = {
 		CATEGORIES: '/api/communities/categories',
 	},
 	QA: {
+		LIST: '/api/qa',
 		TAGS: '/api/qa/tags',
 	},
 	FOLLOW_UPS: {

@@ -88,9 +88,7 @@ const TAB_CONFIGS: TabConfig[] = [
 	{
 		id: 'bp',
 		label: 'Blood Pressure',
-		columns: [
-			{ key: 'bp', label: 'Blood Pressure', refRange: '90/60 - 120/80 mmHg', showDot: true },
-		],
+		columns: [{ key: 'bp', label: 'Blood Pressure', refRange: '90/60 - 120/80 mmHg', showDot: true }],
 	},
 	{
 		id: 'glucose',
@@ -324,7 +322,10 @@ function VitalStatCard({ stat }: { stat: VitalStat }) {
 						sx={{
 							fontWeight: 700,
 							fontSize: '16px',
-							color: stat.rating && RATING_TONES[stat.rating].ink ? RATING_TONES[stat.rating].ink : 'text.primary',
+							color:
+								stat.rating && RATING_TONES[stat.rating].ink
+									? RATING_TONES[stat.rating].ink
+									: 'text.primary',
 						}}
 					>
 						{stat.value}
@@ -333,7 +334,13 @@ function VitalStatCard({ stat }: { stat: VitalStat }) {
 						<Box
 							role="img"
 							aria-label={RATING_LABELS[stat.rating]}
-							sx={{ width: 7, height: 7, borderRadius: '50%', flexShrink: 0, bgcolor: RATING_TONES[stat.rating].dot }}
+							sx={{
+								width: 7,
+								height: 7,
+								borderRadius: '50%',
+								flexShrink: 0,
+								bgcolor: RATING_TONES[stat.rating].dot,
+							}}
 						/>
 					)}
 					<Typography variant="caption" sx={{ fontSize: '11px', color: 'text.secondary' }}>
@@ -443,7 +450,10 @@ function DataCell({ value, status, showDot }: { value: string; status?: VitalRat
 		<Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
 			<Typography
 				variant="body2"
-				sx={{ fontSize: '13px', color: rated && status !== 'normal' ? RATING_TONES[status].ink : 'text.primary' }}
+				sx={{
+					fontSize: '13px',
+					color: rated && status !== 'normal' ? RATING_TONES[status].ink : 'text.primary',
+				}}
 			>
 				{value}
 			</Typography>
@@ -478,7 +488,7 @@ export default function VitalsTab({ patientPublicId }: VitalsTabProps) {
 
 	// Fetch latest vitals for summary cards
 	const fetchLatestVitals = useCallback(async () => {
-		if (!patientPublicId) return	
+		if (!patientPublicId) return
 		try {
 			setSummaryLoading(true)
 			setSummaryError(false)
@@ -515,14 +525,15 @@ export default function VitalsTab({ patientPublicId }: VitalsTabProps) {
 				return
 			}
 
-			const data = await getVitalsHistory(patientPublicId, { vital_type: vitalType, ...(days !== undefined ? { days } : {}) }, role)
+			const data = await getVitalsHistory(
+				patientPublicId,
+				{ vital_type: vitalType, ...(days !== undefined ? { days } : {}) },
+				role
+			)
 
 			setHistoryVitals(data)
 
 			historyCacheRef.current = { ...historyCacheRef.current, [cacheKey]: data }
-
-
-
 		} catch {
 			setHistoryError(true)
 		} finally {
@@ -558,7 +569,6 @@ export default function VitalsTab({ patientPublicId }: VitalsTabProps) {
 			void fetchReports()
 		}
 	}, [activeTabId, fetchReports])
-
 
 	// Refresh after a vital is saved — clear cache so new data is fetched
 	const handleVitalSaved = useCallback(() => {
@@ -613,7 +623,8 @@ export default function VitalsTab({ patientPublicId }: VitalsTabProps) {
 	const weightKg = Number(weightValue.value ?? weightValue.weight ?? 0)
 	const heightCm = Number(weightValue.height ?? 0)
 	const bmiFromRecord = Number(weightValue.bmi ?? 0)
-	const bmiVal = bmiFromRecord || (weightKg && heightCm ? parseFloat((weightKg / Math.pow(heightCm / 100, 2)).toFixed(1)) : 0)
+	const bmiVal =
+		bmiFromRecord || (weightKg && heightCm ? parseFloat((weightKg / Math.pow(heightCm / 100, 2)).toFixed(1)) : 0)
 	const bmiDate = weightRecord ? formatShortDate(weightRecord.recorded_at) : ''
 
 	const activeTab = TAB_CONFIGS.find((t) => t.id === activeTabId)!
@@ -633,7 +644,13 @@ export default function VitalsTab({ patientPublicId }: VitalsTabProps) {
 		const file = e.target.files?.[0]
 		if (!file) return
 		try {
-			await createPatientReport({ patient_public_id: patientPublicId, report_type: 'ecg', report_date: new Date().toISOString().split('T')[0], file_s3_key: file.name, notes: null })
+			await createPatientReport({
+				patient_public_id: patientPublicId,
+				report_type: 'ecg',
+				report_date: new Date().toISOString().split('T')[0],
+				file_s3_key: file.name,
+				notes: null,
+			})
 			toast.success('ECG report uploaded!')
 			const refreshed = await getPatientReports(patientPublicId)
 			setReports(refreshed)

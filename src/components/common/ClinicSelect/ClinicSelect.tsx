@@ -70,15 +70,37 @@ export default function ClinicSelect({ label, clinics, value, onChange }: Clinic
 			>
 				<Box
 					component="span"
-					sx={{ width: 40, height: 40, flexShrink: 0, borderRadius: '10px', bgcolor: DESK.primarySoft, color: DESK.primary, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+					sx={{
+						width: 40,
+						height: 40,
+						flexShrink: 0,
+						borderRadius: '10px',
+						bgcolor: DESK.primarySoft,
+						color: DESK.primary,
+						display: 'flex',
+						alignItems: 'center',
+						justifyContent: 'center',
+					}}
 				>
 					<DeskIcon d={DESK_ICONS.clinic} size={22} />
 				</Box>
 				<Box component="span" sx={{ flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
-					<Box component="b" sx={{ fontSize: 16, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+					<Box
+						component="b"
+						sx={{ fontSize: 16, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
+					>
 						{chosen.name}
 					</Box>
-					<Box component="span" sx={{ fontSize: 13, color: DESK.muted, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+					<Box
+						component="span"
+						sx={{
+							fontSize: 13,
+							color: DESK.muted,
+							overflow: 'hidden',
+							textOverflow: 'ellipsis',
+							whiteSpace: 'nowrap',
+						}}
+					>
 						{closedNote}
 					</Box>
 				</Box>
@@ -102,7 +124,11 @@ export default function ClinicSelect({ label, clinics, value, onChange }: Clinic
 							boxShadow: DESK.shadowMenu,
 						},
 					},
-					list: { role: 'listbox', 'aria-labelledby': labelId, sx: { p: 0, display: 'flex', flexDirection: 'column', gap: '2px' } },
+					list: {
+						role: 'listbox',
+						'aria-labelledby': labelId,
+						sx: { p: 0, display: 'flex', flexDirection: 'column', gap: '2px' },
+					},
 				}}
 			>
 				{clinics.map((clinic) => {
@@ -133,20 +159,46 @@ export default function ClinicSelect({ label, clinics, value, onChange }: Clinic
 								'&:hover': { bgcolor: DESK.primaryTint },
 							}}
 						>
-							<Box component="span" sx={{ flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '2px' }}>
-								<Box component="b" sx={{ fontSize: 16, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+							<Box
+								component="span"
+								sx={{ flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '2px' }}
+							>
+								<Box
+									component="b"
+									sx={{
+										fontSize: 16,
+										overflow: 'hidden',
+										textOverflow: 'ellipsis',
+										whiteSpace: 'nowrap',
+									}}
+								>
 									{clinic.name}
 								</Box>
-								<Box component="span" sx={{ fontSize: 14, color: DESK.muted, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+								<Box
+									component="span"
+									sx={{
+										fontSize: 14,
+										color: DESK.muted,
+										overflow: 'hidden',
+										textOverflow: 'ellipsis',
+										whiteSpace: 'nowrap',
+									}}
+								>
 									{clinic.address}
 								</Box>
 							</Box>
 							{clinic.distance ? (
-								<Box component="span" sx={{ flexShrink: 0, fontSize: 14, fontWeight: 800, color: DESK.muted }}>
+								<Box
+									component="span"
+									sx={{ flexShrink: 0, fontSize: 14, fontWeight: 800, color: DESK.muted }}
+								>
 									{clinic.distance}
 								</Box>
 							) : null}
-							<Box component="span" sx={{ width: 18, flexShrink: 0, display: 'flex', color: DESK.primary }}>
+							<Box
+								component="span"
+								sx={{ width: 18, flexShrink: 0, display: 'flex', color: DESK.primary }}
+							>
 								{on ? <DeskIcon d={DESK_ICONS.check} size={18} strokeWidth={2.6} /> : null}
 							</Box>
 						</Box>

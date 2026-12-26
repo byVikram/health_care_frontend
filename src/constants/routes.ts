@@ -1,5 +1,6 @@
 export const ROUTES = {
 	ROOT: '/',
+	HOME_V2: '/home-v2',
 
 	AUTH: {
 		LOGIN: '/login',
@@ -27,7 +28,6 @@ export const ROUTES = {
 		PROFILE: '/radiology/profile',
 		BOOKINGS: '/radiology/bookings',
 		BOOKING_DETAIL: '/radiology/bookings/:bookingId',
-		SEARCH: '/radiology/search',
 	},
 
 	ANCILLARY: {
@@ -60,6 +60,8 @@ export const ROUTES = {
 
 	SPECIALITIES: '/specialities',
 	SYMPTOMS: '/symptoms',
+	SPECIALITIES_V2: '/specialities-v2',
+	SYMPTOMS_V2: '/symptoms-v2',
 
 	ROLE_SELECT: '/role-select',
 	ONBOARDING_ROLE: '/onboarding/:roleId',
@@ -80,6 +82,8 @@ export const ROUTES = {
 
 	/** The patient's My bookings page (doctor visits, home care, lab and pharmacy in one list). */
 	BOOKINGS: '/bookings',
+	/** The patient's medical records: prescriptions, lab reports and their own uploads, for them and their family. */
+	MEDICAL_RECORDS: '/medical-records',
 	/** The patient's lab tests: browse, cart and slot, review, booked, one order and its report. */
 	LAB: {
 		HOME: '/lab-tests',
@@ -110,6 +114,8 @@ export const ROUTES = {
 
 	PORTAL: {
 		HOME: '/portal',
+		/** Doctor Dashboard V2 (the redesigned home); V1 stays at HOME. */
+		HOME_V2: '/portal-v2',
 		PROFILE: '/profile',
 		FAVOURITES: '/portal/favourites',
 		CONSULTATION: '/consultation/:patientId/:appointmentId',

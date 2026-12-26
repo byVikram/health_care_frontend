@@ -111,7 +111,9 @@ export const authorOf = (post: BlogPost) => post.author_name || post.author?.nam
 export function longDate(iso?: string): string {
 	if (!iso) return ''
 	const d = new Date(iso)
-	return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })
+	return Number.isNaN(d.getTime())
+		? ''
+		: d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })
 }
 
 export function timeAgo(iso?: string): string {
@@ -144,7 +146,9 @@ export const hoverCardSx = {
 	'@media (prefers-reduced-motion: reduce)': { transition: 'none' },
 } as const
 
-export const focusSx = { '&:focus-visible': { outline: 'none', boxShadow: `0 0 0 2px #fff, 0 0 0 4px ${DESK.primary}` } } as const
+export const focusSx = {
+	'&:focus-visible': { outline: 'none', boxShadow: `0 0 0 2px #fff, 0 0 0 4px ${DESK.primary}` },
+} as const
 
 export type SubNavKey = 'article' | 'blog' | 'podcast' | 'communities' | 'ask'
 
@@ -201,13 +205,40 @@ export function useAds(pageRoute: string, category?: string) {
 }
 
 export const primaryBtnSx = {
-	height: 40, px: '16px', borderRadius: '10px', border: 0, bgcolor: DESK.primary, color: '#fff', fontSize: 14, fontWeight: 800, cursor: 'pointer',
-	display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '6px', textDecoration: 'none', fontFamily: 'inherit', '&:hover': { bgcolor: DESK.primaryDark }, ...focusSx,
+	height: 40,
+	px: '16px',
+	borderRadius: '10px',
+	border: 0,
+	bgcolor: DESK.primary,
+	color: '#fff',
+	fontSize: 14,
+	fontWeight: 800,
+	cursor: 'pointer',
+	display: 'inline-flex',
+	alignItems: 'center',
+	justifyContent: 'center',
+	gap: '6px',
+	textDecoration: 'none',
+	fontFamily: 'inherit',
+	'&:hover': { bgcolor: DESK.primaryDark },
+	...focusSx,
 } as const
 
 export const outlineBtnSx = {
-	height: 40, px: '14px', borderRadius: '10px', border: `1.5px solid ${DESK.lineStrong}`, bgcolor: '#fff', color: DESK.ink, fontSize: 14, fontWeight: 800, cursor: 'pointer',
-	display: 'inline-flex', alignItems: 'center', gap: '6px', fontFamily: 'inherit', ...focusSx,
+	height: 40,
+	px: '14px',
+	borderRadius: '10px',
+	border: `1.5px solid ${DESK.lineStrong}`,
+	bgcolor: '#fff',
+	color: DESK.ink,
+	fontSize: 14,
+	fontWeight: 800,
+	cursor: 'pointer',
+	display: 'inline-flex',
+	alignItems: 'center',
+	gap: '6px',
+	fontFamily: 'inherit',
+	...focusSx,
 } as const
 
 // ── Join / leave a community group ───────────────────────────────────────────

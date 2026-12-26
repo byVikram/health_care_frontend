@@ -1,14 +1,13 @@
 // src/features/consultation/components/ConsultationNotes.tsx
 import { useEffect, useRef, useState, type PointerEvent } from 'react'
-import { Box, Typography, Divider, IconButton, Tooltip, TextField } from '@mui/material'
+import { Box, Typography, IconButton, Tooltip, TextField } from '@mui/material'
+import { customCardStyle } from '../../../styles/commonStyles'
 import UndoIcon from '@mui/icons-material/Undo'
 import RedoIcon from '@mui/icons-material/Redo'
 import TextFieldsIcon from '@mui/icons-material/TextFields'
 import CameraAltOutlinedIcon from '@mui/icons-material/CameraAltOutlined'
 import ImageOutlinedIcon from '@mui/icons-material/ImageOutlined'
 import MicNoneOutlinedIcon from '@mui/icons-material/MicNoneOutlined'
-
-import { ConsultationDoctor } from '../../../types/consultation'
 
 // Minimal browser SpeechRecognition types (not in all TS DOM libs)
 interface SpeechRecognitionResult {
@@ -43,13 +42,8 @@ interface ISpeechRecognition extends EventTarget {
 }
 
 interface ConsultationNotesProps {
-	doctor: ConsultationDoctor
 	/** Called with the notes text whenever it changes (typed or dictated), so the page can submit it. */
 	onTextChange?: (text: string) => void
-	/** The notes were already submitted: they are shown read-only and cannot be edited or dictated (the server refuses any change). */
-	locked?: boolean
-	/** The submitted notes' text, shown when the page loads a consultation whose notes are already submitted. */
-	submittedText?: string | null
 }
 
 const TOOLBAR_ACTIONS = [
@@ -61,7 +55,7 @@ const TOOLBAR_ACTIONS = [
 	{ icon: <MicNoneOutlinedIcon fontSize="small" />, label: 'Voice' },
 ]
 
-export default function ConsultationNotes({ doctor, onTextChange, locked = false, submittedText }: ConsultationNotesProps) {
+export default function ConsultationNotes({ onTextChange }: ConsultationNotesProps) {
 	const canvasRef = useRef<HTMLCanvasElement | null>(null)
 	const contextRef = useRef<CanvasRenderingContext2D | null>(null)
 	const isDrawingRef = useRef(false)
@@ -251,7 +245,10 @@ export default function ConsultationNotes({ doctor, onTextChange, locked = false
 		}
 
 		// 2. START speech recognition only after permission is granted
-		const win = window as Window & { SpeechRecognition?: new () => ISpeechRecognition; webkitSpeechRecognition?: new () => ISpeechRecognition }
+		const win = window as Window & {
+			SpeechRecognition?: new () => ISpeechRecognition
+			webkitSpeechRecognition?: new () => ISpeechRecognition
+		}
 		const SpeechRecognitionAPI = win.SpeechRecognition ?? win.webkitSpeechRecognition
 		if (!SpeechRecognitionAPI) {
 			alert('Speech Recognition is not supported. Use Chrome on desktop.')
@@ -299,7 +296,11 @@ export default function ConsultationNotes({ doctor, onTextChange, locked = false
 			// Chrome stops after silence even with continuous=true.
 			// Restart automatically UNLESS the user manually clicked stop.
 			if (!manualStopRef.current) {
-				try { recognition.start() } catch { /* restart failed silently */ }
+				try {
+					recognition.start()
+				} catch {
+					/* restart failed silently */
+				}
 			} else {
 				setIsListening(false)
 			}
@@ -309,56 +310,19 @@ export default function ConsultationNotes({ doctor, onTextChange, locked = false
 		setIsListening(true)
 	}
 
-
 	return (
 		<Box
 			sx={{
-				bgcolor: 'background.paper',
-				border: '1px solid',
-				borderColor: 'divider',
-				borderRadius: '16px',
-				overflow: 'hidden',
+				...customCardStyle,
 				display: 'flex',
 				flexDirection: 'column',
-				minHeight: 480,
+				minHeight: 280,
 			}}
 		>
-			{/* Doctor + Clinic header */}
-			<Box
-				sx={{
-					px: 2.5,
-					py: 2,
-					display: 'flex',
-					justifyContent: 'space-between',
-					alignItems: 'flex-start',
-					background: '#DBE2E3',
-				}}
-			>
-				<Box>
-					<Typography variant="body1" sx={{ fontWeight: 600, color: 'primary.main', fontSize: '14px' }}>
-						{doctor.name}, {doctor.degree}
-					</Typography>
-					<Typography variant="body1" sx={{ color: 'primary.main', fontSize: '11px' }}>
-						{doctor.specialization}
-					</Typography>
-				</Box>
-				<Box sx={{ textAlign: 'right' }}>
-					<Typography variant="body1" sx={{ fontWeight: 600, color: 'primary.main', fontSize: '14px' }}>
-						{doctor.clinicName}
-					</Typography>
-					<Typography variant="body1" sx={{ color: 'primary.main', fontSize: '11px' }}>
-						{doctor.clinicAddress}
-					</Typography>
-				</Box>
-			</Box>
-
-			<Divider />
-
-			{locked && (
-				<Typography sx={{ px: 2.5, py: 0.75, fontSize: '12px', color: 'text.secondary', bgcolor: 'action.hover' }}>
-					Notes submitted: they can no longer be edited.
-				</Typography>
-			)}
+			{/* The card's title, the same as the mobile app's "Clinical notes" */}
+			<Typography variant="h6" sx={{ fontWeight: 600, mb: 2, color: 'primary.main' }}>
+				Clinical notes
+			</Typography>
 
 			{/* Toolbar */}
 			<Box
@@ -376,27 +340,26 @@ export default function ConsultationNotes({ doctor, onTextChange, locked = false
 					<Tooltip key={i} title={action.label} placement="top">
 						{/* a span, so the tooltip still works on a disabled button (submitted notes lock Undo / Redo / Voice) */}
 						<span>
-						<IconButton
-							size="small"
-							disabled={locked && ['Undo', 'Redo', 'Voice'].includes(action.label)}
-							onClick={
-								action.label === 'Undo'
-									? handleUndo
-									: action.label === 'Redo'
-										? handleRedo
-										: action.label === 'Voice'
-											? handleVoiceRecording
-											: undefined
-							}
-							sx={{
-								color: action.label === 'Voice' && isListening ? 'error.main' : 'text.secondary',
-								borderRadius: '6px',
-								'&:hover': { bgcolor: 'rgba(43,111,113,0.08)', color: 'primary.main' },
-								'&:focus': { outline: 'none' },
-							}}
-						>
-							{action.icon}
-						</IconButton>
+							<IconButton
+								size="small"
+								onClick={
+									action.label === 'Undo'
+										? handleUndo
+										: action.label === 'Redo'
+											? handleRedo
+											: action.label === 'Voice'
+												? handleVoiceRecording
+												: undefined
+								}
+								sx={{
+									color: action.label === 'Voice' && isListening ? 'error.main' : 'text.secondary',
+									borderRadius: '6px',
+									'&:hover': { bgcolor: 'rgba(43,111,113,0.08)', color: 'primary.main' },
+									'&:focus': { outline: 'none' },
+								}}
+							>
+								{action.icon}
+							</IconButton>
 						</span>
 					</Tooltip>
 				))}
@@ -406,7 +369,7 @@ export default function ConsultationNotes({ doctor, onTextChange, locked = false
 			<Box
 				sx={{
 					flex: 1,
-					minHeight: 320,
+					minHeight: 170,
 					position: 'relative',
 					bgcolor: 'background.paper',
 					display: 'flex',
@@ -417,11 +380,10 @@ export default function ConsultationNotes({ doctor, onTextChange, locked = false
 				<TextField
 					multiline
 					fullWidth
-					// Notes submitted earlier (the page loaded them) are shown as they were submitted.
-					value={locked && submittedText != null ? submittedText : transcript}
+					value={transcript}
 					onChange={handleTranscriptChange}
-					InputProps={{ readOnly: isListening || locked }}
-					placeholder={locked ? '' : 'Start speaking or type notes here…'}
+					InputProps={{ readOnly: isListening }}
+					placeholder="Start speaking or type notes here…"
 					sx={{
 						position: 'absolute',
 						top: 0,
@@ -435,12 +397,12 @@ export default function ConsultationNotes({ doctor, onTextChange, locked = false
 							'& fieldset': { border: 'none' },
 						},
 						'& .MuiInputBase-input': {
-							fontSize: '15px',
+							fontSize: '13px',
 							lineHeight: 1.6,
 							padding: '16px',
 							height: '100% !important',
 							overflow: 'auto !important',
-							cursor: isListening || locked ? 'default' : 'text',
+							cursor: isListening ? 'default' : 'text',
 						},
 					}}
 				/>

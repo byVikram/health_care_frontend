@@ -49,6 +49,8 @@ export interface DoctorSearchParams {
 	/** Only doctors with a bookable slot today, tomorrow or on any of the next 7 days. */
 	available_when?: 'today' | 'tomorrow' | 'week'
 	min_experience?: number
+	/** Spoken languages, comma separated: 'Hindi,Kannada'; a doctor matches any. */
+	language?: string
 	/** Fee bands, comma separated: '0-499,801-'. */
 	fee_range?: string
 	/** Also return each doctor's next free times (next_slots), for the cards of the page. */
@@ -58,6 +60,8 @@ export interface DoctorSearchParams {
 	longitude?: number
 	nearby?: boolean
 	radius?: number
+	/** Leave the signed-in doctor out of the list (the refer picker). */
+	exclude_self?: boolean
 }
 
 export interface CreateAppointmentPayload {
@@ -101,17 +105,18 @@ export const getDoctors = async (params?: DoctorSearchParams, signal?: AbortSign
 	return res.data
 }
 
-
-
-export const getDoctorById = async (id: string, latitude?: number, longitude?: number, signal?: AbortSignal): Promise<DoctorDetailResponse> => {
+export const getDoctorById = async (
+	id: string,
+	latitude?: number,
+	longitude?: number,
+	signal?: AbortSignal
+): Promise<DoctorDetailResponse> => {
 	const params: Record<string, unknown> = {}
 	if (latitude !== undefined) params.latitude = latitude
 	if (longitude !== undefined) params.longitude = longitude
-	const res = await ApiService.getWithParams<DoctorDetailResponse>(
-		API_ENDPOINTS.DOCTORS.DETAIL(id),
-		params,
-		{ signal }
-	)
+	const res = await ApiService.getWithParams<DoctorDetailResponse>(API_ENDPOINTS.DOCTORS.DETAIL(id), params, {
+		signal,
+	})
 	return res.data
 }
 
@@ -220,6 +225,8 @@ export interface SlotOverrideBatchPayload {
 	}>
 	reason?: string
 	appointment_mode?: string
+	/** The appointments the doctor was shown and agreed to cancel (blocking time cancels what is booked in it); the save is refused (409) without them. */
+	confirmed_appointment_ids?: string[]
 }
 
 export interface SlotOverrideResponse {
@@ -235,6 +242,42 @@ export const createSlotOverride = async (payload: SlotOverridePayload): Promise<
 export const createSlotOverrideBatch = async (payload: SlotOverrideBatchPayload): Promise<SlotOverrideResponse> => {
 	const res = await ApiService.post<SlotOverrideResponse>(API_ENDPOINTS.DOCTORS.OVERRIDES, payload)
 	return res.data
+}
+
+/** A booking that falls inside the time a doctor is about to block. */
+export interface SlotOverridePreviewItem {
+	id: string
+	date: string // "YYYY-MM-DD"
+	patient_name: string | null
+	start_time: string // "HH:MM"
+	end_time: string // "HH:MM"
+	appointment_mode: string
+}
+
+/** Who saving this date would cancel: the accepted appointments, and the requests still waiting for the doctor. */
+export interface SlotOverridePreview {
+	date: string // "YYYY-MM-DD"
+	accepted: SlotOverridePreviewItem[]
+	requests: SlotOverridePreviewItem[]
+	/** Already at the clinic in that time: NOT cancelled. */
+	checked_in: SlotOverridePreviewItem[]
+}
+
+/** The ids a save has to confirm: every appointment it would cancel (the checked-in ones are not cancelled). */
+export const idsToCancel = (p: SlotOverridePreview): string[] => [...p.accepted, ...p.requests].map((i) => i.id)
+
+/** One preview of several dates (the single-slot view saves one request per clinic and date). */
+export const mergeOverridePreviews = (list: SlotOverridePreview[]): SlotOverridePreview => ({
+	date: list[0]?.date ?? '',
+	accepted: list.flatMap((p) => p.accepted),
+	requests: list.flatMap((p) => p.requests),
+	checked_in: list.flatMap((p) => p.checked_in),
+})
+
+/** Nothing is saved or cancelled: it only lists what saving the same payload would cancel. */
+export const previewSlotOverride = async (payload: SlotOverrideBatchPayload): Promise<SlotOverridePreview> => {
+	const res = await ApiService.post<{ data: SlotOverridePreview }>(API_ENDPOINTS.DOCTORS.OVERRIDES_PREVIEW, payload)
+	return res.data.data
 }
 
 /** One saved override of a date: a blocked window (time off) or extra hours (special hours) for a clinic and visit type. */
@@ -315,7 +358,9 @@ export interface ProfessionalDetailsServer {
 }
 
 export const getProfessionalDetails = async (): Promise<ProfessionalDetailsServer> => {
-	const res = await ApiService.get<{ data: ProfessionalDetailsServer }>(API_ENDPOINTS.DOCTOR_PROFILE.PROFESSIONAL_DETAILS)
+	const res = await ApiService.get<{ data: ProfessionalDetailsServer }>(
+		API_ENDPOINTS.DOCTOR_PROFILE.PROFESSIONAL_DETAILS
+	)
 	return res.data?.data ?? {}
 }
 
@@ -471,13 +516,22 @@ export interface ToggleFavouriteResponse {
 	}
 }
 
-export const getFavouriteDoctors = async (): Promise<FavouritesResponse> => {
-	const res = await ApiService.get<FavouritesResponse>(API_ENDPOINTS.DOCTORS_FAVOURITES.GET)
+/** The signed-in doctor's saved doctors. `quiet`: a failure shows no error toast (the caller copes without them). */
+export const getFavouriteDoctors = async (quiet = false): Promise<FavouritesResponse> => {
+	const res = await ApiService.get<FavouritesResponse>(
+		API_ENDPOINTS.DOCTORS_FAVOURITES.GET,
+		quiet ? { suppressErrorToast: true } : undefined
+	)
 	return res.data
 }
 
-export const toggleFavouriteDoctor = async (publicId: string): Promise<ToggleFavouriteResponse> => {
-	const res = await ApiService.post<ToggleFavouriteResponse>(API_ENDPOINTS.DOCTORS_FAVOURITES.TOGGLE(publicId), {})
+/** Adds the doctor to the signed-in doctor's saved doctors, or removes them. `quiet`: a failure shows no error toast (the caller shows it). */
+export const toggleFavouriteDoctor = async (publicId: string, quiet = false): Promise<ToggleFavouriteResponse> => {
+	const res = await ApiService.post<ToggleFavouriteResponse>(
+		API_ENDPOINTS.DOCTORS_FAVOURITES.TOGGLE(publicId),
+		{},
+		quiet ? { suppressErrorToast: true } : undefined
+	)
 	return res.data
 }
 

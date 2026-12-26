@@ -7,8 +7,10 @@ import type { NursingItem } from './nursingService'
 
 export type NursingTypeId = 'all' | 'packages' | 'procedures'
 
-const SYRINGE = 'M18 2l4 4M17 7l3-3M19 9l-8.7 8.7a2 2 0 0 1-2.8 0l-2.2-2.2a2 2 0 0 1 0-2.8L14 4M9 11l4 4M5 19l-3 3M14 4l6 6'
-const WOUND = 'M18.5 5.5a3.5 3.5 0 0 0-5 0l-8 8a3.5 3.5 0 0 0 5 5l8-8a3.5 3.5 0 0 0 0-5zM10 10h.01M14 14h.01M10 14h.01M14 10h.01'
+const SYRINGE =
+	'M18 2l4 4M17 7l3-3M19 9l-8.7 8.7a2 2 0 0 1-2.8 0l-2.2-2.2a2 2 0 0 1 0-2.8L14 4M9 11l4 4M5 19l-3 3M14 4l6 6'
+const WOUND =
+	'M18.5 5.5a3.5 3.5 0 0 0-5 0l-8 8a3.5 3.5 0 0 0 5 5l8-8a3.5 3.5 0 0 0 0-5zM10 10h.01M14 14h.01M10 14h.01M14 10h.01'
 const DRIP = 'M8 3h8v7a4 4 0 0 1-8 0zM8 7h8M12 14v3M12 17c0 2 1 4 4 4'
 const ELDER = 'M3 11l9-7 9 7M5 10v10h14V10M12 17.5s-3-1.8-3-4a1.5 1.5 0 0 1 3-.8 1.5 1.5 0 0 1 3 .8c0 2.2-3 4-3 4z'
 const VITALS = 'M3 12h4l2-4 4 8 2-4h6'

@@ -8,7 +8,7 @@ import type { DoctorDetailData } from '../../../../types/doctor-detail'
 import { BOOKING_CARD, BOOKING_H2 } from '../../../booking/bookingStyles'
 import { degreesOf, servicesOf } from '../doctorDetailHelpers'
 
-const cardSx = { ...BOOKING_CARD, p: '26px', display: 'flex', flexDirection: 'column', gap: '16px' } as const
+const cardSx = { ...BOOKING_CARD, borderRadius: '12px', p: '26px', display: 'flex', flexDirection: 'column', gap: '16px' } as const
 
 const chipSx = {
 	height: 38,
@@ -47,12 +47,25 @@ export function EducationCard({ doctor }: { doctor: DoctorDetailData }) {
 	return (
 		<Box component="section" sx={cardSx}>
 			<Box component="h2" sx={BOOKING_H2}>
-				Education
+				Education &amp; training
 			</Box>
-			<Box component="ul" sx={{ m: 0, p: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '16px' }}>
+			<Box
+				component="ul"
+				sx={{ m: 0, p: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '16px' }}
+			>
 				{degrees.map((deg, idx) => (
 					<Box key={idx} component="li" sx={{ display: 'flex', gap: '12px' }}>
-						<Box component="span" sx={{ mt: '8px', width: 8, height: 8, borderRadius: '9999px', bgcolor: DESK.mint, flexShrink: 0 }} />
+						<Box
+							component="span"
+							sx={{
+								mt: '8px',
+								width: 8,
+								height: 8,
+								borderRadius: '9999px',
+								bgcolor: DESK.mint,
+								flexShrink: 0,
+							}}
+						/>
 						<Box sx={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
 							<Box component="b" sx={{ fontSize: 16 }}>
 								{deg.degree}

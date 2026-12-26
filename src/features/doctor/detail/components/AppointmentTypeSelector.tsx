@@ -81,7 +81,7 @@ export default function AppointmentTypeSelector({ types, selected, onChange }: A
 							{/* Price + Duration */}
 							<Box sx={{ textAlign: 'right', flexShrink: 0 }}>
 								<Typography variant="body1" sx={{ fontWeight: 700 }}>
-					{formatINR(type.price)}
+									{formatINR(type.price)}
 								</Typography>
 								<Typography variant="body2" sx={{ fontSize: '11px' }}>
 									{type.duration} min

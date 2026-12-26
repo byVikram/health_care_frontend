@@ -13,10 +13,7 @@ export interface FieldComparisonData {
 	status: FieldMatchStatus
 }
 
-const STATUS_MAP: Record<
-	FieldMatchStatus,
-	{ label: string; color: string; bg: string; icon: React.ReactElement }
-> = {
+const STATUS_MAP: Record<FieldMatchStatus, { label: string; color: string; bg: string; icon: React.ReactElement }> = {
 	match: {
 		label: 'Verified',
 		color: '#16a34a',
@@ -53,7 +50,12 @@ export default function FieldComparisonRow({ data }: { data: FieldComparisonData
 		>
 			<Stack direction="row" justifyContent="space-between" alignItems="center">
 				<Box sx={{ minWidth: 0, pr: 1 }}>
-					<Typography variant="caption" fontWeight={800} color="#475569" sx={{ textTransform: 'uppercase', letterSpacing: '0.04em', display: 'block' }}>
+					<Typography
+						variant="caption"
+						fontWeight={800}
+						color="#475569"
+						sx={{ textTransform: 'uppercase', letterSpacing: '0.04em', display: 'block' }}
+					>
 						{data.label}
 					</Typography>
 					<Typography variant="body2" fontWeight={700} color="#0f172a" sx={{ mt: 0.25 }}>

@@ -70,11 +70,12 @@ export default function EventsListPage() {
 		fetchEvents()
 	}, [])
 
-	const categories = ['All', ...Array.from(new Set(events.map(e => e.category_label))).filter(Boolean)]
+	const categories = ['All', ...Array.from(new Set(events.map((e) => e.category_label))).filter(Boolean)]
 
 	const filteredEvents = events.filter((event) => {
-		const matchesSearch = event.title.toLowerCase().includes(searchQuery.toLowerCase()) || 
-                              event.description.toLowerCase().includes(searchQuery.toLowerCase())
+		const matchesSearch =
+			event.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+			event.description.toLowerCase().includes(searchQuery.toLowerCase())
 		const matchesCategory = selectedCategory === 'All' || event.category_label === selectedCategory
 		return matchesSearch && matchesCategory
 	})
@@ -111,7 +112,11 @@ export default function EventsListPage() {
 					>
 						Upcoming Healthcare Events
 					</Typography>
-					<Typography variant="body1" color="text.secondary" sx={{ maxWidth: 600, mx: 'auto', fontSize: '1.1rem' }}>
+					<Typography
+						variant="body1"
+						color="text.secondary"
+						sx={{ maxWidth: 600, mx: 'auto', fontSize: '1.1rem' }}
+					>
 						Discover webinars, health camps, and community events hosted by our healthcare professionals.
 					</Typography>
 				</Box>
@@ -179,7 +184,15 @@ export default function EventsListPage() {
 					<Grid container spacing={4}>
 						<Grid size={{ xs: 12 }}>
 							{filteredEvents.length === 0 ? (
-								<Box sx={{ textAlign: 'center', py: 8, bgcolor: 'white', borderRadius: 2, border: '1px solid #e2e8f0' }}>
+								<Box
+									sx={{
+										textAlign: 'center',
+										py: 8,
+										bgcolor: 'white',
+										borderRadius: 2,
+										border: '1px solid #e2e8f0',
+									}}
+								>
 									<Typography variant="h6" color="text.secondary" fontWeight={600}>
 										No upcoming events found
 									</Typography>
@@ -192,7 +205,7 @@ export default function EventsListPage() {
 									{filteredEvents.map((event) => {
 										const dateStr = formatDate(event.event_date)
 										const timeStr = `${formatTime(event.event_time)} - ${formatTime(event.end_time)}`
-										
+
 										return (
 											<Grid
 												key={event.id}
@@ -208,99 +221,150 @@ export default function EventsListPage() {
 														borderRadius: '12px',
 														overflow: 'hidden',
 														border: '1px solid #e2e8f0',
-														boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.05), 0 2px 4px -2px rgb(0 0 0 / 0.05)',
-														transition: 'transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out',
-														'&:hover': { 
+														boxShadow:
+															'0 4px 6px -1px rgb(0 0 0 / 0.05), 0 2px 4px -2px rgb(0 0 0 / 0.05)',
+														transition:
+															'transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out',
+														'&:hover': {
 															transform: 'translateY(-4px)',
-															boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.05), 0 4px 6px -4px rgb(0 0 0 / 0.05)'
+															boxShadow:
+																'0 10px 15px -3px rgb(0 0 0 / 0.05), 0 4px 6px -4px rgb(0 0 0 / 0.05)',
 														},
 													}}
 												>
-												<Box sx={{ position: 'relative' }}>
+													<Box sx={{ position: 'relative' }}>
+														<Box
+															component="img"
+															src={event.cover_image_url || DEFAULT_COVER_IMAGE}
+															alt={event.title}
+															sx={{
+																width: '100%',
+																objectFit: 'cover',
+																height: 160,
+															}}
+														/>
+														<Chip
+															icon={<CategoryIcon sx={{ fontSize: '14px !important' }} />}
+															label={event.category_label}
+															size="small"
+															sx={{
+																position: 'absolute',
+																top: 12,
+																left: 12,
+																bgcolor: 'rgba(15, 23, 42, 0.75)',
+																color: 'white',
+																fontWeight: 600,
+																fontSize: '0.7rem',
+																backdropFilter: 'blur(4px)',
+																'& .MuiChip-icon': { color: 'white' },
+															}}
+														/>
+													</Box>
+
 													<Box
-														component="img"
-														src={event.cover_image_url || DEFAULT_COVER_IMAGE}
-														alt={event.title}
 														sx={{
-															width: '100%',
-															objectFit: 'cover',
-															height: 160,
+															p: 2.5,
+															display: 'flex',
+															flexDirection: 'column',
+															flex: 1,
 														}}
-													/>
-													<Chip
-														icon={<CategoryIcon sx={{ fontSize: '14px !important' }} />}
-														label={event.category_label}
-														size="small"
-														sx={{
-															position: 'absolute',
-															top: 12,
-															left: 12,
-															bgcolor: 'rgba(15, 23, 42, 0.75)',
-															color: 'white',
-															fontWeight: 600,
-															fontSize: '0.7rem',
-															backdropFilter: 'blur(4px)',
-															'& .MuiChip-icon': { color: 'white' },
-														}}
-													/>
-												</Box>
-					
-													<Box sx={{ p: 2.5, display: 'flex', flexDirection: 'column', flex: 1 }}>
-					
-														<Typography variant="h6" fontWeight={700} color="#0f172a" sx={{ mb: 2, fontSize: '1.1rem', lineHeight: 1.3 }}>
+													>
+														<Typography
+															variant="h6"
+															fontWeight={700}
+															color="#0f172a"
+															sx={{ mb: 2, fontSize: '1.1rem', lineHeight: 1.3 }}
+														>
 															{event.title}
 														</Typography>
-					
+
 														<Stack spacing={1.5} sx={{ mb: 2 }}>
-															<Stack direction="row" spacing={1.5} alignItems="flex-start">
-																<CalendarTodayIcon sx={{ fontSize: 18, color: '#64748b', mt: 0.2 }} />
+															<Stack
+																direction="row"
+																spacing={1.5}
+																alignItems="flex-start"
+															>
+																<CalendarTodayIcon
+																	sx={{ fontSize: 18, color: '#64748b', mt: 0.2 }}
+																/>
 																<Box>
-																	<Typography variant="body2" color="#334155" fontWeight={500}>
+																	<Typography
+																		variant="body2"
+																		color="#334155"
+																		fontWeight={500}
+																	>
 																		{dateStr} • {timeStr}
 																	</Typography>
 																</Box>
 															</Stack>
 
-															<Stack direction="row" spacing={1.5} alignItems="flex-start">
-																<LocationOnOutlinedIcon sx={{ fontSize: 18, color: '#64748b', mt: 0.2 }} />
+															<Stack
+																direction="row"
+																spacing={1.5}
+																alignItems="flex-start"
+															>
+																<LocationOnOutlinedIcon
+																	sx={{ fontSize: 18, color: '#64748b', mt: 0.2 }}
+																/>
 																<Box>
-																	<Typography variant="body2" color="#334155" fontWeight={500}>
-																		{event.location_type === 'online' ? 'Online' : (event.location || 'Location not provided')}
+																	<Typography
+																		variant="body2"
+																		color="#334155"
+																		fontWeight={500}
+																	>
+																		{event.location_type === 'online'
+																			? 'Online'
+																			: event.location || 'Location not provided'}
 																	</Typography>
 																</Box>
 															</Stack>
 														</Stack>
-					
-														<Typography 
-															variant="body2" 
+
+														<Typography
+															variant="body2"
 															color="text.secondary"
-															sx={{ 
-																mb: 3, 
+															sx={{
+																mb: 3,
 																display: '-webkit-box',
 																WebkitLineClamp: 2,
 																WebkitBoxOrient: 'vertical',
 																overflow: 'hidden',
 																textOverflow: 'ellipsis',
-																flex: 1
+																flex: 1,
 															}}
 														>
 															{event.description}
 														</Typography>
-					
+
 														<Stack direction="column" spacing={1.5} mt="auto">
 															<AppButton
 																label="Register Now"
 																fullWidth
-																onClick={() => event.registration_link && window.open(event.registration_link, '_blank')}
+																onClick={() =>
+																	event.registration_link &&
+																	window.open(event.registration_link, '_blank')
+																}
 																disabled={!event.registration_link}
-																sx={{ bgcolor: '#0d9488', '&:hover': { bgcolor: '#0f766e' }, borderRadius: 2 }}
+																sx={{
+																	bgcolor: '#0d9488',
+																	'&:hover': { bgcolor: '#0f766e' },
+																	borderRadius: 2,
+																}}
 															/>
 															<AppButton
 																label="View Details"
 																fullWidth
 																variant="outlined"
-																onClick={() => navigate(ROUTES.EVENTS.DETAIL.replace(':id', event.id))}
-																sx={{ borderColor: '#0d9488', color: '#0d9488', borderRadius: 2 }}
+																onClick={() =>
+																	navigate(
+																		ROUTES.EVENTS.DETAIL.replace(':id', event.id)
+																	)
+																}
+																sx={{
+																	borderColor: '#0d9488',
+																	color: '#0d9488',
+																	borderRadius: 2,
+																}}
 															/>
 														</Stack>
 													</Box>

@@ -7,7 +7,13 @@ import AvatarTile from '../../../components/common/Avatar/AvatarTile'
 import { DESK } from '../../../styles/deskTokens'
 import { inr } from '../../booking/bookingFormat'
 
-const capsSx = { fontSize: 12, lineHeight: '16px', fontWeight: 800, letterSpacing: '0.06em', color: DESK.primary } as const
+const capsSx = {
+	fontSize: 12,
+	lineHeight: '16px',
+	fontWeight: 800,
+	letterSpacing: '0.06em',
+	color: DESK.primary,
+} as const
 
 interface LabReviewSummaryProps {
 	total: number
@@ -37,7 +43,15 @@ export default function LabReviewSummary({
 }: LabReviewSummaryProps) {
 	return (
 		<Box sx={{ borderRadius: '20px', bgcolor: DESK.primarySoft, overflow: 'hidden' }}>
-			<Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', p: '20px', gap: '10px' }}>
+			<Box
+				sx={{
+					display: 'flex',
+					justifyContent: 'space-between',
+					alignItems: 'flex-end',
+					p: '20px',
+					gap: '10px',
+				}}
+			>
 				<Box component="span" sx={{ display: 'flex', flexDirection: 'column' }}>
 					<Box component="span" sx={capsSx}>
 						AMOUNT TO PAY AT COLLECTION
@@ -64,17 +78,43 @@ export default function LabReviewSummary({
 					</Box>
 				) : null}
 			</Box>
-			<Box aria-hidden="true" sx={{ position: 'relative', height: 0, borderTop: `2px dashed ${DESK.mint}`, mx: '24px' }}>
+			<Box
+				aria-hidden="true"
+				sx={{ position: 'relative', height: 0, borderTop: `2px dashed ${DESK.mint}`, mx: '24px' }}
+			>
 				<Box
 					component="span"
-					sx={{ position: 'absolute', left: -36, top: -11, width: 20, height: 20, borderRadius: '9999px', bgcolor: DESK.page }}
+					sx={{
+						position: 'absolute',
+						left: -36,
+						top: -11,
+						width: 20,
+						height: 20,
+						borderRadius: '9999px',
+						bgcolor: DESK.page,
+					}}
 				/>
 				<Box
 					component="span"
-					sx={{ position: 'absolute', right: -36, top: -11, width: 20, height: 20, borderRadius: '9999px', bgcolor: DESK.page }}
+					sx={{
+						position: 'absolute',
+						right: -36,
+						top: -11,
+						width: 20,
+						height: 20,
+						borderRadius: '9999px',
+						bgcolor: DESK.page,
+					}}
 				/>
 			</Box>
-			<Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: '14px', p: '20px 20px 14px' }}>
+			<Box
+				sx={{
+					display: 'grid',
+					gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' },
+					gap: '14px',
+					p: '20px 20px 14px',
+				}}
+			>
 				<Box component="span" sx={{ display: 'flex', flexDirection: 'column' }}>
 					<Box component="span" sx={capsSx}>
 						WHEN
@@ -111,15 +151,32 @@ export default function LabReviewSummary({
 						{patientRelation ? ` (${patientRelation})` : ''}
 					</span>
 				</Box>
-				<Box sx={{ p: '12px 14px', borderRadius: '12px', bgcolor: '#FFFFFF', display: 'flex', flexDirection: 'column', gap: '8px', fontSize: 14 }}>
+				<Box
+					sx={{
+						p: '12px 14px',
+						borderRadius: '12px',
+						bgcolor: '#FFFFFF',
+						display: 'flex',
+						flexDirection: 'column',
+						gap: '8px',
+						fontSize: 14,
+					}}
+				>
 					{items.map((item) => (
-						<Box key={item.id} component="span" sx={{ display: 'flex', justifyContent: 'space-between', gap: '12px' }}>
+						<Box
+							key={item.id}
+							component="span"
+							sx={{ display: 'flex', justifyContent: 'space-between', gap: '12px' }}
+						>
 							<span>{item.name}</span>
 							<b>{inr(item.price)}</b>
 						</Box>
 					))}
 					{isHome ? (
-						<Box component="span" sx={{ display: 'flex', justifyContent: 'space-between', color: DESK.muted }}>
+						<Box
+							component="span"
+							sx={{ display: 'flex', justifyContent: 'space-between', color: DESK.muted }}
+						>
 							<span>Home sample collection</span>
 							<Box component="b" sx={{ color: DESK.success }}>
 								Free

@@ -45,7 +45,10 @@ export default function SectionLabel({ label, onToggle, expanded = false }: Sect
 			<Box component="span" sx={textSx}>
 				{label}
 			</Box>
-			<Box component="span" sx={{ display: 'flex', color: DESK.muted, transform: `rotate(${expanded ? 180 : 0}deg)` }}>
+			<Box
+				component="span"
+				sx={{ display: 'flex', color: DESK.muted, transform: `rotate(${expanded ? 180 : 0}deg)` }}
+			>
 				<DeskIcon d={DESK_ICONS.chevronDown} size={14} strokeWidth={2.4} />
 			</Box>
 		</Box>

@@ -11,7 +11,7 @@ export interface AchievementCardData {
 	title: string
 	achievement_type: string
 	organization?: string | null
-	achievement_date?: string |null
+	achievement_date?: string | null
 	description?: string | null
 	document_s3_key?: string | null
 }
@@ -35,11 +35,7 @@ const formatDate = (value?: string | null): string | null => {
 	})
 }
 
-export default function AchievementCard({
-	achievement,
-	onClick,
-	width = 260,
-}: AchievementCardProps) {
+export default function AchievementCard({ achievement, onClick, width = 260 }: AchievementCardProps) {
 	const [imageFailed, setImageFailed] = useState(false)
 
 	const meta = getAchievementTypeMeta(achievement.achievement_type)
@@ -65,7 +61,7 @@ export default function AchievementCard({
 					? {
 							boxShadow: '0 6px 18px rgba(0,0,0,.12)',
 							transform: 'translateY(-2px)',
-					  }
+						}
 					: undefined,
 			}}
 		>

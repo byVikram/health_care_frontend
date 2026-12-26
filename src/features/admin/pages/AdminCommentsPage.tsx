@@ -62,7 +62,15 @@ export default function AdminCommentsPage() {
 			render: (_, comment) => (
 				<Stack direction="row" spacing={1.25} alignItems="center">
 					<Avatar
-						sx={{ width: 32, height: 32, bgcolor: 'rgba(13,148,136,0.12)', color: '#0d9488', fontSize: 12, fontWeight: 800, flexShrink: 0 }}
+						sx={{
+							width: 32,
+							height: 32,
+							bgcolor: 'rgba(13,148,136,0.12)',
+							color: '#0d9488',
+							fontSize: 12,
+							fontWeight: 800,
+							flexShrink: 0,
+						}}
 					>
 						{(comment.user_name || 'U').substring(0, 1).toUpperCase()}
 					</Avatar>

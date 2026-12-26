@@ -37,8 +37,7 @@ interface AdminAppointmentsPanelProps {
 	emptyMessage?: string
 }
 
-const getErrorMessage = (err: unknown, fallback: string) =>
-	err instanceof Error ? err.message : fallback
+const getErrorMessage = (err: unknown, fallback: string) => (err instanceof Error ? err.message : fallback)
 
 /* ────────────────────────────────────────────────────────────────────────────
  *  Component
@@ -242,7 +241,9 @@ export default function AdminAppointmentsPanel({
 					<Chip
 						label={label}
 						size="small"
-						color={row.status === 'cancelled' ? 'error' : row.status === 'completed' ? 'success' : 'primary'}
+						color={
+							row.status === 'cancelled' ? 'error' : row.status === 'completed' ? 'success' : 'primary'
+						}
 						sx={{ fontWeight: 700 }}
 					/>
 				)
@@ -400,24 +401,15 @@ export default function AdminAppointmentsPanel({
 				fullWidth
 				actions={
 					<>
-						<AppButton
-							label="Cancel"
-							variant="outlined"
-							onClick={closeRescheduleModal}
-						/>
-						<AppButton
-							label="Reschedule"
-							loading={actionLoading}
-							onClick={handleConfirmReschedule}
-						/>
+						<AppButton label="Cancel" variant="outlined" onClick={closeRescheduleModal} />
+						<AppButton label="Reschedule" loading={actionLoading} onClick={handleConfirmReschedule} />
 					</>
 				}
 			>
 				<Stack spacing={2.5} sx={{ pt: 1 }}>
 					{rescheduleTarget && (
 						<Typography variant="body2" color="text.secondary">
-							Current: {rescheduleTarget.appointment_date} at{' '}
-							{rescheduleTarget.start_time}
+							Current: {rescheduleTarget.appointment_date} at {rescheduleTarget.start_time}
 						</Typography>
 					)}
 

@@ -77,8 +77,8 @@ export default function AdminVerificationsPage() {
 		searchParams.get('tab') === 'nurses' || searchParams.get('tab') === 'ancillary'
 			? 'ancillary'
 			: searchParams.get('tab') === 'providers'
-			? 'providers'
-			: 'doctors'
+				? 'providers'
+				: 'doctors'
 
 	const [activeTab, setActiveTab] = useState<'doctors' | 'ancillary' | 'providers'>(initialTab)
 
@@ -286,7 +286,8 @@ export default function AdminVerificationsPage() {
 		const assignedToId = e.target.value
 		if (!assignedToId) return
 		if (selectedIds.length === 0) {
-			const label = activeTab === 'doctors' ? 'doctor' : activeTab === 'ancillary' ? 'ancillary application' : 'provider'
+			const label =
+				activeTab === 'doctors' ? 'doctor' : activeTab === 'ancillary' ? 'ancillary application' : 'provider'
 			toast.info(`Select at least one ${label} to assign first.`)
 			return
 		}
@@ -306,13 +307,19 @@ export default function AdminVerificationsPage() {
 				const res = await assignProvidersToSubadmin(selectedIds, assignedToId, 'ancillary')
 				if (res.success) {
 					const subAdminName = subAdmins.find((s) => s.public_id === assignedToId)?.name
-					toast.success(`${selectedIds.length} ancillary application(s) assigned to ${subAdminName || 'Sub Admin'}.`)
+					toast.success(
+						`${selectedIds.length} ancillary application(s) assigned to ${subAdminName || 'Sub Admin'}.`
+					)
 					setSelectedIds([])
 					fetchKpiCounts()
 					fetchActiveQueue()
 				}
 			} else {
-				const res = await assignProvidersToSubadmin(selectedIds, assignedToId, selectedProviderSubcategory || 'provider')
+				const res = await assignProvidersToSubadmin(
+					selectedIds,
+					assignedToId,
+					selectedProviderSubcategory || 'provider'
+				)
 				if (res.success) {
 					const subAdminName = subAdmins.find((s) => s.public_id === assignedToId)?.name
 					toast.success(`${selectedIds.length} provider(s) assigned to ${subAdminName || 'Sub Admin'}.`)
@@ -358,7 +365,12 @@ export default function AdminVerificationsPage() {
 								checked={selectedIds.includes(rowId)}
 								onClick={(e) => e.stopPropagation()}
 								onChange={() => toggleSelection(rowId)}
-								sx={{ p: 0.75, color: '#cbd5e1', '& .MuiSvgIcon-root': { fontSize: 24 }, '&.Mui-checked': { color: '#0d9488' } }}
+								sx={{
+									p: 0.75,
+									color: '#cbd5e1',
+									'& .MuiSvgIcon-root': { fontSize: 24 },
+									'&.Mui-checked': { color: '#0d9488' },
+								}}
 							/>
 						)}
 						<Box sx={{ minWidth: 0 }}>
@@ -391,7 +403,14 @@ export default function AdminVerificationsPage() {
 				<Chip
 					label={row.speciality || 'General Medicine'}
 					size="small"
-					sx={{ bgcolor: '#dbeafe', color: '#1d4ed8', fontWeight: 700, fontSize: '0.65rem', height: 22, borderRadius: '6px' }}
+					sx={{
+						bgcolor: '#dbeafe',
+						color: '#1d4ed8',
+						fontWeight: 700,
+						fontSize: '0.65rem',
+						height: 22,
+						borderRadius: '6px',
+					}}
 				/>
 			),
 		},
@@ -399,7 +418,10 @@ export default function AdminVerificationsPage() {
 			field: 'registration_number',
 			label: 'Registration #',
 			render: (_: unknown, row: DoctorVerificationItem) => (
-				<Typography variant="body2" sx={{ fontFamily: 'monospace', fontWeight: 700, color: '#475569', fontSize: 12.5 }}>
+				<Typography
+					variant="body2"
+					sx={{ fontFamily: 'monospace', fontWeight: 700, color: '#475569', fontSize: 12.5 }}
+				>
 					{row.registration_number ? `#${row.registration_number}` : 'Pending'}
 				</Typography>
 			),
@@ -409,7 +431,13 @@ export default function AdminVerificationsPage() {
 			label: 'Submitted Date',
 			render: (_: unknown, row: DoctorVerificationItem) => (
 				<Typography variant="caption" color="text.secondary">
-					{row.created_at ? new Date(row.created_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '—'}
+					{row.created_at
+						? new Date(row.created_at).toLocaleDateString('en-IN', {
+								day: 'numeric',
+								month: 'short',
+								year: 'numeric',
+							})
+						: '—'}
 				</Typography>
 			),
 		},
@@ -477,7 +505,12 @@ export default function AdminVerificationsPage() {
 								checked={selectedIds.includes(rowId)}
 								onClick={(e) => e.stopPropagation()}
 								onChange={() => toggleSelection(rowId)}
-								sx={{ p: 0.75, color: '#cbd5e1', '& .MuiSvgIcon-root': { fontSize: 24 }, '&.Mui-checked': { color: '#0d9488' } }}
+								sx={{
+									p: 0.75,
+									color: '#cbd5e1',
+									'& .MuiSvgIcon-root': { fontSize: 24 },
+									'&.Mui-checked': { color: '#0d9488' },
+								}}
 							/>
 						)}
 						<Box sx={{ minWidth: 0 }}>
@@ -510,7 +543,14 @@ export default function AdminVerificationsPage() {
 				<Chip
 					label={row.speciality || 'General Nursing'}
 					size="small"
-					sx={{ bgcolor: '#ccfbf1', color: '#0f766e', fontWeight: 700, fontSize: '0.65rem', height: 22, borderRadius: '6px' }}
+					sx={{
+						bgcolor: '#ccfbf1',
+						color: '#0f766e',
+						fontWeight: 700,
+						fontSize: '0.65rem',
+						height: 22,
+						borderRadius: '6px',
+					}}
 				/>
 			),
 		},
@@ -518,7 +558,10 @@ export default function AdminVerificationsPage() {
 			field: 'license_number',
 			label: 'Registration #',
 			render: (_: unknown, row: NurseVerificationItem) => (
-				<Typography variant="body2" sx={{ fontFamily: 'monospace', fontWeight: 700, color: '#475569', fontSize: 12.5 }}>
+				<Typography
+					variant="body2"
+					sx={{ fontFamily: 'monospace', fontWeight: 700, color: '#475569', fontSize: 12.5 }}
+				>
 					{row.license_number ? `#${row.license_number}` : 'Pending'}
 				</Typography>
 			),
@@ -527,16 +570,27 @@ export default function AdminVerificationsPage() {
 			field: 'created_at',
 			label: 'Submitted Date',
 			render: (_: unknown, row: NurseVerificationItem) => {
-				if (!row.created_at) return <Typography variant="caption" color="text.secondary">—</Typography>
+				if (!row.created_at)
+					return (
+						<Typography variant="caption" color="text.secondary">
+							—
+						</Typography>
+					)
 				try {
 					const dt = new Date(row.created_at)
 					return (
 						<Typography variant="caption" color="text.secondary">
-							{isNaN(dt.getTime()) ? '—' : dt.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+							{isNaN(dt.getTime())
+								? '—'
+								: dt.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
 						</Typography>
 					)
 				} catch {
-					return <Typography variant="caption" color="text.secondary">—</Typography>
+					return (
+						<Typography variant="caption" color="text.secondary">
+							—
+						</Typography>
+					)
 				}
 			},
 		},
@@ -546,8 +600,20 @@ export default function AdminVerificationsPage() {
 			render: (_: unknown, row: NurseVerificationItem) => (
 				<Box>
 					<StatusBadge
-						status={row.is_verified ? 'verified' : (row.verification_status === 'rejected' ? 'rejected' : 'pending')}
-						label={row.is_verified ? 'Verified' : (row.verification_status === 'rejected' ? 'Rejected' : 'Awaiting Review')}
+						status={
+							row.is_verified
+								? 'verified'
+								: row.verification_status === 'rejected'
+									? 'rejected'
+									: 'pending'
+						}
+						label={
+							row.is_verified
+								? 'Verified'
+								: row.verification_status === 'rejected'
+									? 'Rejected'
+									: 'Awaiting Review'
+						}
 					/>
 					{row.assigned_admin_name && (
 						<Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.5 }}>
@@ -602,10 +668,24 @@ export default function AdminVerificationsPage() {
 								checked={selectedIds.includes(rowId)}
 								onClick={(e) => e.stopPropagation()}
 								onChange={() => toggleSelection(rowId)}
-								sx={{ p: 0.75, color: '#cbd5e1', '& .MuiSvgIcon-root': { fontSize: 24 }, '&.Mui-checked': { color: '#0d9488' } }}
+								sx={{
+									p: 0.75,
+									color: '#cbd5e1',
+									'& .MuiSvgIcon-root': { fontSize: 24 },
+									'&.Mui-checked': { color: '#0d9488' },
+								}}
 							/>
 						)}
-						<Avatar sx={{ bgcolor: 'rgba(37,99,235,0.1)', color: '#2563eb', width: 38, height: 38, fontSize: 14, fontWeight: 800 }}>
+						<Avatar
+							sx={{
+								bgcolor: 'rgba(37,99,235,0.1)',
+								color: '#2563eb',
+								width: 38,
+								height: 38,
+								fontSize: 14,
+								fontWeight: 800,
+							}}
+						>
 							{(row.name || 'P').substring(0, 1).toUpperCase()}
 						</Avatar>
 						<Box sx={{ minWidth: 0 }}>
@@ -641,7 +721,14 @@ export default function AdminVerificationsPage() {
 				<Chip
 					label={row.provider_type.toUpperCase()}
 					size="small"
-					sx={{ bgcolor: '#f3e8ff', color: '#7e22ce', fontWeight: 700, fontSize: '0.65rem', height: 22, borderRadius: '6px' }}
+					sx={{
+						bgcolor: '#f3e8ff',
+						color: '#7e22ce',
+						fontWeight: 700,
+						fontSize: '0.65rem',
+						height: 22,
+						borderRadius: '6px',
+					}}
 				/>
 			),
 		},
@@ -649,7 +736,10 @@ export default function AdminVerificationsPage() {
 			field: 'license_number',
 			label: 'License Number',
 			render: (_: unknown, row: ProviderVerificationItem) => (
-				<Typography variant="body2" sx={{ fontFamily: 'monospace', fontWeight: 700, color: '#475569', fontSize: 12.5 }}>
+				<Typography
+					variant="body2"
+					sx={{ fontFamily: 'monospace', fontWeight: 700, color: '#475569', fontSize: 12.5 }}
+				>
 					{row.license_number ? `#${row.license_number}` : '—'}
 				</Typography>
 			),
@@ -659,7 +749,13 @@ export default function AdminVerificationsPage() {
 			label: 'Submitted Date',
 			render: (_: unknown, row: ProviderVerificationItem) => (
 				<Typography variant="caption" color="text.secondary">
-					{row.created_at ? new Date(row.created_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '—'}
+					{row.created_at
+						? new Date(row.created_at).toLocaleDateString('en-IN', {
+								day: 'numeric',
+								month: 'short',
+								year: 'numeric',
+							})
+						: '—'}
 				</Typography>
 			),
 		},
@@ -786,7 +882,16 @@ export default function AdminVerificationsPage() {
 			</Grid>
 
 			{/* Main Queue Tabs & Sub Admin Assignment Bar */}
-			<Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 2, mb: 2.5 }}>
+			<Box
+				sx={{
+					display: 'flex',
+					alignItems: 'center',
+					justifyContent: 'space-between',
+					flexWrap: 'wrap',
+					gap: 2,
+					mb: 2.5,
+				}}
+			>
 				<Tabs
 					value={activeTab}
 					onChange={handleTabChange}
@@ -831,15 +936,18 @@ export default function AdminVerificationsPage() {
 									assigning
 										? 'Assigning...'
 										: selectedIds.length === 0
-										? `Select ${activeTab === 'doctors' ? 'doctors' : activeTab === 'ancillary' ? 'ancillary' : 'providers'} to assign`
-										: 'Assign to Sub Admin'
+											? `Select ${activeTab === 'doctors' ? 'doctors' : activeTab === 'ancillary' ? 'ancillary' : 'providers'} to assign`
+											: 'Assign to Sub Admin'
 								}
 								value=""
 								disabled={assigning}
 								onChange={handleAssignToSubAdmin}
 								options={
 									subAdmins.length > 0
-										? subAdmins.map((s) => ({ value: s.public_id, label: s.name || s.email || 'Unnamed' }))
+										? subAdmins.map((s) => ({
+												value: s.public_id,
+												label: s.name || s.email || 'Unnamed',
+											}))
 										: [{ value: '', label: 'No sub admins available', disabled: true }]
 								}
 							/>
@@ -990,8 +1098,9 @@ export default function AdminVerificationsPage() {
 						rows={
 							selectedDoctorSpeciality
 								? doctorsQueue.filter(
-										(doc) => doc.speciality?.toLowerCase() === selectedDoctorSpeciality.toLowerCase()
-								  )
+										(doc) =>
+											doc.speciality?.toLowerCase() === selectedDoctorSpeciality.toLowerCase()
+									)
 								: doctorsQueue
 						}
 						emptyMessage="No doctors awaiting verification."

@@ -32,7 +32,15 @@ export default function LabCartItems({ lines }: { lines: LabCartLine[] }) {
 				<Box
 					component={Link}
 					to={ROUTES.LAB.HOME}
-					sx={{ fontSize: 14, fontWeight: 800, textDecoration: 'none', color: DESK.primary, display: 'flex', alignItems: 'center', gap: '4px' }}
+					sx={{
+						fontSize: 14,
+						fontWeight: 800,
+						textDecoration: 'none',
+						color: DESK.primary,
+						display: 'flex',
+						alignItems: 'center',
+						gap: '4px',
+					}}
 				>
 					<DeskIcon d={DESK_ICONS.plus} size={15} strokeWidth={2.4} />
 					Add more tests
@@ -45,7 +53,14 @@ export default function LabCartItems({ lines }: { lines: LabCartLine[] }) {
 					return (
 						<Box
 							key={item.id}
-							sx={{ display: 'flex', alignItems: 'center', gap: '12px', py: '12px', borderBottom: `1px solid ${DESK.lineSoft}`, '&:last-of-type': { borderBottom: 0 } }}
+							sx={{
+								display: 'flex',
+								alignItems: 'center',
+								gap: '12px',
+								py: '12px',
+								borderBottom: `1px solid ${DESK.lineSoft}`,
+								'&:last-of-type': { borderBottom: 0 },
+							}}
 						>
 							<Box
 								component="span"
@@ -63,7 +78,10 @@ export default function LabCartItems({ lines }: { lines: LabCartLine[] }) {
 							>
 								<DeskIcon d={item.kind === 'package' ? LAB_ICONS.package : LAB_ICONS.flask} size={20} />
 							</Box>
-							<Box component="span" sx={{ flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
+							<Box
+								component="span"
+								sx={{ flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}
+							>
 								<Box component="b" sx={{ fontSize: 15 }}>
 									{item.name}
 								</Box>
@@ -71,7 +89,10 @@ export default function LabCartItems({ lines }: { lines: LabCartLine[] }) {
 									{metaOf(item)}
 								</Box>
 							</Box>
-							<Box component="span" sx={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}>
+							<Box
+								component="span"
+								sx={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}
+							>
 								<Box component="b" sx={{ fontSize: 15 }}>
 									{fromPrice ? 'From ' : ''}
 									{inr(price)}

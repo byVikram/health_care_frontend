@@ -16,6 +16,10 @@ import LoginPage from '../features/auth/LoginPage'
 import RegisterPage from '../features/auth/RegisterPage'
 import WelcomePage from '../features/auth/WelcomePage'
 import DashboardPage from '../features/dashboard/DashboardPage'
+import AllSpecialitiesPageV2 from '../features/dashboard/AllSpecialitiesPageV2'
+import AllSymptomsPageV2 from '../features/dashboard/AllSymptomsPageV2'
+import DashboardPageV2 from '../features/dashboard/DashboardPageV2'
+import DoctorHomeV2Page from '../features/doctor/home/DoctorHomeV2Page'
 import DoctorDetailPage from '../features/doctor/detail/DoctorDetailPage'
 import DoctorSearchPage from '../features/doctor/search/DoctorSearchPage'
 import PaymentPage from '../features/appointments/PaymentPage'
@@ -25,6 +29,7 @@ import ConsultationPage from '../features/consultation/ConsultationPage'
 import DoctorAccountDetailsPage from '../features/auth/DoctorAccountDetailsPage'
 import PortalPage from '../features/portal/PortalPage'
 import MyBookingsPage from '../features/bookings/MyBookingsPage'
+import MedicalRecordsPage from '../features/medical-records/MedicalRecordsPage'
 import SchedulePage from '../features/schedule/SchedulePage'
 import LabBrowsePage from '../features/lab/LabBrowsePage'
 import NursingBrowsePage from '../features/nursing/NursingBrowsePage'
@@ -44,9 +49,7 @@ import BookingsList from '../features/radiology/bookings/BookingsList'
 import BookingDetailPage from '../features/radiology/bookings/BookingDetailPage'
 import AllSpecialitiesPage from '../features/dashboard/AllSpecialitiesPage'
 import AllSymptomsPage from '../features/dashboard/AllSymptomsPage'
-import RadiologySearchPage from '../features/radiology/search/RadiologySearchPage'
 import FavouriteDoctorsPage from '../features/doctor/favourites/FavouriteDoctorsPage'
-
 
 // Admin Portal Components
 import AdminLoginPage from '../features/admin/auth/AdminLoginPage'
@@ -173,9 +176,11 @@ export default function AppRoutes() {
 				<Route path={ROUTES.PUBLIC.WELCOME} element={<WelcomePage />} />
 				<Route path={ROUTES.PUBLIC.WELCOME_DOCTOR} element={<WelcomePage role="doctor" />} />
 
-
 				<Route element={<PublicOrAuthenticatedLayout />}>
 					<Route path={ROUTES.ROOT} element={<HomeRoute />} />
+					<Route path={ROUTES.HOME_V2} element={<DashboardPageV2 />} />
+					<Route path={ROUTES.SPECIALITIES_V2} element={<AllSpecialitiesPageV2 />} />
+					<Route path={ROUTES.SYMPTOMS_V2} element={<AllSymptomsPageV2 />} />
 					<Route path={ROUTES.PUBLIC.HEALTH_QUESTIONS} element={<HealthQuestionsPage />} />
 					<Route path={ROUTES.PUBLIC.HEALTH_QUESTION_DETAIL} element={<QuestionDetailPage />} />
 					<Route path={ROUTES.PUBLIC.ABOUT} element={<AboutPage />} />
@@ -191,6 +196,17 @@ export default function AppRoutes() {
 					{/* Doctors can be browsed without logging in; booking asks for login (DoctorDetailPage) */}
 					<Route path={ROUTES.DOCTORS.SEARCH} element={<DoctorSearchPage />} />
 					<Route path={ROUTES.DOCTORS.DETAIL} element={<DoctorDetailPage />} />
+					{/* Lab tests and home care can be browsed without logging in; booking asks for login (LabBrowseCart, NursingBrowsePage) */}
+					<Route path={ROUTES.LAB.HOME} element={<LabBrowsePage />} />
+					<Route path={ROUTES.NURSING.HOME} element={<NursingBrowsePage />} />
+					<Route
+						path={ROUTES.CARE.HOME}
+						element={
+							<CareRoute>
+								<NursingBrowsePage />
+							</CareRoute>
+						}
+					/>
 				</Route>
 
 				{/* Admin Login Route */}
@@ -229,37 +245,61 @@ export default function AppRoutes() {
 				{/* Protected routes */}
 				<Route element={<ProtectedRoute isAuthenticated={isAuthenticated} />}>
 					<Route element={<AuthenticatedNavbarLayout />}>
-
 						<Route path={ROUTES.PAYMENT} element={<PaymentPage />} />
 						<Route path={ROUTES.APPOINTMENT_CONFIRMED} element={<AppointmentConfirmedPage />} />
 						<Route path={ROUTES.SPECIALITIES} element={<AllSpecialitiesPage />} />
 						<Route path={ROUTES.SYMPTOMS} element={<AllSymptomsPage />} />
-						<Route path={ROUTES.RADIOLOGY.SEARCH} element={<RadiologySearchPage />} />
-						
 					</Route>
 
 					<Route element={<SidebarProtectedLayout />} />
 
 					<Route element={<LoggedInNavbarLayout />}>
 						<Route path={ROUTES.PORTAL.HOME} element={<PortalPage />} />
+						<Route path={ROUTES.PORTAL.HOME_V2} element={<DoctorHomeV2Page />} />
 						<Route path={ROUTES.APPOINTMENTS} element={<AppointmentsRedirect />} />
 						<Route path={ROUTES.BOOKINGS} element={<MyBookingsPage />} />
-						<Route path={ROUTES.LAB.HOME} element={<LabBrowsePage />} />
+						<Route path={ROUTES.MEDICAL_RECORDS} element={<MedicalRecordsPage />} />
 						<Route path={ROUTES.LAB.CART} element={<LabCartPage />} />
 						<Route path={ROUTES.LAB.REVIEW} element={<LabReviewPage />} />
 						<Route path={ROUTES.LAB.BOOKED} element={<LabBookedPage />} />
 						<Route path={ROUTES.LAB.ORDER} element={<LabOrderPage />} />
 						<Route path={ROUTES.LAB.REPORT} element={<LabReportPage />} />
-						<Route path={ROUTES.NURSING.HOME} element={<NursingBrowsePage />} />
 						<Route path={ROUTES.NURSING.SCHEDULE} element={<NursingSchedulePage />} />
 						<Route path={ROUTES.NURSING.MATCHING} element={<NursingMatchingPage />} />
 						<Route path={ROUTES.NURSING.BOOKED} element={<NursingBookedPage />} />
 						<Route path={ROUTES.NURSING.ORDER} element={<NursingOrderPage />} />
-						<Route path={ROUTES.CARE.HOME} element={<CareRoute><NursingBrowsePage /></CareRoute>} />
-						<Route path={ROUTES.CARE.SCHEDULE} element={<CareRoute><NursingSchedulePage /></CareRoute>} />
-						<Route path={ROUTES.CARE.MATCHING} element={<CareRoute><NursingMatchingPage /></CareRoute>} />
-						<Route path={ROUTES.CARE.BOOKED} element={<CareRoute><NursingBookedPage /></CareRoute>} />
-						<Route path={ROUTES.CARE.ORDER} element={<CareRoute><NursingOrderPage /></CareRoute>} />
+						<Route
+							path={ROUTES.CARE.SCHEDULE}
+							element={
+								<CareRoute>
+									<NursingSchedulePage />
+								</CareRoute>
+							}
+						/>
+						<Route
+							path={ROUTES.CARE.MATCHING}
+							element={
+								<CareRoute>
+									<NursingMatchingPage />
+								</CareRoute>
+							}
+						/>
+						<Route
+							path={ROUTES.CARE.BOOKED}
+							element={
+								<CareRoute>
+									<NursingBookedPage />
+								</CareRoute>
+							}
+						/>
+						<Route
+							path={ROUTES.CARE.ORDER}
+							element={
+								<CareRoute>
+									<NursingOrderPage />
+								</CareRoute>
+							}
+						/>
 						<Route path={ROUTES.SCHEDULE} element={<SchedulePage />} />
 						<Route path={ROUTES.PORTAL.APPOINTMENT_DETAIL} element={<PatientAppointmentDetailPage />} />
 						<Route path={ROUTES.PORTAL.PROFILE} element={<ProfilePage />} />
@@ -269,19 +309,16 @@ export default function AppRoutes() {
 						<Route path={ROUTES.RADIOLOGY.BOOKINGS} element={<BookingsList />} />
 						<Route path={ROUTES.RADIOLOGY.BOOKING_DETAIL} element={<BookingDetailPage />} />
 						<Route path={ROUTES.PORTAL.FAVOURITES} element={<FavouriteDoctorsPage />} />
-						
+
 						{/* Doctor Events */}
 						<Route path={ROUTES.DOCTOR.EVENTS} element={<DoctorEventListPage />} />
 						<Route path={ROUTES.DOCTOR.EVENT_CREATE} element={<DoctorEventFormPage />} />
 						<Route path={ROUTES.DOCTOR.EVENT_EDIT} element={<DoctorEventFormPage />} />
-						
-						
+
 						<Route path={ROUTES.EVENTS.LIST} element={<EventsListPage />} />
 						<Route path={ROUTES.EVENTS.DETAIL} element={<EventDetailsPage />} />
 					</Route>
 				</Route>
-
-
 
 				<Route path="*" element={<NotFoundPage />} />
 			</Routes>

@@ -1,46 +1,31 @@
-import React from 'react'
+// "Care AI is typing": the small badge and three bouncing teal dots.
 import { Box } from '@mui/material'
+import CareAiAvatar from './CareAiAvatar'
+import { PRIMARY } from './chatTheme'
 
 export default function TypingIndicator() {
 	return (
-		<Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, p: 1.5, pl: 2 }}>
-			{/* Small dots with staggered animation delays */}
-			<Box
-				sx={{
-					width: 7,
-					height: 7,
-					borderRadius: '50%',
-					bgcolor: 'text.secondary',
-					opacity: 0.5,
-					animation: 'typing-bounce 1.4s infinite ease-in-out both',
-					'@keyframes typing-bounce': {
-						'0%, 80%, 100%': { transform: 'scale(0.6)', opacity: 0.3 },
-						'40%': { transform: 'scale(1.2)', opacity: 0.8 },
-					},
-				}}
-			/>
-			<Box
-				sx={{
-					width: 7,
-					height: 7,
-					borderRadius: '50%',
-					bgcolor: 'text.secondary',
-					opacity: 0.5,
-					animation: 'typing-bounce 1.4s infinite ease-in-out both',
-					animationDelay: '0.2s',
-				}}
-			/>
-			<Box
-				sx={{
-					width: 7,
-					height: 7,
-					borderRadius: '50%',
-					bgcolor: 'text.secondary',
-					opacity: 0.5,
-					animation: 'typing-bounce 1.4s infinite ease-in-out both',
-					animationDelay: '0.4s',
-				}}
-			/>
+		<Box role="status" aria-label="Care AI is typing" sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+			<CareAiAvatar size={22} ring={2} iconSize={12} />
+			<Box sx={{ display: 'flex', gap: 0.5, py: 0.75, px: 0.5 }}>
+				{[0, 1, 2].map((i) => (
+					<Box
+						key={i}
+						sx={{
+							width: 7,
+							height: 7,
+							borderRadius: '50%',
+							bgcolor: PRIMARY,
+							animation: 'care-ai-dot 1.1s infinite ease-in-out both',
+							animationDelay: `${i * 0.15}s`,
+							'@keyframes care-ai-dot': {
+								'0%, 60%, 100%': { transform: 'translateY(0)', opacity: 0.25 },
+								'30%': { transform: 'translateY(-3px)', opacity: 1 },
+							},
+						}}
+					/>
+				))}
+			</Box>
 		</Box>
 	)
 }

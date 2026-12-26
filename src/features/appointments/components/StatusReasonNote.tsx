@@ -38,9 +38,16 @@ export default function StatusReasonNote({ status, title, reason, compact = fals
 						}
 			}
 		>
-			<Typography sx={{ fontSize: compact ? '11px' : '12px', fontWeight: 700, color, lineHeight: 1.3 }}>{title}</Typography>
+			<Typography sx={{ fontSize: compact ? '11px' : '12px', fontWeight: 700, color, lineHeight: 1.3 }}>
+				{title}
+			</Typography>
 			<Typography
-				sx={{ fontSize: compact ? '11.5px' : '13px', color: 'text.secondary', lineHeight: 1.4, wordBreak: 'break-word' }}
+				sx={{
+					fontSize: compact ? '11.5px' : '13px',
+					color: 'text.secondary',
+					lineHeight: 1.4,
+					wordBreak: 'break-word',
+				}}
 			>
 				{text}
 			</Typography>

@@ -165,7 +165,8 @@ export default function ShareWith({ appointmentId }: ShareWithProps) {
 	const showEmpty = !showLoading && !showError && places.length === 0
 	const showList = !showLoading && !showError && places.length > 0
 
-	const emptyStateLabel = activeTab === 'radiology' ? 'No radiology centers found nearby.' : 'No results found nearby.'
+	const emptyStateLabel =
+		activeTab === 'radiology' ? 'No radiology centers found nearby.' : 'No results found nearby.'
 
 	return (
 		<Box sx={{ ...customCardStyle, mt: 2 }}>
@@ -324,7 +325,10 @@ export default function ShareWith({ appointmentId }: ShareWithProps) {
 											{place.phone && (
 												<Box sx={{ display: 'flex', alignItems: 'center', gap: 0.4 }}>
 													<PhoneIcon sx={{ fontSize: 13, color: 'primary.main' }} />
-													<Typography variant="caption" sx={{ color: 'primary.main', fontSize: '12px' }}>
+													<Typography
+														variant="caption"
+														sx={{ color: 'primary.main', fontSize: '12px' }}
+													>
 														{place.phone}
 													</Typography>
 												</Box>
@@ -336,8 +340,13 @@ export default function ShareWith({ appointmentId }: ShareWithProps) {
 											)}
 											{place.distance && (
 												<Box sx={{ display: 'flex', alignItems: 'center', gap: 0.4 }}>
-													<LocationOnOutlinedIcon sx={{ fontSize: 13, color: 'text.secondary' }} />
-													<Typography variant="caption" sx={{ color: 'text.secondary', fontSize: '12px' }}>
+													<LocationOnOutlinedIcon
+														sx={{ fontSize: 13, color: 'text.secondary' }}
+													/>
+													<Typography
+														variant="caption"
+														sx={{ color: 'text.secondary', fontSize: '12px' }}
+													>
 														{place.distance}
 													</Typography>
 												</Box>

@@ -223,7 +223,10 @@ export default function BookingsList() {
 				field: 'scansList',
 				label: 'Scans Requested',
 				render: (_: unknown, row: BookingRow) => (
-					<Box onClick={() => navigate(`/radiology/bookings/${row.id}`)} sx={{ cursor: 'pointer', maxWidth: 250 }}>
+					<Box
+						onClick={() => navigate(`/radiology/bookings/${row.id}`)}
+						sx={{ cursor: 'pointer', maxWidth: 250 }}
+					>
 						<Typography fontSize={13} noWrap color="text.primary" fontWeight={500}>
 							{row.scansList}
 						</Typography>

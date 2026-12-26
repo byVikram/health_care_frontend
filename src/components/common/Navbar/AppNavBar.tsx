@@ -28,8 +28,7 @@ const navItems = [
 	{ label: 'Home', href: '/#home' },
 	{ label: 'Find doctors', href: '/doctors/search' },
 	{ label: 'Lab tests', href: '/lab-tests' },
-	{ label: 'Community', href: '/communities' },
-	{ label: 'Blogs', href: '/blogs' },
+	{ label: 'Health Read', href: '/blogs' },
 	{ label: 'Contact', href: '/contact' },
 ]
 

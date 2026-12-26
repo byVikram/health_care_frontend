@@ -4,7 +4,10 @@
 // (design: Desktop 1b, "with images"). The catalogue comes from the API for the pincode of the patient's address (only what the labs there
 // offer is listed); search and the concerns are server searches, so what shows is not limited to the first page.
 import { Box } from '@mui/material'
-import { useEffect, useMemo, useState, type ChangeEvent } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { useNavigationType } from 'react-router-dom'
+import { markLabFlowStart } from './labFlowHistory'
+import ConfirmModal from '../../components/common/Modal/ConfirmModal'
 import AppSkeleton from '../../components/common/Skeleton/AppSkeleton'
 import DeskButton from '../../components/common/Button/DeskButton'
 import DeskIcon from '../../components/common/Icon/DeskIcon'
@@ -15,33 +18,29 @@ import LabDetailsDrawer from './components/LabDetailsDrawer'
 import LabFilters from './components/LabFilters'
 import { LabPackageCard, LabTestCard } from './components/LabItemCards'
 import LabPromoCards from './components/LabPromoCards'
-import { concernCounts as countConcerns, matchesConcerns, useLabCatalogue } from './labCatalogue'
+import { labItemById, matchesConcerns, useLabCatalogue } from './labCatalogue'
 import { MAX_LAB_ITEMS, labBooking, useLabBooking } from './labBookingStore'
 import { LAB_CONCERNS, type LabItem, type LabTypeId } from './labConstants'
 import { BOOKING_CARD, BOOKING_H2 } from '../booking/bookingStyles'
 import PatientPageShell from '../../components/layout/PatientPageShell'
 import { useBookingAddresses } from '../booking/useBookingAddresses'
 
-type SortId = 'pop' | 'low' | 'high'
-
-const sortItems = (items: LabItem[], sort: SortId) => {
-	if (sort === 'pop') return items
-	return [...items].sort((a, b) => (sort === 'low' ? a.price - b.price : b.price - a.price))
-}
-
 export default function LabBrowsePage() {
+	// a click that opens the lab home starts a new booking flow (coming back to it with Back does not)
+	const navType = useNavigationType()
+	useEffect(() => markLabFlowStart(navType !== 'POP'), [navType])
 	const booking = useLabBooking()
 	const { addresses, loading: addressesLoading } = useBookingAddresses()
 	const address = addresses.find((a) => a.id === booking.addressId) ?? addresses[0]
 
-	const [search, setSearch] = useState('')
-	const [term, setTerm] = useState('')
+	// A search from the landing page arrives as ?search=
+	const [search, setSearch] = useState(() => new URLSearchParams(window.location.search).get('search')?.trim() ?? '')
+	const [term, setTerm] = useState(() => new URLSearchParams(window.location.search).get('search')?.trim() ?? '')
 	const [type, setType] = useState<LabTypeId>('all')
 	const [chosen, setChosen] = useState<string[]>([])
-	const [sort, setSort] = useState<SortId>('pop')
 	const [opened, setOpened] = useState<LabItem | undefined>(undefined)
-	const [counts, setCounts] = useState<Record<string, number>>({})
-	const [countedFrom, setCountedFrom] = useState<LabItem[] | null>(null)
+	// a package is booked on its own: adding across kinds asks to replace what is in the cart
+	const [replacing, setReplacing] = useState<LabItem[] | null>(null)
 
 	// Search the server once the patient pauses typing.
 	useEffect(() => {
@@ -62,29 +61,37 @@ export default function LabBrowsePage() {
 	})
 
 	const unfiltered = chosen.length === 0 && !term
-	// The concern counts are from the full list; they are kept while a concern is chosen (the list is then narrowed).
-	const everything = useMemo(() => [...packages, ...tests], [packages, tests])
-	if (!loading && unfiltered && countedFrom !== everything) {
-		setCountedFrom(everything)
-		setCounts(countConcerns(everything))
-	}
 
-	const visiblePackages = useMemo(
-		() => sortItems(packages.filter((i) => matchesConcerns(i, chosen)), sort),
-		[packages, chosen, sort]
-	)
-	const visibleTests = useMemo(
-		() => sortItems(tests.filter((i) => matchesConcerns(i, chosen)), sort),
-		[tests, chosen, sort]
-	)
+	const visiblePackages = useMemo(() => packages.filter((i) => matchesConcerns(i, chosen)), [packages, chosen])
+	const visibleTests = useMemo(() => tests.filter((i) => matchesConcerns(i, chosen)), [tests, chosen])
 	const showPackages = type !== 'tests' && visiblePackages.length > 0
 	const showTests = type !== 'packages' && visibleTests.length > 0
 	const shown = (showPackages ? visiblePackages.length : 0) + (showTests ? visibleTests.length : 0)
 	const hasFilters = type !== 'all' || chosen.length > 0 || !!search.trim()
 
+	const cartHasPackage = () => booking.cart.some((id) => labItemById(id)?.kind === 'package')
+
+	const conflictsWith = (items: LabItem[]) => {
+		const fresh = items.filter((i) => !booking.cart.includes(i.id))
+		if (fresh.length === 0 || booking.cart.length === 0) return false
+		return fresh.some((i) => i.kind === 'package') || cartHasPackage()
+	}
+
+	const replaceWith = (items: LabItem[]) => {
+		labBooking.set({ cart: items.map((i) => i.id) })
+	}
+
 	const toggleItem = (item: LabItem) => {
-		const inCart = booking.cart.includes(item.id)
-		if (!inCart && booking.cart.length >= MAX_LAB_ITEMS) {
+		if (booking.cart.includes(item.id)) {
+			labBooking.removeItem(item.id)
+			return
+		}
+		if (conflictsWith([item])) {
+			setReplacing([item])
+			return
+		}
+		const cart = booking.cart
+		if (cart.length >= MAX_LAB_ITEMS) {
 			labBooking.addItem(item.id) // says why it cannot be added
 			return
 		}
@@ -97,6 +104,10 @@ export default function LabBrowsePage() {
 			items.forEach((i) => labBooking.removeItem(i.id))
 			return
 		}
+		if (conflictsWith(items)) {
+			setReplacing(items)
+			return
+		}
 		items.filter((i) => !booking.cart.includes(i.id)).forEach((i) => labBooking.addItem(i.id))
 	}
 
@@ -107,56 +118,33 @@ export default function LabBrowsePage() {
 		setChosen([])
 	}
 
-	const toggleConcern = (id: string) => setChosen((cur) => (cur.includes(id) ? cur.filter((c) => c !== id) : [...cur, id]))
-
-	const typeCounts: Record<LabTypeId, string> = {
-		all: loading ? '' : `${packages.length + tests.length}${hasMore ? '+' : ''}`,
-		packages: loading ? '' : String(packages.length),
-		tests: loading ? '' : `${tests.length}${hasMore ? '+' : ''}`,
-	}
+	const toggleConcern = (id: string) =>
+		setChosen((cur) => (cur.includes(id) ? cur.filter((c) => c !== id) : [...cur, id]))
 
 	const unserviceable = coverage?.serviceable === false
 
 	return (
-		<PatientPageShell hero={<LabBrowseHero search={search} onSearch={setSearch} />}>
-			<Box sx={{ display: 'flex', flexDirection: { xs: 'column', lg: 'row' }, gap: '24px', alignItems: { xs: 'stretch', lg: 'flex-start' } }}>
+		<PatientPageShell bottomBar hero={<LabBrowseHero search={search} onSearch={setSearch} />}>
+			<Box
+				sx={{
+					display: 'flex',
+					flexDirection: { xs: 'column', lg: 'row' },
+					gap: '24px',
+					alignItems: { xs: 'stretch', lg: 'flex-start' },
+				}}
+			>
 				<LabFilters
 					type={type}
 					onType={setType}
-					typeCounts={typeCounts}
 					concerns={chosen}
 					onToggleConcern={toggleConcern}
-					concernCounts={counts}
 					hasFilters={hasFilters}
 					onClear={clearAll}
 				/>
-				<Box component="section" sx={{ flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '22px' }}>
-					<Box sx={{ display: 'flex', alignItems: 'center', gap: '12px', justifyContent: 'flex-end' }}>
-						<Box component="label" sx={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: 14, color: DESK.muted }}>
-							Sort by
-							<Box
-								component="select"
-								value={sort}
-								onChange={(e: ChangeEvent<HTMLSelectElement>) => setSort(e.target.value as SortId)}
-								sx={{
-									height: 38,
-									px: '10px',
-									border: `1.5px solid ${DESK.lineStrong}`,
-									borderRadius: '10px',
-									bgcolor: DESK.raised,
-									color: DESK.ink,
-									fontFamily: 'inherit',
-									fontSize: 14,
-									fontWeight: 700,
-								}}
-							>
-								<option value="pop">Most booked</option>
-								<option value="low">Price: low to high</option>
-								<option value="high">Price: high to low</option>
-							</Box>
-						</Box>
-					</Box>
-
+				<Box
+					component="section"
+					sx={{ flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '22px' }}
+				>
 					{chosen.length > 0 ? (
 						<Box sx={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
 							{LAB_CONCERNS.filter((c) => chosen.includes(c.id)).map((c) => (
@@ -192,14 +180,32 @@ export default function LabBrowsePage() {
 					{unserviceable ? (
 						<Box
 							role="status"
-							sx={{ p: '12px 14px', borderRadius: '12px', bgcolor: DESK.warningSoft, color: DESK.warning, fontSize: 14, lineHeight: '20px' }}
+							sx={{
+								p: '12px 14px',
+								borderRadius: '12px',
+								bgcolor: DESK.warningSoft,
+								color: DESK.warning,
+								fontSize: 14,
+								lineHeight: '20px',
+							}}
 						>
-							No lab serves {coverage?.pincode} yet. Choose another address on the next step to see what is available there.
+							No lab serves {coverage?.pincode} yet. Choose another address on the next step to see what
+							is available there.
 						</Box>
 					) : null}
 
 					{error ? (
-						<Box sx={{ ...BOOKING_CARD, p: '32px 24px', textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '10px' }}>
+						<Box
+							sx={{
+								...BOOKING_CARD,
+								p: '32px 24px',
+								textAlign: 'center',
+								display: 'flex',
+								flexDirection: 'column',
+								alignItems: 'center',
+								gap: '10px',
+							}}
+						>
 							<Box component="b" sx={{ fontSize: 18 }}>
 								We could not load the tests
 							</Box>
@@ -258,7 +264,13 @@ export default function LabBrowsePage() {
 											Single tests
 										</Box>
 									</Box>
-									<Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: '14px' }}>
+									<Box
+										sx={{
+											display: 'grid',
+											gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' },
+											gap: '14px',
+										}}
+									>
 										{visibleTests.map((item) => (
 											<LabTestCard
 												key={item.id}
@@ -271,7 +283,12 @@ export default function LabBrowsePage() {
 									</Box>
 									{hasMore ? (
 										<Box sx={{ alignSelf: 'center', width: 220 }}>
-											<DeskButton label="Show more tests" kind="secondary" onClick={() => void loadMore()} loading={loadingMore} />
+											<DeskButton
+												label="Show more tests"
+												kind="secondary"
+												onClick={() => void loadMore()}
+												loading={loadingMore}
+											/>
 										</Box>
 									) : null}
 								</Box>
@@ -297,7 +314,11 @@ export default function LabBrowsePage() {
 										Try another word, or clear your filters.
 									</Box>
 									<Box sx={{ mt: '6px', width: 220 }}>
-										<DeskButton label="Clear search & filters" kind="secondary" onClick={clearAll} />
+										<DeskButton
+											label="Clear search & filters"
+											kind="secondary"
+											onClick={clearAll}
+										/>
 									</Box>
 								</Box>
 							) : null}
@@ -312,6 +333,22 @@ export default function LabBrowsePage() {
 				added={!!opened && booking.cart.includes(opened.id)}
 				onToggle={toggleItem}
 				onClose={() => setOpened(undefined)}
+			/>
+			<ConfirmModal
+				open={!!replacing}
+				onClose={() => setReplacing(null)}
+				onConfirm={() => {
+					if (replacing) replaceWith(replacing)
+					setReplacing(null)
+				}}
+				variant="confirm"
+				title="Replace your booking?"
+				description={
+					replacing?.some((i) => i.kind === 'package')
+						? 'A health package is booked on its own. Adding it replaces the items in your booking.'
+						: 'A health package is booked on its own. Adding a test replaces the package in your booking.'
+				}
+				confirmLabel="Replace"
 			/>
 		</PatientPageShell>
 	)

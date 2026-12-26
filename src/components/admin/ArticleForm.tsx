@@ -1,16 +1,6 @@
 // src/components/admin/ArticleForm.tsx
 import { useState } from 'react'
-import {
-	Box,
-	Typography,
-	Stack,
-	Grid,
-	Card,
-	CardContent,
-	Divider,
-	Paper,
-	FormControlLabel,
-} from '@mui/material'
+import { Box, Typography, Stack, Grid, Card, CardContent, Divider, Paper, FormControlLabel } from '@mui/material'
 import AppSwitch from '../common/Switch/AppSwitch'
 import SaveIcon from '@mui/icons-material/Save'
 import PublishIcon from '@mui/icons-material/Publish'
@@ -40,23 +30,16 @@ export interface ArticleFormProps {
 	submitting?: boolean
 }
 
-export default function ArticleForm({
-	initialData,
-	onSubmit,
-	onCancel,
-	submitting = false,
-}: ArticleFormProps) {
+export default function ArticleForm({ initialData, onSubmit, onCancel, submitting = false }: ArticleFormProps) {
 	const [title, setTitle] = useState(initialData?.title || '')
 	const [content, setContent] = useState(initialData?.content || '')
 	const [category, setCategory] = useState(initialData?.category || 'General Health')
 	const [coverImage, setCoverImage] = useState(initialData?.cover_image || '')
 	const [publishDate, setPublishDate] = useState(
-		initialData?.publish_date
-			? initialData.publish_date.split('T')[0]
-			: new Date().toISOString().split('T')[0]
+		initialData?.publish_date ? initialData.publish_date.split('T')[0] : new Date().toISOString().split('T')[0]
 	)
 	const [imgError, setImgError] = useState(false)
-		const [isFeatured, setIsFeatured] = useState(initialData?.is_featured || false)
+	const [isFeatured, setIsFeatured] = useState(initialData?.is_featured || false)
 
 	const handleSubmit = async (overrideStatus?: string) => {
 		const finalTitle = title.trim()
@@ -151,7 +134,10 @@ export default function ArticleForm({
 			<Grid size={{ xs: 12, md: 3.5 }}>
 				<Stack spacing={3}>
 					{/* Publishing Actions Pane */}
-					<Card variant="outlined" sx={{ borderRadius: 2, borderColor: '#cbd5e1', boxShadow: '0 4px 12px rgba(0,0,0,0.02)' }}>
+					<Card
+						variant="outlined"
+						sx={{ borderRadius: 2, borderColor: '#cbd5e1', boxShadow: '0 4px 12px rgba(0,0,0,0.02)' }}
+					>
 						<CardContent sx={{ p: 3 }}>
 							<Typography variant="subtitle2" fontWeight={800} color="#0f172a" sx={{ mb: 2 }}>
 								Publishing Actions
@@ -201,7 +187,10 @@ export default function ArticleForm({
 					</Card>
 
 					{/* Settings Pane */}
-					<Card variant="outlined" sx={{ borderRadius: 2, borderColor: '#cbd5e1', boxShadow: '0 4px 12px rgba(0,0,0,0.02)' }}>
+					<Card
+						variant="outlined"
+						sx={{ borderRadius: 2, borderColor: '#cbd5e1', boxShadow: '0 4px 12px rgba(0,0,0,0.02)' }}
+					>
 						<CardContent sx={{ p: 3 }}>
 							<Typography variant="subtitle2" fontWeight={800} color="#0f172a" sx={{ mb: 2.5 }}>
 								Article Settings
@@ -226,19 +215,24 @@ export default function ArticleForm({
 								/>
 
 								{/* Featured Switch */}
-									<FormControlLabel
-										control={<AppSwitch checked={isFeatured} onChange={(e) => setIsFeatured(e.target.checked)} />}
-										label={
-											<Box sx={{ ml: 1 }}>
-												<Typography variant="body2" fontWeight={700} color="#0f172a">
-													Feature Article
-												</Typography>
-												<Typography variant="caption" color="text.secondary" display="block">
-													Show on the user dashboard
-												</Typography>
-											</Box>
-										}
-									/>
+								<FormControlLabel
+									control={
+										<AppSwitch
+											checked={isFeatured}
+											onChange={(e) => setIsFeatured(e.target.checked)}
+										/>
+									}
+									label={
+										<Box sx={{ ml: 1 }}>
+											<Typography variant="body2" fontWeight={700} color="#0f172a">
+												Feature Article
+											</Typography>
+											<Typography variant="caption" color="text.secondary" display="block">
+												Show on the user dashboard
+											</Typography>
+										</Box>
+									}
+								/>
 
 								<Divider />
 

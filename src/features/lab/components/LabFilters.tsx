@@ -1,23 +1,23 @@
 // src/features/lab/components/LabFilters.tsx
 //
-// The filter card on the left of the browse page: "Show" (All / Packages / Single tests) and the health concerns, each with a count of
-// what is loaded.
+// The filter card on the left of the browse page: "Show" (All / Packages / Single tests) and the health concerns.
+import TuneRoundedIcon from '@mui/icons-material/TuneRounded'
 import { Box } from '@mui/material'
+import type { ReactNode } from 'react'
+import FilterSheet from '../../../components/common/FilterSheet/FilterSheet'
 import DeskIcon from '../../../components/common/Icon/DeskIcon'
 import { DESK } from '../../../styles/deskTokens'
 import { LAB_CONCERNS, LAB_TYPES, type LabTypeId } from '../labConstants'
-import { BOOKING_CARD } from '../../booking/bookingStyles'
 
 interface LabFiltersProps {
 	type: LabTypeId
 	onType: (type: LabTypeId) => void
-	/** Items loaded per kind ('' hides the count). */
-	typeCounts: Record<LabTypeId, string>
 	concerns: string[]
 	onToggleConcern: (id: string) => void
-	concernCounts: Record<string, number>
 	hasFilters: boolean
 	onClear: () => void
+	/** The sort control, shown beside the Filters button on phones and tablets. */
+	mobileSort?: ReactNode
 }
 
 const legendSx = { p: 0, mb: '10px', fontSize: 14, fontWeight: 800 } as const
@@ -26,29 +26,19 @@ const groupSx = { m: 0, p: '14px 0', border: 0, borderTop: `1px solid ${DESK.lin
 export default function LabFilters({
 	type,
 	onType,
-	typeCounts,
 	concerns,
 	onToggleConcern,
-	concernCounts,
 	hasFilters,
 	onClear,
+	mobileSort,
 }: LabFiltersProps) {
-	return (
-		<Box
-			component="aside"
-			aria-label="Filters"
-			sx={{
-				...BOOKING_CARD,
-				position: 'sticky',
-				top: 20,
-				width: { xs: '100%', lg: 260 },
-				flexShrink: 0,
-				p: '6px 18px 12px',
-				boxSizing: 'border-box',
-			}}
-		>
+	const activeCount = concerns.length + (type === 'all' ? 0 : 1)
+
+	const body = (
+		<>
 			<Box sx={{ display: 'flex', alignItems: 'center', py: '12px' }}>
-				<Box component="b" sx={{ flexGrow: 1, fontSize: 17 }}>
+				<Box component="b" sx={{ flexGrow: 1, fontSize: 17, display: 'flex', alignItems: 'center', gap: '8px' }}>
+					<TuneRoundedIcon sx={{ fontSize: 22 }} />
 					Filters
 				</Box>
 				{hasFilters ? (
@@ -108,9 +98,6 @@ export default function LabFilters({
 								<Box component="span" sx={{ flexGrow: 1, textAlign: 'left' }}>
 									{t.label}
 								</Box>
-								<Box component="span" sx={{ fontSize: 12, color: DESK.muted }}>
-									{typeCounts[t.id]}
-								</Box>
 							</Box>
 						)
 					})}
@@ -163,13 +150,20 @@ export default function LabFilters({
 							<Box component="span" sx={{ flexGrow: 1, minWidth: 0 }}>
 								{c.label}
 							</Box>
-							<Box component="span" sx={{ fontSize: 12, color: DESK.muted }}>
-								{concernCounts[c.id] ? concernCounts[c.id] : ''}
-							</Box>
 						</Box>
 					))}
 				</Box>
 			</Box>
-		</Box>
+		</>
+	)
+
+	return (
+		<FilterSheet
+			activeCount={activeCount}
+			sort={mobileSort}
+			desktopSx={{ position: 'sticky', top: 20, width: 260, p: '6px 18px 12px' }}
+		>
+			{body}
+		</FilterSheet>
 	)
 }

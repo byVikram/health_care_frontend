@@ -6,6 +6,7 @@ import LocationOnIcon from '@mui/icons-material/LocationOn'
 import AppButton from '../../../../components/common/Button/AppButton'
 import { DoctorSearchItem } from '../../../../types/doctor-search'
 import { useNavigate } from 'react-router-dom'
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 import { buildS3Url } from '../../../../utils/s3'
 
 interface DoctorSearchCardProps {
@@ -86,14 +87,32 @@ export default function DoctorSearchCard({ doctor }: DoctorSearchCardProps) {
 
 				{/* Clinic + Distance row */}
 				<Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 2 }}>
-					<Box sx={{ display: 'flex', alignItems: 'center', gap: 0.4, maxWidth: doctor.distance !== undefined ? '65%' : '100%' }}>
+					<Box
+						sx={{
+							display: 'flex',
+							alignItems: 'center',
+							gap: 0.4,
+							maxWidth: doctor.distance !== undefined ? '65%' : '100%',
+						}}
+					>
 						<LocationOnIcon sx={{ fontSize: 13, color: 'primary.main', flexShrink: 0 }} />
-						<Typography variant="caption" sx={{ color: 'text.secondary', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+						<Typography
+							variant="caption"
+							sx={{
+								color: 'text.secondary',
+								overflow: 'hidden',
+								textOverflow: 'ellipsis',
+								whiteSpace: 'nowrap',
+							}}
+						>
 							{clinicName}
 						</Typography>
 					</Box>
 					{doctor.distance !== undefined && (
-						<Typography variant="caption" sx={{ color: 'primary.main', fontWeight: 600, fontSize: '11px', flexShrink: 0 }}>
+						<Typography
+							variant="caption"
+							sx={{ color: 'primary.main', fontWeight: 600, fontSize: '11px', flexShrink: 0 }}
+						>
 							{doctor.distance} km away
 						</Typography>
 					)}

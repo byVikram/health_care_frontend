@@ -12,12 +12,17 @@ const PARTS = [
 
 const hourOf = (hhmm: string) => Number(hhmm.split(':')[0])
 
-export function slotGroupsFromTimes(times: string[], isUnavailable?: (time: string) => boolean): SlotGroup[] {
+// isHidden drops a time from the list altogether (a time that has already passed, like the doctor booking flow); isUnavailable keeps it, greyed.
+export function slotGroupsFromTimes(
+	times: string[],
+	isUnavailable?: (time: string) => boolean,
+	isHidden?: (time: string) => boolean
+): SlotGroup[] {
 	return PARTS.map((part) => ({
 		label: part.label,
 		range: part.range,
 		slots: times
-			.filter((t) => hourOf(t) >= part.from && hourOf(t) < part.to)
+			.filter((t) => hourOf(t) >= part.from && hourOf(t) < part.to && !isHidden?.(t))
 			.map<TimeSlot>((t) => ({
 				start_time: t,
 				end_time: t,

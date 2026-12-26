@@ -176,7 +176,11 @@ export default function AdminLoginPage() {
 								<IconButton
 									onClick={() => setStep('login')}
 									aria-label="Back to mobile input"
-									sx={{ color: '#0d9488', p: 0.5, '&:hover': { bgcolor: 'rgba(13, 148, 136, 0.08)' } }}
+									sx={{
+										color: '#0d9488',
+										p: 0.5,
+										'&:hover': { bgcolor: 'rgba(13, 148, 136, 0.08)' },
+									}}
 								>
 									<ArrowBackIcon />
 								</IconButton>
@@ -188,7 +192,12 @@ export default function AdminLoginPage() {
 									overflowX: 'hidden',
 								}}
 							>
-								<OtpForm mode="modal" contactNumber={contactNumber} onVerify={handleVerified} variant="light" />
+								<OtpForm
+									mode="modal"
+									contactNumber={contactNumber}
+									onVerify={handleVerified}
+									variant="light"
+								/>
 							</Box>
 						</Box>
 					)}

@@ -642,35 +642,38 @@ export default function DoctorFavouritesTab({
 
 	return (
 		<ProfileGrid>
-		<Box
-			component="section"
-			sx={{
-				gridColumn: '1 / -1',
-				minWidth: 0,
-				bgcolor: DESK.raised,
-				border: `1px solid ${DESK.line}`,
-				borderRadius: '16px',
-				p: 0,
-				overflow: 'hidden',
-			}}
-		>
-			<Box sx={{ px: '24px', pt: '24px', pb: '16px' }}>
-				<Box component="h2" sx={{ m: 0, fontSize: 16, lineHeight: '22px', fontWeight: 800, color: DESK.ink }}>
-					{title}
+			<Box
+				component="section"
+				sx={{
+					gridColumn: '1 / -1',
+					minWidth: 0,
+					bgcolor: DESK.raised,
+					border: `1px solid ${DESK.line}`,
+					borderRadius: '16px',
+					p: 0,
+					overflow: 'hidden',
+				}}
+			>
+				<Box sx={{ px: '24px', pt: '24px', pb: '16px' }}>
+					<Box
+						component="h2"
+						sx={{ m: 0, fontSize: 16, lineHeight: '22px', fontWeight: 800, color: DESK.ink }}
+					>
+						{title}
+					</Box>
 				</Box>
+				<Divider sx={{ borderColor: DESK.lineSoft }} />
+				<FavouriteDoctorsList
+					mode={mode}
+					favouriteIds={favouriteIds}
+					favourites={favourites}
+					favLoading={favLoading}
+					togglingIds={togglingIds}
+					onToggle={mode === 'bookmark' ? handleToggle : undefined}
+					onShare={onShare}
+					onOpen={mode === 'bookmark' ? (doctor) => setOpenDoctorId(doctor.id) : undefined}
+				/>
 			</Box>
-			<Divider sx={{ borderColor: DESK.lineSoft }} />
-			<FavouriteDoctorsList
-				mode={mode}
-				favouriteIds={favouriteIds}
-				favourites={favourites}
-				favLoading={favLoading}
-				togglingIds={togglingIds}
-				onToggle={mode === 'bookmark' ? handleToggle : undefined}
-				onShare={onShare}
-				onOpen={mode === 'bookmark' ? (doctor) => setOpenDoctorId(doctor.id) : undefined}
-			/>
-		</Box>
 		</ProfileGrid>
 	)
 }

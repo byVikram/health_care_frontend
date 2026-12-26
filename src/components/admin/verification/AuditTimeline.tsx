@@ -20,17 +20,29 @@ export default function AuditTimeline({ events }: AuditTimelineProps) {
 		<Box>
 			<Stack direction="row" spacing={0.75} alignItems="center" sx={{ mb: 0.75 }}>
 				<HistoryIcon sx={{ fontSize: 16, color: '#0d9488' }} />
-				<Typography variant="caption" fontWeight={800} color="#0f172a" sx={{ textTransform: 'uppercase', letterSpacing: '0.04em', fontSize: '11.5px' }}>
+				<Typography
+					variant="caption"
+					fontWeight={800}
+					color="#0f172a"
+					sx={{ textTransform: 'uppercase', letterSpacing: '0.04em', fontSize: '11.5px' }}
+				>
 					Review Audit Trail
 				</Typography>
 			</Stack>
 
 			{events.length === 0 ? (
-				<Typography variant="caption" color="#64748b" sx={{ fontStyle: 'italic', display: 'block', fontSize: '11.5px', pl: 0.5 }}>
+				<Typography
+					variant="caption"
+					color="#64748b"
+					sx={{ fontStyle: 'italic', display: 'block', fontSize: '11.5px', pl: 0.5 }}
+				>
 					No review actions recorded yet.
 				</Typography>
 			) : (
-				<Stack spacing={1.25} sx={{ position: 'relative', pl: 1.75, borderLeft: '2px solid #e2e8f0', ml: 0.75, my: 0.5 }}>
+				<Stack
+					spacing={1.25}
+					sx={{ position: 'relative', pl: 1.75, borderLeft: '2px solid #e2e8f0', ml: 0.75, my: 0.5 }}
+				>
 					{events.map((evt) => (
 						<Box key={evt.id} sx={{ position: 'relative' }}>
 							<Box
@@ -47,7 +59,12 @@ export default function AuditTimeline({ events }: AuditTimelineProps) {
 								}}
 							/>
 							<Stack direction="row" justifyContent="space-between" alignItems="baseline">
-								<Typography variant="caption" fontWeight={800} color="#0f172a" sx={{ fontSize: '11.5px' }}>
+								<Typography
+									variant="caption"
+									fontWeight={800}
+									color="#0f172a"
+									sx={{ fontSize: '11.5px' }}
+								>
 									{evt.reviewerName}
 								</Typography>
 								<Typography variant="caption" color="text.secondary" sx={{ fontSize: '10px' }}>
@@ -55,7 +72,12 @@ export default function AuditTimeline({ events }: AuditTimelineProps) {
 								</Typography>
 							</Stack>
 
-							<Typography variant="caption" color="#475569" display="block" sx={{ mt: 0.25, fontSize: '11px', fontWeight: 500 }}>
+							<Typography
+								variant="caption"
+								color="#475569"
+								display="block"
+								sx={{ mt: 0.25, fontSize: '11px', fontWeight: 500 }}
+							>
 								{evt.action} {evt.documentName ? `• ${evt.documentName}` : ''}
 							</Typography>
 

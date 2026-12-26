@@ -6,7 +6,11 @@
 import { getBrowserPosition } from '../../../hooks/useCurrentLocation'
 import { getDoctorById } from '../doctorService'
 
-export async function loadDoctorDetail(id: string, signal?: AbortSignal, { askForPosition = true }: { askForPosition?: boolean } = {}) {
+export async function loadDoctorDetail(
+	id: string,
+	signal?: AbortSignal,
+	{ askForPosition = true }: { askForPosition?: boolean } = {}
+) {
 	const cachedLat = sessionStorage.getItem('user_lat')
 	const cachedLon = sessionStorage.getItem('user_lon')
 	let lat = cachedLat ? parseFloat(cachedLat) : undefined

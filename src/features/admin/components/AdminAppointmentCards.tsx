@@ -51,9 +51,7 @@ const SORT_OPTIONS = [
 ]
 
 const formatDate = (dateStr?: string) =>
-	dateStr
-		? new Date(dateStr).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })
-		: 'N/A'
+	dateStr ? new Date(dateStr).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : 'N/A'
 
 /** Convert a 24-hour time string to 12-hour format with AM/PM: "14:00:00" → "2:00 PM" */
 const formatTime = (time?: string) => {
@@ -96,8 +94,6 @@ export default function AdminAppointmentCards({
 	const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 	const [status, setStatus] = useState('')
 	const [sortOrder, setSortOrder] = useState<'newest' | 'oldest'>('newest')
-
-
 
 	// ── fetch ───────────────────────────────────────────────────────────────
 	const fetchAppointments = useCallback(async () => {
@@ -233,7 +229,13 @@ export default function AdminAppointmentCards({
 							variant="caption"
 							fontWeight={800}
 							color="#64748b"
-							sx={{ width: '28%', minWidth: 180, textTransform: 'uppercase', letterSpacing: '0.05em', fontSize: '0.7rem' }}
+							sx={{
+								width: '28%',
+								minWidth: 180,
+								textTransform: 'uppercase',
+								letterSpacing: '0.05em',
+								fontSize: '0.7rem',
+							}}
 						>
 							Date & Time
 						</Typography>
@@ -241,7 +243,13 @@ export default function AdminAppointmentCards({
 							variant="caption"
 							fontWeight={800}
 							color="#64748b"
-							sx={{ width: '26%', minWidth: 160, textTransform: 'uppercase', letterSpacing: '0.05em', fontSize: '0.7rem' }}
+							sx={{
+								width: '26%',
+								minWidth: 160,
+								textTransform: 'uppercase',
+								letterSpacing: '0.05em',
+								fontSize: '0.7rem',
+							}}
 						>
 							{doctorId ? 'Patient' : 'Doctor & Hospital'}
 						</Typography>
@@ -249,7 +257,13 @@ export default function AdminAppointmentCards({
 							variant="caption"
 							fontWeight={800}
 							color="#64748b"
-							sx={{ width: '12%', minWidth: 80, textTransform: 'uppercase', letterSpacing: '0.05em', fontSize: '0.7rem' }}
+							sx={{
+								width: '12%',
+								minWidth: 80,
+								textTransform: 'uppercase',
+								letterSpacing: '0.05em',
+								fontSize: '0.7rem',
+							}}
 						>
 							Fee
 						</Typography>
@@ -257,7 +271,13 @@ export default function AdminAppointmentCards({
 							variant="caption"
 							fontWeight={800}
 							color="#64748b"
-							sx={{ width: '14%', minWidth: 90, textTransform: 'uppercase', letterSpacing: '0.05em', fontSize: '0.7rem' }}
+							sx={{
+								width: '14%',
+								minWidth: 90,
+								textTransform: 'uppercase',
+								letterSpacing: '0.05em',
+								fontSize: '0.7rem',
+							}}
 						>
 							Status
 						</Typography>
@@ -265,7 +285,14 @@ export default function AdminAppointmentCards({
 							variant="caption"
 							fontWeight={800}
 							color="#64748b"
-							sx={{ width: '20%', minWidth: 120, textTransform: 'uppercase', letterSpacing: '0.05em', fontSize: '0.7rem', textAlign: 'right' }}
+							sx={{
+								width: '20%',
+								minWidth: 120,
+								textTransform: 'uppercase',
+								letterSpacing: '0.05em',
+								fontSize: '0.7rem',
+								textAlign: 'right',
+							}}
 						>
 							Actions
 						</Typography>
@@ -299,18 +326,39 @@ export default function AdminAppointmentCards({
 								</Box>
 
 								{/* Doctor */}
-								<Stack direction="row" spacing={1.5} alignItems="center" sx={{ width: '26%', minWidth: 160 }}>
-									<Avatar sx={{ bgcolor: 'rgba(13,148,136,0.12)', color: '#0d9488', width: 34, height: 34, fontSize: 12, fontWeight: 800 }}>
-										{(doctorId ? (row.patient_name || 'P') : (row.doctor_name || 'D')).substring(0, 1).toUpperCase()}
+								<Stack
+									direction="row"
+									spacing={1.5}
+									alignItems="center"
+									sx={{ width: '26%', minWidth: 160 }}
+								>
+									<Avatar
+										sx={{
+											bgcolor: 'rgba(13,148,136,0.12)',
+											color: '#0d9488',
+											width: 34,
+											height: 34,
+											fontSize: 12,
+											fontWeight: 800,
+										}}
+									>
+										{(doctorId ? row.patient_name || 'P' : row.doctor_name || 'D')
+											.substring(0, 1)
+											.toUpperCase()}
 									</Avatar>
 									<Box sx={{ minWidth: 0 }}>
 										<Typography variant="body2" fontWeight={700} color="#0f172a" noWrap>
-											{doctorId ? (row.patient_name || 'N/A') : `Dr. ${row.doctor_name || 'N/A'}`}
+											{doctorId ? row.patient_name || 'N/A' : `Dr. ${row.doctor_name || 'N/A'}`}
 										</Typography>
-										<Typography variant="caption" color="text.secondary" noWrap sx={{ display: 'block' }}>
+										<Typography
+											variant="caption"
+											color="text.secondary"
+											noWrap
+											sx={{ display: 'block' }}
+										>
 											{doctorId
 												? `${row.hospital_name || 'Clinic'}${row.doctor_speciality ? ` • ${row.doctor_speciality}` : ''}`
-												: (row.hospital_name || 'Clinic')}
+												: row.hospital_name || 'Clinic'}
 										</Typography>
 									</Box>
 								</Stack>
@@ -323,12 +371,20 @@ export default function AdminAppointmentCards({
 
 								{/* Status */}
 								<Box sx={{ width: '14%', minWidth: 90 }}>
-									<StatusBadge status={row.status || 'pending'} label={(row.status || 'PENDING').toUpperCase()} />
+									<StatusBadge
+										status={row.status || 'pending'}
+										label={(row.status || 'PENDING').toUpperCase()}
+									/>
 								</Box>
 
 								{/* Actions */}
-								<Stack direction="row" spacing={0.75} justifyContent="flex-end" alignItems="center" sx={{ width: '20%', minWidth: 120 }}>
-
+								<Stack
+									direction="row"
+									spacing={0.75}
+									justifyContent="flex-end"
+									alignItems="center"
+									sx={{ width: '20%', minWidth: 120 }}
+								>
 									{flags?.can_reschedule && (
 										<Tooltip title="Reschedule">
 											<span>
@@ -404,7 +460,7 @@ export default function AdminAppointmentCards({
 						page={page}
 						pageSize={pageSize}
 						totalRows={total}
-						pageSizeOptions={[10, 20,50]}
+						pageSizeOptions={[10, 20, 50]}
 						onPageChange={setPage}
 						onPageSizeChange={(size) => {
 							setPageSize(size)
@@ -413,8 +469,6 @@ export default function AdminAppointmentCards({
 					/>
 				</Box>
 			)}
-
-
 
 			{/* ── Reschedule Drawer (shared) ─────────────────────────────── */}
 			<AdminRescheduleDrawer
@@ -437,11 +491,18 @@ export default function AdminAppointmentCards({
 			/>
 
 			{/* ── Cancel confirmation (shared) ───────────────────────────── */}
-			<Dialog open={cancelConfirmOpen} onClose={handleCloseCancelConfirm} maxWidth="xs" fullWidth PaperProps={{ sx: { borderRadius: 2 } }}>
+			<Dialog
+				open={cancelConfirmOpen}
+				onClose={handleCloseCancelConfirm}
+				maxWidth="xs"
+				fullWidth
+				PaperProps={{ sx: { borderRadius: 2 } }}
+			>
 				<DialogTitle sx={{ fontWeight: 800, color: '#0f172a' }}>Cancel Appointment?</DialogTitle>
 				<DialogContent>
 					<DialogContentText color="text.secondary">
-						Are you sure you want to cancel appointment {apptPendingCancel?.id}? This action will update status to cancelled.
+						Are you sure you want to cancel appointment {apptPendingCancel?.id}? This action will update
+						status to cancelled.
 					</DialogContentText>
 				</DialogContent>
 				<DialogActions sx={{ p: 3, pt: 1, gap: 1 }}>

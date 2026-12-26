@@ -161,7 +161,10 @@ export default function AdminAncillaryDetailPage() {
 		if (!detail) return
 		setActionLoading(true)
 		try {
-			await cancelAdminAncillaryRequest(detail.public_id || detail.id, 'Cancelled by administrator from review view')
+			await cancelAdminAncillaryRequest(
+				detail.public_id || detail.id,
+				'Cancelled by administrator from review view'
+			)
 			setSuccessMsg(`Service request ${detail.public_id} successfully cancelled.`)
 			setShowCancelModal(false)
 			await fetchDetail()
@@ -179,7 +182,11 @@ export default function AdminAncillaryDetailPage() {
 		<Box sx={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
 			{/* SUCCESS & ERROR ALERTS */}
 			{successMsg && (
-				<Alert severity="success" onClose={() => setSuccessMsg(null)} sx={{ mb: 2, borderRadius: 2, fontWeight: 600 }}>
+				<Alert
+					severity="success"
+					onClose={() => setSuccessMsg(null)}
+					sx={{ mb: 2, borderRadius: 2, fontWeight: 600 }}
+				>
 					{successMsg}
 				</Alert>
 			)}
@@ -290,7 +297,9 @@ export default function AdminAncillaryDetailPage() {
 						>
 							<WarningAmberIcon sx={{ color: '#d97706', fontSize: 20, flexShrink: 0 }} />
 							<Typography variant="body2" fontWeight={700} color="#92400e" sx={{ fontSize: '13px' }}>
-								Operational Flag: {detail.attention_reason || 'This request requires administrator review due to prolonged dispatch time.'}
+								Operational Flag:{' '}
+								{detail.attention_reason ||
+									'This request requires administrator review due to prolonged dispatch time.'}
 							</Typography>
 						</Box>
 					)}
@@ -328,18 +337,35 @@ export default function AdminAncillaryDetailPage() {
 											variant="caption"
 											fontWeight={800}
 											color="#0d9488"
-											sx={{ textTransform: 'uppercase', letterSpacing: '0.05em', display: 'block', fontSize: '10.5px' }}
+											sx={{
+												textTransform: 'uppercase',
+												letterSpacing: '0.05em',
+												display: 'block',
+												fontSize: '10.5px',
+											}}
 										>
 											PATIENT INFORMATION
 										</Typography>
-										<Typography variant="h6" fontWeight={800} color="#0f172a" noWrap sx={{ fontSize: 16 }}>
+										<Typography
+											variant="h6"
+											fontWeight={800}
+											color="#0f172a"
+											noWrap
+											sx={{ fontSize: 16 }}
+										>
 											{detail.patient.name || 'Patient'}
 										</Typography>
 									</Box>
 									<Chip
 										label={`Booked for: ${detail.patient.relationship || 'Self'}`}
 										size="small"
-										sx={{ height: 22, fontSize: '0.68rem', fontWeight: 700, bgcolor: '#f1f5f9', color: '#475569' }}
+										sx={{
+											height: 22,
+											fontSize: '0.68rem',
+											fontWeight: 700,
+											bgcolor: '#f1f5f9',
+											color: '#475569',
+										}}
 									/>
 								</Stack>
 
@@ -371,7 +397,11 @@ export default function AdminAncillaryDetailPage() {
 									<Grid size={{ xs: 12, sm: 6 }}>
 										<InfoTile
 											label="GPS Delivery Zone"
-											value={detail.location.latitude && detail.location.longitude ? `${detail.location.latitude.toFixed(4)}, ${detail.location.longitude.toFixed(4)}` : 'Standard Coverage Area'}
+											value={
+												detail.location.latitude && detail.location.longitude
+													? `${detail.location.latitude.toFixed(4)}, ${detail.location.longitude.toFixed(4)}`
+													: 'Standard Coverage Area'
+											}
 											icon={<LocationOnIcon sx={{ fontSize: 12, color: '#0d9488' }} />}
 										/>
 									</Grid>
@@ -403,19 +433,34 @@ export default function AdminAncillaryDetailPage() {
 											fontWeight: 800,
 										}}
 									>
-										{detail.nurse ? (detail.nurse.name || 'N').substring(0, 1).toUpperCase() : <PersonOffIcon sx={{ fontSize: 20 }} />}
+										{detail.nurse ? (
+											(detail.nurse.name || 'N').substring(0, 1).toUpperCase()
+										) : (
+											<PersonOffIcon sx={{ fontSize: 20 }} />
+										)}
 									</Avatar>
 									<Box sx={{ flex: 1, minWidth: 0 }}>
 										<Typography
 											variant="caption"
 											fontWeight={800}
 											color={detail.nurse ? '#047857' : '#b45309'}
-											sx={{ textTransform: 'uppercase', letterSpacing: '0.05em', display: 'block', fontSize: '10.5px' }}
+											sx={{
+												textTransform: 'uppercase',
+												letterSpacing: '0.05em',
+												display: 'block',
+												fontSize: '10.5px',
+											}}
 										>
 											ASSIGNED NURSE / PROVIDER
 										</Typography>
 										<Stack direction="row" spacing={1} alignItems="center">
-											<Typography variant="h6" fontWeight={800} color="#0f172a" noWrap sx={{ fontSize: 16 }}>
+											<Typography
+												variant="h6"
+												fontWeight={800}
+												color="#0f172a"
+												noWrap
+												sx={{ fontSize: 16 }}
+											>
 												{detail.nurse?.name || 'Unassigned / Searching'}
 											</Typography>
 											{detail.nurse?.is_verified && (
@@ -423,7 +468,13 @@ export default function AdminAncillaryDetailPage() {
 													icon={<VerifiedUserIcon sx={{ fontSize: '12px !important' }} />}
 													label="Verified"
 													size="small"
-													sx={{ height: 19, fontSize: '0.65rem', fontWeight: 700, bgcolor: '#dcfce7', color: '#15803d' }}
+													sx={{
+														height: 19,
+														fontSize: '0.65rem',
+														fontWeight: 700,
+														bgcolor: '#dcfce7',
+														color: '#15803d',
+													}}
 												/>
 											)}
 										</Stack>
@@ -464,14 +515,25 @@ export default function AdminAncillaryDetailPage() {
 										<Grid size={{ xs: 12, sm: 6 }}>
 											<InfoTile
 												label="Provider ID"
-												value={detail.nurse.public_id || detail.nurse.provider_id || 'Active Staff'}
+												value={
+													detail.nurse.public_id || detail.nurse.provider_id || 'Active Staff'
+												}
 												icon={<BadgeIcon sx={{ fontSize: 12, color: '#047857' }} />}
 											/>
 										</Grid>
 										<Grid size={{ xs: 12, sm: 6 }}>
 											<InfoTile
 												label="Last GPS Sync"
-												value={detail.nurse.last_location_update ? new Date(detail.nurse.last_location_update).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Connected'}
+												value={
+													detail.nurse.last_location_update
+														? new Date(
+																detail.nurse.last_location_update
+															).toLocaleTimeString([], {
+																hour: '2-digit',
+																minute: '2-digit',
+															})
+														: 'Connected'
+												}
 												icon={<LocationOnIcon sx={{ fontSize: 12, color: '#047857' }} />}
 											/>
 										</Grid>
@@ -489,8 +551,13 @@ export default function AdminAncillaryDetailPage() {
 										<Typography variant="body2" fontWeight={800} color="#b45309">
 											No Care Nurse Assigned Yet
 										</Typography>
-										<Typography variant="caption" color="#92400e" sx={{ display: 'block', mt: 0.5 }}>
-											Request is currently in the dispatch queue. Click Reassign Nurse in the top header to manually assign an available nurse.
+										<Typography
+											variant="caption"
+											color="#92400e"
+											sx={{ display: 'block', mt: 0.5 }}
+										>
+											Request is currently in the dispatch queue. Click Reassign Nurse in the top
+											header to manually assign an available nurse.
 										</Typography>
 									</Box>
 								)}
@@ -512,7 +579,13 @@ export default function AdminAncillaryDetailPage() {
 							variant="caption"
 							fontWeight={800}
 							color="#64748b"
-							sx={{ textTransform: 'uppercase', letterSpacing: '0.05em', display: 'block', mb: 1.25, fontSize: '10.5px' }}
+							sx={{
+								textTransform: 'uppercase',
+								letterSpacing: '0.05em',
+								display: 'block',
+								mb: 1.25,
+								fontSize: '10.5px',
+							}}
 						>
 							SERVICE, SCHEDULE & BILLING SUMMARY
 						</Typography>
@@ -536,7 +609,10 @@ export default function AdminAncillaryDetailPage() {
 							<Grid size={{ xs: 12, sm: 6, md: 4, lg: 2 }}>
 								<InfoTile
 									label="Scheduled / Created"
-									value={new Date(detail.created_at).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' })}
+									value={new Date(detail.created_at).toLocaleString([], {
+										dateStyle: 'short',
+										timeStyle: 'short',
+									})}
 									icon={<CalendarTodayIcon sx={{ fontSize: 12, color: '#0d9488' }} />}
 								/>
 							</Grid>
@@ -558,14 +634,22 @@ export default function AdminAncillaryDetailPage() {
 								<InfoTile
 									label="Doorstep OTP Status"
 									value={detail.session?.otp_verified ? 'Verified on Arrival' : 'Pending Arrival'}
-									icon={detail.session?.otp_verified ? <CheckCircleIcon sx={{ fontSize: 12, color: '#16a34a' }} /> : <AccessTimeIcon sx={{ fontSize: 12, color: '#64748b' }} />}
+									icon={
+										detail.session?.otp_verified ? (
+											<CheckCircleIcon sx={{ fontSize: 12, color: '#16a34a' }} />
+										) : (
+											<AccessTimeIcon sx={{ fontSize: 12, color: '#64748b' }} />
+										)
+									}
 								/>
 							</Grid>
 						</Grid>
 					</Box>
 
 					{/* ── OPERATIONAL NOTES & PATIENT REQUEST INSTRUCTIONS (Only if available) ── */}
-					{(detail.service.medical_notes || detail.service.chief_complaint || detail.session?.clinical_notes) && (
+					{(detail.service.medical_notes ||
+						detail.service.chief_complaint ||
+						detail.session?.clinical_notes) && (
 						<Box
 							sx={{
 								bgcolor: '#ffffff',
@@ -577,12 +661,30 @@ export default function AdminAncillaryDetailPage() {
 						>
 							<Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 1 }}>
 								<StickyNote2Icon sx={{ fontSize: 16, color: '#0d9488' }} />
-								<Typography variant="caption" fontWeight={800} color="#0f172a" sx={{ textTransform: 'uppercase', letterSpacing: '0.04em', fontSize: '11px' }}>
+								<Typography
+									variant="caption"
+									fontWeight={800}
+									color="#0f172a"
+									sx={{ textTransform: 'uppercase', letterSpacing: '0.04em', fontSize: '11px' }}
+								>
 									Operational Notes & Booking Instructions
 								</Typography>
 							</Stack>
-							<Typography variant="body2" color="#334155" sx={{ fontSize: '13px', lineHeight: 1.6, bgcolor: '#f8fafc', p: 1.5, borderRadius: '8px', border: '1px solid #e2e8f0' }}>
-								{detail.service.medical_notes || detail.service.chief_complaint || detail.session?.clinical_notes}
+							<Typography
+								variant="body2"
+								color="#334155"
+								sx={{
+									fontSize: '13px',
+									lineHeight: 1.6,
+									bgcolor: '#f8fafc',
+									p: 1.5,
+									borderRadius: '8px',
+									border: '1px solid #e2e8f0',
+								}}
+							>
+								{detail.service.medical_notes ||
+									detail.service.chief_complaint ||
+									detail.session?.clinical_notes}
 							</Typography>
 						</Box>
 					)}

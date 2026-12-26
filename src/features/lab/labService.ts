@@ -194,7 +194,11 @@ export async function fetchCatalogue(params: {
 	return res.data.data
 }
 
-export async function fetchCatalogueItem(kind: LabKind, id: string, addressId?: string | null): Promise<ApiCatalogueDetail> {
+export async function fetchCatalogueItem(
+	kind: LabKind,
+	id: string,
+	addressId?: string | null
+): Promise<ApiCatalogueDetail> {
 	const res = await ApiService.get<Envelope<ApiCatalogueDetail>>(BASE.ITEM(kind, id), {
 		...QUIET,
 		params: { address_id: addressId || undefined },
@@ -259,7 +263,11 @@ export async function placeOrder(input: PlaceOrderInput): Promise<ApiOrder> {
 }
 
 export async function cancelOrder(id: string, reason: string | null): Promise<ApiOrder> {
-	const res = await ApiService.post<Envelope<ApiOrder>>(`${BASE.ORDERS}/${id}/cancel`, { reason: reason || undefined }, QUIET)
+	const res = await ApiService.post<Envelope<ApiOrder>>(
+		`${BASE.ORDERS}/${id}/cancel`,
+		{ reason: reason || undefined },
+		QUIET
+	)
 	return res.data.data
 }
 

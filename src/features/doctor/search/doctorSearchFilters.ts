@@ -8,12 +8,14 @@ export interface FilterState {
 	speciality: string
 	consultationType: 'all' | 'clinic' | 'video'
 	/** Only doctors with a bookable slot then: today, tomorrow or on any of the next 7 days; '' = any. */
-	available: '' | 'today' | 'tomorrow' | 'week'
+	available: '' | 'today' | 'tomorrow'
 	/** Fee bands as the endpoint writes them: '0-499', '500-800', '801-'. */
 	feeBands: string[]
 	/** 0 = any. */
 	minExperience: number
 	gender: '' | 'female' | 'male'
+	/** Spoken languages; a doctor matches any. [] = any. */
+	languages: string[]
 }
 
 export const DEFAULT_FILTERS: FilterState = {
@@ -23,6 +25,7 @@ export const DEFAULT_FILTERS: FilterState = {
 	feeBands: [],
 	minExperience: 0,
 	gender: '',
+	languages: [],
 }
 
 export const filtersFromUrl = (params: URLSearchParams): FilterState => {
@@ -32,10 +35,11 @@ export const filtersFromUrl = (params: URLSearchParams): FilterState => {
 	return {
 		speciality: params.get('speciality_id') || '',
 		consultationType: type === 'clinic' || type === 'video' ? type : 'all',
-		available: available === 'today' || available === 'tomorrow' || available === 'week' ? available : '',
+		available: available === 'today' || available === 'tomorrow' ? available : '',
 		feeBands: (params.get('fee_range') || '').split(',').filter(Boolean),
 		minExperience: Number(params.get('min_experience')) || 0,
 		gender: gender === 'female' || gender === 'male' ? gender : '',
+		languages: (params.get('language') || '').split(',').filter(Boolean),
 	}
 }
 
@@ -47,17 +51,23 @@ export const filtersToUrl = (filters: FilterState, next: URLSearchParams) => {
 	if (filters.feeBands.length) next.set('fee_range', filters.feeBands.join(','))
 	if (filters.minExperience) next.set('min_experience', String(filters.minExperience))
 	if (filters.gender) next.set('gender', filters.gender)
+	if (filters.languages.length) next.set('language', filters.languages.join(','))
 }
 
 /** The search endpoint's parameters for the filters. */
 export const filtersToParams = (filters: FilterState): DoctorSearchParams => ({
 	speciality_id: filters.speciality || undefined,
 	appointment_mode:
-		filters.consultationType === 'clinic' ? 'clinic_visit' : filters.consultationType === 'video' ? 'video_call' : undefined,
+		filters.consultationType === 'clinic'
+			? 'clinic_visit'
+			: filters.consultationType === 'video'
+				? 'video_call'
+				: undefined,
 	available_when: filters.available || undefined,
 	fee_range: filters.feeBands.length ? filters.feeBands.join(',') : undefined,
 	min_experience: filters.minExperience || undefined,
 	gender: filters.gender || undefined,
+	language: filters.languages.length ? filters.languages.join(',') : undefined,
 })
 
 export const hasActiveFilters = (filters: FilterState) =>
@@ -66,7 +76,8 @@ export const hasActiveFilters = (filters: FilterState) =>
 	!!filters.available ||
 	filters.feeBands.length > 0 ||
 	filters.minExperience > 0 ||
-	!!filters.gender
+	!!filters.gender ||
+	filters.languages.length > 0
 
 // ─── Sorting (the same options as the mobile app's "Sort by" sheet) ───────
 
@@ -105,7 +116,11 @@ export const shownFee = (d: DoctorSearchItem, mode: FilterState['consultationTyp
  * The doctors in the chosen order. The server already orders by relevance, and by distance for "Nearest first" (before paging);
  * the other orders sort the doctors of the page on screen, as the mobile app does with the doctors it has loaded.
  */
-export function sortDoctors(doctors: DoctorSearchItem[], sort: SortKey, mode: FilterState['consultationType']): DoctorSearchItem[] {
+export function sortDoctors(
+	doctors: DoctorSearchItem[],
+	sort: SortKey,
+	mode: FilterState['consultationType']
+): DoctorSearchItem[] {
 	switch (sort) {
 		case 'soon':
 			return [...doctors].sort((a, b) => Number(!!b.available_today) - Number(!!a.available_today))

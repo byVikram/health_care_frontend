@@ -127,7 +127,16 @@ export default function HorizontalCardCarousel({
 			</Box>
 
 			{showProgressBar && progress.segment < 1 && (
-				<Box sx={{ mt: 1.5, height: 4, borderRadius: '4px', bgcolor: 'divider', position: 'relative', overflow: 'hidden' }}>
+				<Box
+					sx={{
+						mt: 1.5,
+						height: 4,
+						borderRadius: '4px',
+						bgcolor: 'divider',
+						position: 'relative',
+						overflow: 'hidden',
+					}}
+				>
 					<Box
 						sx={{
 							position: 'absolute',

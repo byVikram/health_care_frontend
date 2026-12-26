@@ -21,15 +21,22 @@ export default function ConsentModal({ open, onClose, onAgree }: Props) {
 			setLoading(true)
 			setError(false)
 			getActiveConsent()
-				.then(data => setConsent(data))
+				.then((data) => setConsent(data))
 				.catch(() => setError(true))
 				.finally(() => setLoading(false))
 		}
 	}, [open])
 
-	const parsedContent = typeof consent?.content === 'string'
-		? (() => { try { return JSON.parse(consent.content) } catch { return { points: [] } } })()
-		: consent?.content
+	const parsedContent =
+		typeof consent?.content === 'string'
+			? (() => {
+					try {
+						return JSON.parse(consent.content)
+					} catch {
+						return { points: [] }
+					}
+				})()
+			: consent?.content
 
 	return (
 		<Dialog

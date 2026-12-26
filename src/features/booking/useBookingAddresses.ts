@@ -4,7 +4,12 @@
 // one ("Type an address"). Uses the same calls as the profile's Addresses tab (features/patient/patientService.ts).
 import { useCallback, useEffect, useState } from 'react'
 import { useAuth } from '../../hooks/useAuth'
-import { addPatientAddress, getPatientAddresses, type PatientAddressCreate, type PatientAddressOut } from '../patient/patientService'
+import {
+	addPatientAddress,
+	getPatientAddresses,
+	type PatientAddressCreate,
+	type PatientAddressOut,
+} from '../patient/patientService'
 import { labErrorMessage } from '../lab/labService'
 
 export type BookingAddress = PatientAddressOut

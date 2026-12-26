@@ -1,16 +1,20 @@
 // src/features/doctor/DoctorDetailPage.tsx
-import { useEffect, useState, type MouseEvent } from 'react'
-import { Link, useParams, useNavigate, useSearchParams } from 'react-router-dom'
+import { useEffect, useRef, useState, type MouseEvent } from 'react'
+import { useParams, useNavigate, useSearchParams } from 'react-router-dom'
 import { Alert, Box, Typography } from '@mui/material'
 // import ApartmentOutlinedIcon from '@mui/icons-material/ApartmentOutlined'
 // import PersonIcon from '@mui/icons-material/Person'
 import DoctorProfileCard from './components/DoctorProfileCard'
 import ClinicSelect from '../../../components/common/ClinicSelect/ClinicSelect'
 import PersonSelect from '../../../components/common/PersonSelect/PersonSelect'
+import ReferredByBanner from '../../referrals/ReferredByBanner'
+import { getPendingReferrals } from '../../../services/referralService'
+import type { PendingReferral } from '../../../types/referral'
 import DeskIcon from '../../../components/common/Icon/DeskIcon'
+import Breadcrumbs from '../../../components/common/Breadcrumbs/Breadcrumbs'
 import { ROUTES } from '../../../constants/routes'
 import { DESK, DESK_ICONS } from '../../../styles/deskTokens'
-import { BOOKING_CARD, BOOKING_H2 } from '../../booking/bookingStyles'
+import { BOOKING_CARD, BOOKING_H2 as BASE_H2 } from '../../booking/bookingStyles'
 import { formatINR } from '../../../utils/Utils'
 // import AppointmentTypeSelector from './components/AppointmentTypeSelector'
 import DateSlotPicker, { type SlotGroup, type TimeSlot } from '../../../components/common/DateSlotPicker/DateSlotPicker'
@@ -22,15 +26,20 @@ import type { AppointmentType } from '../../../types/doctor'
 import type { DoctorDetailData, DoctorDetailHospital } from '../../../types/doctor-detail'
 import { getDoctorAvailability } from '../doctorService'
 import { loadDoctorDetail } from './loadDoctorDetail'
-import { getBookingRestriction, type BookingRestriction } from '../../../services/appointmentService'
+import {
+	getBookingRestriction,
+	getFreeFollowup,
+	type BookingRestriction,
+	type FreeFollowup,
+} from '../../../services/appointmentService'
 import AppSkeleton from '../../../components/common/Skeleton/AppSkeleton'
 import ConsentForm from '../../appointments/components/ConsentForm'
 import { useAuth } from '../../../hooks/useAuth'
 import { BOOKING_WINDOW_DAYS } from '../../../constants/constants'
 import { useFamilyMembers } from '../../../hooks/useFamilyMembers'
 import type { AchievementCardData } from '../../../components/common/Card/AchievementCard'
-import { EducationCard, ServicesCard } from './components/ProfessionalDetailsSection'
-import { daysLabel, normalizeAvailabilityByMode, servicesOf } from './doctorDetailHelpers'
+import { EducationCard } from './components/ProfessionalDetailsSection'
+import { daysLabel, normalizeAvailabilityByMode } from './doctorDetailHelpers'
 import AchievementDetailsModal from '../../../components/common/Modal/AchievementDetailsModal'
 import { buildS3Url } from '../../../utils/s3'
 
@@ -38,6 +47,14 @@ import { buildS3Url } from '../../../utils/s3'
 const AWARD_ICON = 'M12 15a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM8.5 14l-1.5 7 5-3 5 3-1.5-7'
 
 type DetailTab = 'about' | 'services' | 'clinics' | 'awards'
+const TAB_ORDER: DetailTab[] = ['about', 'services', 'clinics', 'awards']
+
+// The navbar is fixed (64px) and the tab bar sticks right under it, so a section scrolled to must clear both.
+const NAVBAR_H = 64
+const TAB_BAR_H = 56
+// Section titles on this page are smaller than the shared 22px title
+const BOOKING_H2 = { ...BASE_H2, fontSize: 17, lineHeight: '22px' } as const
+const SECTION_TOP = NAVBAR_H + TAB_BAR_H + 8
 
 /** 'HH:MM' (24 hour) as '6:30 PM'. */
 const timeLabel = (hhmm: string) => {
@@ -48,7 +65,9 @@ const timeLabel = (hhmm: string) => {
 
 /** The line under a person's name: "You", or "Father · 68" (the relation and, when it is known, the age). */
 const personNote = (p: { relationship: string; age: string | number }) =>
-	p.relationship === 'Self' ? 'You' : [p.relationship, p.age !== '' ? p.age : ''].filter((x) => x !== '').join(' \u00B7 ')
+	p.relationship === 'Self'
+		? 'You'
+		: [p.relationship, p.age !== '' ? p.age : ''].filter((x) => x !== '').join(' \u00B7 ')
 
 export default function DoctorDetailPage() {
 	const [selectedHospital, setSelectedHospital] = useState('')
@@ -64,9 +83,31 @@ export default function DoctorDetailPage() {
 		const today = new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate())
 		return day < today ? new Date() : day
 	})
-	const [selectedTime, setSelectedTime] = useState(() => new URLSearchParams(window.location.search).get('time') ?? '')
+	const [selectedTime, setSelectedTime] = useState(
+		() => new URLSearchParams(window.location.search).get('time') ?? ''
+	)
 	const [showFullAbout, setShowFullAbout] = useState(false)
 	const [tab, setTab] = useState<DetailTab>('about')
+	// Like the mobile profile: all sections sit on one page; the tabs jump to a section and follow the scroll.
+	const sectionRefs = useRef<Record<DetailTab, HTMLElement | null>>({
+		about: null,
+		services: null,
+		clinics: null,
+		awards: null,
+	})
+	const jumpingRef = useRef(false)
+	const jumpTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+	const handleTabClick = (next: DetailTab) => {
+		setTab(next)
+		// Ignore scroll events while the smooth scroll runs, so the highlight doesn't flicker through the tabs in between
+		jumpingRef.current = true
+		if (jumpTimeoutRef.current) clearTimeout(jumpTimeoutRef.current)
+		jumpTimeoutRef.current = setTimeout(() => {
+			jumpingRef.current = false
+		}, 800)
+		sectionRefs.current[next]?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+	}
 	const [selectedAchievement, setSelectedAchievement] = useState<AchievementCardData | null>(null)
 	const [detailsModalOpen, setDetailsModalOpen] = useState(false)
 
@@ -78,11 +119,7 @@ export default function DoctorDetailPage() {
 
 	// Modals State
 
-
-
 	const [consentOpen, setConsentOpen] = useState(false)
-
-
 
 	const [doctorDetail, setDoctorDetail] = useState<DoctorDetailData | null>(null)
 	const [loading, setLoading] = useState(true)
@@ -96,7 +133,6 @@ export default function DoctorDetailPage() {
 	const referralId = searchParams.get('referral_id') ?? undefined
 
 	const navigate = useNavigate()
-
 
 	const { prompt: promptLogin, modal: loginModal } = useLoginPrompt('Login to book an appointment')
 	const { accessToken, role } = useAuth()
@@ -124,8 +160,64 @@ export default function DoctorDetailPage() {
 		}
 	}, [accessToken, role])
 
+	// The open referrals made to THIS doctor (for the patient or a family member), so the page can say "Referred by Dr. X", pre-pick the
+	// person it was made for and send the right referral with the booking. A failure shows no banner: the server still links the
+	// person's open referral on its own.
+	const [referrals, setReferrals] = useState<PendingReferral[]>([])
+	useEffect(() => {
+		if (!id || !accessToken || role !== 'patient') {
+			setReferrals([])
+			return
+		}
+		let active = true
+		const load = async () => {
+			try {
+				const all = await getPendingReferrals()
+				if (active) setReferrals(all.filter((r) => r.referred_doctor.id === id))
+			} catch {
+				if (active) setReferrals([])
+			}
+		}
+		void load()
+		return () => {
+			active = false
+		}
+	}, [id, accessToken, role])
+
+	// Coming from a referral (the notification or "Needs your action"): the person it was made for is already picked, once.
+	const preselected = useRef(false)
+	useEffect(() => {
+		if (preselected.current || !referralId) return
+		const referred = referrals.find((r) => r.id === referralId)
+		if (!referred || !patientProfiles.some((p) => p.id === referred.patient.id)) return
+		preselected.current = true
+		setSelectedPatientId(referred.patient.id)
+	}, [referralId, referrals, patientProfiles])
+
+	// Scroll-spy: the active tab is the last section whose top has passed under the sticky tab bar (the last tab at the page bottom).
+	const detailLoaded = !!doctorDetail
+	useEffect(() => {
+		if (!detailLoaded) return
+		const onScroll = () => {
+			if (jumpingRef.current) return
+			let next: DetailTab = 'about'
+			TAB_ORDER.forEach((key) => {
+				const el = sectionRefs.current[key]
+				if (el && el.getBoundingClientRect().top <= SECTION_TOP + 40) next = key
+			})
+			if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) next = 'awards'
+			setTab((prev) => (prev === next ? prev : next))
+		}
+		window.addEventListener('scroll', onScroll, { passive: true })
+		return () => {
+			window.removeEventListener('scroll', onScroll)
+			if (jumpTimeoutRef.current) clearTimeout(jumpTimeoutRef.current)
+		}
+	}, [detailLoaded])
 
 	const selectedPatient = patientProfiles.find((p) => p.id === selectedPatientId) || patientProfiles[0]
+	// The open referral to this doctor for the person being booked (never a family member's for the account holder, or the other way).
+	const selectedReferral = referrals.find((r) => r.patient.id === selectedPatient?.id)
 
 	const primaryHospital =
 		doctorDetail?.hospitals.find((h) => h.is_primary) ||
@@ -139,7 +231,7 @@ export default function DoctorDetailPage() {
 			id: 'clinic',
 			label: 'Clinic Visit',
 			description: 'In-person consultation',
-			price: Number(selectedHospitalEntry?.offline_consultation_fee) || 0,		
+			price: Number(selectedHospitalEntry?.offline_consultation_fee) || 0,
 			duration: 30,
 		},
 		{
@@ -160,16 +252,17 @@ export default function DoctorDetailPage() {
 			try {
 				setLoading(true)
 				setError(null)
-				
+
 				const res = await loadDoctorDetail(id, controller.signal)
 				if (!active) return
 				setDoctorDetail(res.data)
 				if (res.data.hospitals && res.data.hospitals.length > 0) {
 					const primaryHospitalData =
-						res.data.hospitals.find((h: { is_primary: boolean }) => h.is_primary) ||
-						res.data.hospitals[0]
+						res.data.hospitals.find((h: { is_primary: boolean }) => h.is_primary) || res.data.hospitals[0]
 					const wanted = new URLSearchParams(window.location.search).get('hospital')
-					const chosen = res.data.hospitals.find((h: { hospital: { id: string } }) => h.hospital.id === wanted) ?? primaryHospitalData
+					const chosen =
+						res.data.hospitals.find((h: { hospital: { id: string } }) => h.hospital.id === wanted) ??
+						primaryHospitalData
 					setSelectedHospital(chosen.hospital.id)
 				}
 			} catch (err) {
@@ -194,6 +287,37 @@ export default function DoctorDetailPage() {
 		const day = String(date.getDate()).padStart(2, '0')
 		return `${year}-${month}-${day}`
 	}
+
+	// FREE FOLLOW-UP: a completed visit with this doctor at this clinic, inside the days the doctor chose, makes this visit free. Asked of
+	// the server for this clinic, day and person (never a family member's visit for the account holder); the booking decides again.
+	const [freeFollowup, setFreeFollowup] = useState<FreeFollowup | null>(null)
+	const selectedDay = formatDateForApi(selectedDate)
+	const patientApiId = selectedPatient && !selectedPatient.isSelf ? selectedPatient.id : undefined
+	useEffect(() => {
+		if (!id || !selectedHospital || !accessToken || role !== 'patient') {
+			setFreeFollowup(null)
+			return
+		}
+		setFreeFollowup(null) // the answer for the earlier date, clinic or person must not stay on screen while this one loads
+		let active = true
+		const load = async () => {
+			try {
+				const res = await getFreeFollowup({
+					doctorId: id,
+					hospitalId: selectedHospital,
+					date: selectedDay,
+					patientId: patientApiId,
+				})
+				if (active) setFreeFollowup(res.eligible ? res : null)
+			} catch {
+				if (active) setFreeFollowup(null)
+			}
+		}
+		void load()
+		return () => {
+			active = false
+		}
+	}, [id, selectedHospital, selectedDay, patientApiId, accessToken, role])
 
 	const formatTimeForApi = (timeLabel: string) => {
 		const trimmed = timeLabel.trim().toUpperCase()
@@ -245,7 +369,9 @@ export default function DoctorDetailPage() {
 								const slotHour = parseInt(hStr, 10)
 								const slotMinute = parseInt(mStr ?? '0', 10)
 								// Keep the slot if its time has NOT yet passed
-								return slotHour > currentHour || (slotHour === currentHour && slotMinute > currentMinute)
+								return (
+									slotHour > currentHour || (slotHour === currentHour && slotMinute > currentMinute)
+								)
 							}),
 						}))
 						// Remove groups that have no visible slots remaining
@@ -254,7 +380,11 @@ export default function DoctorDetailPage() {
 
 				setAvailableSlotGroups(filteredSlots)
 				// A time chosen for another date, hospital or mode may not exist here: never book a slot the patient cannot see.
-				const offered = new Set(filteredSlots.flatMap((group) => group.slots.filter((s) => s.status === 'AVAILABLE').map((s) => s.start_time)))
+				const offered = new Set(
+					filteredSlots.flatMap((group) =>
+						group.slots.filter((s) => s.status === 'AVAILABLE').map((s) => s.start_time)
+					)
+				)
 				setSelectedTime((current) => (current && offered.has(current) ? current : ''))
 			} catch (err) {
 				console.log(err)
@@ -304,11 +434,20 @@ export default function DoctorDetailPage() {
 		)
 	}
 
+	const cardSx = { ...BOOKING_CARD, borderRadius: '12px', p: '16px', display: 'flex', flexDirection: 'column', gap: '10px' } as const
+	// The pill of the Treats card: Areas of expertise and Treatments & services use it too
+	const chipSx = { height: 30, px: '12px', borderRadius: '9999px', border: `1px solid ${DESK.lineStrong}`, bgcolor: DESK.chip, fontSize: 12.5, fontWeight: 600, display: 'flex', alignItems: 'center' } as const
 
-	const linkSx = { color: DESK.primary, fontWeight: 700, textDecoration: 'none' } as const
-	const cardSx = { ...BOOKING_CARD, p: '26px', display: 'flex', flexDirection: 'column', gap: '16px' } as const
+	// One wrapper per tab: the scroll target, with room above it for the navbar and the sticky tab bar.
+	const sectionProps = (key: DetailTab) => ({
+		ref: (el: HTMLElement | null) => {
+			sectionRefs.current[key] = el
+		},
+		sx: { scrollMarginTop: `${SECTION_TOP}px`, display: 'flex', flexDirection: 'column', gap: '12px' } as const,
+	})
 
-	const hasServices = !!doctorDetail && servicesOf(doctorDetail).length > 0
+	const areasOfExpertise = doctorDetail?.additionalDetail?.areas_of_expertise ?? []
+	const treatments = doctorDetail?.additionalDetail?.treatments ?? []
 	const tabs: { id: DetailTab; label: string }[] = [
 		{ id: 'about', label: 'About' },
 		{ id: 'services', label: 'Services' },
@@ -319,7 +458,8 @@ export default function DoctorDetailPage() {
 	const about = doctorDetail?.details?.about ?? ''
 	const aboutText = showFullAbout || about.length <= 120 ? about : `${about.slice(0, 120).trimEnd()}…`
 
-	const fee = appointmentTypes.find((t) => t.id === selectedType)?.price ?? 0
+	const listedFee = appointmentTypes.find((t) => t.id === selectedType)?.price ?? 0
+	const fee = freeFollowup ? 0 : listedFee
 	const firstName = selectedPatient?.relationship === 'Self' ? 'you' : (selectedPatient?.name?.split(' ')[0] ?? 'you')
 	const slotLine = resolvedSelectedTime
 		? `${selectedDate.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })} · ${timeLabel(resolvedSelectedTime)}`
@@ -334,26 +474,34 @@ export default function DoctorDetailPage() {
 
 	return (
 		<Box sx={{ bgcolor: DESK.page, color: DESK.ink, minHeight: 'calc(100vh - 64px)', px: '24px' }}>
-			<Box sx={{ maxWidth: 1240, mx: 'auto', pt: '22px', pb: '56px', display: 'flex', flexDirection: 'column', gap: '18px' }}>
-				<Box component="nav" aria-label="Breadcrumb" sx={{ fontSize: 13, color: DESK.muted }}>
-					<Box component={Link} to={ROUTES.PORTAL.HOME} sx={linkSx}>
-						Home
-					</Box>{' '}
-					/{' '}
-					<Box component={Link} to={ROUTES.DOCTORS.SEARCH} sx={linkSx}>
-						Find doctors
-					</Box>
-					{doctorDetail ? (
-						<>
-							{' '}
-							/ <span>{doctorDetail.name}</span>
-						</>
-					) : null}
-				</Box>
+			<Box
+				sx={{
+					maxWidth: 1240,
+					mx: 'auto',
+					pt: '24px',
+					pb: '56px',
+					display: 'flex',
+					flexDirection: 'column',
+					gap: '16px',
+				}}
+			>
+				<Breadcrumbs
+					items={[
+						{ label: 'Find doctors', to: ROUTES.DOCTORS.SEARCH },
+						...(doctorDetail ? [{ label: doctorDetail.name }] : []),
+					]}
+				/>
 
-				<Box sx={{ display: 'flex', flexDirection: { xs: 'column', lg: 'row' }, gap: '26px', alignItems: { xs: 'stretch', lg: 'flex-start' } }}>
+				<Box
+					sx={{
+						display: 'flex',
+						flexDirection: { xs: 'column', lg: 'row' },
+						gap: '24px',
+						alignItems: { xs: 'stretch', lg: 'flex-start' },
+					}}
+				>
 					{/* -- LEFT COLUMN -- */}
-					<Box sx={{ flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '18px' }}>
+					<Box sx={{ flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '16px' }}>
 						{loading ? (
 							<>
 								<AppSkeleton height={250} sx={{ borderRadius: '18px', transform: 'none' }} />
@@ -365,7 +513,24 @@ export default function DoctorDetailPage() {
 							<>
 								<DoctorProfileCard doctor={doctorDetail} />
 
-								<Box role="tablist" aria-label="Doctor details" sx={{ display: 'flex', flexWrap: 'wrap', gap: '12px' }}>
+								{/* Sticky under the navbar, like the mobile profile's tab bar */}
+								<Box
+									role="tablist"
+									aria-label="Doctor details"
+									sx={{
+										position: 'sticky',
+										top: NAVBAR_H,
+										zIndex: 10,
+										height: TAB_BAR_H,
+										boxSizing: 'border-box',
+										display: 'flex',
+										alignItems: 'center',
+										flexWrap: 'nowrap',
+										overflowX: 'auto',
+										gap: '8px',
+										bgcolor: DESK.page,
+									}}
+								>
 									{tabs.map((t) => {
 										const on = tab === t.id
 										return (
@@ -375,17 +540,18 @@ export default function DoctorDetailPage() {
 												type="button"
 												role="tab"
 												aria-selected={on}
-												onClick={() => setTab(t.id)}
+												onClick={() => handleTabClick(t.id)}
 												sx={{
-													height: 46,
-													minWidth: 114,
-													px: '28px',
+													height: 38,
+													minWidth: 90,
+													flexShrink: 0,
+													px: '16px',
 													borderRadius: '12px',
 													border: `1px solid ${on ? DESK.primary : DESK.cardLine}`,
 													bgcolor: on ? DESK.primary : DESK.raised,
 													color: on ? '#FFFFFF' : DESK.ink,
 													fontFamily: 'inherit',
-													fontSize: 15,
+													fontSize: 13,
 													fontWeight: 800,
 													cursor: 'pointer',
 												}}
@@ -396,62 +562,98 @@ export default function DoctorDetailPage() {
 									})}
 								</Box>
 
-								{tab === 'about' && (
+								<Box {...sectionProps('about')}>
 									<>
 										<Box component="section" sx={cardSx}>
 											<Box component="h2" sx={BOOKING_H2}>
 												About
 											</Box>
-											<Box sx={{ fontSize: 16, lineHeight: '26px', color: DESK.inkSoft }}>
+											<Box sx={{ fontSize: 14, lineHeight: '22px', color: DESK.inkSoft }}>
 												{aboutText}
 												{(doctorDetail.details?.about?.length ?? 0) > 120 ? (
 													<Box
 														component="button"
 														type="button"
 														onClick={() => setShowFullAbout(!showFullAbout)}
-														sx={{ ml: '6px', p: 0, border: 0, bgcolor: 'transparent', color: DESK.primary, fontFamily: 'inherit', fontSize: 14, fontWeight: 800, cursor: 'pointer' }}
+														sx={{
+															ml: '8px',
+															p: 0,
+															border: 0,
+															bgcolor: 'transparent',
+															color: DESK.primary,
+															fontFamily: 'inherit',
+															fontSize: 14,
+															fontWeight: 800,
+															cursor: 'pointer',
+														}}
 													>
 														{showFullAbout ? 'Show less' : 'Read more'}
 													</Box>
 												) : null}
 											</Box>
 										</Box>
-										<ServicesCard doctor={doctorDetail} />
-										<EducationCard doctor={doctorDetail} />
 									</>
-								)}
+								</Box>
 
-								{tab === 'services' && (
-									<Box component="section" sx={cardSx}>
-										<Box component="h2" sx={BOOKING_H2}>
-											Services
+								<Box {...sectionProps('services')}>
+									{areasOfExpertise.length === 0 && treatments.length === 0 ? (
+										<Box component="section" sx={cardSx}>
+											<Box component="h2" sx={BOOKING_H2}>
+												Services
+											</Box>
+											<Box component="span" sx={{ fontSize: 12.5, color: DESK.muted }}>
+												This doctor has not listed services yet.
+											</Box>
 										</Box>
-										{hasServices ? (
-											<Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: '12px' }}>
-												{servicesOf(doctorDetail).map((label) => (
-													<Box key={label} sx={{ p: '14px 16px', borderRadius: '12px', bgcolor: DESK.page, display: 'flex', alignItems: 'center', gap: '12px' }}>
-														<Box component="span" sx={{ width: 28, height: 28, borderRadius: '9999px', bgcolor: DESK.primarySoft, color: DESK.primary, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-															<DeskIcon d={DESK_ICONS.check} size={15} strokeWidth={2.6} />
-														</Box>
-														<Box component="b" sx={{ fontSize: 15 }}>
-															{label}
-														</Box>
+									) : null}
+
+									{areasOfExpertise.length > 0 ? (
+										<Box component="section" sx={cardSx}>
+											<Box component="h2" sx={BOOKING_H2}>
+												Areas of expertise
+											</Box>
+											<Box sx={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+												{areasOfExpertise.map((item) => (
+													<Box key={item.id} component="span" sx={chipSx}>
+														{item.label}
 													</Box>
 												))}
 											</Box>
-										) : (
-											<Box component="span" sx={{ fontSize: 14, color: DESK.muted }}>
-												This doctor has not listed services yet.
-											</Box>
-										)}
-									</Box>
-								)}
+										</Box>
+									) : null}
 
-								{tab === 'clinics' && (
-									<Box sx={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+									{treatments.length > 0 ? (
+										<Box component="section" sx={cardSx}>
+											<Box component="h2" sx={BOOKING_H2}>
+												Treatments &amp; services
+											</Box>
+											<Box sx={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+												{treatments.map((item) => (
+													<Box key={item.id} component="span" sx={chipSx}>
+														{item.label}
+													</Box>
+												))}
+											</Box>
+										</Box>
+									) : null}
+								</Box>
+
+								<Box {...sectionProps('clinics')}>
+									<Box sx={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+										<Box sx={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: '16px' }}>
+											<Box component="h2" sx={BOOKING_H2}>
+												Practises at
+											</Box>
+											{doctorDetail.hospitals.length > 0 ? (
+												<Box component="span" sx={{ fontSize: 13, color: DESK.muted }}>
+													{doctorDetail.hospitals.length}{' '}
+													{doctorDetail.hospitals.length === 1 ? 'clinic' : 'clinics'}
+												</Box>
+											) : null}
+										</Box>
 										{doctorDetail.hospitals.length === 0 ? (
 											<Box component="section" sx={cardSx}>
-												<Box component="span" sx={{ fontSize: 14, color: DESK.muted }}>
+												<Box component="span" sx={{ fontSize: 12.5, color: DESK.muted }}>
 													No clinic details available.
 												</Box>
 											</Box>
@@ -460,36 +662,86 @@ export default function DoctorDetailPage() {
 											const on = h.hospital.id === selectedHospital
 											const days = daysLabel(h.available_days)
 											const hours = [days, h.working_hours].filter(Boolean).join(' · ')
-											const where = [h.hospital.address, h.hospital.distance && h.hospital.distance !== 'N/A' ? h.hospital.distance.replace(' away', '') : ''].filter(Boolean).join(' · ')
+											const where = [
+												h.hospital.address,
+												h.hospital.distance && h.hospital.distance !== 'N/A'
+													? h.hospital.distance.replace(' away', '')
+													: '',
+											]
+												.filter(Boolean)
+												.join(' · ')
 											return (
 												<Box
 													key={h.id}
 													component="article"
 													onClick={() => setSelectedHospital(h.hospital.id)}
-													sx={{ ...BOOKING_CARD, border: `1.5px solid ${on ? DESK.primary : DESK.cardLine}`, p: '20px 22px', display: 'flex', alignItems: 'center', gap: '16px', cursor: 'pointer' }}
+													sx={{
+														...BOOKING_CARD, borderRadius: '12px',
+														border: `1.5px solid ${on ? DESK.primary : DESK.cardLine}`,
+														p: '12px 14px',
+														display: 'flex',
+														alignItems: 'center',
+														gap: '12px',
+														cursor: 'pointer',
+													}}
 												>
-													<Box component="span" sx={{ width: 48, height: 48, borderRadius: '12px', bgcolor: DESK.primarySoft, color: DESK.primary, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+													<Box
+														component="span"
+														sx={{
+															width: 38,
+															height: 38,
+															borderRadius: '12px',
+															bgcolor: DESK.primarySoft,
+															color: DESK.primary,
+															display: 'flex',
+															alignItems: 'center',
+															justifyContent: 'center',
+															flexShrink: 0,
+														}}
+													>
 														<DeskIcon d={DESK_ICONS.clinic} size={22} />
 													</Box>
-													<Box sx={{ flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '3px' }}>
-														<Box component="b" sx={{ fontSize: 17 }}>
+													<Box
+														sx={{
+															flexGrow: 1,
+															minWidth: 0,
+															display: 'flex',
+															flexDirection: 'column',
+															gap: '4px',
+														}}
+													>
+														<Box component="b" sx={{ fontSize: 14.5 }}>
 															{h.hospital.name}
 														</Box>
 														{where ? (
-															<Box component="span" sx={{ fontSize: 14, color: DESK.muted }}>
+															<Box
+																component="span"
+																sx={{ fontSize: 12.5, color: DESK.muted }}
+															>
 																{where}
 															</Box>
 														) : null}
 														{hours ? (
-															<Box component="b" sx={{ fontSize: 14 }}>
+															<Box component="b" sx={{ fontSize: 12.5 }}>
 																{hours}
 															</Box>
 														) : null}
 													</Box>
-													<Box sx={{ flexShrink: 0, display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '4px' }}>
+													<Box
+														sx={{
+															flexShrink: 0,
+															display: 'flex',
+															flexDirection: 'column',
+															alignItems: 'flex-end',
+															gap: '4px',
+														}}
+													>
 														{Number(h.offline_consultation_fee) > 0 ? (
-															<Box component="b" sx={{ fontSize: 20 }}>
-																{formatINR(Number(h.offline_consultation_fee)).replace(/\.00$/, '')}
+															<Box component="b" sx={{ fontSize: 16 }}>
+																{formatINR(Number(h.offline_consultation_fee)).replace(
+																	/\.00$/,
+																	''
+																)}
 															</Box>
 														) : null}
 														<Box
@@ -498,7 +750,13 @@ export default function DoctorDetailPage() {
 															target="_blank"
 															rel="noopener noreferrer"
 															onClick={(e: MouseEvent) => e.stopPropagation()}
-															sx={{ fontSize: 14, fontWeight: 800, color: DESK.ink, textDecoration: 'none', '&:hover': { color: DESK.primary } }}
+															sx={{
+																fontSize: 12.5,
+																fontWeight: 800,
+																color: DESK.ink,
+																textDecoration: 'none',
+																'&:hover': { color: DESK.primary },
+															}}
 														>
 															Get directions
 														</Box>
@@ -507,17 +765,19 @@ export default function DoctorDetailPage() {
 											)
 										})}
 									</Box>
-								)}
+								</Box>
 
-								{tab === 'awards' && (
+								<Box {...sectionProps('awards')}>
 									<Box component="section" sx={cardSx}>
 										<Box component="h2" sx={BOOKING_H2}>
-											Awards &amp; recognition
+											Achievements &amp; recognition
 										</Box>
 										{doctorDetail.achievements?.length ? (
 											<Box sx={{ display: 'flex', flexDirection: 'column' }}>
 												{doctorDetail.achievements.map((achievement, i) => {
-													const year = achievement.achievement_date ? new Date(achievement.achievement_date).getFullYear() : null
+													const year = achievement.achievement_date
+														? new Date(achievement.achievement_date).getFullYear()
+														: null
 													return (
 														<Box
 															key={achievement.id}
@@ -528,7 +788,7 @@ export default function DoctorDetailPage() {
 																setDetailsModalOpen(true)
 															}}
 															sx={{
-																p: '14px 0',
+																p: '10px 0',
 																border: 0,
 																borderTop: i === 0 ? 0 : `1px solid ${DESK.lineSoft}`,
 																bgcolor: 'transparent',
@@ -538,24 +798,49 @@ export default function DoctorDetailPage() {
 																cursor: 'pointer',
 																display: 'flex',
 																alignItems: 'center',
-																gap: '14px',
+																gap: '16px',
 															}}
 														>
-															<Box component="span" sx={{ width: 44, height: 44, borderRadius: '12px', bgcolor: DESK.warningSoft, color: DESK.warning, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+															<Box
+																component="span"
+																sx={{
+																	width: 36,
+																	height: 36,
+																	borderRadius: '12px',
+																	bgcolor: DESK.warningSoft,
+																	color: DESK.warning,
+																	display: 'flex',
+																	alignItems: 'center',
+																	justifyContent: 'center',
+																	flexShrink: 0,
+																}}
+															>
 																<DeskIcon d={AWARD_ICON} size={22} />
 															</Box>
-															<Box component="span" sx={{ flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '2px' }}>
-																<Box component="b" sx={{ fontSize: 16 }}>
+															<Box
+																component="span"
+																sx={{
+																	flexGrow: 1,
+																	minWidth: 0,
+																	display: 'flex',
+																	flexDirection: 'column',
+																	gap: '4px',
+																}}
+															>
+																<Box component="b" sx={{ fontSize: 14 }}>
 																	{achievement.title}
 																</Box>
 																{achievement.organization ? (
-																	<Box component="span" sx={{ fontSize: 13, color: DESK.muted }}>
+																	<Box
+																		component="span"
+																		sx={{ fontSize: 12, color: DESK.muted }}
+																	>
 																		{achievement.organization}
 																	</Box>
 																) : null}
 															</Box>
 															{year && !Number.isNaN(year) ? (
-																<Box component="b" sx={{ fontSize: 15 }}>
+																<Box component="b" sx={{ fontSize: 13 }}>
 																	{year}
 																</Box>
 															) : null}
@@ -564,12 +849,13 @@ export default function DoctorDetailPage() {
 												})}
 											</Box>
 										) : (
-											<Box component="span" sx={{ fontSize: 14, color: DESK.muted }}>
+											<Box component="span" sx={{ fontSize: 12.5, color: DESK.muted }}>
 												No awards listed yet.
 											</Box>
 										)}
 									</Box>
-								)}
+									<EducationCard doctor={doctorDetail} />
+								</Box>
 							</>
 						) : null}
 					</Box>
@@ -579,20 +865,20 @@ export default function DoctorDetailPage() {
 						component="aside"
 						aria-label="Book an appointment"
 						sx={{
-							...BOOKING_CARD,
+							...BOOKING_CARD, borderRadius: '12px',
 							width: { xs: '100%', lg: 468 },
 							flexShrink: 0,
 							boxSizing: 'border-box',
 							position: { lg: 'sticky' },
 							top: { lg: 20 },
-							p: '24px',
+							p: '16px',
 							display: 'flex',
 							flexDirection: 'column',
-							gap: '16px',
+							gap: '12px',
 							boxShadow: '0 10px 32px #12373E14',
 						}}
 					>
-						<Box component="h2" sx={{ ...BOOKING_H2, fontSize: 22 }}>
+						<Box component="h2" sx={{ ...BOOKING_H2, fontSize: 18 }}>
 							Book an appointment
 						</Box>
 
@@ -602,8 +888,17 @@ export default function DoctorDetailPage() {
 							onChange={setSelectedType}
 							ariaLabel="Visit type"
 							options={[
-								{ value: 'clinic', label: 'Clinic Visit', sub: formatINR(appointmentTypes[0]?.price ?? 0) },
-								{ value: 'video', label: 'Video Call', sub: formatINR(appointmentTypes[1]?.price ?? 0), disabled: true },
+								{
+									value: 'clinic',
+									label: 'Clinic Visit',
+									sub: formatINR(appointmentTypes[0]?.price ?? 0),
+								},
+								{
+									value: 'video',
+									label: 'Video Call',
+									sub: formatINR(appointmentTypes[1]?.price ?? 0),
+									disabled: true,
+								},
 							]}
 						/>
 
@@ -623,6 +918,24 @@ export default function DoctorDetailPage() {
 							/>
 						)}
 
+						{freeFollowup && (
+							<Alert severity="success" sx={{ mb: 2 }}>
+								Free follow-up: no consultation fee for this visit
+								{freeFollowup.valid_until ? `. Free until ${freeFollowup.valid_until}` : ''}.
+							</Alert>
+						)}
+
+						{selectedReferral && (
+							<ReferredByBanner
+								doctorName={selectedReferral.referring_doctor.name}
+								subtitle={
+									selectedReferral.patient.is_family_member
+										? `This visit is for ${selectedReferral.patient.name}'s referral.`
+										: 'This visit is linked to your referral.'
+								}
+							/>
+						)}
+
 						{/* Clinic */}
 						<ClinicSelect
 							label="Clinic"
@@ -632,7 +945,10 @@ export default function DoctorDetailPage() {
 								id: h.hospital.id,
 								name: h.hospital.name,
 								address: h.hospital.address,
-								distance: h.hospital.distance && h.hospital.distance !== 'N/A' ? h.hospital.distance.replace(' away', '') : undefined,
+								distance:
+									h.hospital.distance && h.hospital.distance !== 'N/A'
+										? h.hospital.distance.replace(' away', '')
+										: undefined,
 							}))}
 						/>
 
@@ -658,23 +974,46 @@ export default function DoctorDetailPage() {
 						)}
 
 						{/* What will be booked, and the fee */}
-						<Box sx={{ p: '14px 16px', borderRadius: '12px', bgcolor: DESK.page, display: 'flex', alignItems: 'center', gap: '12px' }}>
-							<Box component="span" sx={{ flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '2px' }}>
-								<Box component="span" sx={{ fontSize: 13, color: DESK.muted, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+						<Box
+							sx={{
+								p: '10px 12px',
+								borderRadius: '12px',
+								bgcolor: DESK.page,
+								display: 'flex',
+								alignItems: 'center',
+								gap: '12px',
+							}}
+						>
+							<Box
+								component="span"
+								sx={{ flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '2px' }}
+							>
+								<Box
+									component="span"
+									sx={{
+										fontSize: 12,
+										color: DESK.muted,
+										overflow: 'hidden',
+										textOverflow: 'ellipsis',
+										whiteSpace: 'nowrap',
+									}}
+								>
 									{summaryWhere} · for {firstName}
 								</Box>
-								<Box component="b" sx={{ fontSize: 16 }}>
+								<Box component="b" sx={{ fontSize: 14 }}>
 									{slotLine}
 								</Box>
 							</Box>
-							<Box component="b" sx={{ fontSize: 26 }}>
-								{formatINR(fee).replace(/\.00$/, '')}
+							<Box component="b" sx={{ fontSize: 20 }}>
+								{freeFollowup ? 'Free' : formatINR(fee).replace(/\.00$/, '')}
 							</Box>
 						</Box>
 
 						{!loading && (
 							<DeskButton
-								label={bookingPaused ? 'Booking paused' : canBook ? 'Book appointment' : 'Select a slot'}
+								label={
+									bookingPaused ? 'Booking paused' : canBook ? 'Book appointment' : 'Select a slot'
+								}
 								kind="primary"
 								disabled={!canBook}
 								onClick={() => {
@@ -687,7 +1026,17 @@ export default function DoctorDetailPage() {
 								}}
 							/>
 						)}
-						<Box component="span" sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px', fontSize: 13, color: DESK.muted }}>
+						<Box
+							component="span"
+							sx={{
+								display: 'flex',
+								alignItems: 'center',
+								justifyContent: 'center',
+								gap: '6px',
+								fontSize: 12,
+								color: DESK.muted,
+							}}
+						>
 							<DeskIcon d={DESK_ICONS.shield} size={14} />
 							Free cancellation up to 2 hours before
 						</Box>
@@ -697,7 +1046,11 @@ export default function DoctorDetailPage() {
 
 			{loginModal}
 
-			<AchievementDetailsModal open={detailsModalOpen} onClose={() => setDetailsModalOpen(false)} achievement={selectedAchievement} />
+			<AchievementDetailsModal
+				open={detailsModalOpen}
+				onClose={() => setDetailsModalOpen(false)}
+				achievement={selectedAchievement}
+			/>
 
 			<ConsentForm
 				open={consentOpen}
@@ -717,11 +1070,23 @@ export default function DoctorDetailPage() {
 							specialty: doctorDetail?.specialities?.[0] ?? 'Doctor',
 							experienceYears: doctorDetail?.details?.experience_years,
 							distance: selectedHospitalEntry?.hospital?.distance,
-							date: selectedDate.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }),
+							date: selectedDate.toLocaleDateString('en-GB', {
+								day: 'numeric',
+								month: 'long',
+								year: 'numeric',
+							}),
 							time: resolvedSelectedTime,
 							appointmentType: selectedType === 'clinic' ? 'Clinic Visit' : 'Video Call',
-							location: (selectedHospitalEntry?.hospital?.name ?? '') + ', ' + (selectedHospitalEntry?.hospital?.address ?? ''),
-							consultationFee: selectedType === 'clinic' ? (appointmentTypes[0]?.price ?? 0) : (appointmentTypes[1]?.price ?? 0),
+							location:
+								(selectedHospitalEntry?.hospital?.name ?? '') +
+								', ' +
+								(selectedHospitalEntry?.hospital?.address ?? ''),
+							consultationFee: freeFollowup
+								? 0
+								: selectedType === 'clinic'
+									? (appointmentTypes[0]?.price ?? 0)
+									: (appointmentTypes[1]?.price ?? 0),
+							freeFollowup: !!freeFollowup,
 							serviceFee: 0,
 							doctorId: doctorDetail?.id ?? '',
 							hospitalId: selectedHospital,
@@ -730,13 +1095,12 @@ export default function DoctorDetailPage() {
 							allowPayLater: selectedType === 'clinic',
 							appointmentDate: formatDateForApi(selectedDate),
 							startTime: formatTimeForApi(resolvedSelectedTime),
-							referralId,
-						}
+							// Which referral this visit fulfils follows who it is for; the server also links the person's open one itself.
+							referralId: selectedReferral?.id ?? referralId,
+						},
 					})
 				}}
 			/>
-
 		</Box>
 	)
 }
-

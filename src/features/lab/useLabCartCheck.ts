@@ -26,7 +26,10 @@ export function useLabCartCheck(addressId: string | null, cart: string[]) {
 		const run = async () => {
 			setLoading(true)
 			try {
-				const [availability, quote] = await Promise.all([fetchAvailability(addressId, ids), fetchQuote(addressId, ids)])
+				const [availability, quote] = await Promise.all([
+					fetchAvailability(addressId, ids),
+					fetchQuote(addressId, ids),
+				])
 				if (active) setCheck({ availability, quote })
 			} catch (e) {
 				if (active) setError(labErrorMessage(e))

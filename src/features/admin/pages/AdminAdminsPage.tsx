@@ -1,15 +1,6 @@
 // src/features/admin/pages/AdminAdminsPage.tsx
 import { useEffect, useState, useCallback } from 'react'
-import {
-	Box,
-	Typography,
-	Chip,
-	Stack,
-	Alert,
-	Avatar,
-	IconButton,
-	Tooltip,
-} from '@mui/material'
+import { Box, Typography, Chip, Stack, Alert, Avatar, IconButton, Tooltip } from '@mui/material'
 import AddIcon from '@mui/icons-material/Add'
 import BlockIcon from '@mui/icons-material/Block'
 import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline'
@@ -27,11 +18,7 @@ import AddAdminModal from '../components/AddAdminModal'
 import SubAdminLogsDrawer from '../components/SubAdminLogsDrawer'
 
 import { useAuth } from '../../../hooks/useAuth'
-import {
-	listSubAdmins,
-	updateSubAdminStatus,
-	SubAdminItem,
-} from '../adminService'
+import { listSubAdmins, updateSubAdminStatus, SubAdminItem } from '../adminService'
 
 const ROLE_OPTIONS = [
 	{ label: 'All Roles', value: '' },
@@ -52,8 +39,7 @@ const ROLE_CHIP_COLORS: Record<string, { bg: string; color: string }> = {
 	compliance_admin: { bg: '#ffedf7', color: '#9d174d' },
 }
 
-const getErrorMessage = (err: unknown, fallback: string) =>
-	err instanceof Error ? err.message : fallback
+const getErrorMessage = (err: unknown, fallback: string) => (err instanceof Error ? err.message : fallback)
 
 export default function AdminAdminsPage() {
 	const { role: currentUserRole } = useAuth()
@@ -164,7 +150,11 @@ export default function AdminAdminsPage() {
 							<Typography variant="subtitle2" fontWeight={700} color="#0f172a">
 								{row.name}
 							</Typography>
-							<Typography variant="caption" color="text.secondary" sx={{ display: 'block', fontSize: '0.7rem' }}>
+							<Typography
+								variant="caption"
+								color="text.secondary"
+								sx={{ display: 'block', fontSize: '0.7rem' }}
+							>
 								ID: {row.public_id}
 							</Typography>
 						</Box>
@@ -245,7 +235,10 @@ export default function AdminAdminsPage() {
 									size="small"
 									color="success"
 									onClick={() => setConfirmTarget(row)}
-									sx={{ bgcolor: 'rgba(34, 197, 94, 0.08)', '&:hover': { bgcolor: 'rgba(34, 197, 94, 0.16)' } }}
+									sx={{
+										bgcolor: 'rgba(34, 197, 94, 0.08)',
+										'&:hover': { bgcolor: 'rgba(34, 197, 94, 0.16)' },
+									}}
 								>
 									<CheckCircleOutlineIcon fontSize="small" />
 								</IconButton>
@@ -256,7 +249,10 @@ export default function AdminAdminsPage() {
 									size="small"
 									color="error"
 									onClick={() => setConfirmTarget(row)}
-									sx={{ bgcolor: 'rgba(239, 68, 68, 0.08)', '&:hover': { bgcolor: 'rgba(239, 68, 68, 0.16)' } }}
+									sx={{
+										bgcolor: 'rgba(239, 68, 68, 0.08)',
+										'&:hover': { bgcolor: 'rgba(239, 68, 68, 0.16)' },
+									}}
 								>
 									<BlockIcon fontSize="small" />
 								</IconButton>
@@ -380,11 +376,7 @@ export default function AdminAdminsPage() {
 			/>
 
 			{/* Add Admin Drawer */}
-			<AddAdminModal
-				open={drawerOpen}
-				onClose={() => setDrawerOpen(false)}
-				onSuccess={handleAdminCreated}
-			/>
+			<AddAdminModal open={drawerOpen} onClose={() => setDrawerOpen(false)} onSuccess={handleAdminCreated} />
 
 			{/* Activity Logs Drawer for Selected Sub Admin */}
 			<SubAdminLogsDrawer

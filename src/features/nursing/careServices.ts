@@ -70,11 +70,16 @@ const SEARCH_PLACEHOLDERS: Record<CareServiceKey, string> = {
 }
 
 const TAGLINES: Record<CareServiceKey, string> = {
-	'nursing-care': 'Qualified nurses for injections, wound care, IV drips and elder care. Book a visit now or schedule for later.',
-	physiotherapy: 'Qualified physiotherapists for back, knee and neck pain and recovery after surgery, at your home. Book a visit now or schedule for later.',
-	'rehab-care': 'Rehab therapists for stroke, cardiac and joint-replacement recovery, at your home. Book a visit now or schedule for later.',
-	'home-care': 'Caregivers for bathing, mobility, meals and company, at your home. Book a visit now or schedule for later.',
-	'medical-equipment': 'Wheelchairs, oxygen concentrators, hospital beds and more, set up at your home by a technician. Book a visit now or schedule for later.',
+	'nursing-care':
+		'Qualified nurses for injections, wound care, IV drips and elder care. Book a visit now or schedule for later.',
+	physiotherapy:
+		'Qualified physiotherapists for back, knee and neck pain and recovery after surgery, at your home. Book a visit now or schedule for later.',
+	'rehab-care':
+		'Rehab therapists for stroke, cardiac and joint-replacement recovery, at your home. Book a visit now or schedule for later.',
+	'home-care':
+		'Caregivers for bathing, mobility, meals and company, at your home. Book a visit now or schedule for later.',
+	'medical-equipment':
+		'Wheelchairs, oxygen concentrators, hospital beds and more, set up at your home by a technician. Book a visit now or schedule for later.',
 }
 
 const EMPTY_HINTS: Record<CareServiceKey, string> = {
@@ -95,7 +100,8 @@ const ICONS: Record<CareServiceKey, string> = {
 
 export const CARE_SERVICE_KEYS = Object.keys(LABELS) as CareServiceKey[]
 
-export const isCareServiceKey = (value: string | undefined | null): value is CareServiceKey => !!value && (CARE_SERVICE_KEYS as string[]).includes(value)
+export const isCareServiceKey = (value: string | undefined | null): value is CareServiceKey =>
+	!!value && (CARE_SERVICE_KEYS as string[]).includes(value)
 
 export function careCopy(key: CareServiceKey): CareCopy {
 	const isNursing = key === 'nursing-care'
@@ -119,7 +125,9 @@ export function careCopy(key: CareServiceKey): CareCopy {
 		packageKind: 'CARE PACKAGE',
 		servicesTitle: isNursing ? 'Nursing procedures' : `${label} services`,
 		servicesSubtitle: `A ${isNursing ? 'qualified' : 'verified'} ${noun} visits your home for each one`,
-		packagesSubtitle: isNursing ? 'Multi-day nursing plans at your home' : `Multi-visit ${lower} plans at your home`,
+		packagesSubtitle: isNursing
+			? 'Multi-day nursing plans at your home'
+			: `Multi-visit ${lower} plans at your home`,
 		serviceWord: isNursing ? ['procedure', 'procedures'] : ['service', 'services'],
 		trust: isNursing
 			? [
@@ -156,7 +164,9 @@ export function carePath(key: CareServiceKey, page: CarePage, requestId?: string
 }
 
 /** What a booking row / an order says its service is, as a key this flow can open (null when the web has no page for it). */
-export const careKeyOf = (specialty: string | { key?: string | null; label?: string | null } | null | undefined): CareServiceKey | null => {
+export const careKeyOf = (
+	specialty: string | { key?: string | null; label?: string | null } | null | undefined
+): CareServiceKey | null => {
 	const raw = typeof specialty === 'string' ? specialty : (specialty?.key ?? '')
 	return isCareServiceKey(raw) ? raw : null
 }

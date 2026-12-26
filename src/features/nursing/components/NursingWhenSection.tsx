@@ -57,7 +57,20 @@ const pillSx = (on: boolean) =>
 		cursor: 'pointer',
 	}) as const
 
-export default function NursingWhenSection({ mode, onMode, dates, onDates, sameTime, onSameTime, time, onTime, timesByDate, onDayTime, leadMinutes, visitMinutes }: NursingWhenSectionProps) {
+export default function NursingWhenSection({
+	mode,
+	onMode,
+	dates,
+	onDates,
+	sameTime,
+	onSameTime,
+	time,
+	onTime,
+	timesByDate,
+	onDayTime,
+	leadMinutes,
+	visitMinutes,
+}: NursingWhenSectionProps) {
 	const care = useCareService()
 	const MODES: SegmentedToggleOption<BookingMode>[] = [
 		{ value: 'now', label: 'Book now' },
@@ -93,8 +106,12 @@ export default function NursingWhenSection({ mode, onMode, dates, onDates, sameT
 		() =>
 			slotGroupsFromTimes(
 				ALL_TIMES,
-				// too soon, or a visit that would run past midnight (the end time cannot be after 23:59)
-				(t) => minutesOf(t) + visitMinutes > 24 * 60 - 1 || tooSoonDays.some((d) => slotTooSoon(d, minutesOf(t), leadMinutes, now))
+				undefined,
+				// not shown (as in the doctor booking flow): a time that has passed or is inside the lead time, and a visit that would
+				// run past midnight (the end time cannot be after 23:59)
+				(t) =>
+					minutesOf(t) + visitMinutes > 24 * 60 - 1 ||
+					tooSoonDays.some((d) => slotTooSoon(d, minutesOf(t), leadMinutes, now))
 			),
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 		[tooSoonDays.join(','), leadMinutes, now, visitMinutes]
@@ -107,33 +124,77 @@ export default function NursingWhenSection({ mode, onMode, dates, onDates, sameT
 		<CartSection
 			step={3}
 			title={`When should the ${care.noun} come?`}
-			sub={mode === 'now' ? `A nearby ${care.noun} accepts your request and comes as soon as possible.` : `Pick up to ${MAX_VISITS} days in the next 14. A ${care.noun} is assigned ${leadText(leadMinutes)} before each visit.`}
+			sub={
+				mode === 'now'
+					? `A nearby ${care.noun} accepts your request and comes as soon as possible.`
+					: `Pick up to ${MAX_VISITS} days in the next 14. A ${care.noun} is assigned ${leadText(leadMinutes)} before each visit.`
+			}
 		>
 			{/* in a row, so it is as wide as its two options (the section stacks its children full-width) */}
 			<Box sx={{ display: 'flex' }}>
-				<AppSegmentedToggle variant="pill" fullWidth={false} equalWidth value={mode} onChange={onMode} options={MODES} />
+				<AppSegmentedToggle
+					variant="pill"
+					fullWidth={false}
+					equalWidth
+					value={mode}
+					onChange={onMode}
+					options={MODES}
+				/>
 			</Box>
 
 			{mode === 'now' ? (
-				<Box component="span" sx={{ p: '12px 14px', borderRadius: '12px', bgcolor: DESK.primarySoft, color: DESK.ink, fontSize: 14, lineHeight: '20px' }}>
-					Now · as soon as possible. We ask nearby {care.nouns}; the first to accept comes to you. You can add a tip while we search, and nothing is charged until after the visit.
+				<Box
+					component="span"
+					sx={{
+						p: '12px 14px',
+						borderRadius: '12px',
+						bgcolor: DESK.primarySoft,
+						color: DESK.ink,
+						fontSize: 14,
+						lineHeight: '20px',
+					}}
+				>
+					Now · as soon as possible. We ask nearby {care.nouns}; the first to accept comes to you. You can add
+					a tip while we search, and nothing is charged until after the visit.
 				</Box>
 			) : (
 				<>
 					{dates.length > 1 ? (
 						<>
 							<Box sx={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-								<Box component="button" type="button" onClick={() => onSameTime(true)} sx={pillSx(sameTime)}>
+								<Box
+									component="button"
+									type="button"
+									onClick={() => onSameTime(true)}
+									sx={pillSx(sameTime)}
+								>
 									Same time daily
 								</Box>
-								<Box component="button" type="button" onClick={() => onSameTime(false)} sx={pillSx(!sameTime)}>
+								<Box
+									component="button"
+									type="button"
+									onClick={() => onSameTime(false)}
+									sx={pillSx(!sameTime)}
+								>
 									Different times
 								</Box>
 							</Box>
 							{!sameTime ? (
-								<Box role="tablist" aria-label="Day to set a time for" sx={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+								<Box
+									role="tablist"
+									aria-label="Day to set a time for"
+									sx={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}
+								>
 									{dates.map((d) => (
-										<Box key={d} component="button" type="button" role="tab" aria-selected={d === editingDay} onClick={() => setActiveDay(d)} sx={pillSx(d === editingDay)}>
+										<Box
+											key={d}
+											component="button"
+											type="button"
+											role="tab"
+											aria-selected={d === editingDay}
+											onClick={() => setActiveDay(d)}
+											sx={pillSx(d === editingDay)}
+										>
 											{dayLabel(d, now).replace(/^(Today|Tomorrow), /, '')}
 											{timesByDate[d] ? ` · ${chipTime(timesByDate[d])}` : ''}
 										</Box>
@@ -155,7 +216,11 @@ export default function NursingWhenSection({ mode, onMode, dates, onDates, sameT
 							if (sameTime) onTime(t)
 							else if (editingDay) onDayTime(editingDay, t)
 						}}
-						dateLabel={dates.length === 0 ? 'Which days?' : `Which days? · ${plural(dates.length, 'day', 'days')} picked`}
+						dateLabel={
+							dates.length === 0
+								? 'Which days?'
+								: `Which days? · ${plural(dates.length, 'day', 'days')} picked`
+						}
 						timeLabel="What time?"
 						rollingDays={14}
 						// India's date, not the browser's: the day grid and the 14-day window must match what the server accepts
@@ -168,6 +233,13 @@ export default function NursingWhenSection({ mode, onMode, dates, onDates, sameT
 					{browserOutsideIndia() ? (
 						<Box component="span" sx={{ fontSize: 13, color: DESK.muted }}>
 							Times are in India Standard Time (IST), not your device's time zone.
+						</Box>
+					) : null}
+					{dates.length > 0 && slotGroups.length === 0 ? (
+						<Box component="span" sx={{ fontSize: 14, color: DESK.muted }}>
+							No times are left for this {care.noun} visit on the day
+							{dates.length > 1 && sameTime ? 's' : ''} picked: it needs at least {leadText(leadMinutes)}{' '}
+							from now and has to end by midnight. Pick another day.
 						</Box>
 					) : null}
 					{dates.length === 0 ? (

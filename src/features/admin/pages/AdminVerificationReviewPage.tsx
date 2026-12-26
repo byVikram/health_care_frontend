@@ -1,18 +1,7 @@
 // src/features/admin/pages/AdminVerificationReviewPage.tsx
 import React, { useEffect, useState, useCallback } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
-import {
-	Box,
-	Typography,
-	Chip,
-	Stack,
-	CircularProgress,
-	Alert,
-	IconButton,
-	Tooltip,
-	Avatar,
-	Grid,
-} from '@mui/material'
+import { Box, Typography, Chip, Stack, CircularProgress, Alert, IconButton, Tooltip, Avatar, Grid } from '@mui/material'
 import ArrowBackIcon from '@mui/icons-material/ArrowBack'
 import PersonIcon from '@mui/icons-material/Person'
 import EmailIcon from '@mui/icons-material/Email'
@@ -51,13 +40,7 @@ import {
 	type AuditHistoryEventItem,
 } from '../adminService'
 
-export type DocumentStatus =
-	| 'verified'
-	| 'requires_reupload'
-	| 'rejected'
-	| 'not_reviewed'
-	| 'flagged'
-	| 'under_review'
+export type DocumentStatus = 'verified' | 'requires_reupload' | 'rejected' | 'not_reviewed' | 'flagged' | 'under_review'
 
 export interface VerificationDocumentItem {
 	id: string | null
@@ -69,8 +52,7 @@ export interface VerificationDocumentItem {
 	issueTag?: string
 }
 
-const getErrorMessage = (err: unknown, fallback: string) =>
-	err instanceof Error ? err.message : fallback
+const getErrorMessage = (err: unknown, fallback: string) => (err instanceof Error ? err.message : fallback)
 
 function calculateAge(dateOfBirth?: string | null): number | null {
 	if (!dateOfBirth) return null
@@ -88,15 +70,7 @@ function formatDoctorName(rawName?: string | null): string {
 	return `Dr. ${trimmed}`
 }
 
-function InfoTile({
-	label,
-	value,
-	icon,
-}: {
-	label: string
-	value?: string | number | null
-	icon?: React.ReactNode
-}) {
+function InfoTile({ label, value, icon }: { label: string; value?: string | number | null; icon?: React.ReactNode }) {
 	return (
 		<Box
 			sx={{
@@ -156,15 +130,27 @@ const getDocStatusFromLogs = (
 		const logDocId = log.document_id
 
 		if (category === 'registration' || category === 'license') {
-			return (act.startsWith('registration_') || act.startsWith('license_')) &&
-				(logDocId === null || logDocId === undefined || logDocId === 'None' || logDocId === '' || logDocId === 'null')
+			return (
+				(act.startsWith('registration_') || act.startsWith('license_')) &&
+				(logDocId === null ||
+					logDocId === undefined ||
+					logDocId === 'None' ||
+					logDocId === '' ||
+					logDocId === 'null')
+			)
 		}
 		if (category === 'qualification') {
 			if (!docId) return false
 			return act.startsWith('qualification_') && String(logDocId) === String(docId)
 		}
 		if (docId === null) {
-			return logDocId === null || logDocId === undefined || logDocId === 'None' || logDocId === '' || logDocId === 'null'
+			return (
+				logDocId === null ||
+				logDocId === undefined ||
+				logDocId === 'None' ||
+				logDocId === '' ||
+				logDocId === 'null'
+			)
 		}
 		return String(logDocId) === String(docId)
 	})
@@ -188,21 +174,31 @@ const getDocIssueTagFromLogs = (
 		const logDocId = log.document_id
 
 		if (category === 'registration' || category === 'license') {
-			return (act.startsWith('registration_') || act.startsWith('license_')) &&
-				(logDocId === null || logDocId === undefined || logDocId === 'None' || logDocId === '' || logDocId === 'null')
+			return (
+				(act.startsWith('registration_') || act.startsWith('license_')) &&
+				(logDocId === null ||
+					logDocId === undefined ||
+					logDocId === 'None' ||
+					logDocId === '' ||
+					logDocId === 'null')
+			)
 		}
 		if (category === 'qualification') {
 			if (!docId) return false
 			return act.startsWith('qualification_') && String(logDocId) === String(docId)
 		}
 		if (docId === null) {
-			return logDocId === null || logDocId === undefined || logDocId === 'None' || logDocId === '' || logDocId === 'null'
+			return (
+				logDocId === null ||
+				logDocId === undefined ||
+				logDocId === 'None' ||
+				logDocId === '' ||
+				logDocId === 'null'
+			)
 		}
 		return String(logDocId) === String(docId)
 	})
-	return latestLog?.issue_tags && latestLog.issue_tags.length > 0
-		? latestLog.issue_tags.join(', ')
-		: undefined
+	return latestLog?.issue_tags && latestLog.issue_tags.length > 0 ? latestLog.issue_tags.join(', ') : undefined
 }
 
 /** The audit timeline for the log, naming each reviewed document from the documents just loaded for this page. */
@@ -212,9 +208,15 @@ const toAuditEvents = (logs: AuditHistoryEventItem[], docs: VerificationDocument
 		reviewerName: item.reviewer_name || 'Admin Auditor',
 		action: item.action.replace('_', ' ').toUpperCase(),
 		documentName: item.document_id
-			? (docs.find((d) => String(d.id) === String(item.document_id))?.name || `Qualification #${item.document_id}`)
-			: (item.action.startsWith('registration') ? 'Medical Registration' : item.action.startsWith('license') ? 'Professional License' : undefined),
-		timestamp: item.timestamp ? new Date(item.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '',
+			? docs.find((d) => String(d.id) === String(item.document_id))?.name || `Qualification #${item.document_id}`
+			: item.action.startsWith('registration')
+				? 'Medical Registration'
+				: item.action.startsWith('license')
+					? 'Professional License'
+					: undefined,
+		timestamp: item.timestamp
+			? new Date(item.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+			: '',
 		reason: item.notes || (item.issue_tags && item.issue_tags.length > 0 ? item.issue_tags.join(', ') : undefined),
 	}))
 
@@ -269,8 +271,18 @@ export default function AdminVerificationReviewPage() {
 					if (data.documents && Array.isArray(data.documents) && data.documents.length > 0) {
 						data.documents.forEach((d) => {
 							const isIdentity = d.document_type === 'identity'
-							const isReg = !isIdentity && (d.document_type === 'registration' || d.type === 'license' || d.type === 'registration_license' || d.id === null || d.id === 'null')
-							const docId = isReg ? null : (d.id !== null && d.id !== undefined && d.id !== 'null' ? String(d.id) : null)
+							const isReg =
+								!isIdentity &&
+								(d.document_type === 'registration' ||
+									d.type === 'license' ||
+									d.type === 'registration_license' ||
+									d.id === null ||
+									d.id === 'null')
+							const docId = isReg
+								? null
+								: d.id !== null && d.id !== undefined && d.id !== 'null'
+									? String(d.id)
+									: null
 							const category = isReg ? 'registration' : isIdentity ? 'identity' : 'qualification'
 							docs.push({
 								id: docId,
@@ -278,7 +290,10 @@ export default function AdminVerificationReviewPage() {
 								name: d.name,
 								url: d.url,
 								type: d.type || category,
-								status: docStatusFromApi(d.status, getDocStatusFromLogs(docId, category, fetchedAuditLogs)),
+								status: docStatusFromApi(
+									d.status,
+									getDocStatusFromLogs(docId, category, fetchedAuditLogs)
+								),
 								issueTag: getDocIssueTagFromLogs(docId, category, fetchedAuditLogs),
 							})
 						})
@@ -295,7 +310,7 @@ export default function AdminVerificationReviewPage() {
 							})
 						}
 
-						const degList = (data.qualifications || data.degrees || [])
+						const degList = data.qualifications || data.degrees || []
 						degList.forEach((deg) => {
 							const proof = deg.proof_url || deg.proof_s3_key || deg.qualification_proof_s3_key
 							if (proof) {
@@ -340,8 +355,13 @@ export default function AdminVerificationReviewPage() {
 						matchedProvider = {
 							id: d.provider_id || id,
 							public_id: d.provider_id || id,
-							provider_type: (d.provider_type || type || 'ancillary') as ProviderVerificationItem['provider_type'],
-							name: d.owner_name || d.business_name || (isAncillary ? 'Ancillary Professional' : 'Provider'),
+							provider_type: (d.provider_type ||
+								type ||
+								'ancillary') as ProviderVerificationItem['provider_type'],
+							name:
+								d.owner_name ||
+								d.business_name ||
+								(isAncillary ? 'Ancillary Professional' : 'Provider'),
 							owner_name: (d.owner_name || d.business_name) ?? undefined,
 							email: d.email || undefined,
 							contact_number: d.contact_number || undefined,
@@ -399,12 +419,11 @@ export default function AdminVerificationReviewPage() {
 							const items: ProviderVerificationItem[] = Array.isArray(queue)
 								? queue
 								: Array.isArray(queue.items)
-								? queue.items
-								: [
-										...(queue.ancillary || []),
-										...(queue.radiology || []),
-								  ]
-							const matched = items.find((p: ProviderVerificationItem) => p.id === id || p.public_id === id)
+									? queue.items
+									: [...(queue.ancillary || []), ...(queue.radiology || [])]
+							const matched = items.find(
+								(p: ProviderVerificationItem) => p.id === id || p.public_id === id
+							)
 							if (matched) {
 								matchedProvider = matched
 							}
@@ -419,8 +438,17 @@ export default function AdminVerificationReviewPage() {
 					if (backendDocs.length > 0) {
 						backendDocs.forEach((dItem) => {
 							const isIdentity = dItem.document_type === 'identity'
-							const isLic = !isIdentity && (dItem.document_type === 'license' || dItem.type === 'registration_license' || dItem.id === null || dItem.id === 'null')
-							const docId = isLic ? null : (dItem.id !== null && dItem.id !== undefined && dItem.id !== 'null' ? String(dItem.id) : null)
+							const isLic =
+								!isIdentity &&
+								(dItem.document_type === 'license' ||
+									dItem.type === 'registration_license' ||
+									dItem.id === null ||
+									dItem.id === 'null')
+							const docId = isLic
+								? null
+								: dItem.id !== null && dItem.id !== undefined && dItem.id !== 'null'
+									? String(dItem.id)
+									: null
 							const category = isLic ? 'license' : isIdentity ? 'identity' : 'qualification'
 							docs.push({
 								id: docId,
@@ -428,13 +456,18 @@ export default function AdminVerificationReviewPage() {
 								name: dItem.name,
 								url: dItem.url,
 								type: dItem.type || category,
-								status: docStatusFromApi(dItem.status, getDocStatusFromLogs(docId, category, fetchedAuditLogs)),
+								status: docStatusFromApi(
+									dItem.status,
+									getDocStatusFromLogs(docId, category, fetchedAuditLogs)
+								),
 								issueTag: getDocIssueTagFromLogs(docId, category, fetchedAuditLogs),
 							})
 						})
 					} else {
 						if (matchedProvider.license_proof_s3_key) {
-							const dName = isAncillary ? 'Professional Registration & License Proof' : 'Business License Proof'
+							const dName = isAncillary
+								? 'Professional Registration & License Proof'
+								: 'Business License Proof'
 							docs.push({
 								id: null,
 								document_type: 'license',
@@ -507,11 +540,7 @@ export default function AdminVerificationReviewPage() {
 		if (!activeDoc || !id) return
 
 		const nextStatus: DocumentStatus =
-			action === 'approve'
-				? 'verified'
-				: action === 'reject'
-				? 'rejected'
-				: 'requires_reupload'
+			action === 'approve' ? 'verified' : action === 'reject' ? 'rejected' : 'requires_reupload'
 
 		setDocuments((prev) =>
 			prev.map((d, i) =>
@@ -520,7 +549,7 @@ export default function AdminVerificationReviewPage() {
 							...d,
 							status: nextStatus,
 							issueTag: selectedFlags.length > 0 ? selectedFlags.join(', ') : undefined,
-					  }
+						}
 					: d
 			)
 		)
@@ -560,7 +589,8 @@ export default function AdminVerificationReviewPage() {
 		setSubmitting(true)
 		try {
 			const isApproved = verdict === 'approve'
-			const notesPayload = selectedFlags.length > 0 ? `${selectedFlags.join(', ')}; ${reviewerNotes}` : reviewerNotes
+			const notesPayload =
+				selectedFlags.length > 0 ? `${selectedFlags.join(', ')}; ${reviewerNotes}` : reviewerNotes
 
 			const docReviewsPayload = documents.map((d) => ({
 				document_id: d.id,
@@ -578,7 +608,9 @@ export default function AdminVerificationReviewPage() {
 					document_reviews: docReviewsPayload,
 				})
 				if (res.success) {
-					toast.success(`Doctor ${doctorDetail?.name || id} verification verdict submitted: ${verdict.toUpperCase()}.`)
+					toast.success(
+						`Doctor ${doctorDetail?.name || id} verification verdict submitted: ${verdict.toUpperCase()}.`
+					)
 					navigate(ROUTES.ADMIN.VERIFICATIONS)
 				}
 			} else {
@@ -591,7 +623,9 @@ export default function AdminVerificationReviewPage() {
 					document_reviews: docReviewsPayload,
 				})
 				if (res.success) {
-					toast.success(`${isAncillary ? 'Ancillary Provider' : 'Provider'} ${providerItem?.name || id} verification verdict submitted: ${verdict.toUpperCase()}.`)
+					toast.success(
+						`${isAncillary ? 'Ancillary Provider' : 'Provider'} ${providerItem?.name || id} verification verdict submitted: ${verdict.toUpperCase()}.`
+					)
 					navigate(ROUTES.ADMIN.VERIFICATIONS)
 				}
 			}
@@ -603,9 +637,7 @@ export default function AdminVerificationReviewPage() {
 	}
 
 	const handleToggleFlag = (flag: string) => {
-		setSelectedFlags((prev) =>
-			prev.includes(flag) ? prev.filter((f) => f !== flag) : [...prev, flag]
-		)
+		setSelectedFlags((prev) => (prev.includes(flag) ? prev.filter((f) => f !== flag) : [...prev, flag]))
 	}
 
 	const rawName = isDoctor ? doctorDetail?.name : providerItem?.name
@@ -620,22 +652,27 @@ export default function AdminVerificationReviewPage() {
 			? doctorDetail.degrees.map((d) => `${d.degree}${d.college ? ` (${d.college})` : ''}`).join(', ')
 			: doctorDetail?.qualification
 		: Array.isArray(providerItem?.qualifications)
-		? providerItem.qualifications.map((q) => `${q.qualification || 'Degree'}${q.institution ? ` (${q.institution})` : ''}`).join(', ')
-		: typeof providerItem?.qualifications === 'string'
-		? providerItem.qualifications
-		: (isAncillary ? 'Qualifications Registered' : undefined)
+			? providerItem.qualifications
+					.map((q) => `${q.qualification || 'Degree'}${q.institution ? ` (${q.institution})` : ''}`)
+					.join(', ')
+			: typeof providerItem?.qualifications === 'string'
+				? providerItem.qualifications
+				: isAncillary
+					? 'Qualifications Registered'
+					: undefined
 
-	const roleLabel = (isDoctor ? 'Doctor' : isAncillary ? (providerItem?.specialty || 'Ancillary') : providerItem?.provider_type || 'Provider').toUpperCase()
+	const roleLabel = (
+		isDoctor
+			? 'Doctor'
+			: isAncillary
+				? providerItem?.specialty || 'Ancillary'
+				: providerItem?.provider_type || 'Provider'
+	).toUpperCase()
 
 	return (
 		<Box sx={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
 			{/* APPLICANT HEADER ROW (Clean, minimal navigation row) */}
-			<Stack
-				direction="row"
-				alignItems="center"
-				spacing={1.5}
-				sx={{ mb: 2.5 }}
-			>
+			<Stack direction="row" alignItems="center" spacing={1.5} sx={{ mb: 2.5 }}>
 				<Tooltip title="Back to Queue">
 					<IconButton
 						onClick={handleBack}
@@ -669,11 +706,25 @@ export default function AdminVerificationReviewPage() {
 				/>
 
 				<Chip
-					label={isVerified ? 'VERIFIED' : (providerItem?.verification_status === 'rejected' ? 'REJECTED' : 'AWAITING AUDIT')}
+					label={
+						isVerified
+							? 'VERIFIED'
+							: providerItem?.verification_status === 'rejected'
+								? 'REJECTED'
+								: 'AWAITING AUDIT'
+					}
 					size="small"
 					sx={{
-						bgcolor: isVerified ? '#dcfce7' : (providerItem?.verification_status === 'rejected' ? '#fee2e2' : '#fef3c7'),
-						color: isVerified ? '#15803d' : (providerItem?.verification_status === 'rejected' ? '#b91c1c' : '#d97706'),
+						bgcolor: isVerified
+							? '#dcfce7'
+							: providerItem?.verification_status === 'rejected'
+								? '#fee2e2'
+								: '#fef3c7',
+						color: isVerified
+							? '#15803d'
+							: providerItem?.verification_status === 'rejected'
+								? '#b91c1c'
+								: '#d97706',
 						fontWeight: 800,
 						fontSize: '0.68rem',
 						height: 22,
@@ -716,20 +767,32 @@ export default function AdminVerificationReviewPage() {
 								variant="caption"
 								fontWeight={800}
 								color="#0d9488"
-								sx={{ textTransform: 'uppercase', letterSpacing: '0.05em', display: 'block', mb: 1, fontSize: '11px' }}
+								sx={{
+									textTransform: 'uppercase',
+									letterSpacing: '0.05em',
+									display: 'block',
+									mb: 1,
+									fontSize: '11px',
+								}}
 							>
 								{isAncillary
 									? 'ANCILLARY PROVIDER PROFILE & CREDENTIALS'
 									: isDoctor
-									? 'DOCTOR PROFILE & DEMOGRAPHICS'
-									: 'PROVIDER PROFILE & BUSINESS CREDENTIALS'}
+										? 'DOCTOR PROFILE & DEMOGRAPHICS'
+										: 'PROVIDER PROFILE & BUSINESS CREDENTIALS'}
 							</Typography>
 
 							<Grid container spacing={1}>
 								<Grid size={{ xs: 12, sm: 6, md: 3 }}>
 									<InfoTile
 										label="Demographics & Role"
-										value={isDoctor ? `${doctorDetail?.gender || 'Gender N/A'} • ${doctorAge != null ? `${doctorAge} yrs` : 'N/A'}` : isAncillary ? (providerItem?.specialty || 'Certified Healthcare Provider') : 'Provider Organization'}
+										value={
+											isDoctor
+												? `${doctorDetail?.gender || 'Gender N/A'} • ${doctorAge != null ? `${doctorAge} yrs` : 'N/A'}`
+												: isAncillary
+													? providerItem?.specialty || 'Certified Healthcare Provider'
+													: 'Provider Organization'
+										}
 										icon={<PersonIcon sx={{ fontSize: 12, color: '#0d9488' }} />}
 									/>
 								</Grid>
@@ -750,7 +813,15 @@ export default function AdminVerificationReviewPage() {
 								<Grid size={{ xs: 12, sm: 6, md: 3 }}>
 									<InfoTile
 										label="Registration / License #"
-										value={isDoctor ? (doctorDetail?.registration_number ? `#${doctorDetail.registration_number}` : 'Pending') : (providerItem?.license_number ? `#${providerItem.license_number}` : 'Pending')}
+										value={
+											isDoctor
+												? doctorDetail?.registration_number
+													? `#${doctorDetail.registration_number}`
+													: 'Pending'
+												: providerItem?.license_number
+													? `#${providerItem.license_number}`
+													: 'Pending'
+										}
 										icon={<BadgeIcon sx={{ fontSize: 12, color: '#0d9488' }} />}
 									/>
 								</Grid>
@@ -765,21 +836,47 @@ export default function AdminVerificationReviewPage() {
 								<Grid size={{ xs: 12, sm: 6, md: 3 }}>
 									<InfoTile
 										label={isAncillary ? 'Specialty / Care Focus' : 'Specialization / Location'}
-										value={isDoctor ? doctorDetail?.specialities?.join(', ') : isAncillary ? providerItem?.specialty || 'Ancillary Care' : 'Diagnostic Services'}
-										icon={isAncillary ? <MedicalServicesIcon sx={{ fontSize: 12, color: '#0d9488' }} /> : <LocationOnIcon sx={{ fontSize: 12, color: '#0d9488' }} />}
+										value={
+											isDoctor
+												? doctorDetail?.specialities?.join(', ')
+												: isAncillary
+													? providerItem?.specialty || 'Ancillary Care'
+													: 'Diagnostic Services'
+										}
+										icon={
+											isAncillary ? (
+												<MedicalServicesIcon sx={{ fontSize: 12, color: '#0d9488' }} />
+											) : (
+												<LocationOnIcon sx={{ fontSize: 12, color: '#0d9488' }} />
+											)
+										}
 									/>
 								</Grid>
 								<Grid size={{ xs: 12, sm: 6, md: 3 }}>
 									<InfoTile
 										label="Hospital / Organization"
-										value={isDoctor ? `${doctorDetail?.hospital || 'Hospital N/A'}` : isAncillary ? 'Healthcare Service Delivery' : providerItem?.name}
+										value={
+											isDoctor
+												? `${doctorDetail?.hospital || 'Hospital N/A'}`
+												: isAncillary
+													? 'Healthcare Service Delivery'
+													: providerItem?.name
+										}
 										icon={<LocalHospitalIcon sx={{ fontSize: 12, color: '#0d9488' }} />}
 									/>
 								</Grid>
 								<Grid size={{ xs: 12, sm: 6, md: 3 }}>
 									<InfoTile
 										label="Registration Date"
-										value={isDoctor ? (doctorDetail?.date_of_birth ? `DOB: ${doctorDetail.date_of_birth}` : 'N/A') : providerItem?.created_at ? new Date(providerItem.created_at).toLocaleDateString('en-GB') : '—'}
+										value={
+											isDoctor
+												? doctorDetail?.date_of_birth
+													? `DOB: ${doctorDetail.date_of_birth}`
+													: 'N/A'
+												: providerItem?.created_at
+													? new Date(providerItem.created_at).toLocaleDateString('en-GB')
+													: '—'
+										}
 										icon={<CalendarTodayIcon sx={{ fontSize: 12, color: '#0d9488' }} />}
 									/>
 								</Grid>
@@ -840,7 +937,16 @@ export default function AdminVerificationReviewPage() {
 						}}
 					>
 						{/* Scrollable Audit Section */}
-						<Box sx={{ flex: 1, overflowY: 'auto', p: 1.75, display: 'flex', flexDirection: 'column', gap: 1.75 }}>
+						<Box
+							sx={{
+								flex: 1,
+								overflowY: 'auto',
+								p: 1.75,
+								display: 'flex',
+								flexDirection: 'column',
+								gap: 1.75,
+							}}
+						>
 							{/* Document Issue Flag Selector */}
 							<IssueFlagSelector selectedFlags={selectedFlags} onToggleFlag={handleToggleFlag} />
 

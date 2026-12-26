@@ -17,7 +17,8 @@ const mergeVisits = (prev: OrderVisit[] | undefined, next: OrderVisit[] | undefi
 		const old = prev.find((o) => o.visit_public_id === v.visit_public_id)
 		if (!old) return v
 		const kept: Partial<OrderVisit> = {}
-		for (const key of KEPT) if (v[key] === undefined && old[key] !== undefined) Object.assign(kept, { [key]: old[key] })
+		for (const key of KEPT)
+			if (v[key] === undefined && old[key] !== undefined) Object.assign(kept, { [key]: old[key] })
 		return { ...v, ...kept }
 	})
 }
@@ -36,7 +37,10 @@ interface Options {
 const DONE = /^(COMPLETED|CANCELLED|CANCELLED_BY_PATIENT|CANCELLED_BY_PROVIDER|EXPIRED|FAILED)$/
 const MAX_BACKOFF_MS = 30000
 
-export function useNursingOrder(requestId: string | undefined, { pollMs = 15000, pollWithSocketMs = 15000, live = false, stopWhenDone = true }: Options = {}) {
+export function useNursingOrder(
+	requestId: string | undefined,
+	{ pollMs = 15000, pollWithSocketMs = 15000, live = false, stopWhenDone = true }: Options = {}
+) {
 	const [order, setOrder] = useState<NursingOrder | null>(null)
 	const [loading, setLoading] = useState(true)
 	const [error, setError] = useState<string | null>(null)

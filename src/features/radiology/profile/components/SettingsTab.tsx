@@ -1,14 +1,5 @@
-
 import { useState } from 'react'
-import {
-	Box,
-	Typography,
-	Button,
-	Dialog,
-	DialogContent,
-	DialogActions,
-	Divider,
-} from '@mui/material'
+import { Box, Typography, Button, Dialog, DialogContent, DialogActions, Divider } from '@mui/material'
 
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline'
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined'
@@ -202,10 +193,7 @@ export default function RadiologySettingTab() {
 								{row.label}
 							</Typography>
 
-							<AppSwitch
-								checked={row.value}
-								onChange={(e) => row.setter(e.target.checked)}
-							/>
+							<AppSwitch checked={row.value} onChange={(e) => row.setter(e.target.checked)} />
 						</Box>
 
 						{i < notifRows.length - 1 && <Divider />}
@@ -258,18 +246,11 @@ export default function RadiologySettingTab() {
 				}}
 			>
 				<DialogContent sx={{ pb: 1 }}>
-					<Typography
-						variant="h6"
-						fontWeight={700}
-						sx={{ mb: 1 }}
-					>
+					<Typography variant="h6" fontWeight={700} sx={{ mb: 1 }}>
 						Are you sure?
 					</Typography>
 
-					<Typography
-						variant="body2"
-						color="text.secondary"
-					>
+					<Typography variant="body2" color="text.secondary">
 						You want to delete your account
 					</Typography>
 				</DialogContent>

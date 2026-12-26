@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from 'react'
 import { SpecialitiesResponse } from '../types/speciality'
 import { AppointmentStatus } from '../types/appointment'
@@ -70,7 +69,14 @@ function readAuthSnapshot(): AuthState {
 		const notificationPromptShown = npsRaw === 'true'
 		return { role, user, accessToken, refreshToken, lookupData, notificationPromptShown }
 	} catch {
-		return { role: null, user: null, accessToken: null, refreshToken: null, lookupData: null, notificationPromptShown: null }
+		return {
+			role: null,
+			user: null,
+			accessToken: null,
+			refreshToken: null,
+			lookupData: null,
+			notificationPromptShown: null,
+		}
 	}
 }
 
@@ -89,7 +95,11 @@ export function useAuth(): AuthState {
 
 	useEffect(() => {
 		const onStorage = (e: StorageEvent) => {
-			if (['role', 'user', 'access_token', 'refresh_token', 'lookup', 'notification_prompt_shown'].includes(e.key ?? '')) {
+			if (
+				['role', 'user', 'access_token', 'refresh_token', 'lookup', 'notification_prompt_shown'].includes(
+					e.key ?? ''
+				)
+			) {
 				setAuth_(readAuthSnapshot())
 			}
 		}

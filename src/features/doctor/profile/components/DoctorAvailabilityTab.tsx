@@ -12,13 +12,18 @@ import {
 	getDoctorAvailability,
 	getDoctorHospitalHours,
 	createSlotOverrideBatch,
+	idsToCancel,
+	mergeOverridePreviews,
+	previewSlotOverride,
 	SlotOverridePayload,
 	SlotOverrideBatchPayload,
+	type SlotOverridePreview,
 } from '../../doctorService'
 import WorkingHoursScheduler from './WorkingHoursScheduler'
 import FolderTabs from '../../../../components/common/Tabs/FolderTabs'
 import AvailabilityGlance from './AvailabilityGlance'
 import AvailabilitySpecialDays from './AvailabilitySpecialDays'
+import BlockedTimeConfirmDialog from './BlockedTimeConfirmDialog'
 
 interface DoctorAvailabilityTabProps {
 	hospitals: DoctorHospital[]
@@ -74,7 +79,10 @@ export default function DoctorAvailabilityTab({
 	initialHospitalId,
 }: DoctorAvailabilityTabProps) {
 	const [selectedHospitalId, setSelectedHospitalId] = useState<string>(
-		hospitals.find((h) => h.id === initialHospitalId)?.id ?? hospitals.find((h) => h.isPrimary)?.id ?? hospitals[0]?.id ?? ''
+		hospitals.find((h) => h.id === initialHospitalId)?.id ??
+			hospitals.find((h) => h.isPrimary)?.id ??
+			hospitals[0]?.id ??
+			''
 	)
 	const [selectedDate, setSelectedDate] = useState<Date>(new Date())
 	const [availableSlotGroups, setAvailableSlotGroups] = useState<SlotGroup[]>([])
@@ -82,6 +90,8 @@ export default function DoctorAvailabilityTab({
 	const [unselectedSlotsByDate, setUnselectedSlotsByDate] = useState<UnselectedSlotsByDate>({})
 	const [pendingOverrides, setPendingOverrides] = useState<SlotOverridePayload[]>([])
 	const [saveLoading, setSaveLoading] = useState(false)
+	// the bookings a save would cancel, shown for the doctor's confirmation before anything is saved
+	const [bookingsToCancel, setBookingsToCancel] = useState<SlotOverridePreview | null>(null)
 	const [pendingSaveToast, setPendingSaveToast] = useState<string | null>(null)
 	const [selectedAppointmentType, setSelectedAppointmentType] = useState<'clinic' | 'video'>('clinic')
 	const [toggleRefreshing, setToggleRefreshing] = useState(false)
@@ -311,40 +321,62 @@ export default function DoctorAvailabilityTab({
 		stageSlotSelection(slots)
 	}
 
+	/** One request per clinic and date, from the slots the doctor blocked or opened. */
+	const batchPayloads = (): SlotOverrideBatchPayload[] => {
+		const overridesByHospitalAndDate = pendingOverrides.reduce<Record<string, SlotOverrideBatchPayload>>(
+			(acc, override) => {
+				const groupKey = `${override.hospital_id ?? ''}__${override.date}`
+				if (!acc[groupKey]) {
+					acc[groupKey] = {
+						hospital_id: override.hospital_id ?? null,
+						date: override.date,
+						slots: [],
+						appointment_mode: selectedAppointmentType === 'clinic' ? 'clinic_visit' : 'video_call',
+					}
+				}
+				acc[groupKey].slots.push({
+					start_time: override.start_time,
+					end_time: override.end_time,
+					is_blocked: override.is_blocked,
+				})
+				return acc
+			},
+			{}
+		)
+		return Object.values(overridesByHospitalAndDate)
+	}
+
+	/** Blocking time cancels what is booked in it: look first, and ask the doctor when something would be cancelled. */
 	const handleSaveAvailability = async () => {
-		console.log('pendingOverrides:', pendingOverrides)
 		if (pendingOverrides.length === 0) {
 			setPendingSaveToast(null)
 			return
 		}
 		setSaveLoading(true)
+		let preview: SlotOverridePreview
+		try {
+			preview = mergeOverridePreviews(await Promise.all(batchPayloads().map((p) => previewSlotOverride(p))))
+		} catch (err) {
+			// nothing is saved when the bookings cannot be checked (the shared API client shows the server's reason)
+			console.error('Failed to check the bookings on the dates', err)
+			setSaveLoading(false)
+			return
+		}
+		if (preview.accepted.length + preview.requests.length + preview.checked_in.length > 0) {
+			setBookingsToCancel(preview)
+			setSaveLoading(false)
+			return
+		}
+		await saveAvailability([])
+	}
+
+	/** Saves the blocked and opened slots; `confirmedIds` are the appointments the doctor agreed to cancel. */
+	const saveAvailability = async (confirmedIds: string[]) => {
+		setSaveLoading(true)
 		try {
 			let backendMessage = ''
-			const overridesByHospitalAndDate = pendingOverrides.reduce<Record<string, SlotOverrideBatchPayload>>(
-				(acc, override) => {
-					const groupKey = `${override.hospital_id ?? ''}__${override.date}`
-					if (!acc[groupKey]) {
-						acc[groupKey] = {
-							hospital_id: override.hospital_id ?? null,
-							date: override.date,
-							slots: [],
-							appointment_mode: selectedAppointmentType === 'clinic' ? 'clinic_visit' : 'video_call',
-						}
-					}
-					acc[groupKey].slots.push({
-						start_time: override.start_time,
-						end_time: override.end_time,
-						is_blocked: override.is_blocked,
-					})
-					return acc
-				},
-				{}
-			)
-
-			const batchPayloads = Object.values(overridesByHospitalAndDate)
-			for (const payload of batchPayloads) {
-				const response = await createSlotOverrideBatch(payload)
-				console.log('API response:', response)
+			for (const payload of batchPayloads()) {
+				const response = await createSlotOverrideBatch({ ...payload, confirmed_appointment_ids: confirmedIds })
 				if (response?.message) {
 					backendMessage = response.message
 				}
@@ -359,6 +391,7 @@ export default function DoctorAvailabilityTab({
 			console.error('Save availability error:', err)
 		} finally {
 			setSaveLoading(false)
+			setBookingsToCancel(null)
 		}
 	}
 
@@ -428,10 +461,25 @@ export default function DoctorAvailabilityTab({
 							>
 								<Box
 									component="span"
-									sx={{ width: 10, height: 10, flexShrink: 0, borderRadius: '3px', bgcolor: CLINIC_COLOURS[index % CLINIC_COLOURS.length] }}
+									sx={{
+										width: 10,
+										height: 10,
+										flexShrink: 0,
+										borderRadius: '3px',
+										bgcolor: CLINIC_COLOURS[index % CLINIC_COLOURS.length],
+									}}
 								/>
 								<Box sx={{ minWidth: 0 }}>
-									<Box sx={{ fontSize: 14, fontWeight: 800, color: DESK.ink, overflowWrap: 'anywhere' }}>{h.name}</Box>
+									<Box
+										sx={{
+											fontSize: 14,
+											fontWeight: 800,
+											color: DESK.ink,
+											overflowWrap: 'anywhere',
+										}}
+									>
+										{h.name}
+									</Box>
 									<Box sx={{ fontSize: 12, color: DESK.muted }}>
 										{hoursSummary(hospitalHours?.find((x) => x.hospitalId === h.id))}
 									</Box>
@@ -451,20 +499,29 @@ export default function DoctorAvailabilityTab({
 						display: 'grid',
 						gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'repeat(2, minmax(0, 1fr))' },
 						gap: '18px',
-						bgcolor: DESK.segmentTrack,
-						border: `1px solid ${DESK.line}`,
-						borderRadius: '16px',
-						p: '12px 18px 18px',
 					}}
 				>
-					<Box sx={{ gridColumn: 'span 2', mb: '-19px', position: 'relative', zIndex: 1 }}>
+					<Box
+						sx={{
+							gridColumn: 'span 2',
+							mb: '-18px',
+							position: 'relative',
+							zIndex: 1,
+							// only the tab bar is grey; the chosen tab is white and flows into the white card below
+							bgcolor: DESK.segmentTrack,
+							border: `1px solid ${DESK.line}`,
+							borderBottom: 'none',
+							borderRadius: '16px 16px 0 0',
+							pt: '8px',
+						}}
+					>
 						<FolderTabs
 							value={activeView === 'dates' ? 'special' : activeView}
 							onChange={(v) => setActiveView(v as AvailabilityView)}
 							ariaLabel="Availability"
 							options={[
 								{ value: 'hours', label: 'Weekly hours' },
-								{ value: 'special', label: 'Special days' },
+								{ value: 'special', label: 'Time off & custom hours' },
 							]}
 						/>
 					</Box>
@@ -485,9 +542,16 @@ export default function DoctorAvailabilityTab({
 							<ProfileCard title="Weekly hours">
 								<Box sx={{ display: 'flex', alignItems: 'center', gap: '16px', flexWrap: 'wrap' }}>
 									<Box sx={{ fontSize: 13, color: DESK.muted }}>
-										{hoursFailed ? 'The working hours could not be loaded.' : 'No working hours were found for this hospital.'}
+										{hoursFailed
+											? 'The working hours could not be loaded.'
+											: 'No working hours were found for this hospital.'}
 									</Box>
-									<DeskButton label="Try again" kind="secondary" size="sm" onClick={() => void loadHours()} />
+									<DeskButton
+										label="Try again"
+										kind="secondary"
+										size="sm"
+										onClick={() => void loadHours()}
+									/>
 								</Box>
 							</ProfileCard>
 						)}
@@ -495,8 +559,11 @@ export default function DoctorAvailabilityTab({
 
 					{activeView === 'hours' && hospitalHours && (
 						<AvailabilityGlance
-							clinics={hospitals.map((h) => ({ id: h.id, name: h.name, hours: hospitalHours.find((x) => x.hospitalId === h.id) }))}
-							selectedId={selectedHospitalId}
+							clinics={hospitals.map((h) => ({
+								id: h.id,
+								name: h.name,
+								hours: hospitalHours.find((x) => x.hospitalId === h.id),
+							}))}
 						/>
 					)}
 					{activeView === 'special' && (
@@ -516,8 +583,18 @@ export default function DoctorAvailabilityTab({
 							sub="Block or open single slots on a date."
 							action={
 								<Box sx={{ display: 'flex', gap: '8px' }}>
-									<DeskButton label="Today" kind="secondary" size="sm" onClick={() => setSelectedDate(new Date())} />
-									<DeskButton label="Back to special days" kind="secondary" size="sm" onClick={() => setActiveView('special')} />
+									<DeskButton
+										label="Today"
+										kind="secondary"
+										size="sm"
+										onClick={() => setSelectedDate(new Date())}
+									/>
+									<DeskButton
+										label="Back to time off & custom hours"
+										kind="secondary"
+										size="sm"
+										onClick={() => setActiveView('special')}
+									/>
 								</Box>
 							}
 						>
@@ -550,7 +627,15 @@ export default function DoctorAvailabilityTab({
 									setTimeout(() => setToggleRefreshing(false), 300)
 								}}
 							/>
-							<Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', pt: '16px', borderTop: `1px solid ${DESK.lineSoft}` }}>
+							<Box
+								sx={{
+									display: 'flex',
+									justifyContent: 'flex-end',
+									gap: '10px',
+									pt: '16px',
+									borderTop: `1px solid ${DESK.lineSoft}`,
+								}}
+							>
 								<DeskButton
 									label="Cancel"
 									kind="secondary"
@@ -560,12 +645,25 @@ export default function DoctorAvailabilityTab({
 										setPendingSaveToast(null)
 									}}
 								/>
-								<DeskButton label="Save Availability" kind="primary" loading={saveLoading} onClick={handleSaveAvailability} />
+								<DeskButton
+									label="Save Availability"
+									kind="primary"
+									loading={saveLoading}
+									onClick={handleSaveAvailability}
+								/>
 							</Box>
 						</ProfileCard>
 					</Box>
 				</Box>
 			)}
+			<BlockedTimeConfirmDialog
+				open={bookingsToCancel !== null}
+				date={null}
+				preview={bookingsToCancel}
+				busy={saveLoading}
+				onClose={() => setBookingsToCancel(null)}
+				onConfirm={() => void saveAvailability(bookingsToCancel ? idsToCancel(bookingsToCancel) : [])}
+			/>
 		</ProfileGrid>
 	)
 }

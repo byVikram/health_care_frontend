@@ -28,12 +28,7 @@ import NavigateBeforeIcon from '@mui/icons-material/NavigateBefore'
 import NavigateNextIcon from '@mui/icons-material/NavigateNext'
 
 import AppButton from '../../../components/common/Button/AppButton'
-import {
-	getOperationalLogs,
-	OperationalLogItem,
-	OperationalLogListResult,
-	SubAdminItem,
-} from '../adminService'
+import { getOperationalLogs, OperationalLogItem, OperationalLogListResult, SubAdminItem } from '../adminService'
 
 interface SubAdminLogsDrawerProps {
 	open: boolean
@@ -227,7 +222,11 @@ export default function SubAdminLogsDrawer({ open, subAdmin, onClose }: SubAdmin
 								<RefreshIcon fontSize="small" />
 							</IconButton>
 						</Tooltip>
-						<IconButton size="small" onClick={onClose} sx={{ border: '1px solid #e2e8f0', borderRadius: 1.5 }}>
+						<IconButton
+							size="small"
+							onClick={onClose}
+							sx={{ border: '1px solid #e2e8f0', borderRadius: 1.5 }}
+						>
 							<CloseIcon fontSize="small" />
 						</IconButton>
 					</Stack>
@@ -246,7 +245,13 @@ export default function SubAdminLogsDrawer({ open, subAdmin, onClose }: SubAdmin
 					<Chip
 						label={`${total} Audited Actions`}
 						size="small"
-						sx={{ bgcolor: '#f0fdfa', color: '#0d9488', fontWeight: 800, fontSize: '0.72rem', border: '1px solid #ccfbf1' }}
+						sx={{
+							bgcolor: '#f0fdfa',
+							color: '#0d9488',
+							fontWeight: 800,
+							fontSize: '0.72rem',
+							border: '1px solid #ccfbf1',
+						}}
 					/>
 				</Stack>
 
@@ -346,12 +351,26 @@ export default function SubAdminLogsDrawer({ open, subAdmin, onClose }: SubAdmin
 									}}
 								>
 									{/* Top Header Row: Timestamp & Action Badge */}
-									<Stack direction="row" justifyContent="space-between" alignItems="flex-start" sx={{ mb: 1.5 }}>
+									<Stack
+										direction="row"
+										justifyContent="space-between"
+										alignItems="flex-start"
+										sx={{ mb: 1.5 }}
+									>
 										<Box>
-											<Typography variant="body2" fontWeight={800} color="#0f172a" sx={{ fontSize: '0.88rem' }}>
+											<Typography
+												variant="body2"
+												fontWeight={800}
+												color="#0f172a"
+												sx={{ fontSize: '0.88rem' }}
+											>
 												{log.action_label || log.action.replace(/_/g, ' ').toUpperCase()}
 											</Typography>
-											<Typography variant="caption" color="text.secondary" sx={{ fontSize: '0.74rem' }}>
+											<Typography
+												variant="caption"
+												color="text.secondary"
+												sx={{ fontSize: '0.74rem' }}
+											>
 												{log.created_at
 													? new Date(log.created_at).toLocaleString('en-IN', {
 															day: '2-digit',
@@ -360,7 +379,7 @@ export default function SubAdminLogsDrawer({ open, subAdmin, onClose }: SubAdmin
 															hour: '2-digit',
 															minute: '2-digit',
 															hour12: true,
-													  })
+														})
 													: '—'}
 											</Typography>
 										</Box>
@@ -383,14 +402,28 @@ export default function SubAdminLogsDrawer({ open, subAdmin, onClose }: SubAdmin
 
 									{/* Target Details */}
 									<Box sx={{ mb: 1.25 }}>
-										<Typography variant="caption" color="text.secondary" fontWeight={700} sx={{ letterSpacing: '0.04em' }}>
+										<Typography
+											variant="caption"
+											color="text.secondary"
+											fontWeight={700}
+											sx={{ letterSpacing: '0.04em' }}
+										>
 											TARGET
 										</Typography>
-										<Typography variant="body2" fontWeight={700} color="#0f172a" sx={{ fontSize: '0.86rem' }}>
+										<Typography
+											variant="body2"
+											fontWeight={700}
+											color="#0f172a"
+											sx={{ fontSize: '0.86rem' }}
+										>
 											{log.target_name || (log.target_row_id ? `ID #${log.target_row_id}` : '—')}
 										</Typography>
 										{log.target_public_id && (
-											<Typography variant="caption" color="text.secondary" sx={{ fontFamily: 'monospace', fontSize: '0.72rem' }}>
+											<Typography
+												variant="caption"
+												color="text.secondary"
+												sx={{ fontFamily: 'monospace', fontSize: '0.72rem' }}
+											>
 												ID: {log.target_public_id}
 											</Typography>
 										)}
@@ -399,7 +432,12 @@ export default function SubAdminLogsDrawer({ open, subAdmin, onClose }: SubAdmin
 									{/* State Transition (WHAT CHANGED) */}
 									{log.state_change && (
 										<Box sx={{ mb: 1.25 }}>
-											<Typography variant="caption" color="text.secondary" fontWeight={700} sx={{ letterSpacing: '0.04em', display: 'block', mb: 0.5 }}>
+											<Typography
+												variant="caption"
+												color="text.secondary"
+												fontWeight={700}
+												sx={{ letterSpacing: '0.04em', display: 'block', mb: 0.5 }}
+											>
 												CHANGE
 											</Typography>
 											<Chip
@@ -422,7 +460,12 @@ export default function SubAdminLogsDrawer({ open, subAdmin, onClose }: SubAdmin
 									{/* Reviewer Notes / Reason */}
 									{log.notes && (
 										<Box sx={{ mt: 1 }}>
-											<Typography variant="caption" color="text.secondary" fontWeight={700} sx={{ letterSpacing: '0.04em', display: 'block', mb: 0.25 }}>
+											<Typography
+												variant="caption"
+												color="text.secondary"
+												fontWeight={700}
+												sx={{ letterSpacing: '0.04em', display: 'block', mb: 0.25 }}
+											>
 												NOTES / REASON
 											</Typography>
 											<Typography

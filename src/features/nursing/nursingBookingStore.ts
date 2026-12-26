@@ -67,21 +67,39 @@ const store = createSessionStore<NursingBookingState>({
 export const nursingBooking = {
 	get: store.get,
 	set(patch: Partial<NursingBookingState>) {
-		store.replace({ ...store.get(), ...patch })
+		store.replace({ ...store.get(), ...patch })
 	},
 	reset() {
-		store.replace(initial())
+		store.replace(initial())
 	},
 	/** A new booking: empty cart and days, but the same person, address and service. */
 	startOver() {
 		const { serviceKey, patientKey, patientName, patientRelation, addressId, addressTag, addressLine } = store.get()
-		store.replace({ ...initial(), serviceKey, patientKey, patientName, patientRelation, addressId, addressTag, addressLine })
+		store.replace({
+			...initial(),
+			serviceKey,
+			patientKey,
+			patientName,
+			patientRelation,
+			addressId,
+			addressTag,
+			addressLine,
+		})
 	},
 	/** The page is about this service: a cart that was for another one is cleared (the person and the address stay). */
 	useService(serviceKey: string) {
 		if (store.get().serviceKey === serviceKey) return
 		const { patientKey, patientName, patientRelation, addressId, addressTag, addressLine } = store.get()
-		store.replace({ ...initial(), serviceKey, patientKey, patientName, patientRelation, addressId, addressTag, addressLine })
+		store.replace({
+			...initial(),
+			serviceKey,
+			patientKey,
+			patientName,
+			patientRelation,
+			addressId,
+			addressTag,
+			addressLine,
+		})
 	},
 	has(id: string) {
 		return store.get().items.some((i) => i.id === id)
@@ -96,13 +114,12 @@ export const nursingBooking = {
 	addItem(item: NursingItem) {
 		if (store.get().items.some((i) => i.id === item.id)) return
 		const keep = item.kind === 'package' ? [] : store.get().items.filter((i) => i.kind === 'procedure')
-		store.replace({ ...store.get(), items: [...keep, item] })
+		store.replace({ ...store.get(), items: [...keep, item] })
 	},
 	removeItem(id: string) {
-		store.replace({ ...store.get(), items: store.get().items.filter((i) => i.id !== id) })
+		store.replace({ ...store.get(), items: store.get().items.filter((i) => i.id !== id) })
 	},
 }
-
 
 export function useNursingBooking() {
 	return store.useStore()

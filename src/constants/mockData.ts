@@ -150,7 +150,6 @@ export const SPECIALITIES = [
 	{ id: 'skin', label: 'Skin', iconKey: 'skin' },
 ]
 
-
 // ─── Patient Health Questions ─────────────────────────────────────────────────
 
 export interface DoctorAnswer {
@@ -206,8 +205,7 @@ export const MOCK_PATIENT_QUESTIONS: PatientQuestion[] = [
 				hospital: 'Apollo Hospitals',
 				avatar: 'https://i.pravatar.cc/40?img=12',
 				timeAgo: '4h ago',
-				answer:
-					"While persistent dysphagia (difficulty swallowing) combined with a family history is something to take seriously, at age 30, the probability remains low. However, given the GERD history, you should schedule an Endoscopy (EGD) to rule out Barrett's Esophagus or strictures.",
+				answer: "While persistent dysphagia (difficulty swallowing) combined with a family history is something to take seriously, at age 30, the probability remains low. However, given the GERD history, you should schedule an Endoscopy (EGD) to rule out Barrett's Esophagus or strictures.",
 				likes: 12,
 			},
 			{
@@ -217,8 +215,7 @@ export const MOCK_PATIENT_QUESTIONS: PatientQuestion[] = [
 				hospital: 'Memorial Care',
 				avatar: 'https://i.pravatar.cc/40?img=52',
 				timeAgo: '8h ago',
-				answer:
-					'I agree with Dr. Chen. The absence of weight loss is a positive sign. You may also want to monitor for any nocturnal cough or hoarseness. Start with a consultation with a GI specialist immediately to manage the reflux more aggressively.',
+				answer: 'I agree with Dr. Chen. The absence of weight loss is a positive sign. You may also want to monitor for any nocturnal cough or hoarseness. Start with a consultation with a GI specialist immediately to manage the reflux more aggressively.',
 				likes: 8,
 			},
 		],
@@ -247,8 +244,7 @@ export const MOCK_PATIENT_QUESTIONS: PatientQuestion[] = [
 				hospital: 'Fortis Hospital',
 				avatar: 'https://i.pravatar.cc/40?img=44',
 				timeAgo: '1d ago',
-				answer:
-					'Post-viral cough is very common and can persist for 6-8 weeks after a respiratory infection. It is likely caused by post-nasal drip or airway hyper-reactivity. A short course of antihistamines and avoiding cold air may help. If it persists beyond 8 weeks, a chest X-ray and spirometry would be warranted.',
+				answer: 'Post-viral cough is very common and can persist for 6-8 weeks after a respiratory infection. It is likely caused by post-nasal drip or airway hyper-reactivity. A short course of antihistamines and avoiding cold air may help. If it persists beyond 8 weeks, a chest X-ray and spirometry would be warranted.',
 				likes: 15,
 			},
 		],
@@ -277,8 +273,7 @@ export const MOCK_PATIENT_QUESTIONS: PatientQuestion[] = [
 				hospital: 'Manipal Hospitals',
 				avatar: 'https://i.pravatar.cc/40?img=60',
 				timeAgo: '2d ago',
-				answer:
-					'For long eastward flights, you generally need less basal insulin. Keep fast-acting glucose snacks handy. Check glucose every 3-4 hours during the flight. Consult your diabetologist before travel so we can give you a personalized insulin adjustment plan based on your current regimen.',
+				answer: 'For long eastward flights, you generally need less basal insulin. Keep fast-acting glucose snacks handy. Check glucose every 3-4 hours during the flight. Consult your diabetologist before travel so we can give you a personalized insulin adjustment plan based on your current regimen.',
 				likes: 20,
 			},
 		],
@@ -307,8 +302,7 @@ export const MOCK_PATIENT_QUESTIONS: PatientQuestion[] = [
 				hospital: 'AIIMS Delhi',
 				avatar: 'https://i.pravatar.cc/40?img=35',
 				timeAgo: '4d ago',
-				answer:
-					'The presentation sounds like contact dermatitis triggered by the new detergent. Switch back to the old detergent immediately and wash all clothing again. A mild hydrocortisone 0.5% cream can be applied twice daily for a few days. Do not use stronger steroids without a prescription for a child this young.',
+				answer: 'The presentation sounds like contact dermatitis triggered by the new detergent. Switch back to the old detergent immediately and wash all clothing again. A mild hydrocortisone 0.5% cream can be applied twice daily for a few days. Do not use stronger steroids without a prescription for a child this young.',
 				likes: 18,
 			},
 		],
@@ -337,8 +331,7 @@ export const MOCK_PATIENT_QUESTIONS: PatientQuestion[] = [
 				hospital: 'Fortis Malar',
 				avatar: 'https://i.pravatar.cc/40?img=33',
 				timeAgo: '5d ago',
-				answer:
-					'The symptoms you describe are classic for stable angina and must not be ignored given your family history. Please get an ECG, stress test, and lipid profile done immediately. Avoid strenuous activity until evaluated. With early intervention, this is very manageable.',
+				answer: 'The symptoms you describe are classic for stable angina and must not be ignored given your family history. Please get an ECG, stress test, and lipid profile done immediately. Avoid strenuous activity until evaluated. With early intervention, this is very manageable.',
 				likes: 22,
 			},
 			{
@@ -348,8 +341,7 @@ export const MOCK_PATIENT_QUESTIONS: PatientQuestion[] = [
 				hospital: 'Apollo Chennai',
 				avatar: 'https://i.pravatar.cc/40?img=41',
 				timeAgo: '5d ago',
-				answer:
-					'I agree this needs urgent evaluation. In the meantime, avoid alcohol entirely and keep a diary of when episodes occur. Your BMI and family history both elevate your risk. Do not delay the cardiology referral.',
+				answer: 'I agree this needs urgent evaluation. In the meantime, avoid alcohol entirely and keep a diary of when episodes occur. Your BMI and family history both elevate your risk. Do not delay the cardiology referral.',
 				likes: 10,
 			},
 		],

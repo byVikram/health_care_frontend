@@ -6,7 +6,8 @@ import { removeAvatar, uploadAvatar, validateAvatarFile } from '../services/avat
 
 /** Fired after the photo changes, so components that cache their own copy (the header) can follow. */
 export const AVATAR_CHANGED_EVENT = 'avatar-changed'
-const announce = (avatar: string) => window.dispatchEvent(new CustomEvent<string>(AVATAR_CHANGED_EVENT, { detail: avatar }))
+const announce = (avatar: string) =>
+	window.dispatchEvent(new CustomEvent<string>(AVATAR_CHANGED_EVENT, { detail: avatar }))
 
 type Options = {
 	/** The photo currently shown (restored when a change fails). */

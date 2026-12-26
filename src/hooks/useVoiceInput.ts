@@ -37,7 +37,10 @@ const FALLBACK_LOCALE = 'en-US'
 /** The browser's recogniser, or null when it has none (Firefox, an old browser). */
 const recognitionConstructor = (): RecognitionConstructor | null => {
 	if (typeof window === 'undefined') return null
-	const w = window as typeof window & { SpeechRecognition?: RecognitionConstructor; webkitSpeechRecognition?: RecognitionConstructor }
+	const w = window as typeof window & {
+		SpeechRecognition?: RecognitionConstructor
+		webkitSpeechRecognition?: RecognitionConstructor
+	}
 	return w.SpeechRecognition ?? w.webkitSpeechRecognition ?? null
 }
 
@@ -88,7 +91,9 @@ export function useVoiceInput(onResult: (text: string) => void) {
 						return
 					case 'not-allowed':
 					case 'service-not-allowed':
-						toast.error('The microphone is blocked. Allow it for this site in your browser settings (voice search also needs https or localhost).')
+						toast.error(
+							'The microphone is blocked. Allow it for this site in your browser settings (voice search also needs https or localhost).'
+						)
 						return
 					case 'audio-capture':
 						toast.error('No microphone was found. Check that one is connected.')

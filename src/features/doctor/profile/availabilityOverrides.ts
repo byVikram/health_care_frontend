@@ -81,7 +81,8 @@ export const subtractBreak = (ranges: TimeRange[], from: number, to: number): Ti
 		return out
 	})
 
-const overlaps = (a: TimeRange, b: TimeRange) => toMinutes(a.start) < toMinutes(b.end) && toMinutes(b.start) < toMinutes(a.end)
+const overlaps = (a: TimeRange, b: TimeRange) =>
+	toMinutes(a.start) < toMinutes(b.end) && toMinutes(b.start) < toMinutes(a.end)
 
 /** What is wrong with the range at `index`, or null. */
 export const rangeError = (ranges: TimeRange[], index: number): string | null => {
@@ -127,10 +128,16 @@ const blockedWindows = (list: SlotOverrideItem[]): TimeRange[] =>
  * A special day is saved as the blocks around its open time, so its blocks always reach both ends of the day (00:00 and 23:59).
  * A single blocked slot (from "Block or open single slots") does not, and is not a special day.
  */
-const isSpecialDay = (blocks: TimeRange[]) => blocks.some((b) => b.start === '00:00') && blocks.some((b) => b.end === DAY_END)
+const isSpecialDay = (blocks: TimeRange[]) =>
+	blocks.some((b) => b.start === '00:00') && blocks.some((b) => b.end === DAY_END)
 
 /** The special days (today onwards) of one clinic and visit type, from the doctor's override rows. */
-export const groupSpecialDays = (rows: SlotOverrideItem[], hospitalPublicId: string, mode: VisitMode, today: string): SpecialDay[] => {
+export const groupSpecialDays = (
+	rows: SlotOverrideItem[],
+	hospitalPublicId: string,
+	mode: VisitMode,
+	today: string
+): SpecialDay[] => {
 	const byDate = new Map<string, SlotOverrideItem[]>()
 	for (const r of rows) {
 		if (r.hospital_public_id !== hospitalPublicId || r.appointment_mode !== apiMode(mode)) continue

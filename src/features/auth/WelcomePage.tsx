@@ -88,7 +88,6 @@ const WELCOME_CONFIG: Record<RoleKey, WelcomeConfig> = {
 		],
 	},
 
-
 	ancillary: {
 		greeting: 'Welcome! 👋',
 		subtitle: "Let's set up your home-care profile so patients can book you.",
@@ -200,7 +199,12 @@ export default function WelcomePage({ role: roleProp, onContinue }: Props) {
 		>
 			{/* Logo */}
 			<Box sx={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '16px' }}>
-				<Box component="img" src={logoImg} alt="Whisper AI" sx={{ width: 56, height: 56, objectFit: 'contain' }} />
+				<Box
+					component="img"
+					src={logoImg}
+					alt="Whisper AI"
+					sx={{ width: 56, height: 56, objectFit: 'contain' }}
+				/>
 				<Box>
 					<Typography sx={{ color: '#0d9488', fontWeight: '500', fontSize: '28px', lineHeight: 1.2 }}>
 						Whisper ai.
@@ -216,18 +220,20 @@ export default function WelcomePage({ role: roleProp, onContinue }: Props) {
 					<Typography variant="h4" sx={{ fontWeight: '700', mb: 1.5, fontSize: '40px' }}>
 						{config.greeting}
 					</Typography>
-					<Typography sx={{ fontSize: '17px', color: '#555', mb: 4 }}>
-						{config.subtitle}
-					</Typography>
+					<Typography sx={{ fontSize: '17px', color: '#555', mb: 4 }}>{config.subtitle}</Typography>
 
 					<Box sx={{ display: 'flex', flexDirection: 'column', gap: '12px', mb: 3 }}>
 						{config.features.map((feature, i) => (
 							<Box key={i} sx={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
 								<Box
 									sx={{
-										width: 48, height: 48, borderRadius: '50%',
+										width: 48,
+										height: 48,
+										borderRadius: '50%',
 										backgroundColor: '#e6f7f6',
-										display: 'flex', alignItems: 'center', justifyContent: 'center',
+										display: 'flex',
+										alignItems: 'center',
+										justifyContent: 'center',
 										flexShrink: 0,
 									}}
 								>

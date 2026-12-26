@@ -63,9 +63,7 @@ const getNavGroups = (userRole: string | null): NavGroup[] => {
 	const groups: NavGroup[] = [
 		{
 			groupLabel: 'Overview',
-			items: [
-				{ label: 'Dashboard', path: ROUTES.ADMIN.DASHBOARD, icon: <DashboardIcon /> },
-			],
+			items: [{ label: 'Dashboard', path: ROUTES.ADMIN.DASHBOARD, icon: <DashboardIcon /> }],
 		},
 		{
 			groupLabel: 'Operations',
@@ -95,9 +93,7 @@ const getNavGroups = (userRole: string | null): NavGroup[] => {
 	if (userRole === 'super_admin') {
 		groups.push({
 			groupLabel: 'Admins',
-			items: [
-				{ label: 'Admins', path: ROUTES.ADMIN.ADMINS, icon: <AdminPanelSettingsIcon /> },
-			],
+			items: [{ label: 'Admins', path: ROUTES.ADMIN.ADMINS, icon: <AdminPanelSettingsIcon /> }],
 		})
 	}
 
@@ -124,7 +120,6 @@ export default function AdminLayout() {
 	const navGroups = getNavGroups(role)
 	const allItems = navGroups.flatMap((g) => g.items)
 
-
 	const sidebarWidth = collapsed ? 76 : 260
 	const [isLoggingOut, setIsLoggingOut] = useState(false)
 
@@ -145,7 +140,7 @@ export default function AdminLayout() {
 		// A plain startsWith() would also match sibling routes that share a
 		// prefix (e.g. '/admin/ancillary-categories'.startsWith('/admin/ancillary')),
 		// which lit up two sidebar items at once.
-		return location.pathname === path || location.pathname.startsWith(path + "/")
+		return location.pathname === path || location.pathname.startsWith(path + '/')
 	}
 
 	const drawerContent = (
@@ -194,7 +189,11 @@ export default function AdminLayout() {
 							>
 								HealthAdmin
 							</Typography>
-							<Typography variant="caption" noWrap sx={{ color: '#64748b', fontWeight: 500, display: 'block', fontSize: '0.68rem' }}>
+							<Typography
+								variant="caption"
+								noWrap
+								sx={{ color: '#64748b', fontWeight: 500, display: 'block', fontSize: '0.68rem' }}
+							>
 								Management Portal
 							</Typography>
 						</Box>
@@ -235,7 +234,11 @@ export default function AdminLayout() {
 							</Typography>
 						)}
 						{collapsed && gi > 0 && <Divider sx={{ borderColor: 'rgba(255,255,255,0.06)', my: 1 }} />}
-						<List component="nav" disablePadding sx={{ display: 'flex', flexDirection: 'column', gap: 0.5 }}>
+						<List
+							component="nav"
+							disablePadding
+							sx={{ display: 'flex', flexDirection: 'column', gap: 0.5 }}
+						>
 							{group.items.map((item) => {
 								const active = isActive(item.path)
 								return (
@@ -257,7 +260,10 @@ export default function AdminLayout() {
 												justifyContent: collapsed ? 'center' : 'initial',
 												bgcolor: active ? 'rgba(13, 148, 136, 0.15)' : 'transparent',
 												color: active ? '#2dd4bf' : '#94a3b8',
-												borderLeft: active && !collapsed ? '3px solid #2dd4bf' : '3px solid transparent',
+												borderLeft:
+													active && !collapsed
+														? '3px solid #2dd4bf'
+														: '3px solid transparent',
 												transition: 'all 0.15s ease',
 												'&:hover': {
 													bgcolor: active
@@ -421,7 +427,11 @@ export default function AdminLayout() {
 
 						{/* Page title */}
 						<Box>
-							<Typography variant="subtitle1" fontWeight={700} sx={{ color: '#0f172a', lineHeight: 1.2, fontSize: '0.95rem' }}>
+							<Typography
+								variant="subtitle1"
+								fontWeight={700}
+								sx={{ color: '#0f172a', lineHeight: 1.2, fontSize: '0.95rem' }}
+							>
 								{currentPageLabel}
 							</Typography>
 							<Typography variant="caption" color="text.secondary" sx={{ fontSize: '0.7rem' }}>
@@ -446,10 +456,7 @@ export default function AdminLayout() {
 							}}
 						/>
 						<Tooltip title="Account options">
-							<IconButton
-								onClick={(e) => setAnchorEl(e.currentTarget)}
-								sx={{ p: 0.5 }}
-							>
+							<IconButton onClick={(e) => setAnchorEl(e.currentTarget)} sx={{ p: 0.5 }}>
 								<Avatar
 									sx={{
 										width: 34,
@@ -471,7 +478,12 @@ export default function AdminLayout() {
 							transformOrigin={{ horizontal: 'right', vertical: 'top' }}
 							anchorOrigin={{ horizontal: 'right', vertical: 'bottom' }}
 							PaperProps={{
-								sx: { borderRadius: 2, border: '1px solid #e2e8f0', boxShadow: '0 8px 24px rgba(15,23,42,0.12)', minWidth: 200 },
+								sx: {
+									borderRadius: 2,
+									border: '1px solid #e2e8f0',
+									boxShadow: '0 8px 24px rgba(15,23,42,0.12)',
+									minWidth: 200,
+								},
 							}}
 						>
 							<Box sx={{ px: 2, py: 1.5 }}>
@@ -483,7 +495,11 @@ export default function AdminLayout() {
 								</Typography>
 							</Box>
 							<Divider />
-							<MenuItem onClick={handleLogout} disabled={isLoggingOut} sx={{ color: '#ef4444', gap: 1, py: 1.25 }}>
+							<MenuItem
+								onClick={handleLogout}
+								disabled={isLoggingOut}
+								sx={{ color: '#ef4444', gap: 1, py: 1.25 }}
+							>
 								<LogoutIcon fontSize="small" />
 								<Typography variant="body2" fontWeight={600}>
 									Sign Out

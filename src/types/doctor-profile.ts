@@ -82,7 +82,6 @@ export interface DoctorHospitalHours {
 	availability: WeeklyAvailability
 }
 
-
 export interface DoctorAvailability {
 	monday: string[]
 	tuesday: string[]
@@ -114,12 +113,7 @@ export interface DoctorAdditionalDetail {
 }
 
 export type DoctorAchievementType =
-	| 'Award'
-	| 'Certification'
-	| 'Research'
-	| 'Publication'
-	| 'Conference'
-	| 'Recognition'
+	'Award' | 'Certification' | 'Research' | 'Publication' | 'Conference' | 'Recognition'
 
 export interface DoctorAchievementItem {
 	id: string // public_id

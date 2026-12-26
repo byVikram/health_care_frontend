@@ -13,13 +13,18 @@ interface CartSectionProps {
 	sub?: string
 	/** Right-aligned action in the header ("Add more tests"). */
 	right?: ReactNode
-	children: ReactNode
+	/** Optional: a card whose whole content is the header (the "Who is this for?" card) has none. */
+	children?: ReactNode
 }
 
 export default function CartSection({ step, title, sub, right, children }: CartSectionProps) {
 	return (
-		<Box component="section" aria-label={title} sx={{ ...BOOKING_CARD, p: '22px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
-			<Box sx={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+		<Box
+			component="section"
+			aria-label={title}
+			sx={{ ...BOOKING_CARD, p: '22px', display: 'flex', flexDirection: 'column', gap: '16px' }}
+		>
+			<Box sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
 				{step ? (
 					<Box
 						component="span"
@@ -40,7 +45,7 @@ export default function CartSection({ step, title, sub, right, children }: CartS
 						{step}
 					</Box>
 				) : null}
-				<Box component="span" sx={{ flexGrow: 1, display: 'flex', flexDirection: 'column' }}>
+				<Box component="span" sx={{ flex: '1 1 220px', display: 'flex', flexDirection: 'column' }}>
 					<Box component="h2" sx={{ m: 0, fontSize: 18, lineHeight: '24px', fontWeight: 800 }}>
 						{title}
 					</Box>

@@ -2,6 +2,7 @@
 //
 // A square (rounded) or round tile with a photo, else the person's initials, else a tinted icon: the doctor / order tile of a booking
 // row (44px square) and the patient circle of a schedule row (38px round).
+import { useState } from 'react'
 import { Box } from '@mui/material'
 import DeskIcon from '../Icon/DeskIcon'
 import { DESK } from '../../../styles/deskTokens'
@@ -31,12 +32,15 @@ export default function AvatarTile({
 	ink = DESK.primary,
 }: AvatarTileProps) {
 	const corner = radius === 'round' ? '9999px' : `${radius}px`
-	if (src) {
+	// A photo that cannot be loaded falls back to the initials / icon instead of a broken image.
+	const [failedSrc, setFailedSrc] = useState<string | null>(null)
+	if (src && src !== failedSrc) {
 		return (
 			<Box
 				component="img"
 				src={src}
 				alt={alt}
+				onError={() => setFailedSrc(src)}
 				width={size}
 				height={size}
 				sx={{ flexShrink: 0, width: size, height: size, borderRadius: corner, objectFit: 'cover', bgcolor: bg }}

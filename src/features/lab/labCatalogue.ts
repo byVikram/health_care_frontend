@@ -61,14 +61,17 @@ export const concernCounts = (items: LabItem[]): Record<string, number> =>
 	Object.fromEntries(LAB_CONCERNS.map((c) => [c.id, items.filter((i) => i.tags.includes(c.id)).length]))
 
 /** True when no concern is chosen, or the item belongs to at least one of the chosen ones. */
-export const matchesConcerns = (item: LabItem, chosen: string[]) => chosen.length === 0 || chosen.some((id) => item.tags.includes(id))
+export const matchesConcerns = (item: LabItem, chosen: string[]) =>
+	chosen.length === 0 || chosen.some((id) => item.tags.includes(id))
 
 export function toLabItem(api: ApiCatalogueItem, detail?: ApiCatalogueDetail): LabItem {
 	const prev = cache.get(api.id)
 	const preparations = detail?.preparations ?? prev?.preparations
 	const includedTests = detail ? detail.included_tests.map((t) => cleanName(t.name)) : prev?.includedTests
 	const mrp = Number(api.min_mrp ?? prev?.mrp ?? 0)
-	const fast = preparations ? fastingOf(preparations) : { fasting: prev?.fasting ?? false, fastingLabel: prev?.fastingLabel }
+	const fast = preparations
+		? fastingOf(preparations)
+		: { fasting: prev?.fasting ?? false, fastingLabel: prev?.fastingLabel }
 	const item: LabItem = {
 		id: api.id,
 		kind: api.kind,
@@ -84,7 +87,13 @@ export function toLabItem(api: ApiCatalogueItem, detail?: ApiCatalogueDetail): L
 		sample: api.sample_types.join(', ') || 'As advised by the lab',
 		tests: api.kind === 'package' ? (api.tests_count ?? includedTests?.length ?? undefined) : undefined,
 		bullets: includedTests?.slice(0, 3) ?? [],
-		tags: concernIdsOf([api.name, api.display_name, api.category, ...api.tags.map((t) => t.name), ...(includedTests ?? [])]),
+		tags: concernIdsOf([
+			api.name,
+			api.display_name,
+			api.category,
+			...api.tags.map((t) => t.name),
+			...(includedTests ?? []),
+		]),
 		includedTests,
 		preparations,
 	}
@@ -175,7 +184,13 @@ export function useLabCatalogue({ queries, kind, pincode, paused }: Params) {
 		const run = runRef.current
 		setLoadingMore(true)
 		try {
-			const res = await fetchCatalogue({ query: queryKey, kind: 'test', page: pageRef.current + 1, limit: PAGE, pincode })
+			const res = await fetchCatalogue({
+				query: queryKey,
+				kind: 'test',
+				page: pageRef.current + 1,
+				limit: PAGE,
+				pincode,
+			})
 			if (run !== runRef.current) return
 			pageRef.current = res.page
 			setTests((cur) => {

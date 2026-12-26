@@ -39,10 +39,21 @@ const actionButtonSx = {
 	'&:disabled': { opacity: 0.6, cursor: 'default' },
 } as const
 
-export default function NursingWhereSection({ addresses, loading, error, addressId, onAddress, onAddAddress }: NursingWhereSectionProps) {
+export default function NursingWhereSection({
+	addresses,
+	loading,
+	error,
+	addressId,
+	onAddress,
+	onAddAddress,
+}: NursingWhereSectionProps) {
 	const care = useCareService()
 	return (
-		<CartSection step={2} title={`Where should the ${care.noun} come?`} sub={`The ${care.noun} visits this address. Choose a saved one or add a new one.`}>
+		<CartSection
+			step={2}
+			title={`Where should the ${care.noun} come?`}
+			sub={`The ${care.noun} visits this address. Choose a saved one or add a new one.`}
+		>
 			<Box sx={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
 				<Box component="span" sx={{ flexGrow: 1, fontSize: 14, fontWeight: 800 }}>
 					Visit address
@@ -55,7 +66,15 @@ export default function NursingWhereSection({ addresses, loading, error, address
 				</Box>
 			</Box>
 			{addresses.length > 0 ? (
-				<Box role="radiogroup" aria-label="Address" sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))' }, gap: '10px' }}>
+				<Box
+					role="radiogroup"
+					aria-label="Address"
+					sx={{
+						display: 'grid',
+						gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))' },
+						gap: '10px',
+					}}
+				>
 					{addresses.map((a) => {
 						const on = a.id === addressId
 						return (
@@ -66,12 +85,22 @@ export default function NursingWhereSection({ addresses, loading, error, address
 								role="radio"
 								aria-checked={on}
 								onClick={() => onAddress(a)}
-								sx={{ ...choiceSx(on), p: '14px', borderRadius: '12px', display: 'flex', alignItems: 'flex-start', gap: '10px' }}
+								sx={{
+									...choiceSx(on),
+									p: '14px',
+									borderRadius: '12px',
+									display: 'flex',
+									alignItems: 'flex-start',
+									gap: '10px',
+								}}
 							>
 								<Box component="span" sx={{ display: 'flex', color: DESK.primary, mt: '1px' }}>
 									<DeskIcon d={/work/i.test(a.label) ? WORK : DESK_ICONS.home} size={18} />
 								</Box>
-								<Box component="span" sx={{ flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
+								<Box
+									component="span"
+									sx={{ flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}
+								>
 									<Box component="b" sx={{ fontSize: 14 }}>
 										{a.label}
 									</Box>
@@ -89,12 +118,31 @@ export default function NursingWhereSection({ addresses, loading, error, address
 					Loading your addresses…
 				</Box>
 			) : (
-				<Box component="span" sx={{ p: '14px', borderRadius: '12px', border: `1.5px dashed ${DESK.field}`, fontSize: 14, color: DESK.muted }}>
+				<Box
+					component="span"
+					sx={{
+						p: '14px',
+						borderRadius: '12px',
+						border: `1.5px dashed ${DESK.field}`,
+						fontSize: 14,
+						color: DESK.muted,
+					}}
+				>
 					You have no saved address yet. Add one so a {care.noun} can come to you.
 				</Box>
 			)}
 			{error ? (
-				<Box role="status" sx={{ p: '10px 12px', borderRadius: '10px', bgcolor: DESK.warningSoft, color: DESK.warning, fontSize: 13, fontWeight: 600 }}>
+				<Box
+					role="status"
+					sx={{
+						p: '10px 12px',
+						borderRadius: '10px',
+						bgcolor: DESK.warningSoft,
+						color: DESK.warning,
+						fontSize: 13,
+						fontWeight: 600,
+					}}
+				>
 					{error}
 				</Box>
 			) : null}

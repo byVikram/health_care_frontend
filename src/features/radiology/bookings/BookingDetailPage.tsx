@@ -49,11 +49,12 @@ import {
 	RadiologyBooking,
 	RadiologyBookingItem,
 	RadiologyReport,
+	type RadiologyScan,
 } from '../radiologyService'
 import { formatINR } from '../../../utils/Utils'
 import { useAuth } from '../../../hooks/useAuth'
 import { USER_ROLES } from '../../../constants/constants'
-
+import { NO_BACK } from '../../../hooks/useGoBack'
 
 interface QuoteFormItem {
 	booking_item_id: number | null
@@ -113,7 +114,7 @@ export default function BookingDetailPage() {
 	const [submittingQuote, setSubmittingQuote] = useState(false)
 	const [updatingStatus, setUpdatingStatus] = useState(false)
 
-	const [catalogScans, setCatalogScans] = useState<any[]>([])
+	const [catalogScans, setCatalogScans] = useState<RadiologyScan[]>([])
 	const [loadingCatalog, setLoadingCatalog] = useState(false)
 
 	// Verification state
@@ -194,11 +195,7 @@ export default function BookingDetailPage() {
 
 	// Fetch radiology catalog scans
 	useEffect(() => {
-		if (
-			role === USER_ROLES.RADIOLOGY &&
-			booking?.status === 'pending_quote' &&
-			booking?.radiology_public_id
-		) {
+		if (role === USER_ROLES.RADIOLOGY && booking?.status === 'pending_quote' && booking?.radiology_public_id) {
 			const load = async () => {
 				try {
 					setLoadingCatalog(true)
@@ -215,9 +212,7 @@ export default function BookingDetailPage() {
 	}, [role, booking?.status, booking?.radiology_public_id])
 
 	const availableScanOptions = useMemo(() => {
-		const selectedIds = new Set(
-			quoteItems.map((item) => item.radiology_scan_id).filter(Boolean)
-		)
+		const selectedIds = new Set(quoteItems.map((item) => item.radiology_scan_id).filter(Boolean))
 		return catalogScans
 			.filter((scan) => !selectedIds.has(scan.id))
 			.map((scan) => ({
@@ -270,15 +265,11 @@ export default function BookingDetailPage() {
 
 	const handleQuotePriceChange = (index: number, value: string) => {
 		const parsed = parseFloat(value) || 0
-		setQuoteItems((prev) =>
-			prev.map((item, i) => (i === index ? { ...item, quoted_price: parsed } : item))
-		)
+		setQuoteItems((prev) => prev.map((item, i) => (i === index ? { ...item, quoted_price: parsed } : item)))
 	}
 
 	const handleCustomNameChange = (index: number, value: string) => {
-		setQuoteItems((prev) =>
-			prev.map((item, i) => (i === index ? { ...item, custom_scan_name: value } : item))
-		)
+		setQuoteItems((prev) => prev.map((item, i) => (i === index ? { ...item, custom_scan_name: value } : item)))
 	}
 
 	const handleSubmitQuote = async () => {
@@ -374,7 +365,10 @@ export default function BookingDetailPage() {
 		try {
 			const result = await updateRadiologyBookingStatus(booking.public_id, newStatus)
 			if (result.success) {
-				showToast(`Status updated to ${radiologyStatusOptions.find((s) => s.value === newStatus)?.label}`, 'success')
+				showToast(
+					`Status updated to ${radiologyStatusOptions.find((s) => s.value === newStatus)?.label}`,
+					'success'
+				)
 				setBooking((prev) => (prev ? { ...prev, status: newStatus } : null))
 			} else {
 				throw new Error(result.message)
@@ -466,7 +460,7 @@ export default function BookingDetailPage() {
 				<AppButton
 					label="Back to Bookings"
 					startIcon={<ArrowBack />}
-					onClick={() => navigate('/radiology/bookings')}
+					onClick={() => navigate('/radiology/bookings', NO_BACK)}
 					sx={{ mb: 2 }}
 				/>
 				<Alert severity="error">{error || 'Booking details not found.'}</Alert>
@@ -480,7 +474,7 @@ export default function BookingDetailPage() {
 			<Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
 				<Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
 					<IconButton
-						onClick={() => navigate('/radiology/bookings')}
+						onClick={() => navigate('/radiology/bookings', NO_BACK)}
 						sx={{ bgcolor: 'white', border: '1px solid #E2E8F0' }}
 					>
 						<ArrowBack />
@@ -512,7 +506,9 @@ export default function BookingDetailPage() {
 									sx={{
 										width: 56,
 										height: 56,
-										background: patientData.avatarUrl ? undefined : 'linear-gradient(135deg, #00796B 0%, #004D40 100%)',
+										background: patientData.avatarUrl
+											? undefined
+											: 'linear-gradient(135deg, #00796B 0%, #004D40 100%)',
 										fontWeight: 700,
 										fontSize: 22,
 										borderRadius: '12px',
@@ -523,40 +519,78 @@ export default function BookingDetailPage() {
 									{patientData.name.charAt(0).toUpperCase()}
 								</Avatar>
 								<Box sx={{ flex: 1 }}>
-									<Typography variant="subtitle1" fontWeight={700} color="text.primary" sx={{ mb: 1 }}>
+									<Typography
+										variant="subtitle1"
+										fontWeight={700}
+										color="text.primary"
+										sx={{ mb: 1 }}
+									>
 										{patientData.name}
 									</Typography>
 									<Grid container spacing={2}>
 										<Grid size={{ xs: 6, sm: 4 }}>
-											<Typography variant="caption" color="text.secondary">Scheduled Date</Typography>
-											<Typography variant="body2" fontWeight={600}>{patientData.date}</Typography>
-										</Grid>
-										<Grid size={{ xs: 6, sm: 4 }}>
-											<Typography variant="caption" color="text.secondary">Scheduled Time</Typography>
-											<Typography variant="body2" fontWeight={600}>{patientData.time}</Typography>
-										</Grid>
-										<Grid size={{ xs: 6, sm: 4 }}>
-											<Typography variant="caption" color="text.secondary">Age / Gender</Typography>
+											<Typography variant="caption" color="text.secondary">
+												Scheduled Date
+											</Typography>
 											<Typography variant="body2" fontWeight={600}>
-												{patientData.age !== '—' ? `${patientData.age} yrs` : '—'} / {patientData.gender}
+												{patientData.date}
 											</Typography>
 										</Grid>
 										<Grid size={{ xs: 6, sm: 4 }}>
-											<Typography variant="caption" color="text.secondary">Phone</Typography>
-											<Typography variant="body2" fontWeight={600}>{patientData.phone}</Typography>
+											<Typography variant="caption" color="text.secondary">
+												Scheduled Time
+											</Typography>
+											<Typography variant="body2" fontWeight={600}>
+												{patientData.time}
+											</Typography>
 										</Grid>
 										<Grid size={{ xs: 6, sm: 4 }}>
-											<Typography variant="caption" color="text.secondary">Clinic</Typography>
-											<Typography variant="body2" fontWeight={600}>{patientData.clinicName}</Typography>
+											<Typography variant="caption" color="text.secondary">
+												Age / Gender
+											</Typography>
+											<Typography variant="body2" fontWeight={600}>
+												{patientData.age !== '—' ? `${patientData.age} yrs` : '—'} /{' '}
+												{patientData.gender}
+											</Typography>
 										</Grid>
 										<Grid size={{ xs: 6, sm: 4 }}>
-											<Typography variant="caption" color="text.secondary">Radiology Center</Typography>
-											<Typography variant="body2" fontWeight={600}>{booking.radiology_name || '—'}</Typography>
+											<Typography variant="caption" color="text.secondary">
+												Phone
+											</Typography>
+											<Typography variant="body2" fontWeight={600}>
+												{patientData.phone}
+											</Typography>
+										</Grid>
+										<Grid size={{ xs: 6, sm: 4 }}>
+											<Typography variant="caption" color="text.secondary">
+												Clinic
+											</Typography>
+											<Typography variant="body2" fontWeight={600}>
+												{patientData.clinicName}
+											</Typography>
+										</Grid>
+										<Grid size={{ xs: 6, sm: 4 }}>
+											<Typography variant="caption" color="text.secondary">
+												Radiology Center
+											</Typography>
+											<Typography variant="body2" fontWeight={600}>
+												{booking.radiology_name || '—'}
+											</Typography>
 										</Grid>
 									</Grid>
 									{/* Notes */}
-									<Box sx={{ mt: 1.5, p: 1.5, bgcolor: '#F8FCFC', borderRadius: 1.5, border: '1px solid #E2E8F0' }}>
-										<Typography variant="caption" color="text.secondary" fontWeight={600}>Patient Notes:</Typography>
+									<Box
+										sx={{
+											mt: 1.5,
+											p: 1.5,
+											bgcolor: '#F8FCFC',
+											borderRadius: 1.5,
+											border: '1px solid #E2E8F0',
+										}}
+									>
+										<Typography variant="caption" color="text.secondary" fontWeight={600}>
+											Patient Notes:
+										</Typography>
 										<Typography variant="body2" color="text.primary" sx={{ mt: 0.5 }}>
 											{patientData.notes}
 										</Typography>
@@ -646,18 +680,27 @@ export default function BookingDetailPage() {
 						{booking.status === 'pending_quote' && !isRadiologyViewer ? (
 							<SectionCard title="Pricing Quotation">
 								<Typography variant="body2" color="text.secondary">
-									Your booking has been received. The diagnostic center is preparing a price quote
-									for the requested scans — you'll be notified once it's ready to review and pay.
+									Your booking has been received. The diagnostic center is preparing a price quote for
+									the requested scans — you'll be notified once it's ready to review and pay.
 								</Typography>
 							</SectionCard>
 						) : booking.status === 'pending_quote' ? (
-							<SectionCard title="Pricing Quotation Entry">
-								<Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-									Submit the quoted price for each scan. You can also specify custom names (e.g.
-									specialized scan types) if appropriate.
-								</Typography>
+								<SectionCard title="Pricing Quotation Entry">
+									<Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+										Submit the quoted price for each scan. You can also specify custom names (e.g.
+										 specialized scan types) if appropriate.
+									</Typography>
 
-								<Stack spacing={2} sx={{ mb: 3 }}>
+									{loadingCatalog && (
+										<Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
+											<CircularProgress size={16} />
+											<Typography variant="body2" color="text.secondary">
+												Loading available scans...
+											</Typography>
+										</Box>
+									)}
+
+									<Stack spacing={2} sx={{ mb: 3 }}>
 									{quoteItems.map((item, idx) => (
 										<Box
 											key={idx}
@@ -669,12 +712,15 @@ export default function BookingDetailPage() {
 												position: 'relative',
 											}}
 										>
-											<Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1.5 }}>
-												<Typography
-													variant="subtitle2"
-													fontWeight={700}
-													color="primary.dark"
-												>
+											<Box
+												sx={{
+													display: 'flex',
+													justifyContent: 'space-between',
+													alignItems: 'center',
+													mb: 1.5,
+												}}
+											>
+												<Typography variant="subtitle2" fontWeight={700} color="primary.dark">
 													Scan #{idx + 1}: {item.scanName}
 												</Typography>
 												<IconButton
@@ -690,9 +736,7 @@ export default function BookingDetailPage() {
 													<AppInput
 														label="Custom/Specific Scan Name"
 														value={item.custom_scan_name}
-														onChange={(e) =>
-															handleCustomNameChange(idx, e.target.value)
-														}
+														onChange={(e) => handleCustomNameChange(idx, e.target.value)}
 														placeholder="Defaults to standard name"
 														size="small"
 													/>
@@ -702,9 +746,7 @@ export default function BookingDetailPage() {
 														label="Quoted Price (INR)"
 														type="number"
 														value={item.quoted_price || ''}
-														onChange={(e) =>
-															handleQuotePriceChange(idx, e.target.value)
-														}
+														onChange={(e) => handleQuotePriceChange(idx, e.target.value)}
 														placeholder="Price in ₹"
 														size="small"
 													/>
@@ -737,7 +779,10 @@ export default function BookingDetailPage() {
 
 								<Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
 									<Typography variant="subtitle1" fontWeight={700} color="primary.dark">
-										Total: {formatINR(quoteItems.reduce((sum, item) => sum + (Number(item.quoted_price) || 0), 0))}
+										Total:{' '}
+										{formatINR(
+											quoteItems.reduce((sum, item) => sum + (Number(item.quoted_price) || 0), 0)
+										)}
 									</Typography>
 									<AppButton
 										label={
@@ -810,7 +855,12 @@ export default function BookingDetailPage() {
 							{/* Status change dropdown — radiology staff only */}
 							{isRadiologyViewer && (
 								<Box sx={{ mb: 2.5 }}>
-									<Typography variant="caption" color="text.secondary" fontWeight={600} sx={{ mb: 0.75, display: 'block' }}>
+									<Typography
+										variant="caption"
+										color="text.secondary"
+										fontWeight={600}
+										sx={{ mb: 0.75, display: 'block' }}
+									>
 										Change Status
 									</Typography>
 									<FormControl fullWidth size="small">
@@ -821,8 +871,12 @@ export default function BookingDetailPage() {
 											sx={{
 												'& .MuiSelect-select': {
 													py: 1,
-													bgcolor: radiologyStatusOptions.find((s) => s.value === booking.status)?.bg,
-													color: radiologyStatusOptions.find((s) => s.value === booking.status)?.color,
+													bgcolor: radiologyStatusOptions.find(
+														(s) => s.value === booking.status
+													)?.bg,
+													color: radiologyStatusOptions.find(
+														(s) => s.value === booking.status
+													)?.color,
 													fontWeight: 600,
 												},
 											}}
@@ -830,7 +884,14 @@ export default function BookingDetailPage() {
 											{radiologyStatusOptions.map((option) => (
 												<MenuItem key={option.value} value={option.value}>
 													<Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-														<Box sx={{ width: 9, height: 9, borderRadius: '50%', bgcolor: option.color }} />
+														<Box
+															sx={{
+																width: 9,
+																height: 9,
+																borderRadius: '50%',
+																bgcolor: option.color,
+															}}
+														/>
 														{option.label}
 													</Box>
 												</MenuItem>
@@ -900,7 +961,12 @@ export default function BookingDetailPage() {
 							<SectionCard title="Diagnostic Scan Report">
 								{booking.status.toLowerCase() === 'confirmed' && !isRadiologyViewer ? (
 									<Box
-										sx={{ p: 1.5, bgcolor: '#F8FCFC', borderRadius: 1.5, border: '1px solid #E2E8F0' }}
+										sx={{
+											p: 1.5,
+											bgcolor: '#F8FCFC',
+											borderRadius: 1.5,
+											border: '1px solid #E2E8F0',
+										}}
 									>
 										<Typography variant="body2" color="text.secondary">
 											Your scan is confirmed. The diagnostic center will upload your report here

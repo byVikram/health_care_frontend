@@ -16,7 +16,7 @@ import { getDashboardStats } from '../adminService'
 import AdminStatCard from '../../../components/admin/AdminStatCard'
 
 export default function AdminDashboardPage() {
-	const { user} = useAuth()
+	const { user } = useAuth()
 	const navigate = useNavigate()
 
 	const [loading, setLoading] = useState(true)
@@ -48,8 +48,7 @@ export default function AdminDashboardPage() {
 	}, [])
 
 	const now = new Date()
-	const greeting =
-		now.getHours() < 12 ? 'Good morning' : now.getHours() < 17 ? 'Good afternoon' : 'Good evening'
+	const greeting = now.getHours() < 12 ? 'Good morning' : now.getHours() < 17 ? 'Good afternoon' : 'Good evening'
 
 	return (
 		<Box>
@@ -89,7 +88,12 @@ export default function AdminDashboardPage() {
 						<Stack direction="row" alignItems="center" spacing={1.5} sx={{ mb: 0.75 }}>
 							<TodayIcon sx={{ color: '#94a3b8', fontSize: 16 }} />
 							<Typography variant="caption" sx={{ color: '#64748b', fontWeight: 500 }}>
-								{now.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
+								{now.toLocaleDateString('en-IN', {
+									weekday: 'long',
+									day: 'numeric',
+									month: 'long',
+									year: 'numeric',
+								})}
 							</Typography>
 						</Stack>
 						<Typography variant="h4" fontWeight={800} sx={{ letterSpacing: -0.6, lineHeight: 1.2 }}>

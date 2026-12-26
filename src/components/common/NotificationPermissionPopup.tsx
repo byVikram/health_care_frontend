@@ -123,7 +123,9 @@ export default function NotificationPermissionPopup() {
 	}
 
 	const handleClose = async () => {
-		console.log('[FCM POPUP handleClose] User dismissed modal via backdrop/close. Marking prompt shown on backend...')
+		console.log(
+			'[FCM POPUP handleClose] User dismissed modal via backdrop/close. Marking prompt shown on backend...'
+		)
 		await markPromptShownOnBackend()
 		setIsVisible(false)
 	}
