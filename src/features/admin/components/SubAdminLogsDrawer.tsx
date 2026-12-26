@@ -29,6 +29,7 @@ import NavigateNextIcon from '@mui/icons-material/NavigateNext'
 
 import AppButton from '../../../components/common/Button/AppButton'
 import { getOperationalLogs, OperationalLogItem, OperationalLogListResult, SubAdminItem } from '../adminService'
+import { ADMIN_ROLE_NAMES } from '../../../constants/constants'
 
 interface SubAdminLogsDrawerProps {
 	open: boolean
@@ -42,15 +43,20 @@ const ACTION_FILTER_OPTIONS = [
 	{ label: 'Document Reviews', value: 'document' },
 	{ label: 'Provider Assignments', value: 'assign' },
 	{ label: 'User Suspensions', value: 'suspend' },
-	{ label: 'Refunds', value: 'refund' },
 ]
 
-const ROLE_COLORS: Record<string, { bg: string; color: string; label: string }> = {
-	compliance_admin: { bg: '#ffedf7', color: '#9d174d', label: 'Compliance Admin' },
-	support_admin: { bg: '#e0f2fe', color: '#0369a1', label: 'Support Admin' },
-	billing_admin: { bg: '#f3e8ff', color: '#6b21a8', label: 'Billing Admin' },
-	super_admin: { bg: '#f1f5f9', color: '#0f172a', label: 'Super Admin' },
-}
+const ROLE_COLORS: Record<string, { bg: string; color: string; label: string }> = Object.fromEntries(
+	(
+		[
+			['compliance_admin', '#ffedf7', '#9d174d'],
+			['support_admin', '#e0f2fe', '#0369a1'],
+			['ops_admin', '#fdf1dc', '#8a5300'],
+			['content_admin', '#ece6fa', '#6a4bb5'],
+			['billing_admin', '#f3e8ff', '#6b21a8'],
+			['super_admin', '#f1f5f9', '#0f172a'],
+		] as const
+	).map(([role, bg, color]) => [role, { bg, color, label: ADMIN_ROLE_NAMES[role] }])
+)
 
 function getActionStyle(action: string, actionLabel?: string) {
 	const text = (actionLabel || action).toLowerCase()

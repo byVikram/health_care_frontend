@@ -3,7 +3,6 @@
 import { useEffect, useState, useCallback } from 'react'
 import { Box, Chip, Stack, Typography, IconButton, Tooltip } from '@mui/material'
 import CancelIcon from '@mui/icons-material/Cancel'
-import CurrencyRupeeIcon from '@mui/icons-material/CurrencyRupee'
 import { toast } from 'react-toastify'
 
 import AppTable, { Column } from '../../../components/common/Table/AppTable'
@@ -17,7 +16,6 @@ import {
 	listAdminAppointments,
 	cancelAdminAppointment,
 	rescheduleAdminAppointment,
-	refundAppointment,
 	AdminAppointmentItem,
 	AdminReschedulePayload,
 } from '../adminService'
@@ -61,9 +59,6 @@ export default function AdminAppointmentsPanel({
 
 	// cancel
 	const [cancelTarget, setCancelTarget] = useState<AdminAppointmentItem | null>(null)
-
-	// refund
-	const [refundTarget, setRefundTarget] = useState<AdminAppointmentItem | null>(null)
 
 	// reschedule
 	const [rescheduleTarget, setRescheduleTarget] = useState<AdminAppointmentItem | null>(null)
@@ -120,26 +115,6 @@ export default function AdminAppointmentsPanel({
 			}
 		} catch (err: unknown) {
 			toast.error(getErrorMessage(err, 'Cancel failed.'))
-		} finally {
-			setActionLoading(false)
-		}
-	}
-
-	// ── refund handler ──────────────────────────────────────────────────────
-	const handleConfirmRefund = async () => {
-		if (!refundTarget) return
-		setActionLoading(true)
-		try {
-			const res = await refundAppointment(refundTarget.id)
-			if (res.success) {
-				toast.success('Refund processed successfully.')
-				setRefundTarget(null)
-				fetchAppointments()
-			} else {
-				toast.error(res.message || 'Refund failed.')
-			}
-		} catch (err: unknown) {
-			toast.error(getErrorMessage(err, 'Refund failed.'))
 		} finally {
 			setActionLoading(false)
 		}
@@ -298,27 +273,6 @@ export default function AdminAppointmentsPanel({
 								</IconButton>
 							</Tooltip>
 						)}
-						{flags.can_refund && (
-							<Tooltip title="Refund">
-								<IconButton
-									size="small"
-									onClick={(e) => {
-										e.stopPropagation()
-										setRefundTarget(row)
-									}}
-									sx={{
-										width: 36,
-										height: 36,
-										borderRadius: '10px',
-										bgcolor: '#f3e8ff',
-										color: '#7e22ce',
-										'&:hover': { bgcolor: '#e9d5ff' },
-									}}
-								>
-									<CurrencyRupeeIcon fontSize="small" />
-								</IconButton>
-							</Tooltip>
-						)}
 					</Stack>
 				)
 			},
@@ -373,22 +327,6 @@ export default function AdminAppointmentsPanel({
 						: ''
 				}
 				confirmLabel="Cancel Appointment"
-				loading={actionLoading}
-			/>
-
-			{/* ── Refund confirmation ─────────────────────────────────────── */}
-			<ConfirmModal
-				open={Boolean(refundTarget)}
-				onClose={() => setRefundTarget(null)}
-				onConfirm={handleConfirmRefund}
-				variant="confirm"
-				title="Process Refund"
-				description={
-					refundTarget
-						? `Process a refund for ${refundTarget.patient_name || 'this patient'}'s appointment${refundTarget.fees != null ? ` (₹${refundTarget.fees})` : ''}?`
-						: ''
-				}
-				confirmLabel="Confirm Refund"
 				loading={actionLoading}
 			/>
 

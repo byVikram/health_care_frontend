@@ -18,25 +18,17 @@ import AddAdminModal from '../components/AddAdminModal'
 import SubAdminLogsDrawer from '../components/SubAdminLogsDrawer'
 
 import { useAuth } from '../../../hooks/useAuth'
+import { ADMIN_ROLE_NAMES, INVITABLE_ADMIN_ROLES } from '../../../constants/constants'
 import { listSubAdmins, updateSubAdminStatus, SubAdminItem } from '../adminService'
 
-const ROLE_OPTIONS = [
-	{ label: 'All Roles', value: '' },
-	{ label: 'Support Admin', value: 'support_admin' },
-	{ label: 'Billing Admin', value: 'billing_admin' },
-	{ label: 'Compliance Admin', value: 'compliance_admin' },
-]
-
-const ROLE_LABELS: Record<string, string> = {
-	support_admin: 'Support Admin',
-	billing_admin: 'Billing Admin',
-	compliance_admin: 'Compliance Admin',
-}
+const ROLE_OPTIONS = [{ label: 'All Roles', value: '' }, ...INVITABLE_ADMIN_ROLES]
 
 const ROLE_CHIP_COLORS: Record<string, { bg: string; color: string }> = {
 	support_admin: { bg: '#e0f2fe', color: '#0369a1' },
 	billing_admin: { bg: '#f3e8ff', color: '#6b21a8' },
 	compliance_admin: { bg: '#ffedf7', color: '#9d174d' },
+	ops_admin: { bg: '#fdf1dc', color: '#8a5300' },
+	content_admin: { bg: '#ece6fa', color: '#6a4bb5' },
 }
 
 const getErrorMessage = (err: unknown, fallback: string) => (err instanceof Error ? err.message : fallback)
@@ -184,7 +176,7 @@ export default function AdminAdminsPage() {
 			field: 'role',
 			label: 'Role',
 			render: (_: unknown, row: SubAdminItem) => {
-				const displayRole = ROLE_LABELS[row.role] || row.role.replace(/_/g, ' ')
+				const displayRole = ADMIN_ROLE_NAMES[row.role] || row.role.replace(/_/g, ' ')
 				const colors = ROLE_CHIP_COLORS[row.role] || { bg: '#f1f5f9', color: '#475569' }
 				return (
 					<Chip

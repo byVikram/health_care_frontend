@@ -1,4 +1,5 @@
 // src/features/admin/adminService.ts
+import type { InvitableAdminRole } from '../../constants/constants'
 import ApiService from '../../services/apiService'
 import { API_ENDPOINTS } from '../../constants/apiUrls'
 
@@ -225,7 +226,6 @@ export interface AdminProviderDetail {
 export interface AppointmentActionFlags {
 	can_reschedule: boolean
 	can_cancel: boolean
-	can_refund: boolean
 }
 
 export interface AdminAppointmentItem {
@@ -325,15 +325,6 @@ export interface AdminReschedulePayload {
 	start_time: string
 	reason?: string
 	hospital_id?: string
-}
-
-export interface BillingTransactionItem {
-	id: string
-	patient_id?: number
-	doctor_id?: number
-	fees?: number
-	status?: string
-	created_at?: string
 }
 
 export interface OperationalLogItem {
@@ -768,23 +759,6 @@ export const rescheduleAdminAppointment = async (appointmentPublicId: string, pa
 	const res = await ApiService.post<AdminMutationResponse>(
 		API_ENDPOINTS.ADMIN.RESCHEDULE_APPOINTMENT(appointmentPublicId),
 		payload
-	)
-	return res.data
-}
-
-/** GET /api/admin/billing/transactions */
-export const getBillingTransactions = async () => {
-	const res = await ApiService.get<{ success: boolean; data: BillingTransactionItem[] }>(
-		API_ENDPOINTS.ADMIN.BILLING_TRANSACTIONS
-	)
-	return res.data
-}
-
-/** POST /api/admin/appointments/:appointment_public_id/refund */
-export const refundAppointment = async (appointmentPublicId: string) => {
-	const res = await ApiService.post<AdminMutationResponse>(
-		API_ENDPOINTS.ADMIN.REFUND_APPOINTMENT(appointmentPublicId),
-		{}
 	)
 	return res.data
 }
@@ -1337,7 +1311,7 @@ export interface SubAdminItem {
 	name: string
 	email: string
 	contact_number: string
-	role: 'support_admin' | 'billing_admin' | 'compliance_admin' | string
+	role: InvitableAdminRole | string
 	department?: string | null
 	is_suspended: boolean
 	created_at?: string
@@ -1347,8 +1321,7 @@ export interface CreateSubAdminPayload {
 	name: string
 	email: string
 	contact_number: string
-	password?: string
-	role: 'support_admin' | 'billing_admin' | 'compliance_admin'
+	role: InvitableAdminRole
 	department?: string
 }
 

@@ -17,14 +17,12 @@ import {
 import EventIcon from '@mui/icons-material/Event'
 
 import CancelIcon from '@mui/icons-material/Cancel'
-import CurrencyRupeeIcon from '@mui/icons-material/CurrencyRupee'
 import SearchIcon from '@mui/icons-material/Search'
 
 import AppInput from '../../../components/common/Input/AppInput'
 import AppSelect from '../../../components/common/Select/AppSelect'
 import AppButton from '../../../components/common/Button/AppButton'
 
-import ConfirmModal from '../../../components/common/Modal/ConfirmModal'
 import StatusBadge from '../../../components/admin/StatusBadge'
 import AdminEmptyState from '../../../components/admin/AdminEmptyState'
 import PaginationBar from '../../../pagination/Pagination'
@@ -129,7 +127,7 @@ export default function AdminAppointmentCards({
 		setPage(1)
 	}, [searchQuery, patientId, doctorId, status, sortOrder])
 
-	// ── shared reschedule / cancel / refund logic ──────────────────────────
+	// ── shared reschedule / cancel logic ──────────────────────────
 	const {
 		actionLoadingId,
 		cancelConfirmOpen,
@@ -137,11 +135,6 @@ export default function AdminAppointmentCards({
 		handleRequestCancel,
 		handleCloseCancelConfirm,
 		handleConfirmCancel,
-		refundConfirmOpen,
-		apptPendingRefund,
-		handleRequestRefund,
-		handleCloseRefundConfirm,
-		handleConfirmRefund,
 		rescheduleOpen,
 		setRescheduleOpen,
 		rescheduleAppt,
@@ -426,27 +419,6 @@ export default function AdminAppointmentCards({
 											</span>
 										</Tooltip>
 									)}
-									{flags?.can_refund && (
-										<Tooltip title="Refund">
-											<span>
-												<IconButton
-													size="small"
-													disabled={isBusy}
-													onClick={() => handleRequestRefund(row)}
-													sx={{
-														border: '1px solid #e9d5ff',
-														borderRadius: 1.5,
-														color: '#7e22ce',
-														bgcolor: '#f3e8ff',
-														p: 0.75,
-														'&:hover': { bgcolor: '#e9d5ff' },
-													}}
-												>
-													<CurrencyRupeeIcon sx={{ fontSize: 16 }} />
-												</IconButton>
-											</span>
-										</Tooltip>
-									)}
 								</Stack>
 							</Stack>
 						)
@@ -511,21 +483,6 @@ export default function AdminAppointmentCards({
 				</DialogActions>
 			</Dialog>
 
-			{/* ── Refund confirmation (shared) ───────────────────────────── */}
-			<ConfirmModal
-				open={refundConfirmOpen}
-				onClose={handleCloseRefundConfirm}
-				onConfirm={handleConfirmRefund}
-				variant="confirm"
-				title="Process Refund"
-				description={
-					apptPendingRefund
-						? `Process a refund for ${apptPendingRefund.patient_name || 'this patient'}'s appointment${apptPendingRefund.fees != null ? ` (${formatINR(apptPendingRefund.fees)})` : ''}?`
-						: ''
-				}
-				confirmLabel="Confirm Refund"
-				loading={actionLoadingId === (apptPendingRefund?.id || apptPendingRefund?.public_id)}
-			/>
 		</Box>
 	)
 }

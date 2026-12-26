@@ -19,7 +19,6 @@ import {
 } from '@mui/material'
 import AppInput from '../../../components/common/Input/AppInput'
 import CancelIcon from '@mui/icons-material/Cancel'
-import CurrencyRupeeIcon from '@mui/icons-material/CurrencyRupee'
 import SearchIcon from '@mui/icons-material/Search'
 import RefreshIcon from '@mui/icons-material/Refresh'
 
@@ -29,7 +28,6 @@ import AppButton from '../../../components/common/Button/AppButton'
 import AdminPageHeader from '../../../components/admin/AdminPageHeader'
 import StatusBadge from '../../../components/admin/StatusBadge'
 import AdminRescheduleDrawer from '../components/AdminRescheduleDrawer'
-import ConfirmModal from '../../../components/common/Modal/ConfirmModal'
 import { listAdminAppointments, AdminAppointmentItem } from '../adminService'
 import { useAdminAppointmentActions } from '../hooks/useAdminAppointmentActions'
 import { formatINR } from '../../../utils/Utils'
@@ -74,7 +72,7 @@ export default function AdminAppointmentsPage() {
 		fetchAppointments()
 	}, [fetchAppointments])
 
-	// ── Shared reschedule / cancel / refund logic ──────────────────────────
+	// ── Shared reschedule / cancel logic ──────────────────────────
 	const {
 		actionLoadingId,
 		cancelConfirmOpen,
@@ -82,11 +80,6 @@ export default function AdminAppointmentsPage() {
 		handleRequestCancel,
 		handleCloseCancelConfirm,
 		handleConfirmCancel,
-		refundConfirmOpen,
-		apptPendingRefund,
-		handleRequestRefund,
-		handleCloseRefundConfirm,
-		handleConfirmRefund,
 		rescheduleOpen,
 		setRescheduleOpen,
 		rescheduleAppt,
@@ -222,25 +215,6 @@ export default function AdminAppointmentsPage() {
 								</IconButton>
 							</span>
 						</Tooltip>
-
-						<Tooltip title="Refund">
-							<span>
-								<IconButton
-									size="small"
-									onClick={() => handleRequestRefund(row)}
-									disabled={isBusy || !row.action?.can_refund}
-									sx={{
-										border: '1px solid #e9d5ff',
-										borderRadius: 1.5,
-										color: '#7e22ce',
-										bgcolor: '#f3e8ff',
-										'&:hover': { bgcolor: '#e9d5ff' },
-									}}
-								>
-									<CurrencyRupeeIcon sx={{ fontSize: 16 }} />
-								</IconButton>
-							</span>
-						</Tooltip>
 					</Stack>
 				)
 			},
@@ -251,7 +225,7 @@ export default function AdminAppointmentsPage() {
 		<Box>
 			<AdminPageHeader
 				title="Appointments Management"
-				subtitle="Monitor system-wide appointments, handle admin overrides, perform reschedules, and trigger refunds."
+				subtitle="Monitor system-wide appointments, handle admin overrides, and perform reschedules."
 				count={totalRows}
 				countLabel="appointments"
 				actions={
@@ -361,21 +335,6 @@ export default function AdminAppointmentsPage() {
 				</DialogActions>
 			</Dialog>
 
-			{/* Refund Dialog */}
-			<ConfirmModal
-				open={refundConfirmOpen}
-				onClose={handleCloseRefundConfirm}
-				onConfirm={handleConfirmRefund}
-				variant="confirm"
-				title="Process Refund"
-				description={
-					apptPendingRefund
-						? `Process a refund for ${apptPendingRefund.patient_name || 'this patient'}'s appointment${apptPendingRefund.fees != null ? ` (${formatINR(apptPendingRefund.fees)})` : ''}?`
-						: ''
-				}
-				confirmLabel="Confirm Refund"
-				loading={actionLoadingId === (apptPendingRefund?.id || apptPendingRefund?.public_id)}
-			/>
 		</Box>
 	)
 }

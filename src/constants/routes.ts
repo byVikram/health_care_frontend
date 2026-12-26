@@ -130,7 +130,6 @@ export const ROUTES = {
 		USERS: '/admin/users',
 		USER_DETAIL: '/admin/users/:role/:id',
 		APPOINTMENTS: '/admin/appointments',
-		BILLING: '/admin/billing',
 		AUDITS: '/admin/audits',
 		SPECIALITIES: '/admin/specialities',
 		BLOGS: '/admin/blogs',

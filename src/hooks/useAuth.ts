@@ -10,6 +10,8 @@ export type UserRole =
 	| 'support_admin'
 	| 'billing_admin'
 	| 'compliance_admin'
+	| 'ops_admin'
+	| 'content_admin'
 	| 'admin'
 
 export interface AuthUser {

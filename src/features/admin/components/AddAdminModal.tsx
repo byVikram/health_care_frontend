@@ -11,8 +11,6 @@ import {
 	Box,
 	Typography,
 } from '@mui/material'
-import VisibilityIcon from '@mui/icons-material/Visibility'
-import VisibilityOffIcon from '@mui/icons-material/VisibilityOff'
 import CloseIcon from '@mui/icons-material/Close'
 import { toast } from 'react-toastify'
 
@@ -20,6 +18,7 @@ import AppButton from '../../../components/common/Button/AppButton'
 import AppInput from '../../../components/common/Input/AppInput'
 import AppSelect from '../../../components/common/Select/AppSelect'
 import { createSubAdmin, CreateSubAdminPayload } from '../adminService'
+import { INVITABLE_ADMIN_ROLES, type InvitableAdminRole } from '../../../constants/constants'
 
 interface AddAdminModalProps {
 	open: boolean
@@ -27,19 +26,11 @@ interface AddAdminModalProps {
 	onSuccess: () => void
 }
 
-const ROLE_OPTIONS = [
-	{ label: 'Support Admin', value: 'support_admin' },
-	{ label: 'Billing Admin', value: 'billing_admin' },
-	{ label: 'Compliance Admin', value: 'compliance_admin' },
-]
-
 export default function AddAdminModal({ open, onClose, onSuccess }: AddAdminModalProps) {
 	const [name, setName] = useState('')
 	const [email, setEmail] = useState('')
 	const [contactNumber, setContactNumber] = useState('')
-	const [password, setPassword] = useState('')
-	const [showPassword, setShowPassword] = useState(false)
-	const [role, setRole] = useState<'support_admin' | 'billing_admin' | 'compliance_admin'>('support_admin')
+	const [role, setRole] = useState<InvitableAdminRole>('support_admin')
 	const [department, setDepartment] = useState('')
 
 	const [submitting, setSubmitting] = useState(false)
@@ -49,8 +40,6 @@ export default function AddAdminModal({ open, onClose, onSuccess }: AddAdminModa
 		setName('')
 		setEmail('')
 		setContactNumber('')
-		setPassword('')
-		setShowPassword(false)
 		setRole('support_admin')
 		setDepartment('')
 		setError(null)
@@ -75,14 +64,6 @@ export default function AddAdminModal({ open, onClose, onSuccess }: AddAdminModa
 			setError('Contact number is required.')
 			return
 		}
-		if (!password.trim()) {
-			setError('Password is required.')
-			return
-		}
-		if (password.trim().length < 6) {
-			setError('Password must be at least 6 characters long.')
-			return
-		}
 		if (!role) {
 			setError('Role selection is required.')
 			return
@@ -94,7 +75,6 @@ export default function AddAdminModal({ open, onClose, onSuccess }: AddAdminModa
 				name: name.trim(),
 				email: email.trim().toLowerCase(),
 				contact_number: contactNumber.trim(),
-				password: password.trim(),
 				role,
 				department: department.trim() || undefined,
 			}
@@ -140,7 +120,7 @@ export default function AddAdminModal({ open, onClose, onSuccess }: AddAdminModa
 					</IconButton>
 				</Box>
 				<Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.5 }}>
-					Provision an operational Sub Admin account and assign access role.
+					They sign in with a code sent to this email or mobile number.
 				</Typography>
 			</DialogTitle>
 
@@ -177,40 +157,17 @@ export default function AddAdminModal({ open, onClose, onSuccess }: AddAdminModa
 						disabled={submitting}
 					/>
 
-					<AppInput
-						label="Password *"
-						placeholder="Enter admin password"
-						type={showPassword ? 'text' : 'password'}
-						value={password}
-						onChange={(e) => setPassword(e.target.value)}
-						disabled={submitting}
-						endIcon={
-							<IconButton
-								size="small"
-								onClick={() => setShowPassword(!showPassword)}
-								edge="end"
-								tabIndex={-1}
-							>
-								{showPassword ? (
-									<VisibilityOffIcon fontSize="small" />
-								) : (
-									<VisibilityIcon fontSize="small" />
-								)}
-							</IconButton>
-						}
-					/>
-
 					<AppSelect
 						label="Admin Role *"
 						value={role}
-						onChange={(e) => setRole(e.target.value as any)}
-						options={ROLE_OPTIONS}
+						onChange={(e) => setRole(e.target.value as InvitableAdminRole)}
+						options={INVITABLE_ADMIN_ROLES}
 						disabled={submitting}
 					/>
 
 					<AppInput
 						label="Department (Optional)"
-						placeholder="e.g. Patient Support, Finance, Compliance"
+						placeholder="e.g. Patient support, Operations"
 						value={department}
 						onChange={(e) => setDepartment(e.target.value)}
 						disabled={submitting}

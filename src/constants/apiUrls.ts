@@ -207,6 +207,8 @@ export const API_ENDPOINTS = {
 		MARK_READ: (id: string) => `/api/notifications/${id}/read`,
 	},
 	ADMIN: {
+		/** GET / PATCH: the signed-in admin's own account. */
+		ME: '/api/admin/me',
 		DASHBOARD_STATS: '/api/admin/dashboard/stats',
 		VERIFICATION_KPI_COUNTS: '/api/admin/verifications/kpi-counts',
 		DOCTORS_VERIFICATION_QUEUE: '/api/admin/doctors/verification-queue',
@@ -229,8 +231,6 @@ export const API_ENDPOINTS = {
 		CANCEL_APPOINTMENT: (appointmentPublicId: string) => `/api/admin/appointments/${appointmentPublicId}/cancel`,
 		RESCHEDULE_APPOINTMENT: (appointmentPublicId: string) =>
 			`/api/admin/appointments/${appointmentPublicId}/reschedule`,
-		BILLING_TRANSACTIONS: '/api/admin/billing/transactions',
-		REFUND_APPOINTMENT: (appointmentPublicId: string) => `/api/admin/appointments/${appointmentPublicId}/refund`,
 		OPERATIONAL_LOGS: '/api/admin/audits/operational-logs',
 		CHATBOT_SESSION_LOGS: '/api/admin/chatbot/session-logs',
 		CLEAR_CHATBOT_MEMORY: (sessionId: string) => `/api/admin/chatbot/sessions/${sessionId}/memory`,
