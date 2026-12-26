@@ -16,6 +16,8 @@ interface UnderlineTabsProps<T extends string> {
 	options: TabOption<T>[]
 	onChange: (value: T) => void
 	ariaLabel?: string
+	/** The admin console's look: a little smaller, the chosen tab in teal. */
+	accent?: boolean
 }
 
 export default function UnderlineTabs<T extends string>({
@@ -23,6 +25,7 @@ export default function UnderlineTabs<T extends string>({
 	options,
 	onChange,
 	ariaLabel,
+	accent = false,
 }: UnderlineTabsProps<T>) {
 	return (
 		<Box
@@ -45,9 +48,9 @@ export default function UnderlineTabs<T extends string>({
 							px: '2px',
 							border: 0,
 							bgcolor: 'transparent',
-							color: on ? DESK.ink : DESK.muted,
+							color: on ? (accent ? DESK.primary : DESK.ink) : DESK.muted,
 							fontFamily: 'inherit',
-							fontSize: 15,
+							fontSize: accent ? 14 : 15,
 							fontWeight: on ? 800 : 600,
 							boxShadow: on ? `inset 0 -2px 0 ${DESK.primary}` : 'none',
 							cursor: 'pointer',

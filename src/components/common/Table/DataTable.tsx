@@ -9,7 +9,9 @@ import { DESK, DESK_ICONS } from '../../../styles/deskTokens'
 
 export interface DataColumn<T> {
 	key: string
-	header: string
+	header: ReactNode
+	/** Makes the header a button that sorts by this (needs `sort` on the table). */
+	sortKey?: string
 	render: (row: T) => ReactNode
 	align?: 'left' | 'right' | 'center'
 	width?: number | string
@@ -35,13 +37,18 @@ interface DataTableProps<T> {
 	toolbar?: ReactNode
 	onRowClick?: (row: T) => void
 	pagination?: DataPagination
+	sort?: { key: string; order: 'asc' | 'desc'; onSort: (key: string) => void }
+	/** Tints the rows that are ticked. */
+	isSelected?: (row: T) => boolean
 }
 
 const HAIRLINE = '1px solid #E3EAEB'
 
 /** 1 … 4 5 6 … 12: the first, the last and the pages around the current one. */
 const pageItems = (page: number, pages: number): (number | null)[] => {
-	const shown = [...new Set([1, page - 1, page, page + 1, pages])].filter((p) => p >= 1 && p <= pages).sort((a, b) => a - b)
+	const shown = [...new Set([1, page - 1, page, page + 1, pages])]
+		.filter((p) => p >= 1 && p <= pages)
+		.sort((a, b) => a - b)
 	return shown.flatMap((p, i) => {
 		const gap = p - (shown[i - 1] ?? 0)
 		if (gap === 2) return [p - 1, p]
@@ -66,7 +73,14 @@ const pageButton = (active: boolean, disabled: boolean) => ({
 	cursor: disabled ? 'default' : 'pointer',
 })
 
-function Footer({ page, pageSize, total, pageSizeOptions = [10, 20, 50], onPageChange, onPageSizeChange }: DataPagination) {
+function Footer({
+	page,
+	pageSize,
+	total,
+	pageSizeOptions = [10, 20, 50],
+	onPageChange,
+	onPageSizeChange,
+}: DataPagination) {
 	const [anchor, setAnchor] = useState<HTMLElement | null>(null)
 	const pages = Math.max(1, Math.ceil(total / Math.max(1, pageSize)))
 	const current = Math.min(Math.max(1, page), pages)
@@ -150,7 +164,12 @@ function Footer({ page, pageSize, total, pageSizeOptions = [10, 20, 50], onPageC
 				{step('Previous page', DESK_ICONS.chevronLeft, Math.max(1, current - 1))}
 				{pageItems(current, pages).map((item, i) =>
 					item === null ? (
-						<Box key={`gap-${i}`} component="span" aria-hidden="true" sx={{ width: 20, textAlign: 'center' }}>
+						<Box
+							key={`gap-${i}`}
+							component="span"
+							aria-hidden="true"
+							sx={{ width: 20, textAlign: 'center' }}
+						>
 							…
 						</Box>
 					) : (
@@ -184,6 +203,8 @@ export default function DataTable<T>({
 	toolbar,
 	onRowClick,
 	pagination,
+	sort,
+	isSelected,
 }: DataTableProps<T>) {
 	const message = error || (!loading && rows.length === 0 ? emptyText : null)
 
@@ -213,6 +234,13 @@ export default function DataTable<T>({
 									key={column.key}
 									component="th"
 									scope="col"
+									aria-sort={
+										sort && column.sortKey === sort.key
+											? sort.order === 'asc'
+												? 'ascending'
+												: 'descending'
+											: undefined
+									}
 									sx={{
 										width: column.width,
 										p: '10px 14px',
@@ -226,7 +254,39 @@ export default function DataTable<T>({
 										whiteSpace: 'nowrap',
 									}}
 								>
-									{column.header}
+									{sort && column.sortKey ? (
+										<Box
+											component="button"
+											type="button"
+											onClick={() => sort.onSort(column.sortKey as string)}
+											sx={{
+												border: 0,
+												p: 0,
+												bgcolor: 'transparent',
+												font: 'inherit',
+												letterSpacing: 'inherit',
+												color: sort.key === column.sortKey ? DESK.primary : 'inherit',
+												display: 'inline-flex',
+												alignItems: 'center',
+												gap: '4px',
+												cursor: 'pointer',
+											}}
+										>
+											{column.header}
+											<DeskIcon
+												d={
+													sort.key !== column.sortKey
+														? DESK_ICONS.sortBoth
+														: sort.order === 'asc'
+															? DESK_ICONS.arrowUp
+															: DESK_ICONS.arrowDown
+												}
+												size={14}
+											/>
+										</Box>
+									) : (
+										column.header
+									)}
 								</Box>
 							))}
 						</tr>
@@ -253,6 +313,7 @@ export default function DataTable<T>({
 									onKeyDown={onRowClick ? openOnKey(row) : undefined}
 									sx={{
 										cursor: onRowClick ? 'pointer' : 'default',
+										bgcolor: isSelected?.(row) ? '#F0F7F7' : undefined,
 										'&:hover td': { bgcolor: '#F7FAFA' },
 										'&:last-child td': { borderBottom: 0 },
 									}}
@@ -278,7 +339,10 @@ export default function DataTable<T>({
 				</Box>
 			</Box>
 			{message && !loading && (
-				<Box role={error ? 'alert' : undefined} sx={{ p: '40px 16px', textAlign: 'center', fontSize: 14, color: error ? DESK.danger : DESK.muted }}>
+				<Box
+					role={error ? 'alert' : undefined}
+					sx={{ p: '40px 16px', textAlign: 'center', fontSize: 14, color: error ? DESK.danger : DESK.muted }}
+				>
 					{message}
 				</Box>
 			)}

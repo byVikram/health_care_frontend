@@ -130,5 +130,14 @@ export const DESK_ICONS = {
 	share: 'M18 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM18 22a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM8.6 13.5l6.8 4M15.4 6.5l-6.8 4',
 	qr: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2M14 18h2v2M18 18h2v2',
 	plus: 'M12 5v14M5 12h14',
+	// The admin console (the Super admin design)
+	zoomIn: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4M11 8v6M8 11h6',
+	zoomOut: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4M8 11h6',
+	rotate: 'M20 12a8 8 0 1 1-2.6-5.9M20 4v5h-5',
+	eye: 'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',
+	columns: 'M4 5h16v14H4zM10 5v14M15 5v14',
+	sortBoth: 'M8 10l4-4 4 4M8 14l4 4 4-4',
+	arrowDown: 'M12 5v14M6 13l6 6 6-6',
+	arrowUp: 'M12 19V5M6 11l6-6 6 6',
 	globe: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3c2.5 2.5 3.8 5.5 3.8 9S14.5 18.5 12 21c-2.5-2.5-3.8-5.5-3.8-9S9.5 5.5 12 3z',
 } as const

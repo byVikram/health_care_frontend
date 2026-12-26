@@ -196,15 +196,17 @@ export const API_ENDPOINTS = {
 		/** GET / PATCH: the signed-in admin's own account. */
 		ME: '/api/admin/me',
 		DASHBOARD_STATS: '/api/admin/dashboard/stats',
-		VERIFICATION_KPI_COUNTS: '/api/admin/verifications/kpi-counts',
-		DOCTORS_VERIFICATION_QUEUE: '/api/admin/doctors/verification-queue',
+		VERIFICATION_QUEUE: '/api/admin/verifications/queue',
+		VERIFICATION_SUMMARY: '/api/admin/verifications/summary',
+		VERIFICATION_APPLICATION: (targetType: string, targetId: string) =>
+			`/api/admin/verifications/applications/${targetType}/${targetId}`,
+		VERIFICATION_CLAIM: '/api/admin/verifications/claim',
+		VERIFICATION_UNASSIGN: '/api/admin/verifications/unassign',
+		VERIFICATION_REGISTER_MATCH: '/api/admin/verifications/register-match',
+		VERIFICATION_OFFICERS: '/api/admin/verifications/officers',
 		VERIFY_DOCTOR: (doctorId: string) => `/api/admin/doctors/${doctorId}/verify`,
-		DOCTOR_VERIFICATION_DETAIL: (doctorId: string) => `/api/admin/doctors/${doctorId}/verification-detail`,
-		PROVIDERS_VERIFICATION_QUEUE: '/api/admin/providers/verification-queue',
 		VERIFY_PROVIDER: (providerType: string, providerId: string) =>
 			`/api/admin/providers/${providerType}/${providerId}/verify`,
-		VERIFICATION_AUDIT_HISTORY: (targetType: string, targetId: string) =>
-			`/api/admin/verifications/${targetType}/${targetId}/audit-history`,
 		RECORD_DOCUMENT_REVIEW: '/api/admin/verifications/document-review',
 		USERS: '/api/admin/users',
 		SUSPEND_USER: (userPublicId: string) => `/api/admin/users/${userPublicId}/suspend`,

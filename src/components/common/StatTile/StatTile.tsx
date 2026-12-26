@@ -17,7 +17,14 @@ interface StatTileProps {
 	selected?: boolean
 }
 
-export default function StatTile({ label, value, note, noteColor = DESK.muted, onClick, selected = false }: StatTileProps) {
+export default function StatTile({
+	label,
+	value,
+	note,
+	noteColor = DESK.muted,
+	onClick,
+	selected = false,
+}: StatTileProps) {
 	return (
 		<Box
 			component={onClick ? 'button' : 'div'}
@@ -48,7 +55,7 @@ export default function StatTile({ label, value, note, noteColor = DESK.muted, o
 				{value}
 			</Box>
 			{note && (
-				<Box component="span" sx={{ fontSize: 12, fontWeight: 600, color: noteColor }}>
+				<Box component="span" sx={{ fontSize: 12, fontWeight: 700, color: noteColor }}>
 					{note}
 				</Box>
 			)}

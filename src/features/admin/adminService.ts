@@ -11,22 +11,6 @@ type AdminMutationResponse<TData = unknown> = {
 
 // ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ 1. Interfaces ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬
 
-export interface DoctorVerificationItem {
-	id: string
-	public_id?: string
-	name: string
-	email?: string
-	contact_number?: string
-	speciality?: string
-	registration_number?: string
-	is_verified: boolean
-	created_at: string
-	license_proof_s3_key?: string
-	assigned_admin_id?: string | null
-	assigned_admin_name?: string | null
-	assigned_at?: string | null
-}
-
 export interface DocumentReviewItemPayload {
 	document_id?: string | null
 	/** Only needed for a government ID ('identity'); the other kinds are told apart by their document_id. */
@@ -43,60 +27,12 @@ export interface DoctorVerifyPayload {
 	document_reviews?: DocumentReviewItemPayload[]
 }
 
-export interface NurseVerificationItem {
-	id: string
-	public_id?: string
-	name: string
-	owner_name?: string
-	email?: string
-	contact_number?: string
-	license_number?: string
-	license_proof_s3_key?: string
-	speciality?: string
-	qualifications?: string | AdminProviderQualificationItem[]
-	capabilities?: string[]
-	verification_status?: string
-	is_verified: boolean
-	created_at: string
-	assigned_admin_id?: string | null
-	assigned_admin_name?: string | null
-	assigned_at?: string | null
-}
-
-export interface ProviderVerificationItem {
-	id: string
-	public_id?: string
-	provider_type: 'ancillary' | 'nurse'
-	name?: string
-	owner_name?: string
-	email?: string
-	contact_number?: string
-	license_number?: string
-	license_proof_s3_key?: string
-	specialty?: string
-	qualifications?: string | AdminProviderQualificationItem[]
-	capabilities?: string[]
-	verification_status?: string
-	is_verified: boolean
-	created_at: string
-}
-
 export interface ProviderVerifyPayload {
 	is_verified: boolean
 	rejection_reason?: string
 	reviewer_notes?: string
 	issue_flags?: string[]
 	document_reviews?: DocumentReviewItemPayload[]
-}
-
-export interface AuditHistoryEventItem {
-	id: string
-	reviewer_name: string
-	action: string
-	document_id?: string | null
-	timestamp: string
-	issue_tags?: string[]
-	notes?: string
 }
 
 export interface AdminUserItem {
@@ -428,129 +364,9 @@ export const getDashboardStats = async () => {
 	return res.data
 }
 
-export interface VerificationKpiCounts {
-	pending_doctors: number
-	pending_ancillary: number
-	total_applications: number
-}
-
-/** GET /api/admin/verifications/kpi-counts -- Dedicated KPI counts for Verification Center */
-export const getVerificationKpiCounts = async () => {
-	const res = await ApiService.get<{ success: boolean; data: VerificationKpiCounts }>(
-		API_ENDPOINTS.ADMIN.VERIFICATION_KPI_COUNTS
-	)
-	return res.data
-}
-
-export interface VerificationQueueListParams {
-	page?: number
-	pageSize?: number
-	category?: 'doctor' | 'ancillary' | string
-	subcategory?: string
-}
-
-export interface DoctorVerificationListResult {
-	items: DoctorVerificationItem[]
-	total: number
-}
-
-export interface NurseVerificationListResult {
-	items: NurseVerificationItem[]
-	total: number
-}
-
-/** A provider as the verification queue returns it: which fields it has varies by provider type, so all are optional. */
-type RawProviderQueueItem = Partial<NurseVerificationItem> & { specialty?: string; provider_type?: string }
-
-/** GET /api/admin/providers/verification-queue?category=ancillary */
-export const getNursesVerificationQueue = async (params: VerificationQueueListParams = {}) => {
-	const { page = 1, pageSize = 10, subcategory } = params
-	try {
-		const res = await ApiService.getWithParams<{
-			success: boolean
-			data: NurseVerificationListResult | { items: RawProviderQueueItem[]; total: number }
-		}>(API_ENDPOINTS.ADMIN.PROVIDERS_VERIFICATION_QUEUE, {
-			page,
-			page_size: pageSize,
-			category: 'ancillary',
-			subcategory: subcategory || undefined,
-		})
-
-		if (res.data?.success && res.data.data) {
-			if ('items' in res.data.data && Array.isArray(res.data.data.items)) {
-				const items: NurseVerificationItem[] = res.data.data.items.map((p: RawProviderQueueItem) => ({
-					id: p.id || p.public_id || '',
-					public_id: p.public_id || p.id,
-					name: p.name || p.owner_name || 'Nurse',
-					owner_name: p.owner_name || p.name,
-					email: p.email || '',
-					contact_number: p.contact_number || '',
-					license_number: p.license_number || '',
-					license_proof_s3_key: p.license_proof_s3_key,
-					speciality: p.specialty || p.speciality || 'General Nursing',
-					qualifications: p.qualifications || '',
-					capabilities: Array.isArray(p.capabilities) ? p.capabilities : [],
-					verification_status: p.verification_status || (p.is_verified ? 'approved' : 'pending'),
-					is_verified: Boolean(p.is_verified),
-					created_at: p.created_at || '',
-					assigned_admin_id: p.assigned_admin_id ?? null,
-					assigned_admin_name: p.assigned_admin_name ?? null,
-					assigned_at: p.assigned_at ?? null,
-				}))
-				return { success: true, data: { items, total: res.data.data.total ?? items.length } }
-			}
-		}
-	} catch (err) {
-		console.warn('getNursesVerificationQueue safe catch:', err)
-	}
-
-	return { success: true, data: { items: [], total: 0 } }
-}
-
-/** POST /api/admin/providers/ancillary/:nurse_id/verify */
-export const verifyNurse = async (nurseId: string, payload: ProviderVerifyPayload) => {
-	return verifyProvider('ancillary', nurseId, payload)
-}
-
-/** GET /api/admin/providers/verification-queue?category=doctor */
-export const getDoctorsVerificationQueue = async (params: VerificationQueueListParams = {}) => {
-	const { page = 1, pageSize = 10, subcategory } = params
-	const res = await ApiService.getWithParams<{
-		success: boolean
-		data: DoctorVerificationItem[] | DoctorVerificationListResult
-	}>(API_ENDPOINTS.ADMIN.PROVIDERS_VERIFICATION_QUEUE, {
-		page,
-		page_size: pageSize,
-		category: 'doctor',
-		subcategory: subcategory || undefined,
-	})
-
-	if (res.data?.success && res.data.data) {
-		if ('items' in res.data.data && Array.isArray(res.data.data.items)) {
-			return { success: true, data: res.data.data }
-		}
-		if (Array.isArray(res.data.data)) {
-			const all = res.data.data
-			const total = all.length
-			const start = (page - 1) * pageSize
-			const items = all.slice(start, start + pageSize)
-			return { success: true, data: { items, total } }
-		}
-	}
-	return { success: true, data: { items: [], total: 0 } }
-}
-
 /** POST /api/admin/doctors/:doctor_id/verify */
 export const verifyDoctor = async (doctorId: string, payload: DoctorVerifyPayload) => {
 	const res = await ApiService.post<AdminMutationResponse>(API_ENDPOINTS.ADMIN.VERIFY_DOCTOR(doctorId), payload)
-	return res.data
-}
-
-/** GET /api/admin/doctors/:doctor_id/verification-detail */
-export const getDoctorVerificationDetail = async (doctorId: string) => {
-	const res = await ApiService.get<{ success: boolean; data: DoctorVerificationDetail }>(
-		API_ENDPOINTS.ADMIN.DOCTOR_VERIFICATION_DETAIL(doctorId)
-	)
 	return res.data
 }
 
@@ -563,21 +379,14 @@ export const verifyProvider = async (providerType: string, providerId: string, p
 	return res.data
 }
 
-/** GET /api/admin/verifications/:target_type/:target_id/audit-history */
-export const getVerificationAuditHistory = async (targetType: string, targetId: string) => {
-	const res = await ApiService.get<{ success: boolean; data: AuditHistoryEventItem[] }>(
-		API_ENDPOINTS.ADMIN.VERIFICATION_AUDIT_HISTORY(targetType, targetId)
-	)
-	return res.data
-}
-
 export interface SingleDocumentReviewPayload {
 	target_type: string
 	target_id: string
 	document_id?: string | null
 	/** Only needed for a government ID ('identity'); the other kinds are told apart by their document_id. */
 	document_type?: string
-	status: 'verified' | 'requires_reupload' | 'rejected' | 'not_reviewed' | 'flagged' | 'under_review'
+	/** 'pending' undoes a decision. */
+	status: 'verified' | 'requires_reupload' | 'rejected' | 'not_reviewed' | 'flagged' | 'under_review' | 'pending'
 	issue_tags?: string[]
 	notes?: string
 }

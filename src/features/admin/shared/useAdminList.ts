@@ -81,6 +81,24 @@ export function useAdminList<T>(fetchPage: (query: AdminListQuery) => Promise<Ad
 		[setParams]
 	)
 
+	const setFilters = useCallback(
+		(values: Record<string, string>) => {
+			setParams(
+				(previous) => {
+					const next = new URLSearchParams(previous)
+					for (const [name, value] of Object.entries(values)) {
+						if (value) next.set(name, value)
+						else next.delete(name)
+					}
+					next.delete('page')
+					return next
+				},
+				{ replace: true }
+			)
+		},
+		[setParams]
+	)
+
 	return {
 		rows,
 		total,
@@ -91,6 +109,7 @@ export function useAdminList<T>(fetchPage: (query: AdminListQuery) => Promise<Ad
 		q,
 		filter: (name: string) => params.get(name) ?? '',
 		setFilter: setValue,
+		setFilters,
 		setSearch: (value: string) => setValue('q', value),
 		setPage: (next: number) => setValue('page', next > 1 ? String(next) : ''),
 		setPageSize: (size: number) => setValue('size', String(size)),

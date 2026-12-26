@@ -1,943 +1,300 @@
 // src/features/admin/pages/AdminVerificationReviewPage.tsx
-import React, { useEffect, useState, useCallback } from 'react'
-import { useParams, useNavigate } from 'react-router-dom'
-import { Box, Typography, Chip, Stack, CircularProgress, Alert, IconButton, Tooltip, Avatar, Grid } from '@mui/material'
-import ArrowBackIcon from '@mui/icons-material/ArrowBack'
-import PersonIcon from '@mui/icons-material/Person'
-import EmailIcon from '@mui/icons-material/Email'
-import PhoneIcon from '@mui/icons-material/Phone'
-import BadgeIcon from '@mui/icons-material/Badge'
-import SchoolIcon from '@mui/icons-material/School'
-import LocationOnIcon from '@mui/icons-material/LocationOn'
-import LocalHospitalIcon from '@mui/icons-material/LocalHospital'
-import CalendarTodayIcon from '@mui/icons-material/CalendarToday'
-import MedicalServicesIcon from '@mui/icons-material/MedicalServices'
-import ChatBubbleOutlineIcon from '@mui/icons-material/ChatBubbleOutline'
+//
+// One application: its documents, profile, register check and history, with the verdict beside them.
+import { Box, CircularProgress } from '@mui/material'
+import { useCallback, useEffect, useState } from 'react'
+import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { toast } from 'react-toastify'
-
+import AvatarTile from '../../../components/common/Avatar/AvatarTile'
+import DeskIcon from '../../../components/common/Icon/DeskIcon'
+import DeskDialog from '../../../components/common/Modal/DeskDialog'
+import ReasonDialog from '../../../components/common/Modal/ReasonDialog'
+import UnderlineTabs from '../../../components/common/Tabs/UnderlineTabs'
 import { ROUTES } from '../../../constants/routes'
-import AppInput from '../../../components/common/Input/AppInput'
-
-import DocumentRail from '../../../components/admin/verification/DocumentRail'
-import DocumentViewer from '../../../components/admin/verification/DocumentViewer'
-import IssueFlagSelector from '../../../components/admin/verification/IssueFlagSelector'
-import AuditTimeline, { type AuditTimelineEvent } from '../../../components/admin/verification/AuditTimeline'
-import VerificationActionBar from '../../../components/admin/verification/VerificationActionBar'
-
+import { DESK, DESK_ICONS } from '../../../styles/deskTokens'
+import { recordSingleDocumentReview, verifyDoctor, verifyProvider, type DoctorVerifyPayload } from '../adminService'
+import { HistoryTab, ProfileTab, RegistrationTab } from '../verification/ApplicantTabs'
+import { BUTTON, CARD } from '../verification/consoleStyles'
+import DecisionPanel from '../verification/DecisionPanel'
+import DocumentsTab, { type DocumentDecision } from '../verification/DocumentsTab'
+import { APPLICATION_STATUS, initialsOf, waitingText } from '../verification/verificationFormat'
 import {
-	getDoctorVerificationDetail,
-	getNursesVerificationQueue,
-	getProviderAdminDetail,
-	verifyDoctor,
-	verifyProvider,
-	getVerificationAuditHistory,
-	recordSingleDocumentReview,
-	type AdminProviderQualificationItem,
-	type DoctorVerificationDetail,
-	type DoctorVerificationDocument,
-	type ProviderVerificationItem,
-	type AuditHistoryEventItem,
-} from '../adminService'
+	getApplication,
+	setRegisterMatch,
+	type Application,
+	type ApplicationDocument,
+	type ApplicantType,
+} from '../verification/verificationService'
 
-export type DocumentStatus = 'verified' | 'requires_reupload' | 'rejected' | 'not_reviewed' | 'flagged' | 'under_review'
+type Tab = 'documents' | 'profile' | 'registration' | 'history'
 
-export interface VerificationDocumentItem {
-	id: string | null
-	document_type?: string
-	name: string
-	url: string
-	type: string
-	status: DocumentStatus
-	issueTag?: string
-}
+const TABS: { value: Tab; label: string }[] = [
+	{ value: 'documents', label: 'Documents' },
+	{ value: 'profile', label: 'Profile details' },
+	{ value: 'registration', label: 'Registration check' },
+	{ value: 'history', label: 'Verification history' },
+]
 
-const getErrorMessage = (err: unknown, fallback: string) => (err instanceof Error ? err.message : fallback)
-
-function calculateAge(dateOfBirth?: string | null): number | null {
-	if (!dateOfBirth) return null
-	const dob = new Date(dateOfBirth)
-	if (isNaN(dob.getTime())) return null
-	const diffMs = Date.now() - dob.getTime()
-	const ageDt = new Date(diffMs)
-	return Math.abs(ageDt.getUTCFullYear() - 1970)
-}
-
-function formatDoctorName(rawName?: string | null): string {
-	if (!rawName) return 'Dr. Applicant'
-	const trimmed = rawName.trim()
-	if (/^dr\.?/i.test(trimmed)) return trimmed
-	return `Dr. ${trimmed}`
-}
-
-function InfoTile({ label, value, icon }: { label: string; value?: string | number | null; icon?: React.ReactNode }) {
-	return (
-		<Box
-			sx={{
-				p: 1,
-				bgcolor: '#ffffff',
-				borderRadius: '8px',
-				border: '1px solid #e2e8f0',
-				height: '100%',
-				display: 'flex',
-				flexDirection: 'column',
-				justifyContent: 'center',
-			}}
-		>
-			<Stack direction="row" spacing={0.6} alignItems="center" sx={{ mb: 0.25 }}>
-				{icon}
-				<Typography
-					variant="caption"
-					color="#64748b"
-					fontWeight={700}
-					sx={{ fontSize: '10px', textTransform: 'uppercase', letterSpacing: '0.04em' }}
-				>
-					{label}
-				</Typography>
-			</Stack>
-			<Typography variant="body2" fontWeight={800} color="#0f172a" noWrap sx={{ fontSize: '12px' }}>
-				{value || '—'}
-			</Typography>
-		</Box>
-	)
-}
-
-// The review state stored on the document itself (pending / approved / rejected / reupload) is the source of truth:
-// unlike the audit log it goes back to "pending" when the doctor uploads a new file. The audit-log result is only the
-// fallback for an older response that has no status.
-const docStatusFromApi = (apiStatus: string | null | undefined, fallback: DocumentStatus): DocumentStatus => {
-	switch (apiStatus) {
-		case 'approved':
-			return 'verified'
-		case 'rejected':
-			return 'rejected'
-		case 'reupload':
-			return 'requires_reupload'
-		case 'pending':
-			return 'not_reviewed'
-		default:
-			return fallback
-	}
-}
-
-const getDocStatusFromLogs = (
-	docId: string | null,
-	category: string,
-	fetchedAuditLogs: AuditHistoryEventItem[]
-): DocumentStatus => {
-	const latestLog = fetchedAuditLogs.find((log) => {
-		const act = log.action || ''
-		const logDocId = log.document_id
-
-		if (category === 'registration' || category === 'license') {
-			return (
-				(act.startsWith('registration_') || act.startsWith('license_')) &&
-				(logDocId === null ||
-					logDocId === undefined ||
-					logDocId === 'None' ||
-					logDocId === '' ||
-					logDocId === 'null')
-			)
-		}
-		if (category === 'qualification') {
-			if (!docId) return false
-			return act.startsWith('qualification_') && String(logDocId) === String(docId)
-		}
-		if (docId === null) {
-			return (
-				logDocId === null ||
-				logDocId === undefined ||
-				logDocId === 'None' ||
-				logDocId === '' ||
-				logDocId === 'null'
-			)
-		}
-		return String(logDocId) === String(docId)
-	})
-
-	if (latestLog) {
-		const act = latestLog.action
-		if (act.endsWith('_verified')) return 'verified'
-		if (act.endsWith('_rejected')) return 'rejected'
-		if (act.endsWith('_requires_reupload')) return 'requires_reupload'
-	}
-	return 'not_reviewed'
-}
-
-const getDocIssueTagFromLogs = (
-	docId: string | null,
-	category: string,
-	fetchedAuditLogs: AuditHistoryEventItem[]
-): string | undefined => {
-	const latestLog = fetchedAuditLogs.find((log) => {
-		const act = log.action || ''
-		const logDocId = log.document_id
-
-		if (category === 'registration' || category === 'license') {
-			return (
-				(act.startsWith('registration_') || act.startsWith('license_')) &&
-				(logDocId === null ||
-					logDocId === undefined ||
-					logDocId === 'None' ||
-					logDocId === '' ||
-					logDocId === 'null')
-			)
-		}
-		if (category === 'qualification') {
-			if (!docId) return false
-			return act.startsWith('qualification_') && String(logDocId) === String(docId)
-		}
-		if (docId === null) {
-			return (
-				logDocId === null ||
-				logDocId === undefined ||
-				logDocId === 'None' ||
-				logDocId === '' ||
-				logDocId === 'null'
-			)
-		}
-		return String(logDocId) === String(docId)
-	})
-	return latestLog?.issue_tags && latestLog.issue_tags.length > 0 ? latestLog.issue_tags.join(', ') : undefined
-}
-
-/** The audit timeline for the log, naming each reviewed document from the documents just loaded for this page. */
-const toAuditEvents = (logs: AuditHistoryEventItem[], docs: VerificationDocumentItem[]): AuditTimelineEvent[] =>
-	logs.map((item) => ({
-		id: item.id,
-		reviewerName: item.reviewer_name || 'Admin Auditor',
-		action: item.action.replace('_', ' ').toUpperCase(),
-		documentName: item.document_id
-			? docs.find((d) => String(d.id) === String(item.document_id))?.name || `Qualification #${item.document_id}`
-			: item.action.startsWith('registration')
-				? 'Medical Registration'
-				: item.action.startsWith('license')
-					? 'Professional License'
-					: undefined,
-		timestamp: item.timestamp
-			? new Date(item.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-			: '',
-		reason: item.notes || (item.issue_tags && item.issue_tags.length > 0 ? item.issue_tags.join(', ') : undefined),
-	}))
+const REJECT_REASONS = [
+	'Documents are not valid',
+	'Not on the council register',
+	'Details don’t match the documents',
+	'Other',
+] as const
 
 export default function AdminVerificationReviewPage() {
-	const { type, id } = useParams<{ type: string; id: string }>()
+	const { type: typeParam, id = '' } = useParams()
+	const type: ApplicantType = typeParam === 'doctor' ? 'doctor' : 'ancillary'
 	const navigate = useNavigate()
+	const location = useLocation()
+	const [application, setApplication] = useState<Application | null>(null)
+	const [failed, setFailed] = useState(false)
+	const [tab, setTab] = useState<Tab>('documents')
+	const [busy, setBusy] = useState(false)
+	const [dialog, setDialog] = useState<'approve' | 'reupload' | 'reject' | null>(null)
 
-	const [loading, setLoading] = useState(true)
-	const [error, setError] = useState<string | null>(null)
-
-	const [doctorDetail, setDoctorDetail] = useState<DoctorVerificationDetail | null>(null)
-	const [providerItem, setProviderItem] = useState<ProviderVerificationItem | null>(null)
-
-	// Documents inspection state
-	const [documents, setDocuments] = useState<VerificationDocumentItem[]>([])
-	const [selectedDocIndex, setSelectedDocIndex] = useState(0)
-
-	// Issue flags & reviewer notes
-	const [selectedFlags, setSelectedFlags] = useState<string[]>([])
-	const [reviewerNotes, setReviewerNotes] = useState('')
-	const [submitting, setSubmitting] = useState(false)
-
-	// Audit activity log timeline
-	const [auditEvents, setAuditEvents] = useState<AuditTimelineEvent[]>([])
-
-	const isDoctor = type === 'doctor'
-
-	const fetchData = useCallback(async () => {
-		if (!id) return
-		setLoading(true)
-		setError(null)
-
+	const load = useCallback(async () => {
 		try {
-			const targetType = isDoctor ? 'doctor' : 'ancillary'
-			const auditRes = await getVerificationAuditHistory(targetType, id)
-			let fetchedAuditLogs: AuditHistoryEventItem[] = []
-
-			if (auditRes.success && auditRes.data) {
-				fetchedAuditLogs = auditRes.data
-			}
-
-			if (isDoctor) {
-				const res = await getDoctorVerificationDetail(id)
-				if (res.success && res.data) {
-					const data = res.data
-					setDoctorDetail(data)
-
-					const docs: VerificationDocumentItem[] = []
-
-					if (data.documents && Array.isArray(data.documents) && data.documents.length > 0) {
-						data.documents.forEach((d) => {
-							const isIdentity = d.document_type === 'identity'
-							const isReg =
-								!isIdentity &&
-								(d.document_type === 'registration' ||
-									d.type === 'license' ||
-									d.type === 'registration_license' ||
-									d.id === null ||
-									d.id === 'null')
-							const docId = isReg
-								? null
-								: d.id !== null && d.id !== undefined && d.id !== 'null'
-									? String(d.id)
-									: null
-							const category = isReg ? 'registration' : isIdentity ? 'identity' : 'qualification'
-							docs.push({
-								id: docId,
-								document_type: category,
-								name: d.name,
-								url: d.url,
-								type: d.type || category,
-								status: docStatusFromApi(
-									d.status,
-									getDocStatusFromLogs(docId, category, fetchedAuditLogs)
-								),
-								issueTag: getDocIssueTagFromLogs(docId, category, fetchedAuditLogs),
-							})
-						})
-					} else {
-						if (data.registration_proof_s3_key) {
-							docs.push({
-								id: null,
-								document_type: 'registration',
-								name: 'Medical Registration License Proof',
-								url: data.registration_proof_s3_key,
-								type: 'registration_license',
-								status: getDocStatusFromLogs(null, 'registration', fetchedAuditLogs),
-								issueTag: getDocIssueTagFromLogs(null, 'registration', fetchedAuditLogs),
-							})
-						}
-
-						const degList = data.qualifications || data.degrees || []
-						degList.forEach((deg) => {
-							const proof = deg.proof_url || deg.proof_s3_key || deg.qualification_proof_s3_key
-							if (proof) {
-								const dId = deg.id ? String(deg.id) : null
-								const dName = `${deg.qualification || deg.degree || 'Degree'} Certificate${deg.institution || deg.college ? ` (${deg.institution || deg.college})` : ''}`
-								docs.push({
-									id: dId,
-									document_type: 'qualification',
-									name: dName,
-									url: proof,
-									type: 'qualification',
-									status: getDocStatusFromLogs(dId, 'qualification', fetchedAuditLogs),
-									issueTag: getDocIssueTagFromLogs(dId, 'qualification', fetchedAuditLogs),
-								})
-							}
-						})
-					}
-
-					setDocuments(docs)
-					setAuditEvents(toAuditEvents(fetchedAuditLogs, docs))
-					setSelectedDocIndex(0)
-				} else {
-					setError('Doctor verification details could not be loaded.')
-				}
-			} else {
-				let matchedProvider: ProviderVerificationItem | null = null
-				let providerQualifications: AdminProviderQualificationItem[] = []
-				let backendDocs: DoctorVerificationDocument[] = []
-
-				try {
-					const detailRes = await getProviderAdminDetail('ancillary', id)
-					if (detailRes.success && detailRes.data) {
-						const d = detailRes.data
-						if (d.documents && Array.isArray(d.documents) && d.documents.length > 0) {
-							backendDocs = d.documents
-						}
-						if (d.qualifications_list && Array.isArray(d.qualifications_list)) {
-							providerQualifications = d.qualifications_list
-						} else if (d.qualifications && Array.isArray(d.qualifications)) {
-							providerQualifications = d.qualifications
-						}
-						matchedProvider = {
-							id: d.provider_id || id,
-							public_id: d.provider_id || id,
-							provider_type: (d.provider_type ||
-								type ||
-								'ancillary') as ProviderVerificationItem['provider_type'],
-							name: d.owner_name || d.business_name || 'Ancillary Professional',
-							owner_name: (d.owner_name || d.business_name) ?? undefined,
-							email: d.email || undefined,
-							contact_number: d.contact_number || undefined,
-							license_number: d.license_number || undefined,
-							license_proof_s3_key: d.license_proof_s3_key || d.avatar_s3_key || undefined,
-							specialty: d.specialty || undefined,
-							qualifications: d.qualifications || undefined,
-							capabilities: d.capabilities || [],
-							is_verified: d.is_verified,
-							verification_status: d.verification_status || undefined,
-							created_at: d.registration_date || new Date().toISOString(),
-						}
-					}
-				} catch (detailErr) {
-					console.warn('getProviderAdminDetail warning:', detailErr)
-				}
-
-				if (!matchedProvider) {
-					const res = await getNursesVerificationQueue()
-					if (res && res.success && res.data && res.data.items) {
-						const matched = res.data.items.find((p) => p.id === id || p.public_id === id)
-						if (matched) {
-							matchedProvider = {
-								id: matched.id,
-								public_id: matched.public_id,
-								provider_type: 'ancillary',
-								name: matched.name,
-								owner_name: matched.owner_name,
-								email: matched.email,
-								contact_number: matched.contact_number,
-								license_number: matched.license_number,
-								license_proof_s3_key: matched.license_proof_s3_key,
-								specialty: matched.speciality,
-								qualifications: matched.qualifications,
-								capabilities: matched.capabilities,
-								is_verified: matched.is_verified,
-								verification_status: matched.verification_status,
-								created_at: matched.created_at,
-							}
-							if (matched.qualifications && Array.isArray(matched.qualifications)) {
-								providerQualifications = matched.qualifications
-							}
-						}
-					}
-				}
-
-				if (matchedProvider) {
-					setProviderItem(matchedProvider)
-					const docs: VerificationDocumentItem[] = []
-
-					if (backendDocs.length > 0) {
-						backendDocs.forEach((dItem) => {
-							const isIdentity = dItem.document_type === 'identity'
-							const isLic =
-								!isIdentity &&
-								(dItem.document_type === 'license' ||
-									dItem.type === 'registration_license' ||
-									dItem.id === null ||
-									dItem.id === 'null')
-							const docId = isLic
-								? null
-								: dItem.id !== null && dItem.id !== undefined && dItem.id !== 'null'
-									? String(dItem.id)
-									: null
-							const category = isLic ? 'license' : isIdentity ? 'identity' : 'qualification'
-							docs.push({
-								id: docId,
-								document_type: category,
-								name: dItem.name,
-								url: dItem.url,
-								type: dItem.type || category,
-								status: docStatusFromApi(
-									dItem.status,
-									getDocStatusFromLogs(docId, category, fetchedAuditLogs)
-								),
-								issueTag: getDocIssueTagFromLogs(docId, category, fetchedAuditLogs),
-							})
-						})
-					} else {
-						if (matchedProvider.license_proof_s3_key) {
-							docs.push({
-								id: null,
-								document_type: 'license',
-								name: 'Professional Registration & License Proof',
-								url: matchedProvider.license_proof_s3_key,
-								type: 'registration_license',
-								status: getDocStatusFromLogs(null, 'license', fetchedAuditLogs),
-								issueTag: getDocIssueTagFromLogs(null, 'license', fetchedAuditLogs),
-							})
-						}
-
-						if (providerQualifications.length > 0) {
-							providerQualifications.forEach((q) => {
-								const qUrl = q.proof_url || q.proof_s3_key || q.qualification_proof_s3_key
-								if (qUrl) {
-									const qId = q.id ? String(q.id) : null
-									const qName = `${q.qualification || 'Qualification'}${q.institution ? ` (${q.institution})` : ''}`
-									docs.push({
-										id: qId,
-										document_type: 'qualification',
-										name: qName,
-										url: qUrl,
-										type: 'qualification',
-										status: getDocStatusFromLogs(qId, 'qualification', fetchedAuditLogs),
-										issueTag: getDocIssueTagFromLogs(qId, 'qualification', fetchedAuditLogs),
-									})
-								}
-							})
-						}
-					}
-
-					setDocuments(docs)
-					setAuditEvents(toAuditEvents(fetchedAuditLogs, docs))
-					setSelectedDocIndex(0)
-				} else {
-					setError('Verification details could not be loaded.')
-				}
-			}
-		} catch (err: unknown) {
-			setError(getErrorMessage(err, 'Failed to load verification record.'))
-		} finally {
-			setLoading(false)
+			setApplication(await getApplication(type, id))
+			setFailed(false)
+		} catch {
+			// the request layer has already said why (for example: not assigned to you)
+			setFailed(true)
 		}
-	}, [id, isDoctor, type])
+	}, [type, id])
 
 	useEffect(() => {
-		fetchData()
-	}, [fetchData])
+		void load()
+	}, [load])
 
-	// Keyboard shortcuts navigation
-	useEffect(() => {
-		const handleKeyDown = (e: KeyboardEvent) => {
-			if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return
-			if (e.key === 'ArrowUp' || e.key === 'p' || e.key === 'P') {
-				setSelectedDocIndex((prev) => Math.max(prev - 1, 0))
-			} else if (e.key === 'ArrowDown' || e.key === 'n' || e.key === 'N') {
-				setSelectedDocIndex((prev) => Math.min(prev + 1, documents.length - 1))
-			}
-		}
-		window.addEventListener('keydown', handleKeyDown)
-		return () => window.removeEventListener('keydown', handleKeyDown)
-	}, [documents.length])
-
-	const handleBack = () => {
-		navigate(ROUTES.ADMIN.VERIFICATIONS)
+	const back = () => {
+		const queue = (location.state as { queue?: string } | null)?.queue ?? ''
+		navigate(`${ROUTES.ADMIN.VERIFICATIONS}${queue}`)
 	}
 
-	const handleDocAction = async (action: 'approve' | 'reject' | 'reupload') => {
-		const activeDoc = documents[selectedDocIndex]
-		if (!activeDoc || !id) return
+	const act = async (action: () => Promise<unknown>) => {
+		setBusy(true)
+		try {
+			await action()
+			await load()
+			return true
+		} catch {
+			// the request layer shows the server's message
+			return false
+		} finally {
+			setBusy(false)
+		}
+	}
 
-		const nextStatus: DocumentStatus =
-			action === 'approve' ? 'verified' : action === 'reject' ? 'rejected' : 'requires_reupload'
-
-		setDocuments((prev) =>
-			prev.map((d, i) =>
-				i === selectedDocIndex
-					? {
-							...d,
-							status: nextStatus,
-							issueTag: selectedFlags.length > 0 ? selectedFlags.join(', ') : undefined,
-						}
-					: d
-			)
+	const decide = (document: ApplicationDocument, decision: DocumentDecision, tags: string[] = []) =>
+		void act(() =>
+			recordSingleDocumentReview({
+				target_type: type,
+				target_id: id,
+				document_id: document.document_id,
+				document_type: document.document_type,
+				status: decision,
+				issue_tags: tags,
+			})
 		)
 
-		setAuditEvents((prev) => [
+	const verdict = async (payload: DoctorVerifyPayload, done: string) => {
+		setDialog(null)
+		const ok = await act(() => (type === 'doctor' ? verifyDoctor(id, payload) : verifyProvider(type, id, payload)))
+		if (ok) {
+			toast.success(done)
+			back()
+		}
+	}
+
+	/** The re-upload verdict names each document asked for, with the reason already recorded on it. */
+	const askReupload = () => {
+		if (!application) return
+		const asked = application.documents.filter((d) => d.status === 'reupload')
+		void verdict(
 			{
-				id: String(Date.now()),
-				reviewerName: 'Admin Auditor',
-				action: `Marked document as ${nextStatus.toUpperCase()}`,
-				documentName: activeDoc.name,
-				timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-				reason: selectedFlags.length > 0 ? selectedFlags.join(', ') : reviewerNotes || undefined,
+				is_verified: false,
+				document_reviews: asked.map((d) => ({
+					document_id: d.document_id,
+					document_type: d.document_type,
+					status: 'requires_reupload' as const,
+					issue_tags:
+						application.history.find(
+							(h) =>
+								h.action === `${d.document_type}_requires_reupload` && h.document_id === d.document_id
+						)?.issue_tags ?? [],
+				})),
 			},
-			...prev,
-		])
-
-		try {
-			const targetType = isDoctor ? 'doctor' : 'ancillary'
-			await recordSingleDocumentReview({
-				target_type: targetType,
-				target_id: id,
-				document_id: activeDoc.id,
-				...(activeDoc.document_type === 'identity' ? { document_type: 'identity' } : {}),
-				status: nextStatus,
-				issue_tags: selectedFlags,
-				notes: reviewerNotes.trim() || undefined,
-			})
-			toast.success(`Document "${activeDoc.name}" status saved.`)
-			await fetchData()
-		} catch (err: unknown) {
-			toast.error(getErrorMessage(err, 'Failed to save document status.'))
-		}
+			'Asked for the documents again'
+		)
 	}
 
-	const handleApplicantAction = async (verdict: 'approve' | 'request_changes' | 'reject') => {
-		if (!id) return
-		setSubmitting(true)
-		try {
-			const isApproved = verdict === 'approve'
-			const notesPayload =
-				selectedFlags.length > 0 ? `${selectedFlags.join(', ')}; ${reviewerNotes}` : reviewerNotes
+	const backButton = (
+		<Box
+			component="button"
+			type="button"
+			aria-label="Back to queue"
+			onClick={back}
+			sx={{ ...BUTTON, width: 38, height: 38, p: 0, flexShrink: 0 }}
+		>
+			<DeskIcon d={DESK_ICONS.chevronLeft} size={18} />
+		</Box>
+	)
 
-			const docReviewsPayload = documents.map((d) => ({
-				document_id: d.id,
-				...(d.document_type === 'identity' ? { document_type: 'identity' } : {}),
-				status: d.status,
-				issue_tags: d.issueTag ? [d.issueTag] : [],
-			}))
-
-			if (isDoctor) {
-				const res = await verifyDoctor(id, {
-					is_verified: isApproved,
-					rejection_reason: !isApproved ? notesPayload.trim() || undefined : undefined,
-					reviewer_notes: reviewerNotes.trim() || undefined,
-					issue_flags: selectedFlags,
-					document_reviews: docReviewsPayload,
-				})
-				if (res.success) {
-					toast.success(
-						`Doctor ${doctorDetail?.name || id} verification verdict submitted: ${verdict.toUpperCase()}.`
-					)
-					navigate(ROUTES.ADMIN.VERIFICATIONS)
-				}
-			} else {
-				const res = await verifyProvider('ancillary', id, {
-					is_verified: isApproved,
-					rejection_reason: !isApproved ? notesPayload.trim() || undefined : undefined,
-					reviewer_notes: reviewerNotes.trim() || undefined,
-					issue_flags: selectedFlags,
-					document_reviews: docReviewsPayload,
-				})
-				if (res.success) {
-					toast.success(
-						`Ancillary Provider ${providerItem?.name || id} verification verdict submitted: ${verdict.toUpperCase()}.`
-					)
-					navigate(ROUTES.ADMIN.VERIFICATIONS)
-				}
-			}
-		} catch (err: unknown) {
-			toast.error(getErrorMessage(err, 'Verification submission failed.'))
-		} finally {
-			setSubmitting(false)
-		}
+	if (!application) {
+		return (
+			<Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '16px' }}>
+				{backButton}
+				{failed ? (
+					<Box role="alert" sx={{ color: DESK.danger, fontSize: 14 }}>
+						Could not open this application.
+					</Box>
+				) : (
+					<CircularProgress sx={{ color: DESK.primary, alignSelf: 'center' }} />
+				)}
+			</Box>
+		)
 	}
 
-	const handleToggleFlag = (flag: string) => {
-		setSelectedFlags((prev) => (prev.includes(flag) ? prev.filter((f) => f !== flag) : [...prev, flag]))
+	const editable = application.status !== 'approved'
+	const status = APPLICATION_STATUS[application.status]
+	const line = [
+		application.role,
+		application.speciality,
+		application.city,
+		application.assigned_to ? `assigned to ${application.assigned_to.name}` : 'unassigned',
+	]
+		.filter(Boolean)
+		.join(' · ')
+	const chip = {
+		display: 'inline-flex',
+		alignItems: 'center',
+		height: 24,
+		px: '8px',
+		borderRadius: '8px',
+		fontSize: 12,
+		fontWeight: 700,
 	}
-
-	const rawName = isDoctor ? doctorDetail?.name : providerItem?.name
-	const applicantDisplayName = isDoctor ? formatDoctorName(rawName) : rawName
-	const isVerified = isDoctor ? doctorDetail?.is_verified : providerItem?.is_verified
-	const activeDocument = documents[selectedDocIndex] || null
-
-	const doctorAge = calculateAge(doctorDetail?.date_of_birth)
-
-	const qualificationsSummary = isDoctor
-		? doctorDetail?.degrees && doctorDetail.degrees.length > 0
-			? doctorDetail.degrees.map((d) => `${d.degree}${d.college ? ` (${d.college})` : ''}`).join(', ')
-			: doctorDetail?.qualification
-		: Array.isArray(providerItem?.qualifications)
-			? providerItem.qualifications
-					.map((q) => `${q.qualification || 'Degree'}${q.institution ? ` (${q.institution})` : ''}`)
-					.join(', ')
-			: typeof providerItem?.qualifications === 'string'
-				? providerItem.qualifications
-				: 'Qualifications Registered'
-
-	const roleLabel = (isDoctor ? 'Doctor' : providerItem?.specialty || 'Ancillary').toUpperCase()
+	const match = (matched: boolean) => void act(() => setRegisterMatch(type, id, matched))
+	// the profile is read on its own; the other tabs are where the decision is taken
+	const panel = editable && tab !== 'profile'
+	const columns = [tab === 'documents' ? '250px minmax(0, 1fr)' : 'minmax(0, 1fr)', panel ? '290px' : '']
+		.filter(Boolean)
+		.join(' ')
 
 	return (
-		<Box sx={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
-			{/* APPLICANT HEADER ROW (Clean, minimal navigation row) */}
-			<Stack direction="row" alignItems="center" spacing={1.5} sx={{ mb: 2.5 }}>
-				<Tooltip title="Back to Queue">
-					<IconButton
-						onClick={handleBack}
-						size="small"
-						sx={{
-							p: 0.5,
-							color: '#475569',
-							'&:hover': { color: '#0d9488', bgcolor: 'rgba(13,148,136,0.08)' },
-						}}
-					>
-						<ArrowBackIcon sx={{ fontSize: 22 }} />
-					</IconButton>
-				</Tooltip>
-
-				<Typography variant="h6" fontWeight={800} color="#0f172a" sx={{ fontSize: 18, lineHeight: 1.2 }}>
-					{applicantDisplayName || 'Applicant'}
-				</Typography>
-
-				<Chip
-					label={roleLabel}
-					size="small"
-					sx={{
-						bgcolor: '#ccfbf1',
-						color: '#0f766e',
-						fontWeight: 800,
-						fontSize: '0.68rem',
-						height: 22,
-						borderRadius: '5px',
-						px: 0.25,
-					}}
-				/>
-
-				<Chip
-					label={
-						isVerified
-							? 'VERIFIED'
-							: providerItem?.verification_status === 'rejected'
-								? 'REJECTED'
-								: 'AWAITING AUDIT'
-					}
-					size="small"
-					sx={{
-						bgcolor: isVerified
-							? '#dcfce7'
-							: providerItem?.verification_status === 'rejected'
-								? '#fee2e2'
-								: '#fef3c7',
-						color: isVerified
-							? '#15803d'
-							: providerItem?.verification_status === 'rejected'
-								? '#b91c1c'
-								: '#d97706',
-						fontWeight: 800,
-						fontSize: '0.68rem',
-						height: 22,
-						borderRadius: '5px',
-						px: 0.25,
-					}}
-				/>
-			</Stack>
-
-			{/* APPLICANT PROFILE & DEMOGRAPHICS CARD */}
-			{!loading && !error && (
-				<Box
-					sx={{
-						bgcolor: '#ffffff',
-						borderRadius: '12px',
-						border: '1px solid #e2e8f0',
-						p: 1.75,
-						mb: 1.5,
-						boxShadow: '0 1px 2px rgba(15,23,42,0.02)',
-					}}
-				>
-					<Stack direction="row" spacing={2} alignItems="flex-start">
-						<Avatar
-							sx={{
-								width: 44,
-								height: 44,
-								bgcolor: '#0d9488',
-								color: '#ffffff',
-								fontSize: 19,
-								fontWeight: 800,
-								flexShrink: 0,
-								mt: 0.25,
-							}}
-						>
-							{(applicantDisplayName || 'A').substring(0, 1).toUpperCase()}
-						</Avatar>
-
-						<Box sx={{ flex: 1 }}>
-							<Typography
-								variant="caption"
-								fontWeight={800}
-								color="#0d9488"
-								sx={{
-									textTransform: 'uppercase',
-									letterSpacing: '0.05em',
-									display: 'block',
-									mb: 1,
-									fontSize: '11px',
-								}}
-							>
-								{isDoctor ? 'DOCTOR PROFILE & DEMOGRAPHICS' : 'ANCILLARY PROVIDER PROFILE & CREDENTIALS'}
-							</Typography>
-
-							<Grid container spacing={1}>
-								<Grid size={{ xs: 12, sm: 6, md: 3 }}>
-									<InfoTile
-										label="Demographics & Role"
-										value={
-											isDoctor
-												? `${doctorDetail?.gender || 'Gender N/A'} • ${doctorAge != null ? `${doctorAge} yrs` : 'N/A'}`
-												: providerItem?.specialty || 'Certified Healthcare Provider'
-										}
-										icon={<PersonIcon sx={{ fontSize: 12, color: '#0d9488' }} />}
-									/>
-								</Grid>
-								<Grid size={{ xs: 12, sm: 6, md: 3 }}>
-									<InfoTile
-										label="Email Address"
-										value={isDoctor ? doctorDetail?.email : providerItem?.email}
-										icon={<EmailIcon sx={{ fontSize: 12, color: '#0d9488' }} />}
-									/>
-								</Grid>
-								<Grid size={{ xs: 12, sm: 6, md: 3 }}>
-									<InfoTile
-										label="Contact Phone"
-										value={isDoctor ? doctorDetail?.contact_number : providerItem?.contact_number}
-										icon={<PhoneIcon sx={{ fontSize: 12, color: '#0d9488' }} />}
-									/>
-								</Grid>
-								<Grid size={{ xs: 12, sm: 6, md: 3 }}>
-									<InfoTile
-										label="Registration / License #"
-										value={
-											isDoctor
-												? doctorDetail?.registration_number
-													? `#${doctorDetail.registration_number}`
-													: 'Pending'
-												: providerItem?.license_number
-													? `#${providerItem.license_number}`
-													: 'Pending'
-										}
-										icon={<BadgeIcon sx={{ fontSize: 12, color: '#0d9488' }} />}
-									/>
-								</Grid>
-
-								<Grid size={{ xs: 12, sm: 6, md: 3 }}>
-									<InfoTile
-										label="Qualifications / Degrees"
-										value={qualificationsSummary}
-										icon={<SchoolIcon sx={{ fontSize: 12, color: '#0d9488' }} />}
-									/>
-								</Grid>
-								<Grid size={{ xs: 12, sm: 6, md: 3 }}>
-									<InfoTile
-										label={isDoctor ? 'Specialization / Location' : 'Specialty / Care Focus'}
-										value={
-											isDoctor
-												? doctorDetail?.specialities?.join(', ')
-												: providerItem?.specialty || 'Ancillary Care'
-										}
-										icon={
-											isDoctor ? (
-												<LocationOnIcon sx={{ fontSize: 12, color: '#0d9488' }} />
-											) : (
-												<MedicalServicesIcon sx={{ fontSize: 12, color: '#0d9488' }} />
-											)
-										}
-									/>
-								</Grid>
-								<Grid size={{ xs: 12, sm: 6, md: 3 }}>
-									<InfoTile
-										label="Hospital / Organization"
-										value={
-											isDoctor
-												? `${doctorDetail?.hospital || 'Hospital N/A'}`
-												: 'Healthcare Service Delivery'
-										}
-										icon={<LocalHospitalIcon sx={{ fontSize: 12, color: '#0d9488' }} />}
-									/>
-								</Grid>
-								<Grid size={{ xs: 12, sm: 6, md: 3 }}>
-									<InfoTile
-										label="Registration Date"
-										value={
-											isDoctor
-												? doctorDetail?.date_of_birth
-													? `DOB: ${doctorDetail.date_of_birth}`
-													: 'N/A'
-												: providerItem?.created_at
-													? new Date(providerItem.created_at).toLocaleDateString('en-GB')
-													: '—'
-										}
-										icon={<CalendarTodayIcon sx={{ fontSize: 12, color: '#0d9488' }} />}
-									/>
-								</Grid>
-							</Grid>
-						</Box>
-					</Stack>
-				</Box>
-			)}
-
-			{loading ? (
-				<Stack alignItems="center" justifyContent="center" sx={{ flex: 1, minHeight: 340 }}>
-					<CircularProgress sx={{ color: '#0d9488' }} size={32} />
-					<Typography variant="body2" sx={{ color: '#64748b', mt: 1.5, fontWeight: 600 }}>
-						Loading verification workspace...
-					</Typography>
-				</Stack>
-			) : error ? (
-				<Box sx={{ p: 3 }}>
-					<Alert severity="warning">{error}</Alert>
-				</Box>
-			) : (
-				/* 3-PANEL UNIFIED VERIFICATION WORKSPACE */
-				<Box
-					sx={{
-						bgcolor: '#ffffff',
-						borderRadius: '12px',
-						border: '1px solid #e2e8f0',
-						minHeight: 500,
-						display: 'flex',
-						overflow: 'hidden',
-						boxShadow: '0 1px 2px rgba(15,23,42,0.02)',
-					}}
-				>
-					{/* PANEL 1: Review Progress & Document List (240px) */}
-					<Box sx={{ width: 240, borderRight: '1px solid #e2e8f0', bgcolor: '#ffffff', flexShrink: 0 }}>
-						<DocumentRail
-							documents={documents}
-							selectedIndex={selectedDocIndex}
-							onSelectDocument={(idx: number) => setSelectedDocIndex(idx)}
-						/>
-					</Box>
-
-					{/* PANEL 2: Document Inspection Canvas (Flex Grow) */}
-					<Box sx={{ flex: 1, overflow: 'hidden', bgcolor: '#ffffff' }}>
-						<DocumentViewer documents={documents} activeDocument={activeDocument} />
-					</Box>
-
-					{/* PANEL 3: Audit, Issue Flags & Actions Panel (310px) */}
-					<Box
-						sx={{
-							width: 310,
-							borderLeft: '1px solid #e2e8f0',
-							bgcolor: '#ffffff',
-							display: 'flex',
-							flexDirection: 'column',
-							flexShrink: 0,
-							overflow: 'hidden',
-						}}
-					>
-						{/* Scrollable Audit Section */}
-						<Box
-							sx={{
-								flex: 1,
-								overflowY: 'auto',
-								p: 1.75,
-								display: 'flex',
-								flexDirection: 'column',
-								gap: 1.75,
-							}}
-						>
-							{/* Document Issue Flag Selector */}
-							<IssueFlagSelector selectedFlags={selectedFlags} onToggleFlag={handleToggleFlag} />
-
-							{/* Reviewer Comments Box */}
-							<Box>
-								<Stack direction="row" spacing={0.75} alignItems="center" sx={{ mb: 0.75 }}>
-									<ChatBubbleOutlineIcon sx={{ fontSize: 15, color: '#0d9488' }} />
-									<Typography
-										variant="caption"
-										fontWeight={800}
-										color="#0f172a"
-										sx={{ textTransform: 'uppercase', letterSpacing: '0.04em', fontSize: '11px' }}
-									>
-										Reviewer Audit Comments
-									</Typography>
-								</Stack>
-								<AppInput
-									label=""
-									placeholder="Enter review findings, comments, or re-upload instructions..."
-									value={reviewerNotes}
-									onChange={(e) => setReviewerNotes(e.target.value)}
-									multiline
-									rows={2}
-									fullWidth
-								/>
+		<Box sx={{ display: 'flex', flexDirection: 'column', gap: '16px', color: DESK.ink }}>
+			<Box sx={{ ...CARD, p: '16px 18px 0', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+				<Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '12px' }}>
+					{backButton}
+					<AvatarTile
+						alt={application.name}
+						initials={initialsOf(application.name)}
+						size={44}
+						radius="round"
+						bg={DESK.primarySoft}
+						ink={DESK.primary}
+					/>
+					<Box sx={{ flex: 1, minWidth: 240 }}>
+						<Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px' }}>
+							<Box component="h1" sx={{ m: 0, fontSize: 20, fontWeight: 800 }}>
+								{application.name}
 							</Box>
-
-							{/* Review History / Audit Trail Timeline */}
-							<AuditTimeline events={auditEvents} />
+							<Box component="span" sx={{ ...chip, bgcolor: status.bg, color: status.fg }}>
+								{status.label}
+							</Box>
+							{editable && (
+								<Box component="span" sx={{ ...chip, bgcolor: DESK.chip }}>
+									Waiting {waitingText(application.waiting_hours)}
+								</Box>
+							)}
 						</Box>
+						<Box sx={{ fontSize: 13, color: DESK.muted }}>{line}</Box>
+					</Box>
+					{application.email && (
+						<Box
+							component="a"
+							href={`mailto:${application.email}`}
+							sx={{ ...BUTTON, height: 38, px: '14px', fontSize: 13, fontWeight: 700 }}
+						>
+							Email
+						</Box>
+					)}
+				</Box>
+				<Box sx={{ borderTop: `1px solid ${DESK.lineSoft}`, '& [role="tablist"]': { borderBottom: 0 } }}>
+					<UnderlineTabs accent ariaLabel="Application" value={tab} options={TABS} onChange={setTab} />
+				</Box>
+			</Box>
 
-						{/* Sticky Verification Action Bar */}
-						<VerificationActionBar
-							activeDocument={activeDocument}
-							documents={documents}
-							submitting={submitting}
-							onDocAction={handleDocAction}
-							onApplicantAction={handleApplicantAction}
+			<Box
+				sx={{
+					display: 'grid',
+					gap: '16px',
+					alignItems: 'stretch',
+					gridTemplateColumns: { xs: '1fr', lg: columns },
+					// the documents fill the window: the list and the viewer scroll on their own
+					gridTemplateRows: { lg: tab === 'documents' ? 'max(620px, calc(100vh - 260px))' : 'auto' },
+				}}
+			>
+				{tab === 'documents' && (
+					<DocumentsTab application={application} editable={editable} busy={busy} onDecide={decide} />
+				)}
+				{tab === 'profile' && <ProfileTab application={application} />}
+				{tab === 'registration' && (
+					<RegistrationTab application={application} editable={editable} busy={busy} onMatch={match} />
+				)}
+				{tab === 'history' && <HistoryTab application={application} />}
+				{panel && (
+					<Box sx={{ minHeight: 0, overflowY: 'auto' }}>
+						<DecisionPanel
+							application={application}
+							busy={busy}
+							onMatch={match}
+							onApprove={() => setDialog('approve')}
+							onAskReupload={() => setDialog('reupload')}
+							onReject={() => setDialog('reject')}
 						/>
 					</Box>
-				</Box>
-			)}
+				)}
+			</Box>
+
+			<DeskDialog
+				open={dialog === 'approve'}
+				title={`Approve ${application.name}?`}
+				body="The provider goes live and is notified."
+				okLabel="Approve"
+				busy={busy}
+				onClose={() => setDialog(null)}
+				onOk={() => void verdict({ is_verified: true }, `${application.name} is approved`)}
+			/>
+			<DeskDialog
+				open={dialog === 'reupload'}
+				title="Ask for documents again?"
+				body="The provider is told which documents to upload again."
+				okLabel="Ask re-upload"
+				busy={busy}
+				onClose={() => setDialog(null)}
+				onOk={askReupload}
+			/>
+			<ReasonDialog
+				open={dialog === 'reject'}
+				title="Reject this application?"
+				sub={application.name}
+				reasons={REJECT_REASONS}
+				reasonRequired
+				noteLabel="Note (kept in the history)"
+				okLabel="Reject"
+				cancelLabel="Cancel"
+				danger
+				busy={busy}
+				onClose={() => setDialog(null)}
+				onConfirm={(reason, note) =>
+					void verdict(
+						{ is_verified: false, rejection_reason: note ? `${reason}: ${note}` : reason },
+						'Application rejected'
+					)
+				}
+			/>
 		</Box>
 	)
 }

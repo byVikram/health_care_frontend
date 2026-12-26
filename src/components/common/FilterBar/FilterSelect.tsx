@@ -17,9 +17,11 @@ interface FilterSelectProps {
 	value: string
 	options: FilterOption[]
 	onChange: (value: string) => void
+	/** What the button says while nothing is chosen (the first option's label otherwise). */
+	emptyText?: string
 }
 
-export default function FilterSelect({ label, value, options, onChange }: FilterSelectProps) {
+export default function FilterSelect({ label, value, options, onChange, emptyText }: FilterSelectProps) {
 	const [anchor, setAnchor] = useState<HTMLElement | null>(null)
 	const chosen = options.find((option) => option.value === value) ?? options[0]
 	const active = !!value
@@ -50,7 +52,7 @@ export default function FilterSelect({ label, value, options, onChange }: Filter
 					whiteSpace: 'nowrap',
 				}}
 			>
-				{chosen?.label}
+				{!active && emptyText ? emptyText : chosen?.label}
 				<DeskIcon d={DESK_ICONS.chevronDown} size={14} />
 			</Box>
 			<Menu
@@ -58,7 +60,14 @@ export default function FilterSelect({ label, value, options, onChange }: Filter
 				open={!!anchor}
 				onClose={() => setAnchor(null)}
 				slotProps={{
-					paper: { sx: { mt: '6px', borderRadius: '12px', border: '1px solid #E3EAEB', boxShadow: DESK.shadowMenu } },
+					paper: {
+						sx: {
+							mt: '6px',
+							borderRadius: '12px',
+							border: '1px solid #E3EAEB',
+							boxShadow: DESK.shadowMenu,
+						},
+					},
 				}}
 			>
 				{options.map((option) => (
@@ -72,7 +81,10 @@ export default function FilterSelect({ label, value, options, onChange }: Filter
 						sx={{ fontSize: 14, justifyContent: 'space-between', gap: '16px', color: DESK.ink }}
 					>
 						{option.label}
-						<Box component="span" sx={{ display: 'flex', color: DESK.primary, opacity: option.value === value ? 1 : 0 }}>
+						<Box
+							component="span"
+							sx={{ display: 'flex', color: DESK.primary, opacity: option.value === value ? 1 : 0 }}
+						>
 							<DeskIcon d={DESK_ICONS.check} size={14} />
 						</Box>
 					</MenuItem>
