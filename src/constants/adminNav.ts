@@ -25,7 +25,9 @@ export const ADMIN_ICONS = {
 	verification: 'M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6zM8.5 12l2.5 2.5 4.5-4.5',
 	appointments: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',
 	ancillary: 'M3 12h4l2-4 4 8 2-4h6',
-	users: 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21v-1a7 7 0 0 1 14 0v1M16 3.5a4 4 0 0 1 0 7M22 21v-1a7 7 0 0 0-4-6.3',
+	doctors: 'M6 3v6a4 4 0 0 0 8 0V3M10 13v2a5 5 0 0 0 10 0v-2M20 13a2 2 0 1 0 0-4 2 2 0 0 0 0 4z',
+	providers: 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21v-1a7 7 0 0 1 14 0v1M16 3.5a4 4 0 0 1 0 7M22 21v-1a7 7 0 0 0-4-6.3',
+	patients: 'M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM5 21v-1a7 7 0 0 1 14 0v1',
 	reviews: 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z',
 	comments: 'M4 5h16v11H9l-5 4zM8 9h8M8 12h5',
 	ask: 'M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z',
@@ -67,7 +69,11 @@ export const ADMIN_NAV: AdminNavSection[] = [
 	},
 	{
 		label: 'People',
-		items: [{ label: 'Users', path: ROUTES.ADMIN.USERS, icon: ADMIN_ICONS.users, area: 'people' }],
+		items: [
+			{ label: 'Doctors', path: ROUTES.ADMIN.DOCTORS, icon: ADMIN_ICONS.doctors, area: 'people' },
+			{ label: 'Ancillary providers', path: ROUTES.ADMIN.PROVIDERS, icon: ADMIN_ICONS.providers, area: 'people' },
+			{ label: 'Patients', path: ROUTES.ADMIN.PATIENTS, icon: ADMIN_ICONS.patients, area: 'people' },
+		],
 	},
 	{
 		label: 'Content',

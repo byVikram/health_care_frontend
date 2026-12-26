@@ -40,6 +40,10 @@ interface DataTableProps<T> {
 	sort?: { key: string; order: 'asc' | 'desc'; onSort: (key: string) => void }
 	/** Tints the rows that are ticked. */
 	isSelected?: (row: T) => boolean
+	/** A background for a row that stands out (flagged for review). */
+	rowTint?: (row: T) => string | undefined
+	/** A line under the rows, above the page buttons. */
+	footnote?: ReactNode
 }
 
 const HAIRLINE = '1px solid #E3EAEB'
@@ -205,6 +209,8 @@ export default function DataTable<T>({
 	pagination,
 	sort,
 	isSelected,
+	rowTint,
+	footnote,
 }: DataTableProps<T>) {
 	const message = error || (!loading && rows.length === 0 ? emptyText : null)
 
@@ -313,7 +319,7 @@ export default function DataTable<T>({
 									onKeyDown={onRowClick ? openOnKey(row) : undefined}
 									sx={{
 										cursor: onRowClick ? 'pointer' : 'default',
-										bgcolor: isSelected?.(row) ? '#F0F7F7' : undefined,
+										bgcolor: isSelected?.(row) ? '#F0F7F7' : rowTint?.(row),
 										'&:hover td': { bgcolor: '#F7FAFA' },
 										'&:last-child td': { borderBottom: 0 },
 									}}
@@ -345,6 +351,9 @@ export default function DataTable<T>({
 				>
 					{message}
 				</Box>
+			)}
+			{footnote && !error && (
+				<Box sx={{ p: '10px 16px', borderTop: HAIRLINE, fontSize: 12, color: DESK.muted }}>{footnote}</Box>
 			)}
 			{pagination && !error && <Footer {...pagination} />}
 		</Box>

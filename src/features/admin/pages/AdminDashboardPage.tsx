@@ -182,7 +182,7 @@ export default function AdminDashboardPage() {
 								iconColor="#2563eb"
 								iconBg="rgba(37,99,235,0.1)"
 								description="Registered accounts"
-								onClick={() => navigate(ROUTES.ADMIN.USERS)}
+								onClick={() => navigate(ROUTES.ADMIN.PATIENTS)}
 							/>
 						</Grid>
 						<Grid size={{ xs: 12, sm: 6, md: 3 }}>
@@ -229,12 +229,12 @@ export default function AdminDashboardPage() {
 									path: ROUTES.ADMIN.VERIFICATIONS,
 								},
 								{
-									label: 'Manage Users',
-									description: `${userCount.toLocaleString()} total accounts`,
+									label: 'Patients',
+									description: 'Look up a patient',
 									icon: <PeopleIcon />,
 									color: '#2563eb',
 									bg: '#dbeafe',
-									path: ROUTES.ADMIN.USERS,
+									path: ROUTES.ADMIN.PATIENTS,
 								},
 								{
 									label: 'View Appointments',

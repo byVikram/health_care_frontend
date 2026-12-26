@@ -55,8 +55,12 @@ import AdminProtectedRoute from './AdminProtectedRoute'
 import AdminDashboardPage from '../features/admin/pages/AdminDashboardPage'
 import AdminVerificationsPage from '../features/admin/pages/AdminVerificationsPage'
 import AdminVerificationReviewPage from '../features/admin/pages/AdminVerificationReviewPage'
-import AdminUsersPage from '../features/admin/pages/AdminUsersPage'
-import AdminUserDetailPage from '../features/admin/pages/AdminUserDetailPage'
+import DoctorsPage from '../features/admin/doctors/DoctorsPage'
+import DoctorRecordPage from '../features/admin/doctors/DoctorRecordPage'
+import ProvidersPage from '../features/admin/providers/ProvidersPage'
+import ProviderRecordPage from '../features/admin/providers/ProviderRecordPage'
+import PatientsPage from '../features/admin/patients/PatientsPage'
+import PatientRecordPage from '../features/admin/patients/PatientRecordPage'
 import AdminAppointmentsPage from '../features/admin/pages/AdminAppointmentsPage'
 import AdminAuditsPage from '../features/admin/pages/AdminAuditsPage'
 import AdminSpecialitiesPage from '../features/admin/pages/AdminSpecialitiesPage'
@@ -215,8 +219,12 @@ export default function AppRoutes() {
 						<Route path={ROUTES.ADMIN.DASHBOARD} element={<AdminDashboardPage />} />
 						<Route path={ROUTES.ADMIN.VERIFICATIONS} element={<AdminVerificationsPage />} />
 						<Route path={ROUTES.ADMIN.VERIFICATION_REVIEW} element={<AdminVerificationReviewPage />} />
-						<Route path={ROUTES.ADMIN.USERS} element={<AdminUsersPage />} />
-						<Route path={ROUTES.ADMIN.USER_DETAIL} element={<AdminUserDetailPage />} />
+						<Route path={ROUTES.ADMIN.DOCTORS} element={<DoctorsPage />} />
+						<Route path={ROUTES.ADMIN.DOCTOR} element={<DoctorRecordPage />} />
+						<Route path={ROUTES.ADMIN.PROVIDERS} element={<ProvidersPage />} />
+						<Route path={ROUTES.ADMIN.PROVIDER} element={<ProviderRecordPage />} />
+						<Route path={ROUTES.ADMIN.PATIENTS} element={<PatientsPage />} />
+						<Route path={ROUTES.ADMIN.PATIENT} element={<PatientRecordPage />} />
 						<Route path={ROUTES.ADMIN.APPOINTMENTS} element={<AdminAppointmentsPage />} />
 						<Route path={ROUTES.ADMIN.AUDITS} element={<AdminAuditsPage />} />
 						<Route path={ROUTES.ADMIN.SPECIALITIES} element={<AdminSpecialitiesPage />} />

@@ -208,13 +208,24 @@ export const API_ENDPOINTS = {
 		VERIFY_PROVIDER: (providerType: string, providerId: string) =>
 			`/api/admin/providers/${providerType}/${providerId}/verify`,
 		RECORD_DOCUMENT_REVIEW: '/api/admin/verifications/document-review',
-		USERS: '/api/admin/users',
-		SUSPEND_USER: (userPublicId: string) => `/api/admin/users/${userPublicId}/suspend`,
+		/** Doctors, home-care providers and patients: the lists and each person's record. */
+		DOCTORS: '/api/admin/doctors',
+		DOCTOR_RECORD: (doctorId: string) => `/api/admin/doctors/${doctorId}/record`,
+		DOCTOR_APPOINTMENTS: (doctorId: string) => `/api/admin/doctors/${doctorId}/appointments`,
+		DOCTOR_PERFORMANCE: (doctorId: string) => `/api/admin/doctors/${doctorId}/performance`,
+		DOCTOR_REVIEWS: (doctorId: string) => `/api/admin/doctors/${doctorId}/reviews`,
+		PROVIDERS: '/api/admin/providers',
+		PROVIDER_RECORD: (providerId: string) => `/api/admin/providers/${providerId}/record`,
+		PROVIDER_VISITS: (providerId: string) => `/api/admin/providers/${providerId}/visits`,
+		PROVIDER_PERFORMANCE: (providerId: string) => `/api/admin/providers/${providerId}/performance`,
+		PATIENTS: '/api/admin/patients',
+		PATIENT_RECORD: (patientId: string) => `/api/admin/patients/${patientId}/record`,
+		PATIENT_BOOKINGS: (patientId: string) => `/api/admin/patients/${patientId}/bookings`,
+		PATIENT_ACTIVITY: (patientId: string) => `/api/admin/patients/${patientId}/activity`,
+		/** POST {suspended, reason, cancel_appointments}. */
+		ACCOUNT_SUSPENSION: (userPublicId: string) => `/api/admin/users/${userPublicId}/suspension`,
+		SUPPORT_NOTES: (userPublicId: string) => `/api/admin/support/users/${userPublicId}/notes`,
 		RESET_USER_OTP: (userPublicId: string) => `/api/admin/users/${userPublicId}/reset-otp`,
-		PATIENT_ADMIN_DETAIL: (patientPublicId: string) => `/api/admin/patients/${patientPublicId}/detail`,
-		DOCTOR_ADMIN_DETAIL: (doctorId: string) => `/api/admin/doctors/${doctorId}/moderation-detail`,
-		PROVIDER_ADMIN_DETAIL: (providerType: string, providerId: string) =>
-			`/api/admin/providers/${providerType}/${providerId}/detail`,
 		APPOINTMENTS: '/api/admin/appointments',
 		CANCEL_APPOINTMENT: (appointmentPublicId: string) => `/api/admin/appointments/${appointmentPublicId}/cancel`,
 		RESCHEDULE_APPOINTMENT: (appointmentPublicId: string) =>
