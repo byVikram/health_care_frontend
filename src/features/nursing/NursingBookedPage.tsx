@@ -26,6 +26,7 @@ import { useNursingOrder } from './useNursingOrder'
 import { carePath } from './careServices'
 import { useCareService } from './useCareService'
 import { NO_BACK, useOneShotPage } from '../../hooks/useGoBack'
+import { orderCode } from '../../utils/orderCode'
 
 export default function NursingBookedPage() {
 	useOneShotPage()
@@ -98,10 +99,7 @@ export default function NursingBookedPage() {
 	const policy = orderPolicyOf(order)
 	const serviceName = order?.package?.name ?? order?.services?.map((s) => s.name).join(', ') ?? care.sentence
 	const crumb = { section: care.title, to: carePath(care.key, 'home') }
-	const ref = `KH-${order.request_public_id
-		.replace(/[^a-z0-9]/gi, '')
-		.slice(0, 8)
-		.toUpperCase()}`
+	const ref = orderCode(order.request_public_id)
 	const patient = order.patient?.name ?? order.patientName ?? 'You'
 	const address = order.address?.street_address ?? ''
 	const openOrder = (visitId?: string) => {
@@ -111,7 +109,7 @@ export default function NursingBookedPage() {
 	}
 
 	const calendarOf = (v: (typeof visits)[number]) => ({
-		orderId: `${order.request_public_id.slice(0, 8).toUpperCase()}-${v.index}`,
+		orderId: `${ref}-${v.index}`,
 		title: `${care.sentence} visit · ${serviceName}`,
 		date: v.date,
 		time: timeLabel(v.start_time),
