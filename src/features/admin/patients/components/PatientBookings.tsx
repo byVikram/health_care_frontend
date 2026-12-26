@@ -8,13 +8,14 @@ import { useCallback, useEffect, useState, type MouseEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { toast } from 'react-toastify'
 import DeskIcon from '../../../../components/common/Icon/DeskIcon'
-import DeskDialog from '../../../../components/common/Modal/DeskDialog'
 import StatusPill from '../../../../components/common/StatusPill/StatusPill'
 import DataTable, { type DataColumn } from '../../../../components/common/Table/DataTable'
 import { ROUTES } from '../../../../constants/routes'
 import { DESK, DESK_ICONS, type DeskTone } from '../../../../styles/deskTokens'
 import type { BookingItem, BookingsPage } from '../../../bookings/bookingsTypes'
-import { listAdminAppointments, type AdminAppointmentItem } from '../../adminService'
+import { listAppointments } from '../../appointments/appointmentsService'
+import CancelAppointmentDialog from '../../appointments/CancelAppointmentDialog'
+import type { AdminAppointmentItem } from '../../appointments/types'
 import AdminRescheduleDrawer from '../../components/AdminRescheduleDrawer'
 import { useAdminAppointmentActions } from '../../hooks/useAdminAppointmentActions'
 import { shortId } from '../../shared/people/peopleFormat'
@@ -108,8 +109,8 @@ export default function PatientBookings({ patientId, name }: { patientId: string
 	const act = async (item: BookingItem, what: 'reschedule' | 'cancel') => {
 		let row: AdminAppointmentItem | undefined
 		try {
-			const res = await listAdminAppointments({ patientId: item.patient?.public_id ?? patientId, pageSize: 100 })
-			row = res.data.items.find((appointment) => (appointment.id || appointment.public_id) === item.id)
+			const res = await listAppointments({ patient_id: item.patient?.public_id ?? patientId, page_size: 100 })
+			row = res.items.find((appointment) => appointment.id === item.id)
 		} catch {
 			return // the request layer has already said why
 		}
@@ -120,7 +121,6 @@ export default function PatientBookings({ patientId, name }: { patientId: string
 		if (what === 'cancel') {
 			actions.handleRequestCancel(row)
 		} else {
-			actions.setAppointmentType(item.where_type === 'video' ? 'video' : 'clinic')
 			await actions.handleOpenReschedule(row)
 		}
 	}
@@ -332,7 +332,7 @@ export default function PatientBookings({ patientId, name }: { patientId: string
 			{selected.category === 'ancillary' && (
 				<Box
 					component={Link}
-					to={`${ROUTES.ADMIN.ANCILLARY}/${selected.id}`}
+					to={`${ROUTES.ADMIN.ANCILLARY}?when=all&q=${encodeURIComponent(selected.id)}`}
 					sx={{
 						...BUTTON,
 						display: 'flex',
@@ -354,15 +354,10 @@ export default function PatientBookings({ patientId, name }: { patientId: string
 		<>
 			{panel ? <TwoColumns side={panel}>{table}</TwoColumns> : table}
 
-			<DeskDialog
+			<CancelAppointmentDialog
 				open={actions.cancelConfirmOpen}
-				title="Cancel this appointment?"
-				body="The patient and the doctor are told. This can’t be undone."
-				okLabel="Cancel it"
-				cancelLabel="Keep it"
-				danger
 				onClose={actions.handleCloseCancelConfirm}
-				onOk={() => void actions.handleConfirmCancel()}
+				onConfirm={(reason) => void actions.handleConfirmCancel(reason)}
 			/>
 			<AdminRescheduleDrawer {...actions} />
 		</>

@@ -61,7 +61,7 @@ import ProvidersPage from '../features/admin/providers/ProvidersPage'
 import ProviderRecordPage from '../features/admin/providers/ProviderRecordPage'
 import PatientsPage from '../features/admin/patients/PatientsPage'
 import PatientRecordPage from '../features/admin/patients/PatientRecordPage'
-import AdminAppointmentsPage from '../features/admin/pages/AdminAppointmentsPage'
+import AdminAppointmentsPage from '../features/admin/appointments/AppointmentsPage'
 import AdminAuditsPage from '../features/admin/pages/AdminAuditsPage'
 import AdminSpecialitiesPage from '../features/admin/pages/AdminSpecialitiesPage'
 import AdminAncillaryCategoriesPage from '../features/admin/pages/AdminAncillaryCategoriesPage'
@@ -78,8 +78,7 @@ import AdminCommunitiesPage from '../features/admin/pages/AdminCommunitiesPage'
 import AdminEventsPage from '../features/admin/pages/AdminEventsPage'
 import AdminQAPage from '../features/admin/pages/AdminQAPage'
 import AdminAdminsPage from '../features/admin/pages/AdminAdminsPage'
-import AdminAncillaryPage from '../features/admin/pages/AdminAncillaryPage'
-import AdminAncillaryDetailPage from '../features/admin/pages/AdminAncillaryDetailPage'
+import AdminAncillaryPage from '../features/admin/ancillary-visits/AncillaryVisitsPage'
 
 import BlogListPage from '../features/portal/BlogListPage'
 import BlogArticlePage from '../features/portal/BlogArticlePage'
@@ -135,6 +134,12 @@ function AppointmentsRedirect() {
 	const { role } = useAuth()
 	const { search } = useLocation()
 	return <Navigate to={`${role === USER_ROLES.DOCTOR ? ROUTES.SCHEDULE : ROUTES.BOOKINGS}${search}`} replace />
+}
+
+/** /admin/ancillary/<booking> used to be a page of its own. */
+function OldAncillaryLink() {
+	const id = useLocation().pathname.split('/').pop() ?? ''
+	return <Navigate to={`${ROUTES.ADMIN.ANCILLARY}?when=all&q=${encodeURIComponent(id)}`} replace />
 }
 
 function AuthenticatedNavbarLayout() {
@@ -243,7 +248,8 @@ export default function AppRoutes() {
 						<Route path={ROUTES.ADMIN.QA} element={<AdminQAPage />} />
 						<Route path={ROUTES.ADMIN.ADMINS} element={<AdminAdminsPage />} />
 						<Route path={ROUTES.ADMIN.ANCILLARY} element={<AdminAncillaryPage />} />
-						<Route path={ROUTES.ADMIN.ANCILLARY_DETAIL} element={<AdminAncillaryDetailPage />} />
+						{/* an old link to one booking's page: the visits list, filtered to it */}
+						<Route path={ROUTES.ADMIN.ANCILLARY_DETAIL} element={<OldAncillaryLink />} />
 					</Route>
 				</Route>
 

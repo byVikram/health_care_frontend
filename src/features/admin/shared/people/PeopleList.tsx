@@ -17,6 +17,8 @@ export interface ListFilter {
 	label: string
 	/** The first option is the "any" one (value ''). */
 	options: FilterOption[]
+	/** What the button says while nothing is chosen (the label otherwise). */
+	emptyText?: string
 }
 
 interface PeopleListProps<T> {
@@ -36,6 +38,11 @@ interface PeopleListProps<T> {
 	/** How each sort reads: [descending, ascending]. */
 	sortNames: Record<string, [string, string]>
 	defaultSort: string
+	defaultOrder?: 'asc' | 'desc'
+	/** Controls at the right of the title (the day being looked at). */
+	headerActions?: ReactNode
+	/** A column to the right of the table (what needs someone to step in). */
+	side?: ReactNode
 	onExport?: () => void
 	exporting?: boolean
 	emptyText: string
@@ -60,6 +67,9 @@ export default function PeopleList<T>({
 	attention = false,
 	sortNames,
 	defaultSort,
+	defaultOrder = 'desc',
+	side,
+	headerActions,
 	onExport,
 	exporting = false,
 	emptyText,
@@ -71,7 +81,7 @@ export default function PeopleList<T>({
 	const [columnsAnchor, setColumnsAnchor] = useState<HTMLElement | null>(null)
 
 	const sortKey = list.filter('sort') || defaultSort
-	const order = list.filter('order') === 'asc' ? 'asc' : 'desc'
+	const order = (list.filter('order') || defaultOrder) === 'asc' ? 'asc' : 'desc'
 	const show = list.filter('show') || 'all'
 
 	const chips = [
@@ -86,11 +96,14 @@ export default function PeopleList<T>({
 
 	return (
 		<Box sx={{ display: 'flex', flexDirection: 'column', gap: '20px', color: DESK.ink }}>
-			<Box>
-				<Box component="h1" sx={{ m: 0, fontSize: 26, fontWeight: 800 }}>
-					{title}
+			<Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', gap: '12px' }}>
+				<Box sx={{ flex: '1 1 420px' }}>
+					<Box component="h1" sx={{ m: 0, fontSize: 26, fontWeight: 800 }}>
+						{title}
+					</Box>
+					<Box sx={{ fontSize: 14, color: DESK.muted }}>{subtitle}</Box>
 				</Box>
-				<Box sx={{ fontSize: 14, color: DESK.muted }}>{subtitle}</Box>
+				{headerActions}
 			</Box>
 
 			<Box sx={{ display: 'flex', flexWrap: 'wrap', gap: '16px' }}>{tiles}</Box>
@@ -141,137 +154,151 @@ export default function PeopleList<T>({
 					</Box>
 				)}
 
-				<DataTable
-					columns={columns.filter((column) => !hidden.includes(column.key))}
-					rows={list.rows}
-					rowKey={rowKey}
-					loading={list.loading}
-					error={list.error}
-					emptyText={emptyText}
-					onRowClick={onOpen}
-					rowTint={rowTint}
-					footnote={footnote}
-					sort={{
-						key: sortKey,
-						order,
-						onSort: (key) =>
-							list.setFilters({ sort: key, order: key === sortKey && order === 'desc' ? 'asc' : 'desc' }),
-					}}
-					pagination={{
-						page: list.page,
-						pageSize: list.pageSize,
-						total: list.total,
-						onPageChange: list.setPage,
-						onPageSizeChange: list.setPageSize,
-					}}
-					toolbar={
-						<Box sx={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-							<FilterBar
-								search={{ value: list.q, onChange: list.setSearch, placeholder: searchPlaceholder }}
-								actions={
-									<>
-										<Box
-											component="button"
-											type="button"
-											aria-haspopup="menu"
-											onClick={(event: MouseEvent<HTMLElement>) =>
-												setColumnsAnchor(event.currentTarget)
-											}
-											sx={TOOL}
-										>
-											<DeskIcon d={DESK_ICONS.columns} size={16} />
-											Columns
-										</Box>
-										{onExport && (
+				<Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', gap: '16px' }}>
+					<Box sx={{ flex: '999 1 640px', minWidth: 0 }}>
+						<DataTable
+							columns={columns.filter((column) => !hidden.includes(column.key))}
+							rows={list.rows}
+							rowKey={rowKey}
+							loading={list.loading}
+							error={list.error}
+							emptyText={emptyText}
+							onRowClick={onOpen}
+							rowTint={rowTint}
+							footnote={footnote}
+							sort={{
+								key: sortKey,
+								order,
+								onSort: (key) =>
+									list.setFilters({
+										sort: key,
+										order: key === sortKey && order === 'desc' ? 'asc' : 'desc',
+									}),
+							}}
+							pagination={{
+								page: list.page,
+								pageSize: list.pageSize,
+								total: list.total,
+								onPageChange: list.setPage,
+								onPageSizeChange: list.setPageSize,
+							}}
+							toolbar={
+								<Box sx={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+									<FilterBar
+										search={{
+											value: list.q,
+											onChange: list.setSearch,
+											placeholder: searchPlaceholder,
+										}}
+										actions={
+											<>
+												<Box
+													component="button"
+													type="button"
+													aria-haspopup="menu"
+													onClick={(event: MouseEvent<HTMLElement>) =>
+														setColumnsAnchor(event.currentTarget)
+													}
+													sx={TOOL}
+												>
+													<DeskIcon d={DESK_ICONS.columns} size={16} />
+													Columns
+												</Box>
+												{onExport && (
+													<Box
+														component="button"
+														type="button"
+														disabled={exporting || list.total === 0}
+														onClick={onExport}
+														sx={{ ...TOOL, '&:disabled': { opacity: 0.55 } }}
+													>
+														<DeskIcon d={DESK_ICONS.download} size={16} />
+														Export
+													</Box>
+												)}
+											</>
+										}
+									>
+										{filters.map((filter) => (
+											<FilterSelect
+												key={filter.key}
+												label={filter.label}
+												emptyText={filter.emptyText ?? filter.label}
+												value={list.filter(filter.key)}
+												options={filter.options}
+												onChange={(value) => list.setFilter(filter.key, value)}
+											/>
+										))}
+									</FilterBar>
+
+									<Box
+										sx={{
+											display: 'flex',
+											flexWrap: 'wrap',
+											alignItems: 'center',
+											gap: '8px',
+											minHeight: 30,
+											fontSize: 13,
+										}}
+									>
+										{chips.length === 0 && <Box sx={{ color: DESK.faint }}>No filters applied</Box>}
+										{chips.map((chip) => (
+											<Box
+												key={chip.key}
+												component="button"
+												type="button"
+												aria-label={`Remove filter ${chip.label}`}
+												onClick={() => list.setFilter(chip.key, '')}
+												sx={{
+													border: `1px solid ${DESK.primary}`,
+													borderRadius: '999px',
+													bgcolor: DESK.primarySoft,
+													color: DESK.ink,
+													font: 'inherit',
+													fontWeight: 600,
+													px: '10px',
+													py: '2px',
+													cursor: 'pointer',
+												}}
+											>
+												{chip.label} ×
+											</Box>
+										))}
+										{chips.length > 0 && (
 											<Box
 												component="button"
 												type="button"
-												disabled={exporting || list.total === 0}
-												onClick={onExport}
-												sx={{ ...TOOL, '&:disabled': { opacity: 0.55 } }}
+												onClick={() =>
+													list.setFilters(
+														Object.fromEntries(chips.map((chip) => [chip.key, '']))
+													)
+												}
+												sx={{
+													border: 0,
+													bgcolor: 'transparent',
+													color: DESK.primary,
+													font: 'inherit',
+													fontWeight: 700,
+													cursor: 'pointer',
+												}}
 											>
-												<DeskIcon d={DESK_ICONS.download} size={16} />
-												Export
+												Clear all
 											</Box>
 										)}
-									</>
-								}
-							>
-								{filters.map((filter) => (
-									<FilterSelect
-										key={filter.key}
-										label={filter.label}
-										emptyText={filter.label}
-										value={list.filter(filter.key)}
-										options={filter.options}
-										onChange={(value) => list.setFilter(filter.key, value)}
-									/>
-								))}
-							</FilterBar>
-
-							<Box
-								sx={{
-									display: 'flex',
-									flexWrap: 'wrap',
-									alignItems: 'center',
-									gap: '8px',
-									minHeight: 30,
-									fontSize: 13,
-								}}
-							>
-								{chips.length === 0 && <Box sx={{ color: DESK.faint }}>No filters applied</Box>}
-								{chips.map((chip) => (
-									<Box
-										key={chip.key}
-										component="button"
-										type="button"
-										aria-label={`Remove filter ${chip.label}`}
-										onClick={() => list.setFilter(chip.key, '')}
-										sx={{
-											border: `1px solid ${DESK.primary}`,
-											borderRadius: '999px',
-											bgcolor: DESK.primarySoft,
-											color: DESK.ink,
-											font: 'inherit',
-											fontWeight: 600,
-											px: '10px',
-											py: '2px',
-											cursor: 'pointer',
-										}}
-									>
-										{chip.label} ×
-									</Box>
-								))}
-								{chips.length > 0 && (
-									<Box
-										component="button"
-										type="button"
-										onClick={() =>
-											list.setFilters(Object.fromEntries(chips.map((chip) => [chip.key, ''])))
-										}
-										sx={{
-											border: 0,
-											bgcolor: 'transparent',
-											color: DESK.primary,
-											font: 'inherit',
-											fontWeight: 700,
-											cursor: 'pointer',
-										}}
-									>
-										Clear all
-									</Box>
-								)}
-								<Box sx={{ flexGrow: 1 }} />
-								<Box sx={{ color: DESK.muted }}>
-									Sorted by{' '}
-									<Box component="b" sx={{ color: DESK.ink }}>
-										{sortNames[sortKey]?.[order === 'desc' ? 0 : 1] ?? sortKey}
+										<Box sx={{ flexGrow: 1 }} />
+										<Box sx={{ color: DESK.muted }}>
+											Sorted by{' '}
+											<Box component="b" sx={{ color: DESK.ink }}>
+												{sortNames[sortKey]?.[order === 'desc' ? 0 : 1] ?? sortKey}
+											</Box>
+										</Box>
 									</Box>
 								</Box>
-							</Box>
-						</Box>
-					}
-				/>
+							}
+						/>
+					</Box>
+					{side && <Box sx={{ flex: '1 1 220px', minWidth: 0 }}>{side}</Box>}
+				</Box>
 			</Box>
 
 			<Menu anchorEl={columnsAnchor} open={!!columnsAnchor} onClose={() => setColumnsAnchor(null)}>

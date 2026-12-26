@@ -19,7 +19,7 @@ const COLUMNS: DataColumn<ProviderVisit>[] = [
 			<>
 				<Box
 					component={Link}
-					to={`${ROUTES.ADMIN.ANCILLARY}/${row.order_id}`}
+					to={`${ROUTES.ADMIN.ANCILLARY}?when=all&q=${encodeURIComponent(row.order_id)}`}
 					title={row.order_id}
 					sx={{ fontWeight: 700, color: DESK.primary, textDecoration: 'none', whiteSpace: 'nowrap' }}
 				>

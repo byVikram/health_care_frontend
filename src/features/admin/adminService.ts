@@ -57,30 +57,6 @@ export interface AdminAppointmentItem {
 	action?: AppointmentActionFlags
 }
 
-export interface AdminAppointmentListParams {
-	page?: number
-	pageSize?: number
-	search?: string
-	patientId?: string
-	doctorId?: string
-	status?: string
-	sortOrder?: 'newest' | 'oldest'
-}
-
-export interface AdminAppointmentListResult {
-	items: AdminAppointmentItem[]
-	total: number
-	page: number
-	page_size: number
-}
-
-export interface AdminReschedulePayload {
-	appointment_date: string
-	start_time: string
-	reason?: string
-	hospital_id?: string
-}
-
 export interface OperationalLogItem {
 	id: number | string
 	/** null on a row about a person's data or made by a non-admin: those rows come back as ids only */
@@ -220,42 +196,6 @@ export const recordSingleDocumentReview = async (payload: SingleDocumentReviewPa
 /** POST /api/admin/users/:user_public_id/reset-otp */
 export const resetUserOtp = async (userPublicId: string) => {
 	const res = await ApiService.post<AdminMutationResponse>(API_ENDPOINTS.ADMIN.RESET_USER_OTP(userPublicId), {})
-	return res.data
-}
-
-/** GET /api/admin/appointments */
-export const listAdminAppointments = async (params: AdminAppointmentListParams = {}) => {
-	const { page = 1, pageSize = 10, search, patientId, doctorId, status, sortOrder } = params
-	const res = await ApiService.getWithParams<{ success: boolean; data: AdminAppointmentListResult }>(
-		API_ENDPOINTS.ADMIN.APPOINTMENTS,
-		{
-			page,
-			page_size: pageSize,
-			...(search ? { search } : {}),
-			...(patientId ? { patient_id: patientId } : {}),
-			...(doctorId ? { doctor_id: doctorId } : {}),
-			...(status ? { status } : {}),
-			...(sortOrder ? { sort_order: sortOrder } : {}),
-		}
-	)
-	return res.data
-}
-
-/** POST /api/admin/appointments/:appointment_public_id/cancel */
-export const cancelAdminAppointment = async (appointmentPublicId: string) => {
-	const res = await ApiService.post<AdminMutationResponse>(
-		API_ENDPOINTS.ADMIN.CANCEL_APPOINTMENT(appointmentPublicId),
-		{}
-	)
-	return res.data
-}
-
-/** POST /api/admin/appointments/:appointment_public_id/reschedule */
-export const rescheduleAdminAppointment = async (appointmentPublicId: string, payload: AdminReschedulePayload) => {
-	const res = await ApiService.post<AdminMutationResponse>(
-		API_ENDPOINTS.ADMIN.RESCHEDULE_APPOINTMENT(appointmentPublicId),
-		payload
-	)
 	return res.data
 }
 
@@ -892,59 +832,6 @@ export const assignProvidersToSubadmin = async (
 
 // ── Admin Ancillary Operations / Service Management ───────────────────────────
 
-export interface AdminAncillaryPatient {
-	id: string
-	public_id?: string
-	name: string
-	contact_number?: string
-	relationship?: string
-	age?: number
-	gender?: string
-}
-
-export interface AdminAncillaryNurse {
-	provider_id: string
-	public_id?: string
-	name: string
-	qualifications?: string
-	is_online: boolean
-	is_verified: boolean
-	license_number?: string
-	contact_number?: string
-	current_lat?: number
-	current_lng?: number
-	last_location_update?: string
-}
-
-export interface AdminAncillaryServiceInfo {
-	specialty_id?: string
-	specialty_name?: string
-	procedure_id?: string
-	procedure_name?: string
-	estimated_duration?: string
-	medical_notes?: string
-	chief_complaint?: string
-}
-
-export interface AdminAncillaryLocation {
-	street_address: string
-	latitude?: number
-	longitude?: number
-}
-
-export interface AdminAncillaryPayment {
-	amount: string
-	payment_method: string
-	payment_status: string
-}
-
-export interface AdminAncillarySessionInfo {
-	otp_verified: boolean
-	otp_verified_at?: string | null
-	checklist?: Record<string, boolean> | null
-	clinical_notes?: string | null
-}
-
 export type AncillaryRequestStatus =
 	| 'SEARCHING'
 	| 'SEARCHING_FOR_NURSE'
@@ -997,78 +884,6 @@ export const ANCILLARY_TERMINAL_STATUSES: AncillaryRequestStatus[] = [
 	'FAILED',
 ]
 
-export interface AdminAncillaryRequestItem {
-	id: string
-	public_id: string
-	patient: AdminAncillaryPatient
-	nurse: AdminAncillaryNurse | null
-	service: AdminAncillaryServiceInfo
-	location: AdminAncillaryLocation
-	booking_type: 'INSTANT' | 'SCHEDULED' | string
-	status: AncillaryRequestStatus | string
-	assignment: {
-		offer_status?: string
-	} | null
-	payment: AdminAncillaryPayment
-	created_at: string
-	requires_attention?: boolean
-	attention_reason?: string
-}
-
-export interface AdminAncillaryStats {
-	active_services: number
-	searching_unassigned: number
-	in_progress: number
-	completed_today: number
-	cancelled: number
-}
-
-export interface AdminAncillaryStatsParams {
-	specialtyId?: string
-	dateFilter?: string
-	startDate?: string
-	endDate?: string
-}
-
-export interface AdminAncillaryDetail extends AdminAncillaryRequestItem {
-	session?: AdminAncillarySessionInfo | null
-}
-
-export interface AdminAncillaryListParams {
-	page?: number
-	pageSize?: number
-	search?: string
-	status?: string
-	bookingType?: string
-	specialtyId?: string
-	providerId?: string
-	dateFilter?: string
-	startDate?: string
-	endDate?: string
-	sortOrder?: 'newest' | 'oldest' | string
-}
-
-export interface AdminAncillaryListResult {
-	items: AdminAncillaryRequestItem[]
-	total: number
-	page: number
-	page_size: number
-	total_pages: number
-	stats?: AdminAncillaryStats
-}
-
-export interface AvailableAncillaryProviderItem {
-	provider_id: string
-	public_id: string
-	name: string
-	qualifications?: string
-	specialty_name?: string
-	is_online: boolean
-	is_verified: boolean
-	license_number?: string
-	contact_number?: string
-}
-
 export interface AncillaryCategoryItem {
 	id: string
 	code: string
@@ -1080,86 +895,6 @@ export interface AncillaryCategoryItem {
 /** GET /api/ancillary/categories -- Get active categories / specialties from backend */
 export const getAncillaryCategories = async () => {
 	const res = await ApiService.get<{ success: boolean; data: AncillaryCategoryItem[] }>('/api/ancillary/categories')
-	return res.data
-}
-
-/** GET /api/admin/ancillary/requests -- List operational ancillary requests */
-export const listAdminAncillaryRequests = async (params: AdminAncillaryListParams = {}) => {
-	const res = await ApiService.get<AdminMutationResponse<AdminAncillaryListResult>>(
-		API_ENDPOINTS.ADMIN.ANCILLARY_REQUESTS,
-		{
-			params: {
-				page: params.page || 1,
-				page_size: params.pageSize || 10,
-				search: params.search || undefined,
-				status: params.status || undefined,
-				booking_type: params.bookingType || undefined,
-				specialty_id: params.specialtyId || undefined,
-				provider_id: params.providerId || undefined,
-				date_filter: params.dateFilter || undefined,
-				start_date: params.startDate || undefined,
-				end_date: params.endDate || undefined,
-				sort_order: params.sortOrder || 'newest',
-			},
-		}
-	)
-	return res.data
-}
-
-/** GET /api/admin/ancillary/stats -- Dedicated KPI counts for Ancillary Operations */
-export const getAncillaryOperationsKpi = async (params: AdminAncillaryStatsParams = {}) => {
-	const res = await ApiService.get<{
-		success: boolean
-		data: AdminAncillaryStats
-	}>(API_ENDPOINTS.ADMIN.ANCILLARY_STATS, {
-		params: {
-			specialty_id: params.specialtyId && params.specialtyId !== 'all' ? params.specialtyId : undefined,
-			date_filter: params.dateFilter || undefined,
-			start_date: params.startDate || undefined,
-			end_date: params.endDate || undefined,
-		},
-	})
-	return res.data
-}
-
-/** GET /api/admin/ancillary/stats -- Alias for backward compatibility */
-export const getAdminAncillaryStats = getAncillaryOperationsKpi
-
-/** GET /api/admin/ancillary/requests/:requestId -- Fetch full operational detail */
-export const getAdminAncillaryRequestDetail = async (requestId: string) => {
-	const res = await ApiService.get<AdminMutationResponse<AdminAncillaryDetail>>(
-		API_ENDPOINTS.ADMIN.ANCILLARY_DETAIL(requestId)
-	)
-	return res.data
-}
-
-/** POST /api/admin/ancillary/requests/:requestId/cancel -- Admin cancellation */
-export const cancelAdminAncillaryRequest = async (requestId: string, reason: string) => {
-	const res = await ApiService.post<AdminMutationResponse<{ requestId: string; status: string }>>(
-		API_ENDPOINTS.ADMIN.CANCEL_ANCILLARY_REQUEST(requestId),
-		{ reason }
-	)
-	return res.data
-}
-
-/** POST /api/admin/ancillary/requests/:requestId/reassign -- Automatic admin nurse reassignment */
-export const reassignAdminAncillaryRequest = async (requestId: string, reason?: string) => {
-	const res = await ApiService.post<
-		AdminMutationResponse<{ requestId: string; providerId: string; providerName?: string; status: string }>
-	>(API_ENDPOINTS.ADMIN.REASSIGN_ANCILLARY_REQUEST(requestId), { reason })
-	return res.data
-}
-
-/** GET /api/admin/ancillary/available-providers -- List online/verified nurses for reassignment */
-export const getAvailableAncillaryProviders = async (procedureId?: string) => {
-	const res = await ApiService.get<AdminMutationResponse<AvailableAncillaryProviderItem[]>>(
-		API_ENDPOINTS.ADMIN.AVAILABLE_ANCILLARY_PROVIDERS,
-		{
-			params: {
-				procedure_id: procedureId || undefined,
-			},
-		}
-	)
 	return res.data
 }
 
