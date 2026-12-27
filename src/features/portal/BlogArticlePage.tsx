@@ -21,7 +21,6 @@ import {
 import { listCommunityGroups, type CommunityGroup } from '../../services/communityService'
 import JoinLink from '../../components/common/JoinLink/JoinLink'
 import {
-	AdSlot,
 	Column,
 	Crumbs,
 	MiniRow,
@@ -44,11 +43,12 @@ import {
 	readMeta,
 	timeAgo,
 	topicStyle,
-	useAds,
 	type SubNavKey,
 } from './readsHelpers'
 import { safeUrl } from '../../utils/sanitize'
 import ArticleBody from '../../components/common/ArticleBody/ArticleBody'
+import { SIDE_AD_HEIGHT } from '../../components/common/AdBanner/adTones'
+import PlacedAds from '../../components/common/AdBanner/PlacedAds'
 
 export default function BlogArticlePage() {
 	const { slug } = useParams<{ slug: string }>()
@@ -60,7 +60,6 @@ export default function BlogArticlePage() {
 	const [related, setRelated] = useState<BlogPost[]>([])
 	const [group, setGroup] = useState<CommunityGroup | null>(null)
 	const [shared, setShared] = useState(false)
-	const ads = useAds('/blogs/*', post?.category)
 
 	useEffect(() => {
 		if (!slug) return
@@ -115,8 +114,6 @@ export default function BlogArticlePage() {
 	const { tone, icon } = topicStyle(post.category, post.content_type)
 	const [bg, ink] = TONES[tone]
 	const meta = [longDate(post.published_at ?? post.created_at), readMeta(post)].filter(Boolean).join(' · ')
-	const sidebarAd = ads.find((a) => a.placement_key === 'sidebar')
-	const inFeedAd = ads.find((a) => a.placement_key === 'in-feed')
 	const mediaUrl = safeUrl(post.media_url)
 	const isVideo = !!mediaUrl && /\.(mp4|webm|mov)(\?|$)/i.test(mediaUrl)
 
@@ -280,7 +277,7 @@ export default function BlogArticlePage() {
 
 					<ArticleBody content={post.content} />
 
-					<AdSlot placement={inFeedAd} compact />
+					<PlacedAds placement="reads" />
 
 					<Note>
 						This content is general information, not medical advice. Speak to a doctor before changing
@@ -307,7 +304,7 @@ export default function BlogArticlePage() {
 						minWidth: 0,
 					}}
 				>
-					<AdSlot placement={sidebarAd} />
+					<PlacedAds placement="reads_side" height={SIDE_AD_HEIGHT} stacked />
 					<PromoCard
 						to={ROUTES.DOCTORS.SEARCH}
 						title="Want advice made for you?"

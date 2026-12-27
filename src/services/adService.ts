@@ -1,5 +1,26 @@
 // src/services/adService.ts
+import type { AdTone } from '../components/common/AdBanner/adTones'
 import ApiService from './apiService'
+
+/** The four places a patient sees ads. */
+export type AdPlacement = 'home' | 'doctors' | 'labs' | 'reads' | 'reads_side'
+
+export interface Ad {
+	public_id: string
+	tag: string | null
+	title: string
+	subtitle: string | null
+	cta_label: string | null
+	tone: AdTone | null
+	image_url: string | null
+	/** A path on this site or an https link. */
+	link: string | null
+}
+
+export const getAds = async (placement: AdPlacement): Promise<Ad[]> => {
+	const res = await ApiService.getWithParams<{ success: boolean; data: Ad[] }>('/api/ads/active', { placement })
+	return res.data.data ?? []
+}
 
 export interface Advertisement {
 	id: string
@@ -52,4 +73,13 @@ export const trackAdMetric = async (
 		{}
 	)
 	return res.data
+}
+
+const seen = new Set<string>()
+
+/** Counts a view once per ad for as long as the page stays open. */
+export const trackImpression = (adId: string): void => {
+	if (seen.has(adId)) return
+	seen.add(adId)
+	trackAdMetric(adId, 'impression').catch(() => undefined)
 }

@@ -255,33 +255,7 @@ export const listSpecialities = async () => {
 	return res.data
 }
 
-// ── 5. Blogs & Ads Management ─────────────────────────────────────
-
-export interface AdminAdItem {
-	id: string
-	title: string
-	image_url: string
-	target_url: string
-	is_active: boolean
-	start_date?: string
-	end_date?: string
-	impressions: number
-	clicks: number
-	ctr: number
-}
-
-export interface AdminAdPlacementItem {
-	id: string
-	page_route: string
-	placement_key: string
-	paragraph_index?: number
-	category?: string
-	ad: {
-		id: string
-		title: string
-		image_url: string
-	}
-}
+// ── 5. Pictures for content ─────────────────────────────────────
 
 export const CONTENT_IMAGE_MAX_BYTES = 5 * 1024 * 1024
 export const CONTENT_IMAGE_ACCEPTED_TYPES = ['image/jpeg', 'image/png', 'image/webp']
@@ -310,64 +284,6 @@ export const uploadContentImage = async (file: File, kind: ContentImageKind): Pr
 	const url = res.data?.data?.url || res.data?.data?.key
 	if (!url) throw new Error('The server did not return the uploaded image')
 	return url
-}
-
-export const listAllAds = async () => {
-	const res = await ApiService.get<AdminMutationResponse<AdminAdItem[]>>(API_ENDPOINTS.ADMIN.ADS)
-	return res.data
-}
-
-export const createAd = async (payload: {
-	title: string
-	image_url: string
-	target_url: string
-	is_active?: boolean
-	start_date?: string
-	end_date?: string
-}) => {
-	const res = await ApiService.post<AdminMutationResponse>(API_ENDPOINTS.ADMIN.ADS, payload)
-	return res.data
-}
-
-export const updateAd = async (
-	adId: string,
-	payload: {
-		title?: string
-		image_url?: string
-		target_url?: string
-		is_active?: boolean
-		start_date?: string
-		end_date?: string
-	}
-) => {
-	const res = await ApiService.put<AdminMutationResponse>(API_ENDPOINTS.ADMIN.AD_DETAIL(adId), payload)
-	return res.data
-}
-
-export const deleteAd = async (adId: string) => {
-	const res = await ApiService.delete<AdminMutationResponse>(API_ENDPOINTS.ADMIN.AD_DETAIL(adId))
-	return res.data
-}
-
-export const listAdPlacements = async () => {
-	const res = await ApiService.get<AdminMutationResponse<AdminAdPlacementItem[]>>(API_ENDPOINTS.ADMIN.AD_PLACEMENTS)
-	return res.data
-}
-
-export const createAdPlacement = async (payload: {
-	ad_id: string
-	page_route: string
-	placement_key: string
-	paragraph_index?: number
-	category?: string
-}) => {
-	const res = await ApiService.post<AdminMutationResponse>(API_ENDPOINTS.ADMIN.AD_PLACEMENTS, payload)
-	return res.data
-}
-
-export const deleteAdPlacement = async (placementId: string) => {
-	const res = await ApiService.delete<AdminMutationResponse>(API_ENDPOINTS.ADMIN.AD_PLACEMENT_DETAIL(placementId))
-	return res.data
 }
 
 // -- 10. Admin Events Management ------------------------------------------

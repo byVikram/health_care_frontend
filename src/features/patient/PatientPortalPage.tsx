@@ -11,6 +11,7 @@ import CommunityBlogsSection from '../dashboard/sections/CommunityBlogsSection'
 import PatientHealthQuestionsSection from './components/PatientHealthQuestionsSection'
 import BannerImage from '../../assets/Banner/banner.png'
 import { Typography, Divider } from '@mui/material'
+import PlacedAds from '../../components/common/AdBanner/PlacedAds'
 
 export default function PatientPortalPage() {
 	return (
@@ -113,6 +114,10 @@ export default function PatientPortalPage() {
 				<Divider />
 				<SpecialitySection />
 				<ConsultSection />
+			</Container>
+
+			<Container maxWidth="lg">
+				<PlacedAds placement="home" sx={{ pb: 5 }} />
 			</Container>
 
 			{/* Articles / Blogs */}

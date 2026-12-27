@@ -134,6 +134,8 @@ export const ROUTES = {
 		COMMENTS: '/admin/comments',
 		REVIEWS: '/admin/reviews',
 		ADS: '/admin/ads',
+		AD_NEW: '/admin/ads/new',
+		AD_EDIT: '/admin/ads/:id',
 		COMMUNITIES: '/admin/communities',
 		COMMUNITY_NEW: '/admin/communities/new',
 		COMMUNITY_EDIT: '/admin/communities/:id',

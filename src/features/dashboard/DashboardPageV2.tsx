@@ -56,6 +56,7 @@ import ancillaryIcon from '../../assets/quick-services/ancilary.svg'
 import icuIcon from '../../assets/quick-services/icu.svg'
 import bloodBankIcon from '../../assets/quick-services/blood-bank.svg'
 import ambulanceIcon from '../../assets/quick-services/ambulance.svg'
+import PlacedAds from '../../components/common/AdBanner/PlacedAds'
 
 // ---------- tokens ----------
 const C = {
@@ -1019,6 +1020,7 @@ function Learn() {
 	return (
 		<Box sx={{ bgcolor: '#fff', py: 6 }}>
 			<Wrap>
+				<PlacedAds placement="home" sx={{ mb: 5 }} />
 				<Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
 					<Box>
 						<Eyebrow>Learn</Eyebrow>

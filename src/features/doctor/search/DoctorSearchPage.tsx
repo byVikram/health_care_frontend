@@ -3,7 +3,7 @@
 // Find doctors: hero with the search box, the filter card and the doctor rows. Every filter is a parameter of the search endpoint (see
 // doctorSearchFilters.ts), so the server returns the filtered list; it is loaded lazily, the next batch when the end of the list scrolls
 // into view.
-import { useState, useEffect, useMemo, useRef } from 'react'
+import { Fragment, useState, useEffect, useMemo, useRef } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { Box } from '@mui/material'
 import DoctorResultCard from './components/DoctorResultCard'
@@ -31,6 +31,7 @@ import { BOOKING_CARD } from '../../booking/bookingStyles'
 import type { DoctorSearchItem } from '../../../types/doctor-search'
 import { getDoctors } from '../doctorService'
 import { getBrowserPosition } from '../../../hooks/useCurrentLocation'
+import PlacedAds from '../../../components/common/AdBanner/PlacedAds'
 
 const LIMIT = 10
 
@@ -348,12 +349,17 @@ export default function DoctorSearchPage() {
 							<>
 								<Box sx={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
 									{sortedDoctors.map((doctor, i) => (
-										<DoctorResultCard
-											key={doctor.id}
-											doctor={doctor}
-											mode={filters.consultationType}
-											index={i}
-										/>
+										<Fragment key={doctor.id}>
+											<DoctorResultCard
+												doctor={doctor}
+												mode={filters.consultationType}
+												index={i}
+											/>
+											{/* after the third doctor, or after the last one in a shorter list */}
+											{i === Math.min(2, sortedDoctors.length - 1) && (
+												<PlacedAds placement="doctors" />
+											)}
+										</Fragment>
 									))}
 								</Box>
 

@@ -24,6 +24,7 @@ import { LAB_CONCERNS, type LabItem, type LabTypeId } from './labConstants'
 import { BOOKING_CARD, BOOKING_H2 } from '../booking/bookingStyles'
 import PatientPageShell from '../../components/layout/PatientPageShell'
 import { useBookingAddresses } from '../booking/useBookingAddresses'
+import PlacedAds from '../../components/common/AdBanner/PlacedAds'
 
 export default function LabBrowsePage() {
 	// a click that opens the lab home starts a new booking flow (coming back to it with Back does not)
@@ -125,6 +126,7 @@ export default function LabBrowsePage() {
 
 	return (
 		<PatientPageShell bottomBar hero={<LabBrowseHero search={search} onSearch={setSearch} />}>
+			<PlacedAds placement="labs" sx={{ mb: '24px' }} />
 			<Box
 				sx={{
 					display: 'flex',

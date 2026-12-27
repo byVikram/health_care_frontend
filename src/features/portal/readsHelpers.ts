@@ -2,9 +2,8 @@
 //
 // Constants, tones, text helpers and the ads hook shared by the Health reads / Communities / Ask a doctor pages
 // (the components that use them are in readsKit.tsx).
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { getActiveAds, trackAdMetric, type AdPlacementConfig } from '../../services/adService'
 import type { BlogPost } from '../../services/blogService'
 import { DESK } from '../../styles/deskTokens'
 
@@ -175,30 +174,6 @@ export function useUrlPage(): [number, (page: number) => void] {
 		window.scrollTo({ top: 0 })
 	}, [])
 	return [page, setPage]
-}
-
-// ── Sponsored slot (existing ads API) ────────────────────────────────────────
-
-export function useAds(pageRoute: string, category?: string) {
-	const [ads, setAds] = useState<AdPlacementConfig[]>([])
-	useEffect(() => {
-		let active = true
-		const load = async () => {
-			try {
-				const res = await getActiveAds(pageRoute, category)
-				if (!active) return
-				setAds(res.data)
-				res.data.forEach((p) => trackAdMetric(p.ad.id, 'impression').catch(() => undefined))
-			} catch {
-				// ads are optional: the page simply shows none
-			}
-		}
-		void load()
-		return () => {
-			active = false
-		}
-	}, [pageRoute, category])
-	return ads
 }
 
 export const primaryBtnSx = {

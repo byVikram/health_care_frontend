@@ -69,7 +69,8 @@ import PostsPage from '../features/admin/posts/PostsPage'
 import PostEditorPage from '../features/admin/posts/PostEditorPage'
 import AdminCommentsPage from '../features/admin/moderation/CommentsPage'
 import AdminReviewsPage from '../features/admin/moderation/ReviewsPage'
-import AdminAdsPage from '../features/admin/pages/AdminAdsPage'
+import AdEditorPage from '../features/admin/ads/AdEditorPage'
+import AdsPage from '../features/admin/ads/AdsPage'
 import AdminCommunitiesPage from '../features/admin/moderation/CommunitiesPage'
 import AdminCommunityFormPage from '../features/admin/moderation/CommunityFormPage'
 import AdminEventsPage from '../features/admin/pages/AdminEventsPage'
@@ -244,7 +245,9 @@ export default function AppRoutes() {
 						/>
 						<Route path={ROUTES.ADMIN.COMMENTS} element={<AdminCommentsPage />} />
 						<Route path={ROUTES.ADMIN.REVIEWS} element={<AdminReviewsPage />} />
-						<Route path={ROUTES.ADMIN.ADS} element={<AdminAdsPage />} />
+						<Route path={ROUTES.ADMIN.ADS} element={<AdsPage />} />
+						<Route path={ROUTES.ADMIN.AD_NEW} element={<AdEditorPage />} />
+						<Route path={ROUTES.ADMIN.AD_EDIT} element={<AdEditorPage />} />
 						<Route path={ROUTES.ADMIN.COMMUNITIES} element={<AdminCommunitiesPage />} />
 						<Route path={ROUTES.ADMIN.COMMUNITY_NEW} element={<AdminCommunityFormPage />} />
 						<Route path={ROUTES.ADMIN.COMMUNITY_EDIT} element={<AdminCommunityFormPage />} />
