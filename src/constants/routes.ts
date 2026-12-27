@@ -143,6 +143,7 @@ export const ROUTES = {
 		QA: '/admin/qa',
 		ARTICLES: '/admin/articles',
 		ADMINS: '/admin/admins',
+		PROFILE: '/admin/profile',
 		LAB_ORDERS: '/admin/lab-orders',
 		LAB_ORDER: '/admin/lab-orders/:id',
 		PHARMACY_ORDERS: '/admin/pharmacy-orders',

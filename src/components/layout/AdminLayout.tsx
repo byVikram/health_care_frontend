@@ -8,7 +8,13 @@ import { Box, CssBaseline, Drawer, Menu, MenuItem, Tooltip, useMediaQuery, useTh
 
 import { useAuth } from '../../hooks/useAuth'
 import { logout } from '../../features/auth/authService'
-import { getAdminProfile, type AdminProfile } from '../../features/admin/profile/profileService'
+import {
+	ADMIN_PROFILE_CHANGED_EVENT,
+	getAdminProfile,
+	type AdminProfile,
+} from '../../features/admin/profile/profileService'
+import { AVATAR_CHANGED_EVENT } from '../../hooks/useAvatarChange'
+import AvatarTile from '../common/Avatar/AvatarTile'
 import NotificationPanel from '../../features/referrals/NotificationPanel'
 import DeskIcon from '../common/Icon/DeskIcon'
 import { ROUTES } from '../../constants/routes'
@@ -51,6 +57,21 @@ export default function AdminLayout() {
 			}
 		}
 		void loadProfile()
+	}, [])
+
+	// the photo and name are changed on My profile: the top bar follows
+	useEffect(() => {
+		const photoChanged = (event: Event) => {
+			const avatar_url = (event as CustomEvent<string>).detail
+			setProfile((previous) => (previous ? { ...previous, avatar_url } : previous))
+		}
+		const profileChanged = (event: Event) => setProfile((event as CustomEvent<AdminProfile>).detail)
+		window.addEventListener(AVATAR_CHANGED_EVENT, photoChanged)
+		window.addEventListener(ADMIN_PROFILE_CHANGED_EVENT, profileChanged)
+		return () => {
+			window.removeEventListener(AVATAR_CHANGED_EVENT, photoChanged)
+			window.removeEventListener(ADMIN_PROFILE_CHANGED_EVENT, profileChanged)
+		}
 	}, [])
 
 	const current = navItemFor(location.pathname)
@@ -96,18 +117,40 @@ export default function AdminLayout() {
 			}}
 		>
 			{open && (
-				<Box component="span" sx={{ p: '6px 12px', fontSize: 11, fontWeight: 800, letterSpacing: '0.08em', color: DESK.primarySoft }}>
+				<Box
+					component="span"
+					sx={{
+						p: '6px 12px',
+						fontSize: 11,
+						fontWeight: 800,
+						letterSpacing: '0.08em',
+						color: DESK.primarySoft,
+					}}
+				>
 					{roleName.toUpperCase()}
 				</Box>
 			)}
 			{sections.map((section) => (
 				<Box key={section.label} sx={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
 					{open ? (
-						<Box component="span" sx={{ p: '10px 12px 2px', fontSize: 11, fontWeight: 800, letterSpacing: '0.08em', color: '#A9D3D2' }}>
+						<Box
+							component="span"
+							sx={{
+								p: '10px 12px 2px',
+								fontSize: 11,
+								fontWeight: 800,
+								letterSpacing: '0.08em',
+								color: '#A9D3D2',
+							}}
+						>
 							{section.label.toUpperCase()}
 						</Box>
 					) : (
-						<Box component="span" aria-hidden="true" sx={{ height: '1px', m: '6px 10px', bgcolor: '#FFFFFF2E' }} />
+						<Box
+							component="span"
+							aria-hidden="true"
+							sx={{ height: '1px', m: '6px 10px', bgcolor: '#FFFFFF2E' }}
+						/>
 					)}
 					{section.items.map((item) => {
 						const active = current?.path === item.path
@@ -140,7 +183,10 @@ export default function AdminLayout() {
 										bgcolor: active ? DESK.raised : 'transparent',
 										color: active ? DESK.primary : DESK.primarySoft,
 										'&:hover': { bgcolor: active ? DESK.raised : '#FFFFFF1F' },
-										'&:focus-visible': { outline: `2px solid ${DESK.raised}`, outlineOffset: '-2px' },
+										'&:focus-visible': {
+											outline: `2px solid ${DESK.raised}`,
+											outlineOffset: '-2px',
+										},
 									}}
 								>
 									<DeskIcon d={item.icon} size={18} />
@@ -254,23 +300,14 @@ export default function AdminLayout() {
 						cursor: 'pointer',
 					}}
 				>
-					<Box
-						component="span"
-						sx={{
-							width: 36,
-							height: 36,
-							borderRadius: '9999px',
-							bgcolor: DESK.ink,
-							color: DESK.mint,
-							display: 'flex',
-							alignItems: 'center',
-							justifyContent: 'center',
-							fontSize: 13,
-							fontWeight: 800,
-						}}
-					>
-						{initialsOf(displayName)}
-					</Box>
+					<AvatarTile
+						src={profile?.avatar_url}
+						initials={initialsOf(displayName)}
+						size={36}
+						radius="round"
+						bg={DESK.ink}
+						ink={DESK.mint}
+					/>
 					<DeskIcon d={DESK_ICONS.chevronDown} size={14} />
 				</Box>
 				<Menu
@@ -281,16 +318,33 @@ export default function AdminLayout() {
 					transformOrigin={{ vertical: 'top', horizontal: 'right' }}
 					slotProps={{
 						paper: {
-							sx: { mt: '8px', width: 260, borderRadius: '14px', border: HAIRLINE, boxShadow: DESK.shadowMenu },
+							sx: {
+								mt: '8px',
+								width: 260,
+								borderRadius: '14px',
+								border: HAIRLINE,
+								boxShadow: DESK.shadowMenu,
+							},
 						},
 					}}
 				>
-					<Box sx={{ p: '8px 16px 12px', display: 'flex', flexDirection: 'column', borderBottom: HAIRLINE, mb: '4px' }}>
+					<Box
+						sx={{
+							p: '8px 16px 12px',
+							display: 'flex',
+							flexDirection: 'column',
+							borderBottom: HAIRLINE,
+							mb: '4px',
+						}}
+					>
 						<Box component="b" sx={{ fontSize: 14 }}>
 							{displayName}
 						</Box>
 						{email && email !== displayName && (
-							<Box component="span" sx={{ fontSize: 12, color: DESK.muted, overflow: 'hidden', textOverflow: 'ellipsis' }}>
+							<Box
+								component="span"
+								sx={{ fontSize: 12, color: DESK.muted, overflow: 'hidden', textOverflow: 'ellipsis' }}
+							>
 								{email}
 							</Box>
 						)}
@@ -298,7 +352,20 @@ export default function AdminLayout() {
 							{roleName}
 						</Box>
 					</Box>
-					<MenuItem onClick={handleLogout} disabled={isLoggingOut} sx={{ color: DESK.danger, fontWeight: 600, fontSize: 14 }}>
+					<MenuItem
+						onClick={() => {
+							setMenuAnchor(null)
+							navigate(ROUTES.ADMIN.PROFILE)
+						}}
+						sx={{ fontSize: 14, fontWeight: 600 }}
+					>
+						My profile
+					</MenuItem>
+					<MenuItem
+						onClick={handleLogout}
+						disabled={isLoggingOut}
+						sx={{ color: DESK.danger, fontWeight: 600, fontSize: 14 }}
+					>
 						Sign out
 					</MenuItem>
 				</Menu>
@@ -325,7 +392,10 @@ export default function AdminLayout() {
 					</Drawer>
 				)}
 
-				<Box component="main" sx={{ flexGrow: 1, minWidth: 0, overflowY: 'auto', p: { xs: 2, md: '24px 28px' } }}>
+				<Box
+					component="main"
+					sx={{ flexGrow: 1, minWidth: 0, overflowY: 'auto', p: { xs: 2, md: '24px 28px' } }}
+				>
 					{allowed ? (
 						<Outlet context={{ adminName: profile?.name ?? null }} />
 					) : (

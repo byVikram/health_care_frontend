@@ -1,5 +1,7 @@
 // src/features/admin/dashboard/officer/MyDecisions.tsx
 import { Box } from '@mui/material'
+import { Link } from 'react-router-dom'
+import { ROUTES } from '../../../../constants/routes'
 import StatusPill from '../../../../components/common/StatusPill/StatusPill'
 import { DESK } from '../../../../styles/deskTokens'
 import Panel from '../Panel'
@@ -9,7 +11,18 @@ import type { OfficerDashboard } from '../types'
 
 export default function MyDecisions({ decisions }: { decisions: OfficerDashboard['recent'] }) {
 	return (
-		<Panel title="My recent decisions">
+		<Panel
+			title="My recent decisions"
+			caption={
+				<Box
+					component={Link}
+					to={`${ROUTES.ADMIN.PROFILE}?tab=activity`}
+					sx={{ fontWeight: 700, color: DESK.primary }}
+				>
+					My activity
+				</Box>
+			}
+		>
 			{decisions.length === 0 && (
 				<Box sx={{ fontSize: 14, color: DESK.muted }}>You have not decided on any application yet.</Box>
 			)}

@@ -1,5 +1,4 @@
 // src/features/admin/adminService.ts
-import type { InvitableAdminRole } from '../../constants/constants'
 import ApiService from '../../services/apiService'
 import { API_ENDPOINTS } from '../../constants/apiUrls'
 
@@ -85,6 +84,11 @@ export interface OperationalLogItem {
 	/** the NAMES of the fields that changed, never their values */
 	changed_fields?: string[]
 	ip_address?: string | null
+	/** The booking id, on a row about a booking. */
+	target_ref?: string | null
+	/** Which kind of record the row is about (never a name), and the public id that opens it. */
+	subject_kind?: 'patient' | 'doctor' | 'provider' | 'admin' | 'account' | null
+	subject_record_id?: string | null
 	/** only on rows by a non-admin or about a person: public ids, never a name or an email */
 	actor_public_id?: string | null
 	actor_deleted?: boolean
@@ -311,65 +315,6 @@ export const updateAdminEvent = async (eventId: string, payload: Partial<AdminEv
 
 export const deleteAdminEvent = async (eventId: string) => {
 	const res = await ApiService.delete<AdminMutationResponse>(API_ENDPOINTS.ADMIN.EVENT_DETAIL(eventId))
-	return res.data
-}
-
-// ── Admin Management (Sub Admins) ──
-export interface SubAdminItem {
-	id?: string | number
-	user_id?: number
-	public_id: string
-	name: string
-	email: string
-	contact_number: string
-	role: InvitableAdminRole | string
-	department?: string | null
-	is_suspended: boolean
-	created_at?: string
-}
-
-export interface CreateSubAdminPayload {
-	name: string
-	email: string
-	contact_number: string
-	role: InvitableAdminRole
-	department?: string
-}
-
-export interface SubAdminListParams {
-	role?: string
-	page?: number
-	pageSize?: number
-}
-
-export interface SubAdminListResult {
-	items: SubAdminItem[]
-	total: number
-	page: number
-	page_size: number
-}
-
-export const listSubAdmins = async (params: SubAdminListParams = {}) => {
-	const res = await ApiService.get<AdminMutationResponse<SubAdminListResult>>(API_ENDPOINTS.ADMIN.SUB_ADMINS, {
-		params: {
-			role: params.role || undefined,
-			page: params.page || 1,
-			page_size: params.pageSize || 10,
-		},
-	})
-	return res.data
-}
-
-export const createSubAdmin = async (payload: CreateSubAdminPayload) => {
-	const res = await ApiService.post<AdminMutationResponse<SubAdminItem>>(API_ENDPOINTS.ADMIN.SUB_ADMINS, payload)
-	return res.data
-}
-
-export const updateSubAdminStatus = async (publicId: string, isSuspended: boolean) => {
-	const res = await ApiService.patch<AdminMutationResponse<SubAdminItem>>(
-		API_ENDPOINTS.ADMIN.SUB_ADMIN_STATUS(publicId),
-		{ is_suspended: isSuspended }
-	)
 	return res.data
 }
 

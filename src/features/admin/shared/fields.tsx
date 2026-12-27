@@ -1,4 +1,4 @@
-// The labelled inputs of the category windows and the service drawer.
+// The labelled inputs of the admin console's windows and drawers.
 import { Box } from '@mui/material'
 import type { ChangeEvent, ReactNode } from 'react'
 import { DESK } from '../../../styles/deskTokens'
@@ -40,7 +40,7 @@ interface TextProps {
 	placeholder?: string
 	/** A multi-line box of this many rows. */
 	rows?: number
-	type?: 'text' | 'number'
+	type?: 'text' | 'number' | 'email' | 'tel'
 	autoFocus?: boolean
 }
 

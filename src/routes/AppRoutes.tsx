@@ -62,7 +62,8 @@ import ProviderRecordPage from '../features/admin/providers/ProviderRecordPage'
 import PatientsPage from '../features/admin/patients/PatientsPage'
 import PatientRecordPage from '../features/admin/patients/PatientRecordPage'
 import AdminAppointmentsPage from '../features/admin/appointments/AppointmentsPage'
-import AdminAuditsPage from '../features/admin/pages/AdminAuditsPage'
+import ActivityLogPage from '../features/admin/activity/ActivityLogPage'
+import MyProfilePage from '../features/admin/profile/MyProfilePage'
 import AdminSpecialitiesPage from '../features/admin/pages/AdminSpecialitiesPage'
 import CategoriesPage from '../features/admin/categories/CategoriesPage'
 import PostsPage from '../features/admin/posts/PostsPage'
@@ -75,7 +76,7 @@ import AdminCommunitiesPage from '../features/admin/moderation/CommunitiesPage'
 import AdminCommunityFormPage from '../features/admin/moderation/CommunityFormPage'
 import AdminEventsPage from '../features/admin/pages/AdminEventsPage'
 import AdminQAPage from '../features/admin/moderation/QuestionsPage'
-import AdminAdminsPage from '../features/admin/pages/AdminAdminsPage'
+import AdminsPage from '../features/admin/admins/AdminsPage'
 import AdminAncillaryPage from '../features/admin/ancillary-visits/AncillaryVisitsPage'
 import AdminOrdersPage from '../features/admin/orders/OrdersPage'
 import AdminOrderPage from '../features/admin/orders/OrderPage'
@@ -233,7 +234,7 @@ export default function AppRoutes() {
 						<Route path={ROUTES.ADMIN.PATIENTS} element={<PatientsPage />} />
 						<Route path={ROUTES.ADMIN.PATIENT} element={<PatientRecordPage />} />
 						<Route path={ROUTES.ADMIN.APPOINTMENTS} element={<AdminAppointmentsPage />} />
-						<Route path={ROUTES.ADMIN.AUDITS} element={<AdminAuditsPage />} />
+						<Route path={ROUTES.ADMIN.AUDITS} element={<ActivityLogPage />} />
 						<Route path={ROUTES.ADMIN.SPECIALITIES} element={<AdminSpecialitiesPage />} />
 						<Route path={ROUTES.ADMIN.ANCILLARY_CATEGORIES} element={<CategoriesPage />} />
 						<Route path={ROUTES.ADMIN.BLOGS} element={<PostsPage />} />
@@ -253,7 +254,8 @@ export default function AppRoutes() {
 						<Route path={ROUTES.ADMIN.COMMUNITY_EDIT} element={<AdminCommunityFormPage />} />
 						<Route path={ROUTES.ADMIN.EVENTS} element={<AdminEventsPage />} />
 						<Route path={ROUTES.ADMIN.QA} element={<AdminQAPage />} />
-						<Route path={ROUTES.ADMIN.ADMINS} element={<AdminAdminsPage />} />
+						<Route path={ROUTES.ADMIN.ADMINS} element={<AdminsPage />} />
+						<Route path={ROUTES.ADMIN.PROFILE} element={<MyProfilePage />} />
 						<Route path={ROUTES.ADMIN.ANCILLARY} element={<AdminAncillaryPage />} />
 						<Route path={ROUTES.ADMIN.LAB_ORDERS} element={<AdminOrdersPage key="lab" kind="lab" />} />
 						<Route path={ROUTES.ADMIN.LAB_ORDER} element={<AdminOrderPage key="lab-order" kind="lab" />} />

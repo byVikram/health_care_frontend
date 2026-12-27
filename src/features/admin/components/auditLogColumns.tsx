@@ -12,7 +12,6 @@ import {
 	AuditEventChip,
 	AuditFieldsCell,
 	AuditOutcomeChip,
-	AuditSubjectCell,
 } from './AuditLogParts'
 
 export const auditWhenColumn: Column<OperationalLogItem> = {
@@ -24,30 +23,6 @@ export const auditWhenColumn: Column<OperationalLogItem> = {
 		</Typography>
 	),
 }
-
-/** The extra columns of the Operational Logs tab, shown only once the filters ask for more than the admins' changes. */
-export const auditExtraColumns: Column<OperationalLogItem>[] = [
-	{
-		field: 'event_type',
-		label: 'Event',
-		render: (_: unknown, row: OperationalLogItem) => <AuditEventChip row={row} />,
-	},
-	{
-		field: 'outcome',
-		label: 'Outcome',
-		render: (_: unknown, row: OperationalLogItem) => <AuditOutcomeChip row={row} />,
-	},
-	{
-		field: 'changed_fields',
-		label: 'Fields changed',
-		render: (_: unknown, row: OperationalLogItem) => <AuditFieldsCell row={row} />,
-	},
-	{
-		field: 'subject_user_public_id',
-		label: 'About',
-		render: (_: unknown, row: OperationalLogItem) => <AuditSubjectCell row={row} />,
-	},
-]
 
 /** The columns of the patient audit trail: when, who, what, outcome, fields changed. No name, no email, no values. */
 export const auditTrailColumns: Column<OperationalLogItem>[] = [

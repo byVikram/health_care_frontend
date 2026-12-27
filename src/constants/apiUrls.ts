@@ -195,6 +195,7 @@ export const API_ENDPOINTS = {
 	ADMIN: {
 		/** GET / PATCH: the signed-in admin's own account. */
 		ME: '/api/admin/me',
+		MY_ACTIVITY: '/api/admin/me/activity',
 		DASHBOARD_OVERVIEW: '/api/admin/dashboard/overview',
 		DASHBOARD_OFFICER: '/api/admin/dashboard/officer',
 		DASHBOARD_INSIGHTS: '/api/admin/dashboard/insights',
@@ -245,6 +246,7 @@ export const API_ENDPOINTS = {
 		RESCHEDULE_APPOINTMENT: (appointmentPublicId: string) =>
 			`/api/admin/appointments/${appointmentPublicId}/reschedule`,
 		OPERATIONAL_LOGS: '/api/admin/audits/operational-logs',
+		AUDIT_ACTIONS: '/api/admin/audits/actions',
 		CHATBOT_SESSION_LOGS: '/api/admin/chatbot/session-logs',
 		CLEAR_CHATBOT_MEMORY: (sessionId: string) => `/api/admin/chatbot/sessions/${sessionId}/memory`,
 		REVIEWS: '/api/admin/reviews',
@@ -278,6 +280,8 @@ export const API_ENDPOINTS = {
 		QA_ANSWER_STATUS: (id: string) => `/api/admin/qa/answers/${id}/status`,
 		QA_REPLY_STATUS: (id: string) => `/api/admin/qa/replies/${id}/status`,
 		SUB_ADMINS: '/api/admin/sub-admins',
+		SUB_ADMIN: (publicId: string) => `/api/admin/sub-admins/${publicId}`,
+		SUB_ADMIN_INVITE: (publicId: string) => `/api/admin/sub-admins/${publicId}/invite`,
 		SUB_ADMIN_STATUS: (publicId: string) => `/api/admin/sub-admins/${publicId}/status`,
 		ASSIGN_DOCTORS: '/api/admin/doctors/assign',
 		ANCILLARY_REQUESTS: '/api/admin/ancillary/requests',

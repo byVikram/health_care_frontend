@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { toast } from 'react-toastify'
 import DeskButton from '../../../components/common/Button/DeskButton'
 import DeskDialog from '../../../components/common/Modal/DeskDialog'
-import { Field, TextInput } from './fields'
+import { Field, TextInput } from '../shared/fields'
 
 interface Props {
 	title: string

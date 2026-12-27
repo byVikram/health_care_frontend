@@ -9,7 +9,7 @@ import DeskDialog from '../../../components/common/Modal/DeskDialog'
 import AppSwitch from '../../../components/common/Switch/AppSwitch'
 import { DESK } from '../../../styles/deskTokens'
 import { createService, deleteService, updateService } from './categoriesService'
-import { Field, SelectInput, TextInput } from './fields'
+import { Field, SelectInput, TextInput } from '../shared/fields'
 import { changesOf, formOf, inputOf, notesOf, problemWith, type ServiceForm } from './serviceForm'
 import type { CategoryDetail, Service } from './types'
 
