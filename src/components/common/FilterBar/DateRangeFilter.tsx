@@ -14,6 +14,7 @@ import {
 	rangeOf,
 	rangeText,
 	shortDay,
+	WEEK_PRESETS,
 	type DatePreset,
 	type DateRange,
 } from './dateRange'
@@ -25,6 +26,8 @@ interface DateRangeFilterProps {
 	byOptions?: { value: string; label: string }[]
 	/** The list has future dates: offers Tomorrow and Next 7 days, and does not grey the days ahead. */
 	forward?: boolean
+	/** Only these quick ranges, instead of the list's usual ones. */
+	only?: DatePreset[]
 	/** What the button says for "Any time". */
 	emptyText?: string
 	onApply: (range: DateRange, by: string) => void
@@ -152,6 +155,7 @@ export default function DateRangeFilter({
 	by = '',
 	byOptions = [],
 	forward = false,
+	only,
 	emptyText,
 	onApply,
 }: DateRangeFilterProps) {
@@ -196,7 +200,11 @@ export default function DateRangeFilter({
 			: 0
 	const byLabel = byOptions.find((option) => option.value === by)?.label ?? 'Date'
 	const shown = !active && emptyText ? emptyText : rangeText(value)
-	const presets = DATE_PRESETS.filter((preset) => forward || !FORWARD_PRESETS.includes(preset.value))
+	const presets = DATE_PRESETS.filter((preset) =>
+		only
+			? only.includes(preset.value)
+			: !WEEK_PRESETS.includes(preset.value) && (forward || !FORWARD_PRESETS.includes(preset.value))
+	)
 
 	return (
 		<>

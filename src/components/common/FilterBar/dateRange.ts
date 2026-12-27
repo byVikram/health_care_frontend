@@ -3,7 +3,19 @@
 // The quick ranges of the date filter. Dates are YYYY-MM-DD strings, by this browser's calendar.
 
 export type DatePreset =
-	'all' | 'today' | 'tomorrow' | 'next7' | 'yesterday' | '7d' | '30d' | 'month' | 'lastMonth' | 'custom'
+	| 'all'
+	| 'today'
+	| 'tomorrow'
+	| 'next7'
+	| 'yesterday'
+	| '7d'
+	| '30d'
+	| 'month'
+	| 'lastMonth'
+	| '4w'
+	| '8w'
+	| '12w'
+	| 'custom'
 
 export const DATE_PRESETS: { value: DatePreset; label: string }[] = [
 	{ value: 'all', label: 'Any time' },
@@ -15,6 +27,9 @@ export const DATE_PRESETS: { value: DatePreset; label: string }[] = [
 	{ value: '30d', label: 'Last 30 days' },
 	{ value: 'month', label: 'This month' },
 	{ value: 'lastMonth', label: 'Last month' },
+	{ value: '4w', label: 'Last 4 weeks' },
+	{ value: '8w', label: 'Last 8 weeks' },
+	{ value: '12w', label: 'Last 12 weeks' },
 	{ value: 'custom', label: 'Custom range' },
 ]
 
@@ -35,6 +50,12 @@ const shifted = (days: number) => {
 	return isoDay(date)
 }
 
+/** The Monday `weeks - 1` weeks before this week's: that many weeks, counting this one. */
+const weeksBack = (weeks: number) => shifted(-((new Date().getDay() + 6) % 7) - 7 * (weeks - 1))
+
+/** Whole weeks, for figures shown by week: offered only where asked for. */
+export const WEEK_PRESETS: DatePreset[] = ['4w', '8w', '12w']
+
 /** The days a choice covers; `from` / `to` are only read for a custom range. */
 export const rangeOf = (preset: DatePreset, from = '', to = ''): DateRange => {
 	const now = new Date()
@@ -51,6 +72,9 @@ export const rangeOf = (preset: DatePreset, from = '', to = ''): DateRange => {
 			isoDay(new Date(now.getFullYear(), now.getMonth() - 1, 1)),
 			isoDay(new Date(now.getFullYear(), now.getMonth(), 0)),
 		],
+		'4w': [weeksBack(4), shifted(0)],
+		'8w': [weeksBack(8), shifted(0)],
+		'12w': [weeksBack(12), shifted(0)],
 		custom: [from, to || from],
 	}
 	const [start, end] = days[preset] ?? days.all

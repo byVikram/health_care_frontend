@@ -327,7 +327,7 @@ export default function AdminLayout() {
 
 				<Box component="main" sx={{ flexGrow: 1, minWidth: 0, overflowY: 'auto', p: { xs: 2, md: '24px 28px' } }}>
 					{allowed ? (
-						<Outlet />
+						<Outlet context={{ adminName: profile?.name ?? null }} />
 					) : (
 						<Box sx={{ textAlign: 'center', mt: 8 }}>
 							<Box component="h1" sx={{ fontSize: 20, fontWeight: 800, m: 0 }}>

@@ -37,6 +37,8 @@ export const DESK = {
 	infoSoft: '#DDEBFA',
 	lilac: '#6A4BB5',
 	lilacSoft: '#ECE6FA',
+	/** Medicine orders in the dashboard's charts. */
+	amber: '#E0A43A',
 	shadowMenu: '0 16px 40px #12373E33',
 	shadowDialog: '0 24px 64px #12373E59',
 	scrim: '#12373E66',

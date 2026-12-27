@@ -195,7 +195,9 @@ export const API_ENDPOINTS = {
 	ADMIN: {
 		/** GET / PATCH: the signed-in admin's own account. */
 		ME: '/api/admin/me',
-		DASHBOARD_STATS: '/api/admin/dashboard/stats',
+		DASHBOARD_OVERVIEW: '/api/admin/dashboard/overview',
+		DASHBOARD_OFFICER: '/api/admin/dashboard/officer',
+		DASHBOARD_INSIGHTS: '/api/admin/dashboard/insights',
 		VERIFICATION_QUEUE: '/api/admin/verifications/queue',
 		VERIFICATION_SUMMARY: '/api/admin/verifications/summary',
 		VERIFICATION_APPLICATION: (targetType: string, targetId: string) =>

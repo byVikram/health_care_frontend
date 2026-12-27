@@ -15,6 +15,8 @@ export const ADMIN_AREAS = {
 	moderation: [SUPER_ADMIN, CONTENT_ADMIN],
 	catalogue: [SUPER_ADMIN, OPS_ADMIN],
 	admins: [SUPER_ADMIN],
+	// the dashboard's money, growth and team figures
+	insights: [SUPER_ADMIN],
 	audit: [SUPER_ADMIN],
 }
 

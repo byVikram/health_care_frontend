@@ -52,7 +52,7 @@ import FavouriteDoctorsPage from '../features/doctor/favourites/FavouriteDoctors
 import AdminLoginPage from '../features/admin/auth/AdminLoginPage'
 import AdminLayout from '../components/layout/AdminLayout'
 import AdminProtectedRoute from './AdminProtectedRoute'
-import AdminDashboardPage from '../features/admin/pages/AdminDashboardPage'
+import AdminDashboardPage from '../features/admin/dashboard/DashboardPage'
 import AdminVerificationsPage from '../features/admin/pages/AdminVerificationsPage'
 import AdminVerificationReviewPage from '../features/admin/pages/AdminVerificationReviewPage'
 import DoctorsPage from '../features/admin/doctors/DoctorsPage'

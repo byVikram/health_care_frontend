@@ -1,6 +1,6 @@
 // src/components/common/Tabs/UnderlineTabs.tsx
 //
-// The text tabs with a teal underline under the chosen one ("Upcoming" / "Past" on My bookings). No counts inside the tabs.
+// The text tabs with a teal underline under the chosen one ("Upcoming" / "Past" on My bookings). Counts show only when asked for.
 import { Box } from '@mui/material'
 import { DESK } from '../../../styles/deskTokens'
 
@@ -18,6 +18,8 @@ interface UnderlineTabsProps<T extends string> {
 	ariaLabel?: string
 	/** The admin console's look: a little smaller, the chosen tab in teal. */
 	accent?: boolean
+	/** Puts each option's `count` in a chip after its label. */
+	showCounts?: boolean
 }
 
 export default function UnderlineTabs<T extends string>({
@@ -26,6 +28,7 @@ export default function UnderlineTabs<T extends string>({
 	onChange,
 	ariaLabel,
 	accent = false,
+	showCounts = false,
 }: UnderlineTabsProps<T>) {
 	return (
 		<Box
@@ -57,6 +60,20 @@ export default function UnderlineTabs<T extends string>({
 						}}
 					>
 						{option.label}
+						{showCounts && option.count !== undefined && (
+							<Box
+								component="span"
+								sx={{
+									ml: '6px',
+									px: '7px',
+									borderRadius: '999px',
+									fontSize: 12,
+									bgcolor: on ? DESK.primarySoft : DESK.chip,
+								}}
+							>
+								{option.count}
+							</Box>
+						)}
 					</Box>
 				)
 			})}
