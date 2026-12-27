@@ -283,6 +283,7 @@ export const API_ENDPOINTS = {
 		ANCILLARY_DETAIL: (requestId: string) => `/api/admin/ancillary/requests/${requestId}`,
 		CANCEL_ANCILLARY_REQUEST: (requestId: string) => `/api/admin/ancillary/requests/${requestId}/cancel`,
 		ANCILLARY_SPECIALTIES: '/api/admin/ancillary/specialties',
+		ANCILLARY_SPECIALTY: (specialtyId: string) => `/api/admin/ancillary/specialties/${specialtyId}`,
 		ANCILLARY_CATEGORIES: '/api/admin/ancillary/categories',
 		ANCILLARY_CATEGORY_DETAIL: (categoryId: string) => `/api/admin/ancillary/categories/${categoryId}`,
 		ANCILLARY_CATEGORY_PROCEDURES: (categoryId: string) =>
