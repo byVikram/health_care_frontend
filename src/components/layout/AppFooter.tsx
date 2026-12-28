@@ -7,7 +7,7 @@ import InstagramIcon from '@mui/icons-material/Instagram'
 import { useNavigate } from 'react-router-dom'
 import { ROUTES } from '../../constants/routes'
 
-const services = ['Doctor Portal', 'Patient Portal', 'Pharmacy', 'Lab And Radiology', 'Ancillary Services']
+const services = ['Doctor Portal', 'Patient Portal', 'Pharmacy', 'Lab Tests', 'Ancillary Services']
 const resources = ['Blog', 'Podcasts', 'Events', 'Community']
 const company = ['About Us', 'Contact', 'Careers']
 

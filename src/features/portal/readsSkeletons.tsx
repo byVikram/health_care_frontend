@@ -185,49 +185,6 @@ export function CommunityListSkeleton({ cards = 6 }: { cards?: number }) {
 	)
 }
 
-function ReplySkeleton() {
-	return (
-		<Box sx={{ ...cardSx, p: '20px', borderRadius: '12px', display: 'flex', gap: '12px' }}>
-			<AppSkeleton variant="circular" width={36} height={36} sx={{ flexShrink: 0 }} />
-			<Box sx={{ flex: 1, minWidth: 0 }}>
-				<AppSkeleton variant="text" width={150} height={18} />
-				<Lines count={2} height={15} last="60%" />
-			</Box>
-		</Box>
-	)
-}
-
-/** A community discussion: the thread and its replies. */
-export function CommunityThreadSkeleton() {
-	return (
-		<Box {...busy} sx={{ minHeight: '100vh', py: 5, bgcolor: '#f8fafc' }}>
-			<Box sx={{ maxWidth: 1200, mx: 'auto', px: { xs: 2, md: 3 } }}>
-				<AppSkeleton variant="rounded" width={180} height={36} sx={{ mb: 4 }} />
-				<Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', lg: 'minmax(0, 2fr) minmax(0, 1fr)' }, gap: 4 }}>
-					<Box>
-						<Box sx={{ ...cardSx, borderRadius: 2, p: { xs: 3, md: 5 }, mb: 5, display: 'flex', flexDirection: 'column', gap: '16px' }}>
-							<AppSkeleton variant="text" height={40} />
-							<AppSkeleton variant="text" width="55%" height={40} />
-							<Box sx={{ display: 'flex', gap: '16px' }}>
-								<AppSkeleton variant="text" width={120} height={16} />
-								<AppSkeleton variant="text" width={90} height={16} />
-							</Box>
-							<Lines count={5} last="45%" />
-						</Box>
-						<AppSkeleton variant="text" width={110} height={32} sx={{ mb: 2 }} />
-						<Box sx={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-							{Array.from({ length: 3 }, (_, i) => (
-								<ReplySkeleton key={i} />
-							))}
-						</Box>
-					</Box>
-					<SideCardSkeleton rows={3} />
-				</Box>
-			</Box>
-		</Box>
-	)
-}
-
 // ── Ask a doctor ────────────────────────────────────────────────────────────
 
 function QuestionCardSkeleton() {

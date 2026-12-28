@@ -2,7 +2,7 @@
 //
 // "Health reads & communities": the patient dashboard's Learn block (DashboardPageV2) on the doctor home. Articles / Blogs / Podcasts
 // pills, a Communities card on the left (featured groups with Join / Joined) and a scrolling row of ReadCards on the right.
-// Reads: GET /api/blogs?content_type=..., communities: GET /api/communities (featured), join and leave through useGroupJoin.
+// Reads: GET /api/blogs?content_type=..., communities: GET /api/communities ("Join" opens the group's link).
 import { useEffect, useRef, useState } from 'react'
 import { Box } from '@mui/material'
 import ChevronRightIcon from '@mui/icons-material/ChevronRight'
@@ -12,8 +12,8 @@ import { DESK, DESK_ICONS, DESK_TILES } from '../../../styles/deskTokens'
 import { customScrollbar } from '../../../styles/commonStyles'
 import { listBlogs, type BlogContentType, type BlogPost } from '../../../services/blogService'
 import { listCommunityGroups, type CommunityGroup } from '../../../services/communityService'
+import JoinLink from '../../../components/common/JoinLink/JoinLink'
 import { ReadCard } from '../../portal/BlogListPage'
-import { useGroupJoin } from '../../portal/readsHelpers'
 import { CardNote, TextLink } from './homeCommon'
 import { cardSx } from './homeStyles'
 
@@ -27,16 +27,14 @@ const TILES = [DESK_TILES.clinic, DESK_TILES.clinicAlt, DESK_TILES.doctor, DESK_
 interface Props {
 	onViewAllReads: (type: BlogContentType) => void
 	onExplore: () => void
-	onOpenGroup: (group: CommunityGroup) => void
 }
 
-export default function LearnSection({ onViewAllReads, onExplore, onOpenGroup }: Props) {
+export default function LearnSection({ onViewAllReads, onExplore }: Props) {
 	const [tab, setTab] = useState(TABS[0])
 	const [posts, setPosts] = useState<BlogPost[] | null>(null)
 	const [postsFailed, setPostsFailed] = useState(false)
 	const [groups, setGroups] = useState<CommunityGroup[] | null>(null)
 	const [groupsFailed, setGroupsFailed] = useState(false)
-	const { toggle, busy } = useGroupJoin()
 	const rail = useRef<HTMLDivElement>(null)
 	const [canNext, setCanNext] = useState(false)
 
@@ -62,7 +60,7 @@ export default function LearnSection({ onViewAllReads, onExplore, onOpenGroup }:
 		let cancelled = false
 		const run = async () => {
 			try {
-				const res = await listCommunityGroups(true, { limit: 12 })
+				const res = await listCommunityGroups({ limit: 12 })
 				if (!cancelled) setGroups(Array.isArray(res.data) ? res.data : [])
 			} catch {
 				if (!cancelled) setGroupsFailed(true)
@@ -150,7 +148,7 @@ export default function LearnSection({ onViewAllReads, onExplore, onOpenGroup }:
 							<TextLink label="Explore" onClick={onExplore} />
 						</Box>
 						<Box sx={{ mt: '4px', fontSize: 13, lineHeight: '18px', color: DESK.muted }}>
-							Talk to people going through the same thing, with doctors in the room.
+							Talk to people going through the same thing.
 						</Box>
 						<Box
 							sx={{
@@ -168,7 +166,6 @@ export default function LearnSection({ onViewAllReads, onExplore, onOpenGroup }:
 							) : (
 								groups.map((group, index) => {
 									const tile = TILES[index % TILES.length]
-									const joined = !!group.is_joined
 									return (
 										<Box
 											key={group.id}
@@ -177,7 +174,7 @@ export default function LearnSection({ onViewAllReads, onExplore, onOpenGroup }:
 											<Box
 												component="button"
 												type="button"
-												onClick={() => onOpenGroup(group)}
+												onClick={onExplore}
 												sx={{
 													display: 'flex',
 													alignItems: 'center',
@@ -213,37 +210,11 @@ export default function LearnSection({ onViewAllReads, onExplore, onOpenGroup }:
 														{group.name}
 													</Box>
 													<Box sx={{ fontSize: 12.5, color: DESK.muted, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-														{[group.category, group.group_type].filter(Boolean).join(' · ')}
+														{group.description}
 													</Box>
 												</Box>
 											</Box>
-											<Box
-												component="button"
-												type="button"
-												disabled={busy}
-												aria-pressed={joined}
-												onClick={() =>
-													void toggle(group.id, joined, (j) =>
-														setGroups((prev) => (prev ?? []).map((g) => (g.id === group.id ? { ...g, is_joined: j } : g)))
-													)
-												}
-												sx={{
-													flexShrink: 0,
-													height: 34,
-													px: '16px',
-													borderRadius: '9999px',
-													border: `1.5px solid ${DESK.primary}`,
-													bgcolor: joined ? DESK.primary : DESK.raised,
-													color: joined ? '#fff' : DESK.ink,
-													fontFamily: 'inherit',
-													fontSize: 13,
-													fontWeight: 800,
-													cursor: 'pointer',
-													'&:disabled': { opacity: 0.6, cursor: 'default' },
-												}}
-											>
-												{joined ? 'Joined' : 'Join'}
-											</Box>
+											<JoinLink href={group.link} name={group.name} />
 										</Box>
 									)
 								})

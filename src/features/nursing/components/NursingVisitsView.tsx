@@ -24,6 +24,7 @@ import { BOOKING_CARD } from '../../booking/bookingStyles'
 import type { NursingOrder, OrderVisit, StatusTimeline } from '../nursingService'
 import { dayLabel, leadText } from '../nursingTime'
 import { assignLine, isCancelledStatus, isDoneStatus, orderPolicyOf, visitChip } from '../nursingVisit'
+import { orderCode } from '../../../utils/orderCode'
 
 const CAPS = {
 	fontSize: 12,
@@ -58,12 +59,6 @@ const sectionTitleSx = { fontSize: 17, fontWeight: 800 } as const
 /** The title of the booked service: the package, else the procedures. */
 const serviceNameOf = (order: NursingOrder, fallback: string) =>
 	order.package?.name ?? order.serviceName ?? (order.services?.map((s) => s.name).join(', ') || fallback)
-
-const refOf = (id: string) =>
-	`KH-${id
-		.replace(/[^a-z0-9]/gi, '')
-		.slice(0, 8)
-		.toUpperCase()}`
 
 /** A fact in the "Booking summary" / "Visit details" card of the right column. */
 function SummaryCard({
@@ -195,7 +190,7 @@ export function NursingVisitsBooked({
 				<ConfirmedHero
 					crumbs={{ ...crumb, page: 'Visits booked' }}
 					hero={{
-						eyebrow: `${plural(visits.length, 'VISIT', 'VISITS')} BOOKED · ${refOf(order.request_public_id)}`,
+						eyebrow: `${plural(visits.length, 'VISIT', 'VISITS')} BOOKED · ${orderCode(order.request_public_id)}`,
 						title: visits.length > 1 ? 'Your visits are booked' : 'Your visit is booked',
 						sub: `Each visit gets its own ${noun}, assigned ${lead} before it starts. We’ll send their name, photo and start code for that visit.`,
 						tone: 'ok',
@@ -389,7 +384,7 @@ export function NursingVisitsBooked({
 							<Box component="span" sx={{ fontSize: 13, color: DESK.muted }}>
 								Booking ID{' '}
 								<Box component="b" sx={{ color: DESK.ink, fontSize: 14 }}>
-									{refOf(order.request_public_id)}
+									{orderCode(order.request_public_id)}
 								</Box>
 							</Box>
 							<Box sx={{ flexGrow: 1 }} />

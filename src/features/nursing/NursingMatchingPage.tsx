@@ -34,6 +34,7 @@ import { useNursingOrder } from './useNursingOrder'
 import { carePath } from './careServices'
 import { useCareService } from './useCareService'
 import { NO_BACK } from '../../hooks/useGoBack'
+import { orderCode } from '../../utils/orderCode'
 
 const elapsedLabel = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
 
@@ -490,12 +491,7 @@ export default function NursingMatchingPage() {
 						{ label: 'For', value: patientName },
 						{ label: 'Where', value: order?.address?.label ?? 'Home', sub: addressText },
 					],
-					bookingId: order
-						? `KH-${order.request_public_id
-								.replace(/[^a-z0-9]/gi, '')
-								.slice(0, 8)
-								.toUpperCase()}`
-						: '—',
+					bookingId: order ? orderCode(order.request_public_id) : '—',
 					actions:
 						state === 'ended' || state === 'none'
 							? []

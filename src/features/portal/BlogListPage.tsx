@@ -2,7 +2,7 @@
 //
 // Desktop "Health reads" (design: Desktop · 5). Articles, blogs and podcasts from GET /api/blogs?content_type=..., with the
 // search, topic chips and paging done by the server (the page is in the URL as ?page=); only the editor's pick is a separate call.
-import { useEffect, useRef, useState } from 'react'
+import { Fragment, useEffect, useRef, useState } from 'react'
 import { Link as RouterLink, useSearchParams } from 'react-router-dom'
 import { Box } from '@mui/material'
 import { DESK } from '../../styles/deskTokens'
@@ -10,7 +10,6 @@ import { ROUTES } from '../../constants/routes'
 import { listBlogCategories, listBlogs, type BlogContentType, type BlogPost } from '../../services/blogService'
 import { listCommunityGroups, type CommunityGroup } from '../../services/communityService'
 import {
-	AdSlot,
 	Chip,
 	Column,
 	EmptyBox,
@@ -34,9 +33,10 @@ import {
 	outlineBtnSx,
 	readMeta,
 	topicStyle,
-	useAds,
 	useUrlPage,
 } from './readsHelpers'
+import { SIDE_AD_HEIGHT } from '../../components/common/AdBanner/adTones'
+import PlacedAds from '../../components/common/AdBanner/PlacedAds'
 
 const PER_PAGE = 6
 const POPULAR = ['diabetes', 'BP', 'sleep', 'PCOS']
@@ -71,7 +71,6 @@ export default function BlogListPage() {
 	const [needle, setNeedle] = useState('')
 	const [page, setPage] = useUrlPage()
 	const needleRef = useRef('')
-	const ads = useAds('/blogs')
 
 	// Switching Articles / Blogs / Podcasts clears the filters in the same render, so the posts are fetched once, not twice.
 	// (The sub-nav links carry no ?page=, so the page goes back to 1 with the URL.)
@@ -186,7 +185,7 @@ export default function BlogListPage() {
 		let active = true
 		const load = async () => {
 			try {
-				const res = await listCommunityGroups(undefined, { limit: 2 })
+				const res = await listCommunityGroups({ limit: 2 })
 				if (active) setGroups(res.data)
 			} catch {
 				// the side card just stays empty
@@ -213,8 +212,6 @@ export default function BlogListPage() {
 		needleRef.current = ''
 		setPage(1)
 	}
-
-	const sidebarAd = ads.find((a) => a.placement_key === 'sidebar')
 
 	return (
 		<ReadsPage>
@@ -340,8 +337,13 @@ export default function BlogListPage() {
 										gap: '16px',
 									}}
 							>
-								{shown.map((p) => (
-									<ReadCard key={p.id} post={p} />
+								{shown.map((p, i) => (
+									<Fragment key={p.id}>
+										<ReadCard post={p} />
+										{i === Math.min(3, shown.length - 1) && (
+											<PlacedAds placement="reads" sx={{ gridColumn: '1 / -1' }} />
+										)}
+									</Fragment>
 								))}
 							</Box>
 							{posts.length === 0 && (
@@ -376,8 +378,8 @@ export default function BlogListPage() {
 						minWidth: 0,
 					}}
 				>
-					<AdSlot placement={sidebarAd} />
-					{mostRead.length > 0 && (
+					<PlacedAds placement="reads_side" height={SIDE_AD_HEIGHT} stacked />
+										{mostRead.length > 0 && (
 						<SideCard title="Most read this week" subtitle="What people are reading on KarolaHealth">
 							<Box sx={{ display: 'flex', flexDirection: 'column' }}>
 								{mostRead.map((p) => (
@@ -406,13 +408,9 @@ export default function BlogListPage() {
 									<MiniRow
 										key={g.id}
 										to={ROUTES.COMMUNITIES.LIST}
-										topic={g.category || g.name}
+										topic={g.name}
 										title={g.name}
-										meta={
-											g.member_count
-												? `${g.member_count.toLocaleString('en-IN')} members`
-												: g.category
-										}
+										meta={g.description}
 										size={40}
 									/>
 								))}

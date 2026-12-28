@@ -44,9 +44,6 @@ import LabBookedPage from '../features/lab/LabBookedPage'
 import LabOrderPage from '../features/lab/LabOrderPage'
 import LabReportPage from '../features/lab/LabReportPage'
 import PatientAppointmentDetailPage from '../features/patient/PatientAppointmentDetailPage'
-import RadiologyProfilePage from '../features/radiology/profile/RadiologyProfilePage'
-import BookingsList from '../features/radiology/bookings/BookingsList'
-import BookingDetailPage from '../features/radiology/bookings/BookingDetailPage'
 import AllSpecialitiesPage from '../features/dashboard/AllSpecialitiesPage'
 import AllSymptomsPage from '../features/dashboard/AllSymptomsPage'
 import FavouriteDoctorsPage from '../features/doctor/favourites/FavouriteDoctorsPage'
@@ -55,35 +52,38 @@ import FavouriteDoctorsPage from '../features/doctor/favourites/FavouriteDoctors
 import AdminLoginPage from '../features/admin/auth/AdminLoginPage'
 import AdminLayout from '../components/layout/AdminLayout'
 import AdminProtectedRoute from './AdminProtectedRoute'
-import AdminDashboardPage from '../features/admin/pages/AdminDashboardPage'
+import AdminDashboardPage from '../features/admin/dashboard/DashboardPage'
 import AdminVerificationsPage from '../features/admin/pages/AdminVerificationsPage'
 import AdminVerificationReviewPage from '../features/admin/pages/AdminVerificationReviewPage'
-import AdminUsersPage from '../features/admin/pages/AdminUsersPage'
-import AdminUserDetailPage from '../features/admin/pages/AdminUserDetailPage'
-import AdminAppointmentsPage from '../features/admin/pages/AdminAppointmentsPage'
-import AdminAuditsPage from '../features/admin/pages/AdminAuditsPage'
+import DoctorsPage from '../features/admin/doctors/DoctorsPage'
+import DoctorRecordPage from '../features/admin/doctors/DoctorRecordPage'
+import ProvidersPage from '../features/admin/providers/ProvidersPage'
+import ProviderRecordPage from '../features/admin/providers/ProviderRecordPage'
+import PatientsPage from '../features/admin/patients/PatientsPage'
+import PatientRecordPage from '../features/admin/patients/PatientRecordPage'
+import AdminAppointmentsPage from '../features/admin/appointments/AppointmentsPage'
+import ActivityLogPage from '../features/admin/activity/ActivityLogPage'
+import MyProfilePage from '../features/admin/profile/MyProfilePage'
 import AdminSpecialitiesPage from '../features/admin/pages/AdminSpecialitiesPage'
-import AdminAncillaryCategoriesPage from '../features/admin/pages/AdminAncillaryCategoriesPage'
-import AdminBlogsPage from '../features/admin/pages/AdminBlogsPage'
-import AdminBlogCreatePage from '../features/admin/pages/AdminBlogCreatePage'
-import AdminBlogEditPage from '../features/admin/pages/AdminBlogEditPage'
-import AdminArticlesPage from '../features/admin/pages/AdminArticlesPage'
-import AdminArticleCreatePage from '../features/admin/pages/AdminArticleCreatePage'
-import AdminArticleEditPage from '../features/admin/pages/AdminArticleEditPage'
-import AdminCommentsPage from '../features/admin/pages/AdminCommentsPage'
-import AdminReviewsPage from '../features/admin/pages/AdminReviewsPage'
-import AdminAdsPage from '../features/admin/pages/AdminAdsPage'
-import AdminCommunitiesPage from '../features/admin/pages/AdminCommunitiesPage'
+import CategoriesPage from '../features/admin/categories/CategoriesPage'
+import PostsPage from '../features/admin/posts/PostsPage'
+import PostEditorPage from '../features/admin/posts/PostEditorPage'
+import AdminCommentsPage from '../features/admin/moderation/CommentsPage'
+import AdminReviewsPage from '../features/admin/moderation/ReviewsPage'
+import AdEditorPage from '../features/admin/ads/AdEditorPage'
+import AdsPage from '../features/admin/ads/AdsPage'
+import AdminCommunitiesPage from '../features/admin/moderation/CommunitiesPage'
+import AdminCommunityFormPage from '../features/admin/moderation/CommunityFormPage'
 import AdminEventsPage from '../features/admin/pages/AdminEventsPage'
-import AdminQAPage from '../features/admin/pages/AdminQAPage'
-import AdminAdminsPage from '../features/admin/pages/AdminAdminsPage'
-import AdminAncillaryPage from '../features/admin/pages/AdminAncillaryPage'
-import AdminAncillaryDetailPage from '../features/admin/pages/AdminAncillaryDetailPage'
+import AdminQAPage from '../features/admin/moderation/QuestionsPage'
+import AdminsPage from '../features/admin/admins/AdminsPage'
+import AdminAncillaryPage from '../features/admin/ancillary-visits/AncillaryVisitsPage'
+import AdminOrdersPage from '../features/admin/orders/OrdersPage'
+import AdminOrderPage from '../features/admin/orders/OrderPage'
 
 import BlogListPage from '../features/portal/BlogListPage'
 import BlogArticlePage from '../features/portal/BlogArticlePage'
 import CommunityForumPage from '../features/portal/CommunityForumPage'
-import CommunityThreadPage from '../features/portal/CommunityThreadPage'
 import EventDetailsPage from '../features/portal/EventDetailsPage'
 import EventsListPage from '../features/portal/EventsListPage'
 import ContactPage from '../features/contact/ContactPage'
@@ -98,7 +98,7 @@ import QuestionDetailPage from '../features/portal/QuestionDetailPage'
 import DoctorEventListPage from '../features/doctor/events/DoctorEventListPage'
 import DoctorEventFormPage from '../features/doctor/events/DoctorEventFormPage'
 
-// '/' is the public / patient landing page. A signed-in doctor (or radiology user) has their own
+// '/' is the public / patient landing page. A signed-in doctor has their own
 // dashboard in the portal, so reaching '/' (a stale history entry, a typed address) sends them there instead.
 function HomeRoute() {
 	const { accessToken, role } = useAuth()
@@ -134,6 +134,12 @@ function AppointmentsRedirect() {
 	const { role } = useAuth()
 	const { search } = useLocation()
 	return <Navigate to={`${role === USER_ROLES.DOCTOR ? ROUTES.SCHEDULE : ROUTES.BOOKINGS}${search}`} replace />
+}
+
+/** /admin/ancillary/<booking> used to be a page of its own. */
+function OldAncillaryLink() {
+	const id = useLocation().pathname.split('/').pop() ?? ''
+	return <Navigate to={`${ROUTES.ADMIN.ANCILLARY}?period=all&q=${encodeURIComponent(id)}`} replace />
 }
 
 function AuthenticatedNavbarLayout() {
@@ -191,8 +197,11 @@ export default function AppRoutes() {
 					<Route path={ROUTES.BLOGS.LIST} element={<BlogListPage />} />
 					<Route path={ROUTES.BLOGS.DETAIL} element={<BlogArticlePage />} />
 					<Route path={ROUTES.COMMUNITIES.LIST} element={<CommunityForumPage />} />
-					<Route path={ROUTES.COMMUNITIES.DETAIL} element={<CommunityThreadPage />} />
-					<Route path={ROUTES.COMMUNITIES.THREAD} element={<CommunityThreadPage />} />
+					{/* old links to a group or a post: communities are now links only */}
+					<Route
+						path={`${ROUTES.COMMUNITIES.LIST}/*`}
+						element={<Navigate to={ROUTES.COMMUNITIES.LIST} replace />}
+					/>
 					{/* Doctors can be browsed without logging in; booking asks for login (DoctorDetailPage) */}
 					<Route path={ROUTES.DOCTORS.SEARCH} element={<DoctorSearchPage />} />
 					<Route path={ROUTES.DOCTORS.DETAIL} element={<DoctorDetailPage />} />
@@ -218,27 +227,48 @@ export default function AppRoutes() {
 						<Route path={ROUTES.ADMIN.DASHBOARD} element={<AdminDashboardPage />} />
 						<Route path={ROUTES.ADMIN.VERIFICATIONS} element={<AdminVerificationsPage />} />
 						<Route path={ROUTES.ADMIN.VERIFICATION_REVIEW} element={<AdminVerificationReviewPage />} />
-						<Route path={ROUTES.ADMIN.USERS} element={<AdminUsersPage />} />
-						<Route path={ROUTES.ADMIN.USER_DETAIL} element={<AdminUserDetailPage />} />
+						<Route path={ROUTES.ADMIN.DOCTORS} element={<DoctorsPage />} />
+						<Route path={ROUTES.ADMIN.DOCTOR} element={<DoctorRecordPage />} />
+						<Route path={ROUTES.ADMIN.PROVIDERS} element={<ProvidersPage />} />
+						<Route path={ROUTES.ADMIN.PROVIDER} element={<ProviderRecordPage />} />
+						<Route path={ROUTES.ADMIN.PATIENTS} element={<PatientsPage />} />
+						<Route path={ROUTES.ADMIN.PATIENT} element={<PatientRecordPage />} />
 						<Route path={ROUTES.ADMIN.APPOINTMENTS} element={<AdminAppointmentsPage />} />
-						<Route path={ROUTES.ADMIN.AUDITS} element={<AdminAuditsPage />} />
+						<Route path={ROUTES.ADMIN.AUDITS} element={<ActivityLogPage />} />
 						<Route path={ROUTES.ADMIN.SPECIALITIES} element={<AdminSpecialitiesPage />} />
-						<Route path={ROUTES.ADMIN.ANCILLARY_CATEGORIES} element={<AdminAncillaryCategoriesPage />} />
-						<Route path={ROUTES.ADMIN.BLOGS} element={<AdminBlogsPage />} />
-						<Route path={ROUTES.ADMIN.BLOG_CREATE} element={<AdminBlogCreatePage />} />
-						<Route path={ROUTES.ADMIN.BLOG_EDIT} element={<AdminBlogEditPage />} />
-						<Route path={ROUTES.ADMIN.ARTICLES} element={<AdminArticlesPage />} />
-						<Route path={ROUTES.ADMIN.ARTICLE_CREATE} element={<AdminArticleCreatePage />} />
-						<Route path={ROUTES.ADMIN.ARTICLE_EDIT} element={<AdminArticleEditPage />} />
+						<Route path={ROUTES.ADMIN.ANCILLARY_CATEGORIES} element={<CategoriesPage />} />
+						<Route path={ROUTES.ADMIN.BLOGS} element={<PostsPage />} />
+						<Route path={ROUTES.ADMIN.BLOG_CREATE} element={<PostEditorPage />} />
+						<Route path={ROUTES.ADMIN.BLOG_EDIT} element={<PostEditorPage />} />
+						<Route
+							path={`${ROUTES.ADMIN.ARTICLES}/*`}
+							element={<Navigate to={ROUTES.ADMIN.BLOGS} replace />}
+						/>
 						<Route path={ROUTES.ADMIN.COMMENTS} element={<AdminCommentsPage />} />
 						<Route path={ROUTES.ADMIN.REVIEWS} element={<AdminReviewsPage />} />
-						<Route path={ROUTES.ADMIN.ADS} element={<AdminAdsPage />} />
+						<Route path={ROUTES.ADMIN.ADS} element={<AdsPage />} />
+						<Route path={ROUTES.ADMIN.AD_NEW} element={<AdEditorPage />} />
+						<Route path={ROUTES.ADMIN.AD_EDIT} element={<AdEditorPage />} />
 						<Route path={ROUTES.ADMIN.COMMUNITIES} element={<AdminCommunitiesPage />} />
+						<Route path={ROUTES.ADMIN.COMMUNITY_NEW} element={<AdminCommunityFormPage />} />
+						<Route path={ROUTES.ADMIN.COMMUNITY_EDIT} element={<AdminCommunityFormPage />} />
 						<Route path={ROUTES.ADMIN.EVENTS} element={<AdminEventsPage />} />
 						<Route path={ROUTES.ADMIN.QA} element={<AdminQAPage />} />
-						<Route path={ROUTES.ADMIN.ADMINS} element={<AdminAdminsPage />} />
+						<Route path={ROUTES.ADMIN.ADMINS} element={<AdminsPage />} />
+						<Route path={ROUTES.ADMIN.PROFILE} element={<MyProfilePage />} />
 						<Route path={ROUTES.ADMIN.ANCILLARY} element={<AdminAncillaryPage />} />
-						<Route path={ROUTES.ADMIN.ANCILLARY_DETAIL} element={<AdminAncillaryDetailPage />} />
+						<Route path={ROUTES.ADMIN.LAB_ORDERS} element={<AdminOrdersPage key="lab" kind="lab" />} />
+						<Route path={ROUTES.ADMIN.LAB_ORDER} element={<AdminOrderPage key="lab-order" kind="lab" />} />
+						<Route
+							path={ROUTES.ADMIN.PHARMACY_ORDERS}
+							element={<AdminOrdersPage key="pharmacy" kind="pharmacy" />}
+						/>
+						<Route
+							path={ROUTES.ADMIN.PHARMACY_ORDER}
+							element={<AdminOrderPage key="pharmacy-order" kind="pharmacy" />}
+						/>
+						{/* an old link to one booking's page: the visits list, filtered to it */}
+						<Route path={ROUTES.ADMIN.ANCILLARY_DETAIL} element={<OldAncillaryLink />} />
 					</Route>
 				</Route>
 
@@ -305,9 +335,6 @@ export default function AppRoutes() {
 						<Route path={ROUTES.PORTAL.PROFILE} element={<ProfilePage />} />
 						<Route path={ROUTES.PORTAL.CONSULTATION} element={<ConsultationPage />} />
 
-						<Route path={ROUTES.RADIOLOGY.PROFILE} element={<RadiologyProfilePage />} />
-						<Route path={ROUTES.RADIOLOGY.BOOKINGS} element={<BookingsList />} />
-						<Route path={ROUTES.RADIOLOGY.BOOKING_DETAIL} element={<BookingDetailPage />} />
 						<Route path={ROUTES.PORTAL.FAVOURITES} element={<FavouriteDoctorsPage />} />
 
 						{/* Doctor Events */}

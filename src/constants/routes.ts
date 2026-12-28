@@ -24,12 +24,6 @@ export const ROUTES = {
 		SEARCH: '/doctors/search',
 	},
 
-	RADIOLOGY: {
-		PROFILE: '/radiology/profile',
-		BOOKINGS: '/radiology/bookings',
-		BOOKING_DETAIL: '/radiology/bookings/:bookingId',
-	},
-
 	ANCILLARY: {
 		SEARCH: '/ancillary/search',
 	},
@@ -49,8 +43,6 @@ export const ROUTES = {
 
 	COMMUNITIES: {
 		LIST: '/communities',
-		DETAIL: '/communities/:groupId',
-		THREAD: '/communities/threads/:threadId',
 	},
 
 	EVENTS: {
@@ -127,10 +119,13 @@ export const ROUTES = {
 		DASHBOARD: '/admin',
 		VERIFICATIONS: '/admin/verifications',
 		VERIFICATION_REVIEW: '/admin/verifications/:type/:id',
-		USERS: '/admin/users',
-		USER_DETAIL: '/admin/users/:role/:id',
+		DOCTORS: '/admin/doctors',
+		DOCTOR: '/admin/doctors/:id',
+		PROVIDERS: '/admin/providers',
+		PROVIDER: '/admin/providers/:id',
+		PATIENTS: '/admin/patients',
+		PATIENT: '/admin/patients/:id',
 		APPOINTMENTS: '/admin/appointments',
-		BILLING: '/admin/billing',
 		AUDITS: '/admin/audits',
 		SPECIALITIES: '/admin/specialities',
 		BLOGS: '/admin/blogs',
@@ -139,13 +134,20 @@ export const ROUTES = {
 		COMMENTS: '/admin/comments',
 		REVIEWS: '/admin/reviews',
 		ADS: '/admin/ads',
+		AD_NEW: '/admin/ads/new',
+		AD_EDIT: '/admin/ads/:id',
 		COMMUNITIES: '/admin/communities',
+		COMMUNITY_NEW: '/admin/communities/new',
+		COMMUNITY_EDIT: '/admin/communities/:id',
 		EVENTS: '/admin/events',
 		QA: '/admin/qa',
 		ARTICLES: '/admin/articles',
-		ARTICLE_CREATE: '/admin/articles/create',
-		ARTICLE_EDIT: '/admin/articles/edit/:id',
 		ADMINS: '/admin/admins',
+		PROFILE: '/admin/profile',
+		LAB_ORDERS: '/admin/lab-orders',
+		LAB_ORDER: '/admin/lab-orders/:id',
+		PHARMACY_ORDERS: '/admin/pharmacy-orders',
+		PHARMACY_ORDER: '/admin/pharmacy-orders/:id',
 		ANCILLARY: '/admin/ancillary',
 		ANCILLARY_DETAIL: '/admin/ancillary/:id',
 		ANCILLARY_CATEGORIES: '/admin/ancillary-categories',

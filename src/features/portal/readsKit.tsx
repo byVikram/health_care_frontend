@@ -5,11 +5,10 @@
 // small helpers that turn what the API returns (category, content, author) into what the cards show.
 import Breadcrumbs from '../../components/common/Breadcrumbs/Breadcrumbs'
 import type { ReactNode } from 'react'
-import { Link as RouterLink, useNavigate } from 'react-router-dom'
+import { Link as RouterLink } from 'react-router-dom'
 import { Box } from '@mui/material'
 import { DESK } from '../../styles/deskTokens'
 import { ROUTES } from '../../constants/routes'
-import { trackAdMetric, type AdPlacementConfig } from '../../services/adService'
 import {
 	ICON_PATHS,
 	PAGE_WIDTH,
@@ -527,87 +526,6 @@ export function Spinner() {
 					'@keyframes khSpin': { to: { transform: 'rotate(360deg)' } },
 				}}
 			/>
-		</Box>
-	)
-}
-
-export function AdSlot({ placement, compact = false }: { placement?: AdPlacementConfig; compact?: boolean }) {
-	const navigate = useNavigate()
-	if (!placement) return null
-	const open = () => {
-		trackAdMetric(placement.ad.id, 'click').catch(() => undefined)
-		navigate(ROUTES.PORTAL.HOME)
-	}
-	return (
-		<Box
-			component="section"
-			aria-label="Advertisement"
-			sx={{ display: 'flex', flexDirection: 'column', gap: '10px', minWidth: 0, maxWidth: '100%', overflow: 'hidden' }}
-		>
-			<Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', px: '2px' }}>
-				<Box sx={{ fontSize: 11, fontWeight: 800, letterSpacing: '0.08em', color: DESK.muted }}>SPONSORED</Box>
-				<Box
-					sx={{
-						px: '6px',
-						py: '1px',
-						borderRadius: '4px',
-						border: `1px solid ${DESK.lineChoice}`,
-						fontSize: 10,
-						fontWeight: 800,
-						color: DESK.muted,
-					}}
-				>
-					Ad
-				</Box>
-			</Box>
-			<Box
-				component="button"
-				type="button"
-				onClick={open}
-				sx={{
-					p: 0,
-					border: 0,
-					bgcolor: 'transparent',
-					cursor: 'pointer',
-					textAlign: 'left',
-					fontFamily: 'inherit',
-					color: DESK.ink,
-					display: 'flex',
-					flexDirection: 'column',
-					gap: '10px',
-					...hoverCardSx,
-					...focusSx,
-				}}
-			>
-				<Box
-					component="img"
-					src={placement.ad.image_url}
-					alt={placement.ad.title}
-					sx={{
-						width: '100%',
-						aspectRatio: compact ? '4 / 1' : '2 / 1',
-						objectFit: 'cover',
-						borderRadius: compact ? '18px' : '14px',
-						bgcolor: DESK.primary,
-					}}
-				/>
-				<Box
-					sx={{
-						display: 'flex',
-						alignItems: 'center',
-						justifyContent: 'space-between',
-						gap: '8px',
-						px: '2px',
-					}}
-				>
-					<Box component="b" sx={{ fontSize: 14, lineHeight: '19px' }}>
-						{placement.ad.title}
-					</Box>
-					<Box sx={{ fontSize: 13, fontWeight: 800, color: DESK.primary, whiteSpace: 'nowrap' }}>
-						Learn more
-					</Box>
-				</Box>
-			</Box>
 		</Box>
 	)
 }

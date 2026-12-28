@@ -6,6 +6,8 @@ export interface BlogAuthor {
 	id?: string
 	name: string
 	bio?: string
+	/** Set when the author is a doctor whose profile can be opened. */
+	doctor_id?: string | null
 	avatar_url?: string
 	avatar?: string
 	designation?: string

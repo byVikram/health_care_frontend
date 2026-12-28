@@ -2,7 +2,6 @@ import ApiService from '../../services/apiService'
 import { API_ENDPOINTS } from '../../constants/apiUrls'
 import { Patient, PatientLifeStyle, PatientMedical, PatientPersonal } from '../../types/patient'
 import { buildS3Url } from '../../utils/s3'
-import type { TreatmentRecord } from '../../types/treatment'
 
 export interface PatientUpdateResponse {
 	success: boolean
@@ -377,32 +376,4 @@ export const getPatientLaboratoryHistory = async (patientPublicId: string): Prom
 			notes: item.summary_findings ?? null,
 		}))
 		.sort(sortHistoryDesc)
-}
-
-// ── Shared patient prescription / treatment history (used by Pharmacy, Lab & Radiology booking drawers) ──
-
-/**
- * GET /api/treatments/patient/:patientPublicId/history
- * Returns the patient's doctor-consultation history, filtered to records that
- * carry a prescription so the booking drawers can display and link them.
- * Maps each record to TreatmentRecord using the treatment's public_id as `id`.
- */
-export const fetchPatientTreatmentHistory = async (patientPublicId: string): Promise<TreatmentRecord[]> => {
-	const res = await ApiService.get<any>(API_ENDPOINTS.TREATMENTS.PATIENT_HISTORY(patientPublicId))
-	const responseData = res.data?.data
-	const records: any[] = Array.isArray(responseData)
-		? responseData
-		: (responseData?.history ?? responseData?.treatments ?? [])
-
-	return records
-		.filter((record) => !!record.prescription_s3_key)
-		.map((record): TreatmentRecord => ({
-			id: String(record.public_id ?? record.id),
-			created_at: record.appointment_date ?? record.created_at ?? record.updated_at ?? new Date().toISOString(),
-			doctor_name: record.doctor_name || record.doctor?.name || null,
-			hospital_name: record.hospital_name || record.hospital?.name || null,
-			notes: record.notes ?? record.diagnosis ?? null,
-			prescription_s3_key: record.prescription_s3_key,
-			source: 'treatment',
-		}))
 }

@@ -1,28 +1,13 @@
 // src/features/consultation/components/ShareWith.tsx
-import { useEffect, useState } from 'react'
-import { Box, Typography, Grid, CircularProgress } from '@mui/material'
+import { useState } from 'react'
+import { Box, Typography, Grid } from '@mui/material'
 import PhoneIcon from '@mui/icons-material/Phone'
 import LocationOnOutlinedIcon from '@mui/icons-material/LocationOnOutlined'
 import AppSelect from '../../../components/common/Select/AppSelect'
 import AppButton from '../../../components/common/Button/AppButton'
 import { customCardStyle, customScrollbar } from '../../../styles/commonStyles'
-import { searchRadiologyCenters } from '../../radiology/radiologyService'
-import { RadiologySearchResultItem } from '../../../types/radiology-search'
 import ApiService from '../../../services/apiService'
 import { toast } from 'react-toastify'
-
-const TABS = [
-	{ id: 'radiology', label: 'Radiology' },
-	{ id: 'ancillary', label: 'Ancillary' },
-]
-
-import RadiologyIcon from '../../../assets/icons/consultation/radiology.svg'
-import AncillaryIcon from '../../../assets/icons/consultation/ancillary.svg'
-
-const TAB_ICONS: Record<string, string> = {
-	radiology: RadiologyIcon,
-	ancillary: AncillaryIcon,
-}
 
 const CITY_OPTIONS = [
 	{ value: 'bengaluru', label: 'Bengaluru' },
@@ -35,7 +20,7 @@ const AREA_OPTIONS = [
 ]
 
 // Fixed height for the results panel — the list scrolls internally instead
-// of pushing the rest of the page down when it changes tabs/loads more rows.
+// of pushing the rest of the page down.
 const RESULTS_MAX_HEIGHT = 360
 
 interface Place {
@@ -46,8 +31,7 @@ interface Place {
 	distance?: string
 }
 
-// Ancillary centers are not backed by an API yet — keep the existing
-// placeholder list for that tab only.
+// Ancillary centers are not backed by an API yet — placeholder list.
 const ANCILLARY_MOCK_PLACES: Place[] = [
 	{
 		id: '1',
@@ -75,37 +59,11 @@ const ANCILLARY_MOCK_PLACES: Place[] = [
 	},
 ]
 
-// ── Helpers ─────────────────────────────────────────────────────────────
-type SearchResultLike = {
-	id: string
-	name: string
-	address: string
-	city: string
-	state: string
-}
-
-/** Search results are one row per test/scan — collapse them into one entry per center. */
-function toPlaces<T extends SearchResultLike>(items: T[]): Place[] {
-	const byId = new Map<string, Place>()
-
-	items.forEach((item) => {
-		if (byId.has(item.id)) return
-		byId.set(item.id, {
-			id: item.id,
-			name: item.name,
-			address: [item.address, item.city, item.state].filter(Boolean).join(', '),
-		})
-	})
-
-	return Array.from(byId.values())
-}
-
 interface ShareWithProps {
 	appointmentId?: string
 }
 
 export default function ShareWith({ appointmentId }: ShareWithProps) {
-	const [activeTab, setActiveTab] = useState('radiology')
 	const [city, setCity] = useState('')
 	const [area, setArea] = useState('')
 
@@ -117,7 +75,7 @@ export default function ShareWith({ appointmentId }: ShareWithProps) {
 		try {
 			await ApiService.post('/api/referrals/share', {
 				appointment_id: appointmentId,
-				target_type: activeTab,
+				target_type: 'ancillary',
 				target_id: place.id,
 			})
 			toast.success(`Successfully shared prescription with ${place.name}!`)
@@ -126,104 +84,11 @@ export default function ShareWith({ appointmentId }: ShareWithProps) {
 		}
 	}
 
-	const [radiologyPlaces, setRadiologyPlaces] = useState<Place[]>([])
-	const [placesLoading, setPlacesLoading] = useState(false)
-	const [placesError, setPlacesError] = useState<string | null>(null)
-
-	const isBackedTab = activeTab === 'radiology'
-
-	useEffect(() => {
-		if (!isBackedTab) return
-
-		let cancelled = false
-
-		const fetchPlaces = async () => {
-			setPlacesLoading(true)
-			setPlacesError(null)
-
-			try {
-				const res = await searchRadiologyCenters({ city: city || undefined, limit: 50 })
-				if (!cancelled) setRadiologyPlaces(toPlaces<RadiologySearchResultItem>(res.data))
-			} catch {
-				if (!cancelled) setPlacesError('Unable to load centers right now. Please try again.')
-			} finally {
-				if (!cancelled) setPlacesLoading(false)
-			}
-		}
-
-		fetchPlaces()
-
-		return () => {
-			cancelled = true
-		}
-	}, [activeTab, city, isBackedTab])
-
-	const places: Place[] = activeTab === 'radiology' ? radiologyPlaces : ANCILLARY_MOCK_PLACES
-
-	const showLoading = isBackedTab && placesLoading
-	const showError = isBackedTab && !placesLoading && !!placesError
-	const showEmpty = !showLoading && !showError && places.length === 0
-	const showList = !showLoading && !showError && places.length > 0
-
-	const emptyStateLabel =
-		activeTab === 'radiology' ? 'No radiology centers found nearby.' : 'No results found nearby.'
-
 	return (
 		<Box sx={{ ...customCardStyle, mt: 2 }}>
 			<Typography variant="h6" sx={{ fontWeight: 600, mb: 2, color: 'primary.main' }}>
 				Share with:
 			</Typography>
-
-			{/* Category tabs */}
-			<Box
-				sx={{
-					display: 'flex',
-					justifyContent: 'space-around',
-					mb: 2.5,
-					borderBottom: '1px solid',
-					borderColor: 'divider',
-					pb: 1,
-				}}
-			>
-				{TABS.map((tab) => {
-					const isActive = activeTab === tab.id
-					return (
-						<Box
-							key={tab.id}
-							onClick={() => setActiveTab(tab.id)}
-							sx={{
-								display: 'flex',
-								flexDirection: 'column',
-								alignItems: 'center',
-								cursor: 'pointer',
-								px: 1,
-								pb: 1,
-								borderBottom: isActive ? '2.5px solid' : '2.5px solid transparent',
-								borderColor: isActive ? 'primary.main' : 'transparent',
-								transition: 'all 0.15s',
-							}}
-						>
-							{/* {TAB_ICONS[tab.id]} */}
-							<img
-								src={TAB_ICONS[tab.id]}
-								// alt={title}
-								style={{ width: 42, height: 42, objectFit: 'cover' }}
-							/>
-							<Typography
-								variant="caption"
-								sx={{
-									fontSize: '12px',
-									fontWeight: isActive ? 600 : 400,
-									mt: 0.5,
-									color: isActive ? 'primary.main' : 'text.secondary',
-								}}
-							>
-								{tab.label}
-							</Typography>
-						</Box>
-					)
-				})}
-			</Box>
 
 			{/* Select address */}
 			<Typography
@@ -255,7 +120,7 @@ export default function ShareWith({ appointmentId }: ShareWithProps) {
 			</Grid>
 
 			{/* Results panel — fixed height + internal scroll so the card (and the
-			    rest of the page) doesn't jump around as the list loads/changes. */}
+			    rest of the page) doesn't jump around. */}
 			<Box
 				sx={{
 					maxHeight: RESULTS_MAX_HEIGHT,
@@ -264,31 +129,9 @@ export default function ShareWith({ appointmentId }: ShareWithProps) {
 					...customScrollbar,
 				}}
 			>
-				{/* Loading state */}
-				{showLoading && (
-					<Box sx={{ display: 'flex', justifyContent: 'center', py: 3 }}>
-						<CircularProgress size={22} />
-					</Box>
-				)}
-
-				{/* Error state */}
-				{showError && (
-					<Typography variant="body2" sx={{ color: 'error.main', textAlign: 'center', py: 2 }}>
-						{placesError}
-					</Typography>
-				)}
-
-				{/* Empty state */}
-				{showEmpty && (
-					<Typography variant="body2" sx={{ color: 'text.secondary', textAlign: 'center', py: 2 }}>
-						{emptyStateLabel}
-					</Typography>
-				)}
-
 				{/* Place list */}
-				{showList && (
-					<Box sx={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
-						{places.map((place, index) => (
+				<Box sx={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
+						{ANCILLARY_MOCK_PLACES.map((place, index) => (
 							<Box
 								key={place.id}
 								sx={{
@@ -372,8 +215,7 @@ export default function ShareWith({ appointmentId }: ShareWithProps) {
 								/>
 							</Box>
 						))}
-					</Box>
-				)}
+				</Box>
 			</Box>
 		</Box>
 	)

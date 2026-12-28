@@ -10,6 +10,7 @@ import PatientHealthQuestionsSection from '../patient/components/PatientHealthQu
 
 import ServicesSection from './sections/ServiceSection'
 import EmergencyBannerSection from './sections/EmergencySection'
+import PlacedAds from '../../components/common/AdBanner/PlacedAds'
 
 export default function DashboardPage() {
 	return (
@@ -116,6 +117,10 @@ export default function DashboardPage() {
 				<SpecialitySection />
 				{/* Consult Section */}
 				<ConsultSection />
+			</Container>
+
+			<Container maxWidth="lg">
+				<PlacedAds placement="home" sx={{ pb: 5 }} />
 			</Container>
 
 			{/* Article Section — full width background */}

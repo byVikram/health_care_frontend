@@ -2,15 +2,12 @@
 import { useEffect, useState } from 'react'
 import { toast } from 'react-toastify'
 
-import { SlotGroup } from '../../../components/common/DateSlotPicker/DateSlotPicker'
-import { LookupHospital } from '../../../hooks/useAuth'
-import { Appointment } from '../../../types/appointment'
-import {
-	cancelAdminAppointment,
-	rescheduleAdminAppointment,
-	refundAppointment,
-	AdminAppointmentItem,
-} from '../adminService'
+import type { SlotGroup } from '../../../components/common/DateSlotPicker/DateSlotPicker'
+import type { LookupHospital } from '../../../hooks/useAuth'
+import type { Appointment } from '../../../types/appointment'
+import { dateKey } from '../appointments/appointmentFormat'
+import { cancelAppointment, rescheduleAppointment } from '../appointments/appointmentsService'
+import type { AdminAppointmentItem, CancelReason } from '../appointments/types'
 import { getDoctorAvailability, getDoctorById, getAvailabilityModeBlocks } from '../../doctor/doctorService'
 
 type DoctorHospitalResponse = {
@@ -20,24 +17,23 @@ type DoctorHospitalResponse = {
 const getErrorMessage = (err: unknown, fallback: string) => (err instanceof Error ? err.message : fallback)
 
 /**
- * Encapsulates the admin "reschedule / cancel / refund" appointment overrides.
- * Reused by AdminAppointmentsPage (table view) and AdminAppointmentCards
- * (card view, e.g. the User Detail page's Appointments tab) so both surfaces
- * share identical API calls, confirmation dialogs, and slot-picking behavior.
+ * Encapsulates the admin "reschedule / cancel" appointment overrides.
+ * Reused by the Appointments page and the patient record's bookings so both
+ * share the same calls, dialogs and slot picking.
  */
 export function useAdminAppointmentActions(onMutated: () => void) {
-	// ── generic action loading (cancel / refund) ───────────────────────────
+	// ── generic action loading (cancel) ───────────────────────────
 	const [actionLoadingId, setActionLoadingId] = useState<string | null>(null)
 
 	// ── cancel confirmation ─────────────────────────────────────────────────
 	const [cancelConfirmOpen, setCancelConfirmOpen] = useState(false)
 	const [apptPendingCancel, setApptPendingCancel] = useState<AdminAppointmentItem | null>(null)
 
-	const handleCancel = async (appt: AdminAppointmentItem) => {
+	const handleCancel = async (appt: AdminAppointmentItem, reason: CancelReason) => {
 		const publicId = appt.id || appt.public_id || ''
 		setActionLoadingId(publicId)
 		try {
-			const res = await cancelAdminAppointment(publicId)
+			const res = await cancelAppointment(publicId, reason)
 			if (res.success) {
 				toast.success(`Appointment ${publicId} cancelled.`)
 				onMutated()
@@ -59,46 +55,12 @@ export function useAdminAppointmentActions(onMutated: () => void) {
 		setApptPendingCancel(null)
 	}
 
-	const handleConfirmCancel = async () => {
+	const handleConfirmCancel = async (reason: CancelReason) => {
 		if (!apptPendingCancel) return
 		const appt = apptPendingCancel
 		setCancelConfirmOpen(false)
 		setApptPendingCancel(null)
-		await handleCancel(appt)
-	}
-
-	// ── refund ───────────────────────────────────────────────────────────────
-	const [refundConfirmOpen, setRefundConfirmOpen] = useState(false)
-	const [apptPendingRefund, setApptPendingRefund] = useState<AdminAppointmentItem | null>(null)
-
-	const handleRequestRefund = (appt: AdminAppointmentItem) => {
-		setApptPendingRefund(appt)
-		setRefundConfirmOpen(true)
-	}
-
-	const handleCloseRefundConfirm = () => {
-		setRefundConfirmOpen(false)
-		setApptPendingRefund(null)
-	}
-
-	const handleConfirmRefund = async () => {
-		if (!apptPendingRefund) return
-		const appt = apptPendingRefund
-		const publicId = appt.id || appt.public_id || ''
-		setRefundConfirmOpen(false)
-		setApptPendingRefund(null)
-		setActionLoadingId(publicId)
-		try {
-			const res = await refundAppointment(publicId)
-			if (res.success) {
-				toast.success(`Refund triggered for appointment ${publicId}.`)
-				onMutated()
-			}
-		} catch (err: unknown) {
-			toast.error(getErrorMessage(err, 'Failed to refund appointment.'))
-		} finally {
-			setActionLoadingId(null)
-		}
+		await handleCancel(appt, reason)
 	}
 
 	// ── reschedule drawer ────────────────────────────────────────────────────
@@ -140,7 +102,8 @@ export function useAdminAppointmentActions(onMutated: () => void) {
 		}
 
 		setRescheduleAppt(apptObject)
-		setRescheduleDate(new Date(row.appointment_date || Date.now()))
+		setRescheduleDate(row.appointment_date ? new Date(`${row.appointment_date}T00:00:00`) : new Date())
+		setAppointmentType(row.mode === 'video_call' ? 'video' : 'clinic')
 		setRescheduleTime('')
 		setRescheduleSlots([])
 		setRescheduleHospitalId(targetHospitalId)
@@ -172,7 +135,7 @@ export function useAdminAppointmentActions(onMutated: () => void) {
 
 		if (!doctorId || !hospitalId) return
 
-		const dateStr = rescheduleDate.toISOString().split('T')[0]
+		const dateStr = dateKey(rescheduleDate)
 
 		const fetchSlots = async () => {
 			setRescheduleSlotsLoading(true)
@@ -208,8 +171,8 @@ export function useAdminAppointmentActions(onMutated: () => void) {
 		}
 		setRescheduleSubmitting(true)
 		try {
-			const dateStr = rescheduleDate.toISOString().split('T')[0]
-			const res = await rescheduleAdminAppointment(rescheduleAppt.id, {
+			const dateStr = dateKey(rescheduleDate)
+			const res = await rescheduleAppointment(rescheduleAppt.id, {
 				appointment_date: dateStr,
 				start_time: rescheduleTime,
 				hospital_id: rescheduleHospitalId || rescheduleAppt.hospital?.id,
@@ -236,13 +199,6 @@ export function useAdminAppointmentActions(onMutated: () => void) {
 		handleRequestCancel,
 		handleCloseCancelConfirm,
 		handleConfirmCancel,
-
-		// refund
-		refundConfirmOpen,
-		apptPendingRefund,
-		handleRequestRefund,
-		handleCloseRefundConfirm,
-		handleConfirmRefund,
 
 		// reschedule
 		rescheduleOpen,

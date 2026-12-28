@@ -80,7 +80,8 @@ function SectionCaption({ children }: { children: string }) {
 
 type Ask = { kind: 'one'; session: Session } | { kind: 'all' } | null
 
-export default function SessionsTab() {
+/** `staff`: the admin console's use, which has no bookings to speak of and gives the list the full width. */
+export default function SessionsTab({ staff = false }: { staff?: boolean }) {
 	const [sessions, setSessions] = useState<Session[]>([])
 	const [loading, setLoading] = useState(true)
 	const [busyId, setBusyId] = useState<string | null>(null)
@@ -289,59 +290,62 @@ export default function SessionsTab() {
 					</Box>
 				) : null}
 
-				<ProfileCard
-					title="Logged-in devices"
-					sub="Review and manage your active login sessions across all devices."
-					action={
-						loading ? null : (
-							<Box component="span" sx={{ fontSize: 13, fontWeight: 700, color: DESK.muted }}>
-								{sessions.length} {sessions.length === 1 ? 'device' : 'devices'}
-							</Box>
-						)
-					}
-				>
-					{loading ? (
-						<ProfileRowsSkeleton rows={3} />
-					) : sessions.length === 0 ? (
-						<Box sx={{ fontSize: 13, color: DESK.muted }}>No active sessions found.</Box>
-					) : (
-						<>
-							{current.length > 0 ? (
-								<Box>
-									<SectionCaption>This device</SectionCaption>
-									{current.map(renderRow)}
+				<Box sx={{ display: 'contents', '& > *': staff ? { gridColumn: '1 / -1' } : undefined }}>
+					<ProfileCard
+						title="Logged-in devices"
+						sub="Review and manage your active login sessions across all devices."
+						action={
+							loading ? null : (
+								<Box component="span" sx={{ fontSize: 13, fontWeight: 700, color: DESK.muted }}>
+									{sessions.length} {sessions.length === 1 ? 'device' : 'devices'}
 								</Box>
-							) : null}
-							<Box>
-								<SectionCaption>Other devices</SectionCaption>
-								{others.length > 0 ? (
-									others.map(renderRow)
-								) : (
-									<Box sx={{ fontSize: 13, color: DESK.muted, py: '12px' }}>
-										You’re only logged in on this device
+							)
+						}
+					>
+						{loading ? (
+							<ProfileRowsSkeleton rows={3} />
+						) : sessions.length === 0 ? (
+							<Box sx={{ fontSize: 13, color: DESK.muted }}>No active sessions found.</Box>
+						) : (
+							<>
+								{current.length > 0 ? (
+									<Box>
+										<SectionCaption>This device</SectionCaption>
+										{current.map(renderRow)}
 									</Box>
-								)}
-							</Box>
-							{others.length > 0 ? (
+								) : null}
 								<Box>
-									<DeskButton
-										label="Log out of all other devices"
-										kind="danger"
-										onClick={() => setAsk({ kind: 'all' })}
-									/>
+									<SectionCaption>Other devices</SectionCaption>
+									{others.length > 0 ? (
+										others.map(renderRow)
+									) : (
+										<Box sx={{ fontSize: 13, color: DESK.muted, py: '12px' }}>
+											You’re only logged in on this device
+										</Box>
+									)}
 								</Box>
-							) : null}
-						</>
-					)}
-				</ProfileCard>
+								{others.length > 0 ? (
+									<Box>
+										<DeskButton
+											label="Log out of all other devices"
+											kind="danger"
+											onClick={() => setAsk({ kind: 'all' })}
+										/>
+									</Box>
+								) : null}
+							</>
+						)}
+					</ProfileCard>
+				</Box>
 
 				<Box sx={{ gridColumn: 'span 2' }}>
 					<Notice>
 						<Box component="b" sx={{ display: 'block', fontSize: 14 }}>
 							Don’t recognise a device?
 						</Box>
-						Log it out now. If someone else knows your OTP, contact support. Logging out never cancels
-						bookings.
+						{staff
+							? 'Log it out now, then tell a super admin.'
+							: 'Log it out now. If someone else knows your OTP, contact support. Logging out never cancels bookings.'}
 					</Notice>
 				</Box>
 			</ProfileGrid>
@@ -354,9 +358,10 @@ export default function SessionsTab() {
 						: 'Log out of all other devices?'
 				}
 				body={
-					ask?.kind === 'all'
-						? 'Every device except this one will need an OTP to log in again. Bookings are not affected.'
-						: 'That device will need an OTP to log in again. Bookings are not affected.'
+					(ask?.kind === 'all'
+						? 'Every device except this one will need an OTP to log in again.'
+						: 'That device will need an OTP to log in again.') +
+					(staff ? '' : ' Bookings are not affected.')
 				}
 				okLabel="Log out"
 				cancelLabel="Cancel"

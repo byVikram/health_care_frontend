@@ -66,6 +66,7 @@ import { useNursingOrder } from './useNursingOrder'
 import { carePath } from './careServices'
 import { useCareService } from './useCareService'
 import { NO_BACK } from '../../hooks/useGoBack'
+import { orderCode } from '../../utils/orderCode'
 
 const statusLabels = (noun: string): Record<string, [string, DeskTone]> => {
 	const N = noun.charAt(0).toUpperCase() + noun.slice(1)
@@ -98,12 +99,6 @@ const statusOf = (status: string, noun: string): [string, DeskTone] =>
 					.replace(/^./, (c) => c.toUpperCase()),
 				'quiet',
 			])
-
-const refOf = (id: string) =>
-	`KH-${id
-		.replace(/[^a-z0-9]/gi, '')
-		.slice(0, 8)
-		.toUpperCase()}`
 
 function Stars({ value, onChange }: { value: number; onChange?: (v: number) => void }) {
 	return (
@@ -1142,7 +1137,7 @@ export default function NursingOrderPage() {
 					sub: scheduled ? plural(visits.length, 'visit', 'visits') : 'Instant visit · Supplies included',
 					chip: { label: statusLabel, tone: statusTone },
 					facts,
-					bookingId: refOf(order.request_public_id),
+					bookingId: orderCode(order.request_public_id),
 					below: closed ? <Box sx={{ px: '24px', pb: '20px' }}>{topBlocks}</Box> : undefined,
 					actions: ticketActions,
 					note:

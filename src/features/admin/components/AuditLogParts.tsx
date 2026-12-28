@@ -1,35 +1,15 @@
 // src/features/admin/components/AuditLogParts.tsx
 //
-// Pieces of the audit screen shared by its "Operational Logs" and "Patient audit trail" tabs: the filters, and the cells that say WHO
+// Pieces of the audit screen of its "Patient audit trail" tab: the id fields, and the cells that say WHO
 // did something and to WHOM. A row about a person's data (or made by someone who is not an admin) comes back from the server as ids
 // only (no name, no email, no values): these cells never look for anything else, so they cannot show a person's details.
 import { Avatar, Box, Chip, Stack, Tooltip, Typography } from '@mui/material'
 
-import AppButton from '../../../components/common/Button/AppButton'
 import AppInput from '../../../components/common/Input/AppInput'
 import AppSelect from '../../../components/common/Select/AppSelect'
 import type { OperationalLogItem } from '../adminService'
-import type { AuditFilters, AuditSubjectKind } from './auditLogFilters'
+import type { AuditSubjectKind } from './auditLogFilters'
 
-const ACTOR_ROLE_OPTIONS = [
-	{ value: '', label: 'Admins (default)' },
-	{ value: 'all', label: 'Everyone' },
-	{ value: 'patient', label: 'Patients' },
-	{ value: 'doctor', label: 'Doctors' },
-	{ value: 'provider', label: 'Home-care nurses' },
-	{ value: 'system', label: 'System' },
-	{ value: 'other', label: 'Other roles' },
-]
-const EVENT_TYPE_OPTIONS = [
-	{ value: '', label: 'Changes (default)' },
-	{ value: 'access', label: "Reads of someone else's data" },
-	{ value: 'all', label: 'Changes and reads' },
-]
-const OUTCOME_OPTIONS = [
-	{ value: '', label: 'Any outcome' },
-	{ value: 'ok', label: 'Allowed' },
-	{ value: 'denied', label: 'Denied' },
-]
 const SUBJECT_KIND_OPTIONS = [
 	{ value: 'user', label: 'Account id' },
 	{ value: 'patient', label: 'Patient profile id' },
@@ -77,66 +57,6 @@ export function AuditSubjectFields({ kind, id, onKindChange, onIdChange, onEnter
 				sx={{ minWidth: 300 }}
 			/>
 		</>
-	)
-}
-
-interface AuditFilterBarProps {
-	value: AuditFilters
-	onChange: (next: AuditFilters) => void
-	onApply: () => void
-	onReset: () => void
-	disabled?: boolean
-}
-
-export function AuditFilterBar({ value, onChange, onApply, onReset, disabled }: AuditFilterBarProps) {
-	return (
-		<Stack direction="row" spacing={1.5} useFlexGap flexWrap="wrap" alignItems="flex-end" sx={{ mb: 2.5 }}>
-			<AppSelect
-				label="Who"
-				value={value.actorRole}
-				options={ACTOR_ROLE_OPTIONS}
-				onChange={(e) => onChange({ ...value, actorRole: e.target.value })}
-				fullWidth={false}
-				sx={{ minWidth: 170 }}
-			/>
-			<AppSelect
-				label="Event"
-				value={value.eventType}
-				options={EVENT_TYPE_OPTIONS}
-				onChange={(e) => onChange({ ...value, eventType: e.target.value })}
-				fullWidth={false}
-				sx={{ minWidth: 210 }}
-			/>
-			<AppSelect
-				label="Outcome"
-				value={value.outcome}
-				options={OUTCOME_OPTIONS}
-				onChange={(e) => onChange({ ...value, outcome: e.target.value })}
-				fullWidth={false}
-				sx={{ minWidth: 150 }}
-			/>
-			<AuditSubjectFields
-				kind={value.subjectKind}
-				id={value.subjectId}
-				onKindChange={(subjectKind) => onChange({ ...value, subjectKind })}
-				onIdChange={(subjectId) => onChange({ ...value, subjectId })}
-				onEnter={onApply}
-				label="Patient or account"
-			/>
-			<AppButton
-				label="Apply"
-				onClick={onApply}
-				disabled={disabled}
-				sx={{ textTransform: 'none', fontWeight: 600 }}
-			/>
-			<AppButton
-				label="Reset"
-				variant="outlined"
-				onClick={onReset}
-				disabled={disabled}
-				sx={{ textTransform: 'none', fontWeight: 600 }}
-			/>
-		</Stack>
 	)
 }
 
@@ -301,34 +221,5 @@ export function AuditFieldsCell({ row }: { row: OperationalLogItem }) {
 				</Tooltip>
 			)}
 		</Stack>
-	)
-}
-
-/** Whose data (public ids only). */
-export function AuditSubjectCell({ row }: { row: OperationalLogItem }) {
-	if (!row.subject_user_public_id && !row.subject_patient_public_id) {
-		return (
-			<Typography variant="caption" color="text.secondary">
-				—
-			</Typography>
-		)
-	}
-	return (
-		<Box>
-			{row.subject_user_public_id && (
-				<Tooltip title={row.subject_user_public_id}>
-					<Typography component="div" sx={monoSx}>
-						Account {shortId(row.subject_user_public_id)}
-					</Typography>
-				</Tooltip>
-			)}
-			{row.subject_patient_public_id && (
-				<Tooltip title={row.subject_patient_public_id}>
-					<Typography component="div" sx={monoSx}>
-						Patient {shortId(row.subject_patient_public_id)}
-					</Typography>
-				</Tooltip>
-			)}
-		</Box>
 	)
 }

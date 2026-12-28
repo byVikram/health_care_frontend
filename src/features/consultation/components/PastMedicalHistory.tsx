@@ -122,7 +122,7 @@ export default function PastMedicalHistory({ patientPublicId }: Props) {
 	const theme = useTheme()
 
 	// Cache fetched results per category so switching tabs back and forth
-	// doesn't re-call laboratory-reports/radiology-reports/history APIs.
+	// doesn't re-call laboratory-reports/history APIs.
 	const historyCacheRef = useRef<Partial<Record<PastMedicalHistoryCategory, PastMedicalHistoryItem[]>>>({})
 	const cachedForRef = useRef(patientPublicId)
 

@@ -4,6 +4,7 @@
 import { cartItems, totalsOf, type LabBookingState, type LabOrder } from './labBookingStore'
 import { timeLabel } from '../booking/bookingFormat'
 import type { ApiOrder } from './labService'
+import { orderCode } from '../../utils/orderCode'
 
 export const itemSubLine = (item: ReturnType<typeof cartItems>[number]) =>
 	item.kind === 'package'
@@ -40,7 +41,7 @@ export function orderFromApi(api: ApiOrder, b?: LabBookingState): LabOrder {
 	const date = b?.slot?.date ?? stamp.slice(0, 10)
 	const time = b?.slot ? timeLabel(b.slot.time) : stamp.length >= 16 ? timeLabel(stamp.slice(11, 16)) : ''
 	return {
-		id: `KH-${api.id.slice(0, 8).toUpperCase()}`,
+		id: orderCode(api.id),
 		apiId: api.id,
 		status: api.status,
 		timeline: api.timeline,

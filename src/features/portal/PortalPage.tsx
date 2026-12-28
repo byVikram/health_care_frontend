@@ -32,7 +32,6 @@ import videoFile from '../../assets/blog-and-community/video.mp4'
 
 import AppointmentsIcon from '../../assets/quick-services/appointments.svg'
 import PharmacyIcon from '../../assets/quick-services/pharmacy.svg'
-import RadiologyIcon from '../../assets/quick-services/radiology.svg'
 import AncilaryIcon from '../../assets/quick-services/ancilary.svg'
 import AmbulanceIcon from '../../assets/quick-services/ambulance.svg'
 import BloodBankIcon from '../../assets/quick-services/blood-bank.svg'
@@ -267,32 +266,14 @@ export default function PortalPage() {
 	const handleServiceIconClick = (title: string) => {
 		if (title === 'Appointment') {
 			navigate(role === 'doctor' ? ROUTES.SCHEDULE : ROUTES.BOOKINGS)
-		} else if (title === 'Bookings') {
-			navigate(ROUTES.RADIOLOGY.BOOKINGS)
 		}
 	}
 
-	const getQuickServices = () => {
-		const baseServices = [
-			{ title: 'Appointment', image: AppointmentsIcon },
-			{ title: 'Pharmacy', image: PharmacyIcon },
-			{ title: 'Radiology', image: RadiologyIcon },
-			{ title: 'Paramedicals', image: null },
-		]
-
-		if (role === USER_ROLES.RADIOLOGY) {
-			return [
-				{ title: 'Bookings', image: AppointmentsIcon },
-				{ title: 'Pharmacy', image: PharmacyIcon },
-				{ title: 'Radiology', image: RadiologyIcon },
-				{ title: 'Paramedicals', image: null },
-			]
-		}
-
-		return baseServices
-	}
-
-	const quickServices = getQuickServices()
+	const quickServices = [
+		{ title: 'Appointment', image: AppointmentsIcon },
+		{ title: 'Pharmacy', image: PharmacyIcon },
+		{ title: 'Paramedicals', image: null },
+	]
 
 	const [selectedDate, setSelectedDate] = useState(0)
 	const [activeHospitalId, setActiveHospitalId] = useState<string | null>(() =>
@@ -970,7 +951,7 @@ export default function PortalPage() {
 					</Grid>
 				</Grid>
 
-				{role === USER_ROLES.PATIENT || role === USER_ROLES.DOCTOR || role === USER_ROLES.RADIOLOGY ? (
+				{role === USER_ROLES.PATIENT || role === USER_ROLES.DOCTOR ? (
 					<PatientHealthQuestionsSection />
 				) : (
 					<AnswerQuestionsSection />

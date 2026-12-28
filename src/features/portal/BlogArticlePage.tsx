@@ -3,10 +3,9 @@
 // Desktop article / blog / podcast reader (design: Desktop · 5a). GET /api/blogs/{slug}, its comments, ads and the
 // "Keep reading" list from GET /api/blogs. The design's Save, "Was this helpful?" and "Reviewed by" have no backend yet, so
 // they are not shown; Share copies the link.
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate, useParams, Link as RouterLink } from 'react-router-dom'
 import { Box } from '@mui/material'
-import { marked } from 'marked'
 import { toast } from 'react-toastify'
 import { DESK } from '../../styles/deskTokens'
 import { ROUTES } from '../../constants/routes'
@@ -20,8 +19,8 @@ import {
 	type BlogPost,
 } from '../../services/blogService'
 import { listCommunityGroups, type CommunityGroup } from '../../services/communityService'
+import JoinLink from '../../components/common/JoinLink/JoinLink'
 import {
-	AdSlot,
 	Column,
 	Crumbs,
 	MiniRow,
@@ -44,53 +43,12 @@ import {
 	readMeta,
 	timeAgo,
 	topicStyle,
-	useAds,
-	useGroupJoin,
 	type SubNavKey,
 } from './readsHelpers'
-import DeskButton from '../../components/common/Button/DeskButton'
-import { useLoginPrompt } from '../../components/common/AuthModal/useLoginPrompt'
-import { safeUrl, sanitizeHtml } from '../../utils/sanitize'
-
-const bodySx = {
-	fontSize: { xs: 16, md: 18 },
-	lineHeight: { xs: '27px', md: '30px' },
-	color: DESK.ink,
-	wordBreak: 'break-word',
-	'& p, & div': { m: '0 0 18px' },
-	'& pre': {
-		bgcolor: '#0f172a',
-		color: '#e2e8f0',
-		p: '16px',
-		borderRadius: '12px',
-		fontFamily: 'monospace',
-		fontSize: 14,
-		lineHeight: '22px',
-		overflowX: 'auto',
-		m: '0 0 18px',
-		whiteSpace: 'pre-wrap',
-	},
-	'& hr': { border: 0, borderTop: `1px solid ${DESK.cardLine}`, m: '24px 0' },
-	'& h1, & h2': { fontSize: 24, lineHeight: '32px', fontWeight: 800, m: '28px 0 12px' },
-	'& h3, & h4': { fontSize: 20, lineHeight: '28px', fontWeight: 800, m: '24px 0 10px' },
-	'& ul, & ol': { pl: '22px', m: '0 0 18px' },
-	'& li': { mb: '6px' },
-	'& a': { color: DESK.primary, fontWeight: 700 },
-	'& img': { maxWidth: '100%', borderRadius: '14px' },
-	'& blockquote': {
-		m: '0 0 18px',
-		p: '12px 18px',
-		borderLeft: `4px solid ${DESK.primary}`,
-		bgcolor: DESK.primarySoft,
-		borderRadius: '0 12px 12px 0',
-		color: DESK.inkSoft,
-	},
-} as const
-
-const renderBody = (content: string): string => {
-	const raw = /<[a-z][\s\S]*>/i.test(content) ? content : (marked.parse(content, { async: false }) as string)
-	return sanitizeHtml(raw)
-}
+import { safeUrl } from '../../utils/sanitize'
+import ArticleBody from '../../components/common/ArticleBody/ArticleBody'
+import { SIDE_AD_HEIGHT } from '../../components/common/AdBanner/adTones'
+import PlacedAds from '../../components/common/AdBanner/PlacedAds'
 
 export default function BlogArticlePage() {
 	const { slug } = useParams<{ slug: string }>()
@@ -102,7 +60,6 @@ export default function BlogArticlePage() {
 	const [related, setRelated] = useState<BlogPost[]>([])
 	const [group, setGroup] = useState<CommunityGroup | null>(null)
 	const [shared, setShared] = useState(false)
-	const ads = useAds('/blogs/*', post?.category)
 
 	useEffect(() => {
 		if (!slug) return
@@ -127,7 +84,7 @@ export default function BlogArticlePage() {
 					// keep reading stays empty
 				}
 				try {
-					const g = await listCommunityGroups(undefined, { limit: 1 })
+					const g = await listCommunityGroups({ limit: 1 })
 					if (active) setGroup(g.data[0] ?? null)
 				} catch {
 					// the community card stays hidden
@@ -145,7 +102,6 @@ export default function BlogArticlePage() {
 		}
 	}, [slug, navigate])
 
-	const html = useMemo(() => (post ? renderBody(post.content) : ''), [post])
 
 	if (loading) {
 		return (
@@ -158,8 +114,6 @@ export default function BlogArticlePage() {
 	const { tone, icon } = topicStyle(post.category, post.content_type)
 	const [bg, ink] = TONES[tone]
 	const meta = [longDate(post.published_at ?? post.created_at), readMeta(post)].filter(Boolean).join(' · ')
-	const sidebarAd = ads.find((a) => a.placement_key === 'sidebar')
-	const inFeedAd = ads.find((a) => a.placement_key === 'in-feed')
 	const mediaUrl = safeUrl(post.media_url)
 	const isVideo = !!mediaUrl && /\.(mp4|webm|mov)(\?|$)/i.test(mediaUrl)
 
@@ -287,7 +241,22 @@ export default function BlogArticlePage() {
 							borderBottom: `1px solid ${DESK.cardLine}`,
 						}}
 					>
-						<Box sx={{ flexGrow: 1, minWidth: 0, fontSize: 14, color: DESK.muted }}>{meta}</Box>
+						<Box sx={{ flexGrow: 1, minWidth: 0, fontSize: 14, color: DESK.muted }}>
+							{post.author?.doctor_id && (
+								<Box>
+									By{' '}
+									<Box
+										component={RouterLink}
+										to={ROUTES.DOCTORS.DETAIL.replace(':id', post.author.doctor_id)}
+										sx={{ color: DESK.primary, fontWeight: 800 }}
+									>
+										{post.author.name}
+									</Box>
+									{post.author.bio ? ` · ${post.author.bio}` : ''}
+								</Box>
+							)}
+							{meta}
+						</Box>
 						<Box component="button" type="button" onClick={() => void share()} sx={outlineBtnSx}>
 							<Svg name="share" size={18} />
 							{shared ? 'Link copied' : 'Share'}
@@ -306,9 +275,9 @@ export default function BlogArticlePage() {
 							<Box component="audio" controls src={mediaUrl} sx={{ width: '100%' }} />
 						))}
 
-					<Box sx={bodySx} dangerouslySetInnerHTML={{ __html: html }} />
+					<ArticleBody content={post.content} />
 
-					<AdSlot placement={inFeedAd} compact />
+					<PlacedAds placement="reads" />
 
 					<Note>
 						This content is general information, not medical advice. Speak to a doctor before changing
@@ -335,7 +304,7 @@ export default function BlogArticlePage() {
 						minWidth: 0,
 					}}
 				>
-					<AdSlot placement={sidebarAd} />
+					<PlacedAds placement="reads_side" height={SIDE_AD_HEIGHT} stacked />
 					<PromoCard
 						to={ROUTES.DOCTORS.SEARCH}
 						title="Want advice made for you?"
@@ -367,14 +336,10 @@ export default function BlogArticlePage() {
 }
 
 function GroupCard({ group }: { group: CommunityGroup }) {
-	const [joined, setJoined] = useState(!!group.is_joined)
-	const login = useLoginPrompt('Login to join a community')
-	const { toggle, busy } = useGroupJoin(login.prompt)
-	const { tone, icon } = topicStyle(group.category || group.name)
+	const { tone, icon } = topicStyle(group.name)
 	const [bg, ink] = TONES[tone]
 	return (
 		<SideCard>
-			{login.modal}
 			<Box sx={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
 				<Box
 					sx={{
@@ -395,21 +360,10 @@ function GroupCard({ group }: { group: CommunityGroup }) {
 					<Box component="b" sx={{ fontSize: 15 }}>
 						{group.name}
 					</Box>
-					{!!group.member_count && (
-						<Box sx={{ fontSize: 12, color: DESK.muted }}>
-							{group.member_count.toLocaleString('en-IN')} members
-						</Box>
-					)}
+					<Box sx={{ fontSize: 12, color: DESK.muted }}>{group.description}</Box>
 				</Box>
 			</Box>
-			<DeskButton
-				label={joined ? 'Joined' : 'Join group'}
-				kind={joined ? 'secondary' : 'primary'}
-				size="lg"
-				fullWidth={!joined}
-				loading={busy}
-				onClick={() => void toggle(group.id, joined, setJoined)}
-			/>
+			<JoinLink href={group.link} name={group.name} fullWidth />
 		</SideCard>
 	)
 }
