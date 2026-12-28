@@ -103,6 +103,7 @@ export default function UploadRecordDialog({
 		<>
 			{picker}
 			<DeskDialog
+				icon={DESK_ICONS.upload}
 				open
 				width={560}
 				title={file ? 'Record details' : 'Upload a record'}

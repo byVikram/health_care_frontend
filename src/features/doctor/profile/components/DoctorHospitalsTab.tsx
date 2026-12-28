@@ -25,7 +25,7 @@ import ProfileCard, {
 import { PROFILE_ICONS } from '../../../../components/common/ProfileShell/profileIcons'
 import DeskIcon from '../../../../components/common/Icon/DeskIcon'
 import DeskButton from '../../../../components/common/Button/DeskButton'
-import { DESK } from '../../../../styles/deskTokens'
+import { DESK, DESK_ICONS } from '../../../../styles/deskTokens'
 import { createHospital, deleteHospital, getDoctorHospitalHours, updateHospital } from '../../doctorService'
 
 interface DoctorHospitalsTabProps {
@@ -555,6 +555,7 @@ export default function DoctorHospitalsTab({
 			</ProfileGrid>
 
 			<DeskDialog
+				icon={DESK_ICONS.clinic}
 				open={showForm}
 				title={editingHospitalId ? 'Edit hospital or clinic' : 'Add hospital or clinic'}
 				sub="Location and consultation fees. Set working hours with Set availability."

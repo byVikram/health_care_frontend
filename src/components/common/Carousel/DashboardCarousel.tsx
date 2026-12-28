@@ -22,6 +22,10 @@ type Props = {
 	ariaLabel?: string
 	/** Rounded corners of the banner (the slides use their own when they are cards: pass 0). */
 	radius?: number
+	/** Called with the index of the slide on show: at the start, and each time it changes (for counting views of what was really seen). */
+	onSlideChange?: (index: number) => void
+	/** Hold the slide while the mouse is over the banner (default). Keyboard focus on a slide always holds it. */
+	pauseOnHover?: boolean
 }
 
 const PRIMARY = '#2B6F71'
@@ -35,6 +39,8 @@ export default function DashboardCarousel({
 	autoPlayInterval = 4500,
 	ariaLabel = 'carousel',
 	radius = 16,
+	onSlideChange,
+	pauseOnHover = true,
 }: Props) {
 	const items: ReactNode[] =
 		slides ??
@@ -52,7 +58,9 @@ export default function DashboardCarousel({
 	const [prev, setPrev] = useState<number | null>(null)
 	const [direction, setDirection] = useState<'left' | 'right'>('left')
 	const [animating, setAnimating] = useState(false)
-	const [paused, setPaused] = useState(false)
+	const [hovered, setHovered] = useState(false)
+	const [focused, setFocused] = useState(false)
+	const paused = (pauseOnHover && hovered) || focused
 	const currentRef = useRef(current)
 	const animatingRef = useRef(animating)
 
@@ -62,6 +70,13 @@ export default function DashboardCarousel({
 	useEffect(() => {
 		animatingRef.current = animating
 	}, [animating])
+	const onSlideChangeRef = useRef(onSlideChange)
+	useEffect(() => {
+		onSlideChangeRef.current = onSlideChange
+	}, [onSlideChange])
+	useEffect(() => {
+		onSlideChangeRef.current?.(current)
+	}, [current])
 
 	const goTo = useCallback((index: number, dir: 'left' | 'right') => {
 		if (animatingRef.current || index === currentRef.current) return
@@ -112,10 +127,11 @@ export default function DashboardCarousel({
 			role="region"
 			aria-roledescription="carousel"
 			aria-label={ariaLabel}
-			onMouseEnter={() => setPaused(true)}
-			onMouseLeave={() => setPaused(false)}
-			onFocusCapture={() => setPaused(true)}
-			onBlurCapture={() => setPaused(false)}
+			onMouseEnter={() => setHovered(true)}
+			onMouseLeave={() => setHovered(false)}
+			// only keyboard focus holds it: a mouse click on a dot leaves focus on the dot, which must not freeze it
+			onFocusCapture={(e) => setFocused(e.target.matches(':focus-visible'))}
+			onBlurCapture={() => setFocused(false)}
 			sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}
 		>
 			<style>{`

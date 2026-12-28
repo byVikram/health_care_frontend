@@ -8,7 +8,7 @@ import { useState } from 'react'
 import AppInput from '../Input/AppInput'
 import AppSelect from '../Select/AppSelect'
 import DeskDialog from './DeskDialog'
-import { DESK } from '../../../styles/deskTokens'
+import { DESK, DESK_ICONS } from '../../../styles/deskTokens'
 import type { BookingAddress } from '../../../features/booking/useBookingAddresses'
 import type { PatientAddressCreate } from '../../../features/patient/patientService'
 import { hasLetter, isValidPincode } from '../../../utils/regex'
@@ -76,6 +76,7 @@ export default function AddressDialog({ sub, foundText, hint, isFirst, coords, o
 
 	return (
 		<DeskDialog
+			icon={DESK_ICONS.pin}
 			open
 			title="Add a new address"
 			sub={sub}

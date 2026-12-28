@@ -1,27 +1,15 @@
 // src/features/doctor/profile/components/DoctorFavouritesTab.tsx
 import { useState, useEffect, useRef, useCallback } from 'react'
-import {
-	Box,
-	Typography,
-	InputAdornment,
-	Avatar,
-	IconButton,
-	Divider,
-	Chip,
-	Button,
-	Dialog,
-	DialogContent,
-	DialogTitle,
-} from '@mui/material'
+import { Box, Typography, InputAdornment, Avatar, IconButton, Divider, Chip, Button } from '@mui/material'
 import SearchIcon from '@mui/icons-material/Search'
 import BookmarkIcon from '@mui/icons-material/Bookmark'
 import BookmarkBorderIcon from '@mui/icons-material/BookmarkBorder'
 import WorkOutlineIcon from '@mui/icons-material/WorkOutline'
 import LocationOnOutlinedIcon from '@mui/icons-material/LocationOnOutlined'
-import CloseIcon from '@mui/icons-material/Close'
 import { customScrollbar } from '../../../../styles/commonStyles'
 import { ProfileGrid } from '../../../../components/common/ProfileShell/ProfileCard'
-import { DESK } from '../../../../styles/deskTokens'
+import { DESK, DESK_ICONS } from '../../../../styles/deskTokens'
+import DeskDialog from '../../../../components/common/Modal/DeskDialog'
 import FavouriteDoctorView from './FavouriteDoctorView'
 import { getDoctors, getFavouriteDoctors, toggleFavouriteDoctor } from '../../doctorService'
 import { FavouriteDoctor } from '../../doctorService'
@@ -517,31 +505,18 @@ export function ReferModal({ open, onClose }: ReferModalProps) {
 	const favIds = new Set(favourites.map((f) => f.id))
 
 	return (
-		<Dialog
+		<DeskDialog
 			open={open}
+			icon={DESK_ICONS.refer}
+			title="Refer to doctor"
+			sub="Pick one of your favourite doctors."
+			okLabel="Close"
+			hideFooter
+			width={520}
 			onClose={onClose}
-			maxWidth="xs"
-			fullWidth
-			PaperProps={{
-				sx: {
-					borderRadius: '20px',
-					boxShadow: '0px 16px 56px rgba(0,0,0,0.18)',
-					overflow: 'hidden',
-				},
-			}}
+			onOk={onClose}
 		>
-			<DialogTitle
-				sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', px: 3, pt: 2.5, pb: 1 }}
-			>
-				<Typography variant="h6" sx={{ fontWeight: 700, fontSize: '17px' }}>
-					Refer to Doctor
-				</Typography>
-				<IconButton size="small" onClick={onClose} sx={{ color: 'text.secondary' }}>
-					<CloseIcon fontSize="small" />
-				</IconButton>
-			</DialogTitle>
-			<Divider />
-			<DialogContent sx={{ px: 2, pt: 0, pb: 2, maxHeight: '60vh', overflowY: 'auto', ...customScrollbar }}>
+			<Box sx={{ maxHeight: '55vh', overflowY: 'auto', mx: -1, px: 1, ...customScrollbar }}>
 				<FavouriteDoctorsList
 					mode="refer"
 					favouriteIds={favIds}
@@ -549,8 +524,8 @@ export function ReferModal({ open, onClose }: ReferModalProps) {
 					favLoading={favLoading}
 					onShare={handleShare}
 				/>
-			</DialogContent>
-		</Dialog>
+			</Box>
+		</DeskDialog>
 	)
 }
 

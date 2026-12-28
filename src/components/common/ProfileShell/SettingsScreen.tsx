@@ -13,7 +13,7 @@ import DeskDialog from '../Modal/DeskDialog'
 import DeskIcon from '../Icon/DeskIcon'
 import ProfileCard, { ProfileGrid, Notice } from './ProfileCard'
 import { PROFILE_ICONS } from './profileIcons'
-import { DESK } from '../../../styles/deskTokens'
+import { DESK, DESK_ICONS } from '../../../styles/deskTokens'
 import { ROUTES } from '../../../constants/routes'
 import { clearAuth } from '../../../hooks/useAuth'
 import { deleteMyAccount } from '../../../features/auth/authService'
@@ -214,6 +214,8 @@ export default function SettingsScreen({ role }: { role: 'patient' | 'doctor' })
 			</ProfileGrid>
 
 			<DeskDialog
+				variant="destructive"
+				icon={DESK_ICONS.trash}
 				open={confirmDelete}
 				title="Delete your account?"
 				body={config.deleteMessage}

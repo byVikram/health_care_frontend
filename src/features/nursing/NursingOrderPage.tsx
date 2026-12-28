@@ -465,6 +465,7 @@ export default function NursingOrderPage() {
 				onConfirm={(reason) => void handleCancelAll(reason)}
 			/>
 			<DeskDialog
+				icon={DESK_ICONS.homeCare}
 				open={rateOpen}
 				title={`Rate your ${care.noun}`}
 				sub="Your feedback helps other patients."
@@ -1197,7 +1198,10 @@ export default function NursingOrderPage() {
 											label: 'My bookings',
 											onClick: () => navigate(`${ROUTES.BOOKINGS}?category=ancillary`, NO_BACK),
 										},
-										secondary: { label: 'Back to home', onClick: () => navigate(ROUTES.ROOT, NO_BACK) },
+										secondary: {
+											label: 'Back to home',
+											onClick: () => navigate(ROUTES.ROOT, NO_BACK),
+										},
 									}
 				}
 				aside={

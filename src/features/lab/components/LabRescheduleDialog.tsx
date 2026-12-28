@@ -1,11 +1,12 @@
 // src/features/lab/components/LabRescheduleDialog.tsx
 //
 // "Reschedule pickup": a 7-day strip and that day's real free times at the order's own lab (GET .../orders/{id}/slots), then
-// POST .../orders/{id}/reschedule. Mount it only while it is open, so each opening starts fresh on the current day.
+// POST .../orders/{id}/reschedule. A side panel (the same one the doctor visit's reschedule uses). Mount it only while it is open, so
+// each opening starts fresh on the current day.
 import { Box } from '@mui/material'
 import { useEffect, useMemo, useState } from 'react'
 import { toast } from 'react-toastify'
-import DeskDialog from '../../../components/common/Modal/DeskDialog'
+import AppDrawer from '../../../components/common/Drawer/AppDrawer'
 import { DESK } from '../../../styles/deskTokens'
 import { RESCHEDULE_DAY_COUNT } from '../labConstants'
 import { addDays, commaDate, dayNum, dowShort, timeLabel, toIso } from '../../booking/bookingFormat'
@@ -78,121 +79,123 @@ export default function LabRescheduleDialog({
 	}
 
 	return (
-		<DeskDialog
+		<AppDrawer
 			open
 			title="Reschedule pickup"
-			sub={subtitle}
-			okLabel={time ? `Confirm · ${commaDate(day)}, ${timeLabel(time)}` : 'Confirm new slot'}
-			cancelLabel="Keep current slot"
-			okDisabled={!time}
-			busy={busy}
-			width={600}
+			subtitle={subtitle}
+			confirmLabel={time ? `Confirm · ${commaDate(day)}, ${timeLabel(time)}` : 'Confirm new slot'}
+			cancelLabel="Keep slot"
+			confirmDisabled={!time}
+			confirmLoading={busy}
+			width={440}
 			onClose={onClose}
-			onOk={() => void confirm()}
+			onConfirm={() => void confirm()}
 		>
-			<Box component="p" sx={{ m: 0, fontSize: 14, color: DESK.muted }}>
-				Now {commaDate(current.date)}, {current.time}. Pick a new day and time. Morning slots are best for
-				fasting tests.
-			</Box>
-			<Box
-				sx={{
-					display: 'grid',
-					gridTemplateColumns: `repeat(${RESCHEDULE_DAY_COUNT}, minmax(0, 1fr))`,
-					gap: '6px',
-				}}
-			>
-				{days.map((iso, index) => {
-					const on = index === dayIndex
-					return (
-						<Box
-							key={iso}
-							component="button"
-							type="button"
-							aria-pressed={on}
-							aria-label={commaDate(iso)}
-							onClick={() => {
-								setDayIndex(index)
-								setTime(null)
-							}}
-							sx={{
-								height: 64,
-								borderRadius: '10px',
-								border: `1.5px solid ${on ? DESK.primary : DESK.lineStrong}`,
-								bgcolor: on ? DESK.primary : DESK.raised,
-								color: on ? '#FFFFFF' : DESK.ink,
-								fontFamily: 'inherit',
-								display: 'flex',
-								flexDirection: 'column',
-								alignItems: 'center',
-								justifyContent: 'center',
-								cursor: 'pointer',
-							}}
-						>
-							<Box component="span" sx={{ fontSize: 11, fontWeight: 700 }}>
-								{index === 0 ? 'Today' : dowShort(iso)}
-							</Box>
-							<Box component="b" sx={{ fontSize: 18 }}>
-								{dayNum(iso)}
-							</Box>
-						</Box>
-					)
-				})}
-			</Box>
-			{loading ? (
-				<Box sx={{ fontSize: 14, color: DESK.muted }}>Loading free times…</Box>
-			) : error ? (
-				<Box sx={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: 14, color: DESK.danger }}>
-					{error}
-					<Box
-						component="button"
-						type="button"
-						onClick={() => setReload((n) => n + 1)}
-						sx={{
-							p: 0,
-							border: 0,
-							bgcolor: 'transparent',
-							color: DESK.primary,
-							fontWeight: 800,
-							cursor: 'pointer',
-						}}
-					>
-						Try again
-					</Box>
+			<Box sx={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
+				<Box component="p" sx={{ m: 0, fontSize: 14, color: DESK.muted }}>
+					Now {commaDate(current.date)}, {current.time}. Pick a new day and time. Morning slots are best for
+					fasting tests.
 				</Box>
-			) : times.length === 0 ? (
-				<Box sx={{ fontSize: 14, color: DESK.muted }}>No free times on this day.</Box>
-			) : (
-				<Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '8px' }}>
-					{times.map((t) => {
-						const isCurrent = day === current.date && timeLabel(t) === current.time
-						const on = t === time
+				<Box
+					sx={{
+						display: 'grid',
+						gridTemplateColumns: `repeat(${RESCHEDULE_DAY_COUNT}, minmax(0, 1fr))`,
+						gap: '6px',
+					}}
+				>
+					{days.map((iso, index) => {
+						const on = index === dayIndex
 						return (
 							<Box
-								key={t}
+								key={iso}
 								component="button"
 								type="button"
-								disabled={isCurrent}
 								aria-pressed={on}
-								onClick={() => setTime(t)}
+								aria-label={commaDate(iso)}
+								onClick={() => {
+									setDayIndex(index)
+									setTime(null)
+								}}
 								sx={{
-									height: 42,
+									height: 64,
 									borderRadius: '10px',
 									border: `1.5px solid ${on ? DESK.primary : DESK.lineStrong}`,
-									bgcolor: on ? DESK.primaryTint : DESK.raised,
-									color: isCurrent ? DESK.fainter : on ? DESK.primary : DESK.ink,
+									bgcolor: on ? DESK.primary : DESK.raised,
+									color: on ? '#FFFFFF' : DESK.ink,
 									fontFamily: 'inherit',
-									fontSize: 14,
-									fontWeight: 700,
-									textDecoration: isCurrent ? 'line-through' : 'none',
-									cursor: isCurrent ? 'default' : 'pointer',
+									display: 'flex',
+									flexDirection: 'column',
+									alignItems: 'center',
+									justifyContent: 'center',
+									cursor: 'pointer',
 								}}
 							>
-								{timeLabel(t)}
+								<Box component="span" sx={{ fontSize: 11, fontWeight: 700 }}>
+									{index === 0 ? 'Today' : dowShort(iso)}
+								</Box>
+								<Box component="b" sx={{ fontSize: 18 }}>
+									{dayNum(iso)}
+								</Box>
 							</Box>
 						)
 					})}
 				</Box>
-			)}
-		</DeskDialog>
+				{loading ? (
+					<Box sx={{ fontSize: 14, color: DESK.muted }}>Loading free times…</Box>
+				) : error ? (
+					<Box sx={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: 14, color: DESK.danger }}>
+						{error}
+						<Box
+							component="button"
+							type="button"
+							onClick={() => setReload((n) => n + 1)}
+							sx={{
+								p: 0,
+								border: 0,
+								bgcolor: 'transparent',
+								color: DESK.primary,
+								fontWeight: 800,
+								cursor: 'pointer',
+							}}
+						>
+							Try again
+						</Box>
+					</Box>
+				) : times.length === 0 ? (
+					<Box sx={{ fontSize: 14, color: DESK.muted }}>No free times on this day.</Box>
+				) : (
+					<Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '8px' }}>
+						{times.map((t) => {
+							const isCurrent = day === current.date && timeLabel(t) === current.time
+							const on = t === time
+							return (
+								<Box
+									key={t}
+									component="button"
+									type="button"
+									disabled={isCurrent}
+									aria-pressed={on}
+									onClick={() => setTime(t)}
+									sx={{
+										height: 42,
+										borderRadius: '10px',
+										border: `1.5px solid ${on ? DESK.primary : DESK.lineStrong}`,
+										bgcolor: on ? DESK.primaryTint : DESK.raised,
+										color: isCurrent ? DESK.fainter : on ? DESK.primary : DESK.ink,
+										fontFamily: 'inherit',
+										fontSize: 14,
+										fontWeight: 700,
+										textDecoration: isCurrent ? 'line-through' : 'none',
+										cursor: isCurrent ? 'default' : 'pointer',
+									}}
+								>
+									{timeLabel(t)}
+								</Box>
+							)
+						})}
+					</Box>
+				)}
+			</Box>
+		</AppDrawer>
 	)
 }
