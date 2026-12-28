@@ -16,7 +16,6 @@ import {
 	Dialog,
 	DialogActions,
 	DialogContent,
-	DialogTitle,
 	Alert,
 } from '@mui/material'
 import ArrowBackIosNewIcon from '@mui/icons-material/ArrowBackIosNew'
@@ -64,6 +63,7 @@ import {
 	type RxReferral,
 	type RxTest,
 } from './consultationRx'
+import ConfirmModal from '../../components/common/Modal/ConfirmModal'
 
 interface PatientDetailsResponse {
 	success: boolean
@@ -799,33 +799,19 @@ export default function ConsultationPage() {
 				onClose={() => setTimelineDrawerOpen(false)}
 				appointmentId={appointmentId ?? null}
 			/>
-			<Dialog open={confirmNotesOpen} onClose={() => setConfirmNotesOpen(false)} maxWidth="xs" fullWidth>
-				<DialogTitle sx={{ fontWeight: 700 }}>Submit your notes?</DialogTitle>
-				<DialogContent>
-					<Typography variant="body2" sx={{ color: 'text.secondary' }}>
-						Once submitted, your notes can’t be edited.{' '}
-						{patient?.personal?.name?.split(' ')[0] || 'The patient'} will be able to see them as a
-						prescription.
-					</Typography>
-				</DialogContent>
-				<DialogActions sx={{ px: 3, pb: 2 }}>
-					<AppButton
-						variant="outlined"
-						label="Keep editing"
-						borderRadius="20px"
-						onClick={() => setConfirmNotesOpen(false)}
-					/>
-					<AppButton
-						variant="contained"
-						label="Submit and save"
-						borderRadius="20px"
-						onClick={() => {
-							setConfirmNotesOpen(false)
-							void saveConsultation()
-						}}
-					/>
-				</DialogActions>
-			</Dialog>
+			<ConfirmModal
+				open={confirmNotesOpen}
+				variant="warning"
+				title="Submit your notes?"
+				description={`Once submitted, your notes can’t be edited. ${patient?.personal?.name?.split(' ')[0] || 'The patient'} will be able to see them as a prescription.`}
+				confirmLabel="Submit and save"
+				cancelLabel="Keep editing"
+				onClose={() => setConfirmNotesOpen(false)}
+				onConfirm={() => {
+					setConfirmNotesOpen(false)
+					void saveConsultation()
+				}}
+			/>
 			<Dialog open={previewOpen} onClose={() => setPreviewOpen(false)} maxWidth="sm" fullWidth scroll="paper">
 				<DialogContent sx={{ bgcolor: 'background.default' }}>{rxPreview}</DialogContent>
 				<DialogActions sx={{ px: 3, py: 2 }}>

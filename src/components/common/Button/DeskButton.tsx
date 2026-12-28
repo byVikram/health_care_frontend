@@ -1,13 +1,13 @@
 // src/components/common/Button/DeskButton.tsx
 //
-// The buttons of the desktop designs: teal (primary), white with a grey outline (secondary) and white with a red outline (danger),
-// in three heights. Renders a link when given `href` (Get directions, View report).
+// The buttons of the desktop designs: teal (primary), white with a grey outline (secondary), white with a red outline (danger) and solid red
+// (destructive: the confirm button of a cancel window), in three heights. Renders a link when given `href` (Get directions, View report).
 import { Box, CircularProgress } from '@mui/material'
 import type { MouseEvent, ReactNode } from 'react'
 import DeskIcon from '../Icon/DeskIcon'
 import { DESK } from '../../../styles/deskTokens'
 
-export type DeskButtonKind = 'primary' | 'secondary' | 'danger' | 'info'
+export type DeskButtonKind = 'primary' | 'secondary' | 'danger' | 'destructive' | 'info'
 
 interface DeskButtonProps {
 	label: string
@@ -25,6 +25,8 @@ interface DeskButtonProps {
 	loading?: boolean
 	disabled?: boolean
 	fullWidth?: boolean
+	/** Takes the keyboard focus when it appears (the safe button of a cancel window). */
+	autoFocus?: boolean
 	children?: ReactNode
 }
 
@@ -35,6 +37,7 @@ const PALETTE: Record<DeskButtonKind, { bg: string; fg: string; border: string }
 	info: { bg: DESK.info, fg: '#FFFFFF', border: DESK.info },
 	secondary: { bg: DESK.raised, fg: DESK.ink, border: DESK.lineStrong },
 	danger: { bg: DESK.raised, fg: DESK.danger, border: DESK.dangerLine },
+	destructive: { bg: DESK.danger, fg: '#FFFFFF', border: DESK.danger },
 }
 
 export default function DeskButton({
@@ -49,6 +52,7 @@ export default function DeskButton({
 	loading = false,
 	disabled = false,
 	fullWidth = true,
+	autoFocus = false,
 }: DeskButtonProps) {
 	const palette = PALETTE[kind]
 	const square = iconOnly && !!icon
@@ -100,6 +104,7 @@ export default function DeskButton({
 			component="button"
 			type="button"
 			onClick={disabled || loading ? undefined : onClick}
+			autoFocus={autoFocus || undefined}
 			aria-disabled={disabled || undefined}
 			aria-label={square ? label : undefined}
 			title={square ? label : undefined}

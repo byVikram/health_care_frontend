@@ -3,16 +3,15 @@ import Breadcrumbs from '../../components/common/Breadcrumbs/Breadcrumbs'
 import { useState } from 'react'
 import type { ElementType, ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Box, ButtonBase, Container, Dialog, IconButton, MenuItem, TextField, Typography } from '@mui/material'
-import CheckIcon from '@mui/icons-material/Check'
-import CloseIcon from '@mui/icons-material/Close'
+import { Box, ButtonBase, Container, MenuItem, TextField, Typography } from '@mui/material'
 import LocationOnOutlinedIcon from '@mui/icons-material/LocationOnOutlined'
 import MailOutlineIcon from '@mui/icons-material/MailOutline'
 import PhoneOutlinedIcon from '@mui/icons-material/PhoneOutlined'
 import ApiService from '../../services/apiService'
 import { API_ENDPOINTS } from '../../constants/apiUrls'
 import { ROUTES } from '../../constants/routes'
-import { DESK } from '../../styles/deskTokens'
+import { DESK, DESK_ICONS } from '../../styles/deskTokens'
+import DeskDialog from '../../components/common/Modal/DeskDialog'
 import { isTenDigits, isValidContactEmail } from '../../utils/regex'
 import { NO_BACK } from '../../hooks/useGoBack'
 
@@ -92,7 +91,9 @@ export default function ContactPage() {
 	const [message, setMessage] = useState('')
 	const [errors, setErrors] = useState<Errors>({})
 	const [sending, setSending] = useState(false)
+	// what was sent stays after the window closes, so its text does not change while it fades out
 	const [sent, setSent] = useState<{ name: string; email: string } | null>(null)
+	const [sentOpen, setSentOpen] = useState(false)
 
 	const reset = () => {
 		setRole(ROLES[0])
@@ -129,6 +130,7 @@ export default function ContactPage() {
 				message: message.trim(),
 			})
 			setSent({ name: name.trim(), email: email.trim() })
+			setSentOpen(true)
 		} catch {
 			// ApiService already shows the error toast.
 		} finally {
@@ -136,7 +138,7 @@ export default function ContactPage() {
 		}
 	}
 
-	const firstName = sent?.name.split(' ')[0]
+	const firstName = sent?.name.split(' ')[0] ?? ''
 
 	return (
 		<Box sx={{ bgcolor: '#fff' }}>
@@ -387,73 +389,22 @@ export default function ContactPage() {
 			</Container>
 
 			{/* Sent */}
-			<Dialog
-				open={!!sent}
-				onClose={() => setSent(null)}
-				slotProps={{
-					paper: { sx: { borderRadius: '24px', p: 3, maxWidth: 480, width: '100%', textAlign: 'center' } },
+			<DeskDialog
+				open={sentOpen}
+				icon={DESK_ICONS.check}
+				tone="success"
+				title="Message sent"
+				body={`Thanks, ${firstName}. We’ve emailed a copy of your message to ${sent?.email ?? ''}.`}
+				okLabel="Back to home"
+				cancelLabel="Send another"
+				width={440}
+				onClose={() => setSentOpen(false)}
+				onCancel={() => {
+					reset()
+					setSentOpen(false)
 				}}
-			>
-				<IconButton
-					aria-label="Close"
-					onClick={() => setSent(null)}
-					sx={{ position: 'absolute', right: 16, top: 16, bgcolor: DESK.page, borderRadius: '10px' }}
-				>
-					<CloseIcon />
-				</IconButton>
-				<Box
-					sx={{
-						mx: 'auto',
-						mt: 1,
-						mb: 2.5,
-						width: 80,
-						height: 80,
-						borderRadius: '50%',
-						bgcolor: DESK.successSoft,
-						color: DESK.success,
-						display: 'grid',
-						placeItems: 'center',
-					}}
-				>
-					<CheckIcon sx={{ fontSize: 40 }} />
-				</Box>
-				<Typography sx={{ fontWeight: 800, fontSize: 28, color: DESK.ink, mb: 1.5 }}>Message sent</Typography>
-				<Typography sx={{ color: DESK.muted, lineHeight: 1.6, mb: 3 }}>
-					Thanks, {firstName}. We’ve emailed a copy of your message to {sent?.email}.
-				</Typography>
-				<Box sx={{ display: 'flex', gap: 1.5 }}>
-					<ButtonBase
-						onClick={() => {
-							reset()
-							setSent(null)
-						}}
-						sx={{
-							flex: 1,
-							py: 1.75,
-							borderRadius: '12px',
-							border: `1px solid ${DESK.lineStrong}`,
-							fontWeight: 700,
-							color: DESK.ink,
-						}}
-					>
-						Send another
-					</ButtonBase>
-					<ButtonBase
-						onClick={() => navigate(ROUTES.ROOT, NO_BACK)}
-						sx={{
-							flex: 1,
-							py: 1.75,
-							borderRadius: '12px',
-							bgcolor: DESK.primary,
-							color: '#fff',
-							fontWeight: 700,
-							'&:hover': { bgcolor: DESK.primaryDark },
-						}}
-					>
-						Back to home
-					</ButtonBase>
-				</Box>
-			</Dialog>
+				onOk={() => navigate(ROUTES.ROOT, NO_BACK)}
+			/>
 		</Box>
 	)
 }

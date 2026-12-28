@@ -12,7 +12,7 @@ import AppSkeleton from '../../components/common/Skeleton/AppSkeleton'
 import { createReferral } from '../../services/referralService'
 import { getDoctors, getSpecialities } from '../doctor/doctorService'
 import { buildS3Url } from '../../utils/s3'
-import { DESK } from '../../styles/deskTokens'
+import { DESK, DESK_ICONS } from '../../styles/deskTokens'
 import { initialsOf } from './scheduleUtils'
 import type { Appointment } from '../../types/appointment'
 import type { DoctorSearchItem } from '../../types/doctor-search'
@@ -113,6 +113,7 @@ export default function ReferDialog({ appointment, onClose, onReferred }: ReferD
 
 	return (
 		<DeskDialog
+			icon={DESK_ICONS.refer}
 			open={open}
 			title="Refer to another doctor"
 			sub={`Choose who should see ${first}. They get the doctor's profile and can book directly.`}

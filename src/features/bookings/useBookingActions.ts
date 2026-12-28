@@ -32,6 +32,7 @@ import {
 } from '../lab/labService'
 import { getAppointmentById, getAppointmentStatusId, updateAppointmentsStatus } from '../../services/appointmentService'
 import type { DeskButtonKind } from '../../components/common/Button/DeskButton'
+import type { ReasonOutcome } from '../../components/common/Modal/ReasonDialog'
 import type { BookingAction, BookingItem } from './bookingsTypes'
 import { bookingKey, isChangeableAppointment, mapsUrl, placeOf } from './bookingListUtils'
 import { useRescheduleFlow } from './useRescheduleFlow'
@@ -68,7 +69,6 @@ export function useBookingActions(onChanged: () => void) {
 	const reschedule = useRescheduleFlow(onChanged)
 	const [busyKey, setBusyKey] = useState<string | null>(null)
 	const [cancelItem, setCancelItem] = useState<BookingItem | null>(null)
-	const [cancelBusy, setCancelBusy] = useState(false)
 	// a home-care visit being moved: the order (for its other visits and rules) and the visit
 	const [careMove, setCareMove] = useState<{ order: NursingOrder; visit: OrderVisit } | null>(null)
 	const [careMoveBusy, setCareMoveBusy] = useState(false)
@@ -85,77 +85,81 @@ export function useBookingActions(onChanged: () => void) {
 		else navigate(ROUTES.PORTAL.APPOINTMENT_DETAIL.replace(':appointmentId', item.target.id))
 	}
 
-	const startReschedule = async (item: BookingItem) => {
+	/** Each starter answers whether its reschedule window opened (the cancel window stays when it did not). */
+	const startReschedule = async (item: BookingItem): Promise<boolean> => {
 		const key = `${bookingKey(item)}:reschedule`
 		setBusyKey(key)
 		try {
 			reschedule.start(await getAppointmentById(item.target.id))
+			return true
 		} catch (err) {
 			// the shared API client has already shown the server's reason
 			if (!axios.isAxiosError(err)) toast.error('Could not open the reschedule options. Please try again.')
+			return false
 		} finally {
 			setBusyKey(null)
 		}
 	}
 
-	const confirmCancel = async (reason: string, note: string) => {
-		if (!cancelItem) return
-		setCancelBusy(true)
+	/** The cancel window's call: the window shows the spinner, closes on success and shows the error itself. */
+	const confirmCancel = async (reason: string, note: string): Promise<ReasonOutcome> => {
+		if (!cancelItem) return { ok: false, error: 'There is nothing to cancel.' }
 		try {
 			if (cancelItem.category === 'lab') {
 				await cancelLabOrder(cancelItem.target.id, reason || null)
-				toast.success('Your order was cancelled')
-				setCancelItem(null)
 				onChanged()
-				return
+				return { ok: true, message: 'Your order was cancelled' }
 			}
 			if (cancelItem.category === 'ancillary') {
 				// a home-care order: the whole booking (a search that is still on, or a nurse-less order)
 				await cancelOrder(cancelItem.target.id, note ? `${reason}: ${note}` : reason)
-				toast.success('Your booking was cancelled')
-				setCancelItem(null)
 				onChanged()
-				return
+				return { ok: true, message: 'Your booking was cancelled' }
 			}
 			const res = await updateAppointmentsStatus(
 				cancelItem.target.id,
 				await getAppointmentStatusId('cancelled'),
 				note ? `${reason}: ${note}` : reason
 			)
-			if (res.success) {
-				toast.success(res.message || 'Booking cancelled')
-				setCancelItem(null)
-				onChanged()
-			} else {
-				toast.error(res.message || 'Failed to cancel the booking')
-			}
+			if (!res.success) return { ok: false, error: res.message || 'Failed to cancel the booking.' }
+			onChanged()
+			return { ok: true, message: res.message || 'Booking cancelled' }
 		} catch (err) {
-			if (cancelItem.category === 'lab') toast.error(labErrorMessage(err))
-			else if (cancelItem.category === 'ancillary')
-				toast.error(nursingErrorMessage(err, 'Could not cancel the booking.'))
-			else if (!axios.isAxiosError(err)) toast.error('Something went wrong. Please try again.')
-		} finally {
-			setCancelBusy(false)
+			if (cancelItem.category === 'lab') return { ok: false, error: labErrorMessage(err) }
+			if (cancelItem.category === 'ancillary')
+				return { ok: false, error: nursingErrorMessage(err, 'Could not cancel the booking.') }
+			// a failed call has already shown the server's reason (the shared API client toasts it)
+			return {
+				ok: false,
+				error: axios.isAxiosError(err)
+					? 'Could not cancel the booking. Please try again.'
+					: 'Something went wrong. Please try again.',
+			}
 		}
 	}
 
 	/** Lab: reads the order, then opens the pickup dialog when the server still allows a move. */
-	const startLabReschedule = async (item: BookingItem) => {
+	const startLabReschedule = async (item: BookingItem): Promise<boolean> => {
 		const key = `${bookingKey(item)}:reschedule`
 		setBusyKey(key)
 		try {
 			const order = await fetchLabOrder(item.target.id)
-			if (!order.can_reschedule || !order.appointment_at) toast.info('This order cannot be rescheduled now.')
-			else setLabMove(order)
+			if (!order.can_reschedule || !order.appointment_at) {
+				toast.info('This order cannot be rescheduled now.')
+				return false
+			}
+			setLabMove(order)
+			return true
 		} catch (err) {
 			toast.error(labErrorMessage(err))
+			return false
 		} finally {
 			setBusyKey(null)
 		}
 	}
 
 	/** Home care: loads the order, then opens the move dialog for its next open visit (the server says which can move). */
-	const startCareReschedule = async (item: BookingItem) => {
+	const startCareReschedule = async (item: BookingItem): Promise<boolean> => {
 		const key = `${bookingKey(item)}:reschedule`
 		setBusyKey(key)
 		try {
@@ -163,11 +167,15 @@ export function useBookingActions(onChanged: () => void) {
 			const visits = order.visits ?? []
 			const movable = visits.filter((v) => isOpenVisit(v) && v.can_reschedule !== false)
 			const visit = movable.find((v) => v.visit_public_id === nextVisitId(visits)) ?? movable[0]
-			if (!isScheduled(order) || order.visit_edits === false || !visit)
+			if (!isScheduled(order) || order.visit_edits === false || !visit) {
 				toast.info('This booking cannot be rescheduled now.')
-			else setCareMove({ order, visit })
+				return false
+			}
+			setCareMove({ order, visit })
+			return true
 		} catch (err) {
 			toast.error(nursingErrorMessage(err, 'Could not open the reschedule options. Please try again.'))
+			return false
 		} finally {
 			setBusyKey(null)
 		}
@@ -299,9 +307,10 @@ export function useBookingActions(onChanged: () => void) {
 		actionsFor,
 		openDetail,
 		startReschedule,
+		startLabReschedule,
+		startCareReschedule,
 		cancel: {
 			item: cancelItem,
-			busy: cancelBusy,
 			close: () => setCancelItem(null),
 			confirm: confirmCancel,
 		},

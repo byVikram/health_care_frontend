@@ -33,7 +33,7 @@ import type { BookingItem, BookingsCategoryFilter, BookingsPage } from './bookin
 import { NursingRescheduleDialog } from '../nursing/components/NursingVisitDialogs'
 import { SEARCH_CANCEL_REASONS } from '../nursing/nursingConstants'
 import { orderPolicyOf } from '../nursing/nursingVisit'
-import { CANCEL_REASONS, useBookingActions } from './useBookingActions'
+import { CANCEL_REASONS, isNursing, useBookingActions } from './useBookingActions'
 import NeedsYourAction, { type NeedsActionKind } from './NeedsYourAction'
 import { getPendingReferrals } from '../../services/referralService'
 import type { PendingReferral } from '../../types/referral'
@@ -41,6 +41,14 @@ import { getPrescriptionActions, type PrescriptionAction } from './prescriptionA
 import { orderPrescribedLabTests, orderPrescribedMedicines } from './prescriptionOrders'
 
 const PAGE_SIZE = 20
+
+/** The icon of the card that shows what is being cancelled. */
+const CANCEL_ICONS: Record<BookingItem['category'], string> = {
+	doctor: DESK_ICONS.stethoscope,
+	lab: DESK_ICONS.lab,
+	ancillary: DESK_ICONS.homeCare,
+	pharmacy: DESK_ICONS.pill,
+}
 
 const NEW_LINKS = [{ label: 'Find a doctor', to: ROUTES.DOCTORS.SEARCH }]
 
@@ -90,6 +98,15 @@ function PatientBookings() {
 
 	const reload = useCallback(() => setReloadKey((n) => n + 1), [])
 	const actions = useBookingActions(reload)
+	// "Reschedule instead" in the cancel window: the same move the booking's own Reschedule button starts (the server has the last word)
+	const rescheduleOf = (item: BookingItem | null) => {
+		if (!item) return undefined
+		if (item.category === 'doctor') return () => actions.startReschedule(item)
+		if (item.status.tone === 'done' || !item.starts_at) return undefined
+		if (item.category === 'lab') return () => actions.startLabReschedule(item)
+		if (isNursing(item)) return () => actions.startCareReschedule(item)
+		return undefined
+	}
 
 	const load = useCallback(
 		async (pageNo: number) => {
@@ -492,9 +509,13 @@ function PatientBookings() {
 				key={actions.cancel.item ? bookingKey(actions.cancel.item) : 'closed'}
 				open={!!actions.cancel.item}
 				title="Cancel this booking?"
-				sub={
+				summary={
 					actions.cancel.item
-						? [actions.cancel.item.title, whenLabel(actions.cancel.item)].filter(Boolean).join(' · ')
+						? {
+								title: actions.cancel.item.title,
+								detail: whenLabel(actions.cancel.item) || undefined,
+								icon: CANCEL_ICONS[actions.cancel.item.category],
+							}
 						: undefined
 				}
 				body={
@@ -508,14 +529,9 @@ function PatientBookings() {
 				noteLabel="Anything else you would like to add (optional)"
 				okLabel="Cancel booking"
 				danger
-				onReschedule={
-					actions.cancel.item?.category === 'doctor'
-						? () => void actions.startReschedule(actions.cancel.item!)
-						: undefined
-				}
-				busy={actions.cancel.busy}
+				onReschedule={rescheduleOf(actions.cancel.item)}
 				onClose={actions.cancel.close}
-				onConfirm={(reason, note) => void actions.cancel.confirm(reason, note)}
+				onConfirm={actions.cancel.confirm}
 			/>
 		</Box>
 	)

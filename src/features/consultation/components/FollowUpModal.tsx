@@ -1,20 +1,8 @@
 import React, { useState, useEffect } from 'react'
-import {
-	Box,
-	Typography,
-	Dialog,
-	DialogContent,
-	DialogTitle,
-	IconButton,
-	Chip,
-	TextField,
-	CircularProgress,
-} from '@mui/material'
-import CloseIcon from '@mui/icons-material/Close'
+import { Box, Typography, Chip, TextField } from '@mui/material'
 import CalendarMonthIcon from '@mui/icons-material/CalendarMonth'
-import EventRepeatIcon from '@mui/icons-material/EventRepeat'
-import AppButton from '../../../components/common/Button/AppButton'
-import AppInput from '../../../components/common/Input/AppInput'
+import DeskDialog from '../../../components/common/Modal/DeskDialog'
+import { DESK_ICONS } from '../../../styles/deskTokens'
 
 type ChipOption = '1 Week' | '2 Weeks' | '1 Month' | 'Custom Date'
 
@@ -120,180 +108,102 @@ export default function FollowUpModal({
 	}
 
 	return (
-		<Dialog
+		<DeskDialog
 			open={open}
+			icon={DESK_ICONS.calendar}
+			title="Doctor follow-up (reconnect)"
+			sub={`Recommend follow-up timeframe for ${patientName}`}
+			okLabel="Save"
+			busy={loading}
+			width={540}
 			onClose={onClose}
-			maxWidth="sm"
-			fullWidth
-			PaperProps={{
-				sx: {
-					borderRadius: '16px',
-					boxShadow: '0 12px 32px rgba(0,0,0,0.12)',
-					overflow: 'hidden',
-				},
-			}}
+			onOk={handleSave}
 		>
-			<DialogTitle
-				sx={{
-					display: 'flex',
-					justifyContent: 'space-between',
-					alignItems: 'center',
-					bgcolor: '#f8fafc',
-					borderBottom: '1px solid #e2e8f0',
-					px: 3,
-					py: 2,
-				}}
-			>
-				<Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+			{/* Quick selection chips */}
+			<Typography variant="subtitle2" sx={{ color: '#2b6f71', fontWeight: 600, mb: 1.5, mt: 1 }}>
+				Select Timeframe
+			</Typography>
+			<Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, mb: 3 }}>
+				{(['1 Week', '2 Weeks', '1 Month', 'Custom Date'] as ChipOption[]).map((chip) => {
+					const active = selectedChip === chip
+					return (
+						<Chip
+							key={chip}
+							label={chip}
+							onClick={() => handleChipSelect(chip)}
+							sx={{
+								fontWeight: 600,
+								px: 1,
+								py: 2.2,
+								borderRadius: '20px',
+								bgcolor: active ? '#2b6f71' : '#f1f5f9',
+								color: active ? '#ffffff' : '#334155',
+								border: '1px solid',
+								borderColor: active ? '#2b6f71' : '#cbd5e1',
+								'&:hover': {
+									bgcolor: active ? '#23595b' : '#e2e8f0',
+								},
+							}}
+						/>
+					)
+				})}
+			</Box>
+
+			{/* Due Date Selector */}
+			{selectedChip !== 'Custom Date' ? (
+				<>
+					<Typography variant="subtitle2" sx={{ color: '#2b6f71', fontWeight: 600, mb: 1 }}>
+						Follow-up Due Date
+					</Typography>
 					<Box
+						onClick={() => handleChipSelect('Custom Date')}
 						sx={{
-							width: 40,
-							height: 40,
-							borderRadius: '10px',
-							bgcolor: '#e8f4f4',
 							display: 'flex',
 							alignItems: 'center',
-							justifyContent: 'center',
-							color: '#2b6f71',
+							justifyContent: 'space-between',
+							p: 1.8,
+							borderRadius: '12px',
+							border: '1px solid #cbd5e1',
+							bgcolor: '#f8fafc',
+							cursor: 'pointer',
+							mb: 3,
+							'&:hover': { borderColor: '#94a3b8' },
 						}}
 					>
-						<EventRepeatIcon />
-					</Box>
-					<Box>
-						<Typography
-							variant="h6"
-							sx={{ fontWeight: 700, color: '#1e293b', fontSize: '1.1rem', lineHeight: 1.2 }}
-						>
-							Doctor Follow-up (Reconnect)
-						</Typography>
-						<Typography variant="caption" sx={{ color: '#64748b' }}>
-							Recommend follow-up timeframe for {patientName}
-						</Typography>
-					</Box>
-				</Box>
-				<IconButton onClick={onClose} size="small" sx={{ color: '#64748b' }}>
-					<CloseIcon />
-				</IconButton>
-			</DialogTitle>
-
-			<DialogContent sx={{ p: 3 }}>
-				{/* Quick selection chips */}
-				<Typography variant="subtitle2" sx={{ color: '#2b6f71', fontWeight: 600, mb: 1.5, mt: 1 }}>
-					Select Timeframe
-				</Typography>
-				<Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, mb: 3 }}>
-					{(['1 Week', '2 Weeks', '1 Month', 'Custom Date'] as ChipOption[]).map((chip) => {
-						const active = selectedChip === chip
-						return (
-							<Chip
-								key={chip}
-								label={chip}
-								onClick={() => handleChipSelect(chip)}
-								sx={{
-									fontWeight: 600,
-									px: 1,
-									py: 2.2,
-									borderRadius: '20px',
-									bgcolor: active ? '#2b6f71' : '#f1f5f9',
-									color: active ? '#ffffff' : '#334155',
-									border: '1px solid',
-									borderColor: active ? '#2b6f71' : '#cbd5e1',
-									'&:hover': {
-										bgcolor: active ? '#23595b' : '#e2e8f0',
-									},
-								}}
-							/>
-						)
-					})}
-				</Box>
-
-				{/* Due Date Selector */}
-				{selectedChip !== 'Custom Date' ? (
-					<>
-						<Typography variant="subtitle2" sx={{ color: '#2b6f71', fontWeight: 600, mb: 1 }}>
-							Follow-up Due Date
-						</Typography>
-						<Box
-							onClick={() => handleChipSelect('Custom Date')}
-							sx={{
-								display: 'flex',
-								alignItems: 'center',
-								justifyContent: 'space-between',
-								p: 1.8,
-								borderRadius: '12px',
-								border: '1px solid #cbd5e1',
-								bgcolor: '#f8fafc',
-								cursor: 'pointer',
-								mb: 3,
-								'&:hover': { borderColor: '#94a3b8' },
-							}}
-						>
-							<Box sx={{ display: 'flex', alignItems: 'center', gap: 1.2 }}>
-								<CalendarMonthIcon sx={{ color: '#2b6f71', fontSize: 22 }} />
-								<Typography sx={{ fontWeight: 600, color: '#1e293b', fontSize: '0.95rem' }}>
-									{formatDateDisplay(dueDate)}
-								</Typography>
-							</Box>
-							<Typography variant="caption" sx={{ color: '#2b6f71', fontWeight: 600 }}>
-								Change
+						<Box sx={{ display: 'flex', alignItems: 'center', gap: 1.2 }}>
+							<CalendarMonthIcon sx={{ color: '#2b6f71', fontSize: 22 }} />
+							<Typography sx={{ fontWeight: 600, color: '#1e293b', fontSize: '0.95rem' }}>
+								{formatDateDisplay(dueDate)}
 							</Typography>
 						</Box>
-					</>
-				) : (
-					<>
-						<Typography variant="subtitle2" sx={{ color: '#2b6f71', fontWeight: 600, mb: 1 }}>
-							Select Custom Date
+						<Typography variant="caption" sx={{ color: '#2b6f71', fontWeight: 600 }}>
+							Change
 						</Typography>
-						<Box
-							sx={{ mb: 3, p: 2, bgcolor: '#ffffff', borderRadius: '12px', border: '1px solid #e2e8f0' }}
-						>
-							<TextField
-								type="date"
-								fullWidth
-								size="small"
-								value={dueDate}
-								onChange={handleDateChange}
-								inputProps={{ min: new Date().toISOString().split('T')[0] }}
-							/>
-						</Box>
-					</>
-				)}
-
-				{error && (
-					<Typography variant="caption" sx={{ color: '#ef4444', display: 'block', mb: 2, fontWeight: 600 }}>
-						{error}
+					</Box>
+				</>
+			) : (
+				<>
+					<Typography variant="subtitle2" sx={{ color: '#2b6f71', fontWeight: 600, mb: 1 }}>
+						Select Custom Date
 					</Typography>
-				)}
-			</DialogContent>
+					<Box sx={{ mb: 3, p: 2, bgcolor: '#ffffff', borderRadius: '12px', border: '1px solid #e2e8f0' }}>
+						<TextField
+							type="date"
+							fullWidth
+							size="small"
+							value={dueDate}
+							onChange={handleDateChange}
+							inputProps={{ min: new Date().toISOString().split('T')[0] }}
+						/>
+					</Box>
+				</>
+			)}
 
-			<Box
-				sx={{
-					display: 'flex',
-					justifyContent: 'flex-end',
-					gap: 1.5,
-					px: 3,
-					py: 2,
-					bgcolor: '#f8fafc',
-					borderTop: '1px solid #e2e8f0',
-				}}
-			>
-				<AppButton
-					variant="outlined"
-					label="Cancel"
-					onClick={onClose}
-					disabled={loading}
-					borderRadius="20px"
-					sx={{ px: 3, borderColor: '#cbd5e1', color: '#64748b' }}
-				/>
-				<AppButton
-					variant="contained"
-					label="Save"
-					onClick={handleSave}
-					loading={loading}
-					borderRadius="20px"
-					sx={{ px: 4, bgcolor: '#2b6f71', '&:hover': { bgcolor: '#23595b' } }}
-				/>
-			</Box>
-		</Dialog>
+			{error && (
+				<Typography variant="caption" sx={{ color: '#ef4444', display: 'block', mb: 2, fontWeight: 600 }}>
+					{error}
+				</Typography>
+			)}
+		</DeskDialog>
 	)
 }

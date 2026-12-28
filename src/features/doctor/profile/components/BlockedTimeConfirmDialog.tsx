@@ -2,10 +2,10 @@
 //
 // Shown before a leave, a break or changed hours is saved, when bookings fall inside the time that gets blocked: the accepted appointments and
 // the booking requests that will be cancelled. The patients are notified. The doctor confirms or goes back; nothing is cancelled before that.
-import { Box, Dialog } from '@mui/material'
+import { Box } from '@mui/material'
 import dayjs from 'dayjs'
-import DeskButton from '../../../../components/common/Button/DeskButton'
-import { DESK } from '../../../../styles/deskTokens'
+import DeskDialog from '../../../../components/common/Modal/DeskDialog'
+import { DESK, DESK_ICONS } from '../../../../styles/deskTokens'
 import type { SlotOverridePreview, SlotOverridePreviewItem } from '../../doctorService'
 import { formatTime } from '../availabilityOverrides'
 
@@ -93,53 +93,43 @@ export default function BlockedTimeConfirmDialog({
 	const dateText = date ? dayjs(date).format('dddd, D MMMM') : 'these dates'
 	const showDates = date === null
 	return (
-		<Dialog
+		<DeskDialog
 			open={open}
-			onClose={busy ? undefined : onClose}
-			maxWidth="sm"
-			fullWidth
-			slotProps={{ paper: { sx: { borderRadius: '20px', boxShadow: '0 24px 64px rgba(0,0,0,0.12)' } } }}
+			variant={cancelling ? 'destructive' : 'default'}
+			icon={cancelling ? undefined : DESK_ICONS.info}
+			tone={cancelling ? 'danger' : 'warning'}
+			danger={cancelling}
+			title={cancelling ? 'These bookings will be cancelled' : 'A patient has already checked in'}
+			sub={
+				cancelling
+					? `You are not available on ${dateText} at these times. Saving cancels them, and each patient is notified.`
+					: `You are not available on ${dateText} at these times, but the patient below is already at the clinic. Nothing is cancelled.`
+			}
+			okLabel={cancelling ? 'Cancel bookings and save' : 'Save'}
+			cancelLabel="Go back"
+			busy={busy}
+			width={560}
+			onClose={onClose}
+			onOk={onConfirm}
 		>
-			<Box sx={{ display: 'flex', flexDirection: 'column', gap: '16px', p: '28px' }}>
-				<Box>
-					<Box sx={{ fontSize: 20, fontWeight: 800 }}>
-						{cancelling ? 'These bookings will be cancelled' : 'A patient has already checked in'}
-					</Box>
-					<Box sx={{ fontSize: 13, color: DESK.muted, mt: '4px' }}>
-						{cancelling
-							? `You are not available on ${dateText} at these times. Saving cancels them, and each patient is notified.`
-							: `You are not available on ${dateText} at these times, but the patient below is already at the clinic. Nothing is cancelled.`}
-					</Box>
-				</Box>
-				<BookingList
-					title="Accepted appointments"
-					note="Already confirmed. They will be cancelled."
-					items={preview?.accepted ?? []}
-					showDates={showDates}
-				/>
-				<BookingList
-					title="Booking requests"
-					note="Not confirmed yet. They will be cancelled too, so the patient can book another time."
-					items={preview?.requests ?? []}
-					showDates={showDates}
-				/>
-				<BookingList
-					title="Already checked in"
-					note="At the clinic now, so not cancelled. Please see them, or cancel the visit yourself."
-					items={preview?.checked_in ?? []}
-					showDates={showDates}
-				/>
-				<Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
-					<DeskButton label="Go back" kind="secondary" fullWidth={false} disabled={busy} onClick={onClose} />
-					<DeskButton
-						label={cancelling ? 'Cancel bookings and save' : 'Save'}
-						kind={cancelling ? 'danger' : 'primary'}
-						fullWidth={false}
-						loading={busy}
-						onClick={onConfirm}
-					/>
-				</Box>
-			</Box>
-		</Dialog>
+			<BookingList
+				title="Accepted appointments"
+				note="Already confirmed. They will be cancelled."
+				items={preview?.accepted ?? []}
+				showDates={showDates}
+			/>
+			<BookingList
+				title="Booking requests"
+				note="Not confirmed yet. They will be cancelled too, so the patient can book another time."
+				items={preview?.requests ?? []}
+				showDates={showDates}
+			/>
+			<BookingList
+				title="Already checked in"
+				note="At the clinic now, so not cancelled. Please see them, or cancel the visit yourself."
+				items={preview?.checked_in ?? []}
+				showDates={showDates}
+			/>
+		</DeskDialog>
 	)
 }
