@@ -188,7 +188,19 @@ export default function CommunityBlogsSection({ variant = 'row' }: CommunityBlog
 												>
 													{g.name}
 												</Box>
-												<Box sx={{ fontSize: 13, color: DESK.muted }}>{g.description}</Box>
+												<Box
+														title={g.description}
+														sx={{
+															fontSize: 13,
+															color: DESK.muted,
+															display: '-webkit-box',
+															WebkitLineClamp: 2,
+															WebkitBoxOrient: 'vertical',
+															overflow: 'hidden',
+														}}
+													>
+														{g.description}
+													</Box>
 											</Box>
 										</Box>
 										<JoinLink href={g.link} name={g.name} />

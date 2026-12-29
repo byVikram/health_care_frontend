@@ -31,7 +31,8 @@ export type IcuHospital = {
 	distance_km: number | null
 }
 
-export type IcuDocumentType = 'hospital_registration' | 'icu_licence'
+export type IcuDocumentType =
+	'hospital_registration' | 'hfr_id' | 'photo_id' | 'authorisation_letter' | 'ownership_proof'
 
 export type IcuDocument = {
 	type: IcuDocumentType
@@ -47,6 +48,10 @@ export type MyIcuHospital = IcuHospital & {
 	verification_status: 'approved' | 'pending' | 'rejected' | 'changes_requested'
 	is_listed: boolean
 	documents: IcuDocument[]
+	bed_reminders_enabled: boolean
+	registration_number: string | null
+	/** YYYY-MM-DD */
+	registration_expires_on: string | null
 }
 
 export type HospitalDetails = {
@@ -82,6 +87,24 @@ export const saveMyIcuHospital = async (details: HospitalDetails): Promise<MyIcu
 
 export const saveIcuAvailability = async (payload: AvailabilityPayload): Promise<MyIcuHospital> =>
 	(await ApiService.put<Envelope<MyIcuHospital>>(API_ENDPOINTS.ICU.MY_AVAILABILITY, payload, quiet)).data.data
+
+export const saveIcuRegistration = async (number: string, expiresOn: string): Promise<MyIcuHospital> =>
+	(
+		await ApiService.put<Envelope<MyIcuHospital>>(
+			API_ENDPOINTS.ICU.MY_REGISTRATION,
+			{ registration_number: number, registration_expires_on: expiresOn },
+			quiet
+		)
+	).data.data
+
+export const saveIcuBedReminders = async (enabled: boolean): Promise<MyIcuHospital> =>
+	(
+		await ApiService.put<Envelope<MyIcuHospital>>(
+			API_ENDPOINTS.ICU.MY_REMINDERS,
+			{ bed_reminders_enabled: enabled },
+			quiet
+		)
+	).data.data
 
 export const uploadIcuDocument = async (type: IcuDocumentType, file: File): Promise<MyIcuHospital> => {
 	const form = new FormData()

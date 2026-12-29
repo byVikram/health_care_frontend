@@ -161,6 +161,8 @@ export default function NotificationPanel({ iconColor = 'inherit' }: Props) {
 				? '/doctors/' + notification.redirect_id + '?' + query
 				: '/doctors/' + notification.redirect_id
 			navigate(url)
+		} else if (notification.redirect_type === 'icu_beds') {
+			navigate(ROUTES.ICU.PARTNER_BEDS)
 		} else if (
 			(notification.redirect_type === 'appointment' ||
 				notification.redirect_type === 'appointments' ||

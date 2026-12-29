@@ -35,6 +35,8 @@ export const API_ENDPOINTS = {
 		MY_HOSPITAL: '/api/icu/me/hospital',
 		MY_AVAILABILITY: '/api/icu/me/availability',
 		MY_DOCUMENTS: '/api/icu/me/documents',
+		MY_REGISTRATION: '/api/icu/me/registration',
+		MY_REMINDERS: '/api/icu/me/reminders',
 		HOSPITALS: '/api/icu/hospitals',
 		HOSPITAL: (id: string) => `/api/icu/hospitals/${id}`,
 	},

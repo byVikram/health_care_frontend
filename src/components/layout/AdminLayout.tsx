@@ -74,7 +74,7 @@ export default function AdminLayout() {
 		}
 	}, [])
 
-	const current = navItemFor(location.pathname)
+	const current = navItemFor(location.pathname, location.search)
 	const allowed = !current || canOpen(current, role)
 	const roleName = (role && ADMIN_ROLE_NAMES[role]) || 'Admin'
 	const displayName = profile?.name || user?.name || profile?.email || user?.email || roleName

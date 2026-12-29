@@ -1,8 +1,8 @@
 // The frame of the ICU care partner's pages: the partner header (listing state, notifications, account menu) over the page.
 // Only a partner gets in; the hospital is loaded once here and shared with the pages.
-import { Box, CircularProgress, Menu, MenuItem } from '@mui/material'
+import { Box, Menu, MenuItem } from '@mui/material'
 import { useCallback, useEffect, useState } from 'react'
-import { Link, Navigate, Outlet, useNavigate } from 'react-router-dom'
+import { Link, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import DeskButton from '../../../components/common/Button/DeskButton'
 import DeskIcon from '../../../components/common/Icon/DeskIcon'
 import { USER_ROLES } from '../../../constants/constants'
@@ -13,11 +13,13 @@ import { DESK, DESK_ICONS } from '../../../styles/deskTokens'
 import { logout } from '../../auth/authService'
 import NotificationPanel from '../../referrals/NotificationPanel'
 import { agoLabel, initialsOf } from '../icuFormat'
+import { BedsPageSkeleton, ProfilePageSkeleton, UpdatePageSkeleton } from '../IcuSkeletons'
 import { listingState, type IcuPartnerContext } from './useIcuHospital'
 
 export default function IcuPartnerLayout() {
 	const { accessToken, role, user } = useAuth()
 	const navigate = useNavigate()
+	const { pathname, search } = useLocation()
 	const [hospital, setHospital] = useState<MyIcuHospital | null>(null)
 	const [error, setError] = useState('')
 	const [menu, setMenu] = useState<HTMLElement | null>(null)
@@ -200,10 +202,12 @@ export default function IcuPartnerLayout() {
 						<Box sx={{ mb: '14px' }}>{error}</Box>
 						<DeskButton label="Try again" fullWidth={false} onClick={() => setAttempt((n) => n + 1)} />
 					</Box>
+				) : pathname === ROUTES.ICU.PARTNER_UPDATE ? (
+					<UpdatePageSkeleton />
+				) : pathname === ROUTES.ICU.PARTNER_PROFILE ? (
+					<ProfilePageSkeleton section={new URLSearchParams(search).get('section')} />
 				) : (
-					<Box sx={{ textAlign: 'center', py: '60px' }}>
-						<CircularProgress />
-					</Box>
+					<BedsPageSkeleton />
 				)}
 			</Box>
 		</Box>

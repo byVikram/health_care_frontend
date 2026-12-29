@@ -41,7 +41,7 @@ export default function IcuProfilePage() {
 				? `ICU helpdesk ${phoneLabel(hospital.helpdesk_number)}`
 				: 'ICU helpdesk number',
 		},
-		{ id: 'documents', label: 'Registration & documents', sub: 'Hospital registration, ICU licence' },
+		{ id: 'documents', label: 'Registration & documents', sub: 'Registration, HFR ID, photo ID, letters' },
 		{ id: 'settings', label: 'Settings', sub: 'Notifications, language, privacy' },
 		{ id: 'security', label: 'Login & security', sub: 'Login number, logged-in devices' },
 	]

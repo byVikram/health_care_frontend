@@ -70,7 +70,7 @@ export default function IcuBedsPage() {
 						hospital.verification_status === 'pending'
 							? 'Verification in progress'
 							: 'Our team asked for changes',
-					text: 'Upload your hospital registration and ICU licence. Families see your beds after approval.',
+					text: 'Add your registration details and documents. Families see your beds after approval.',
 				}
 			: null
 

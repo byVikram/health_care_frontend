@@ -1,7 +1,8 @@
 // src/features/account/settingsConfig.ts
 //
 // What the Settings screen shows for each role: the same wording and groups as the app's Settings screen. The notification
-// switches and the language only change on screen for now (nothing is saved: there is no server side for them yet).
+// switches and the language only change on screen for now (nothing is saved: there is no server side for them yet),
+// except the ICU care partner's "Bed update reminders".
 
 export interface SettingsToggle {
 	key: string
@@ -61,6 +62,12 @@ export const SETTINGS_CONFIG: Record<'patient' | 'doctor' | 'icu', SettingsConfi
 	},
 	icu: {
 		toggles: [
+			{
+				key: 'reminders',
+				title: 'Bed update reminders',
+				subtitle: 'When your numbers are getting old',
+				defaultOn: true,
+			},
 			{ key: 'news', title: 'Karolahealth updates', subtitle: 'New features and tips', defaultOn: false },
 		],
 		privacySubtitle: 'What families can see about your hospital',

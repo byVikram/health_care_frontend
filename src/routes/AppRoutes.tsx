@@ -198,6 +198,9 @@ export default function AppRoutes() {
 					<Route path={ROUTES.HOME_V2} element={<DashboardPageV2 />} />
 					<Route path={ROUTES.SPECIALITIES_V2} element={<AllSpecialitiesPageV2 />} />
 					<Route path={ROUTES.SYMPTOMS_V2} element={<AllSymptomsPageV2 />} />
+					{/* "View All" pages of the dashboard: open without logging in; picking a doctor is public too */}
+					<Route path={ROUTES.SPECIALITIES} element={<AllSpecialitiesPage />} />
+					<Route path={ROUTES.SYMPTOMS} element={<AllSymptomsPage />} />
 					<Route path={ROUTES.PUBLIC.HEALTH_QUESTIONS} element={<HealthQuestionsPage />} />
 					<Route path={ROUTES.PUBLIC.HEALTH_QUESTION_DETAIL} element={<QuestionDetailPage />} />
 					<Route path={ROUTES.PUBLIC.ABOUT} element={<AboutPage />} />
@@ -219,6 +222,9 @@ export default function AppRoutes() {
 					{/* Lab tests and home care can be browsed without logging in; booking asks for login (LabBrowseCart, NursingBrowsePage) */}
 					<Route path={ROUTES.LAB.HOME} element={<LabBrowsePage />} />
 					<Route path={ROUTES.NURSING.HOME} element={<NursingBrowsePage />} />
+					{/* ICU beds can be browsed without logging in, like the doctor search */}
+					<Route path={ROUTES.ICU.HOME} element={<IcuSearchPage />} />
+					<Route path={ROUTES.ICU.HOSPITAL} element={<IcuHospitalPage />} />
 					<Route
 						path={ROUTES.CARE.HOME}
 						element={
@@ -295,8 +301,6 @@ export default function AppRoutes() {
 					<Route element={<AuthenticatedNavbarLayout />}>
 						<Route path={ROUTES.PAYMENT} element={<PaymentPage />} />
 						<Route path={ROUTES.APPOINTMENT_CONFIRMED} element={<AppointmentConfirmedPage />} />
-						<Route path={ROUTES.SPECIALITIES} element={<AllSpecialitiesPage />} />
-						<Route path={ROUTES.SYMPTOMS} element={<AllSymptomsPage />} />
 					</Route>
 
 					<Route element={<SidebarProtectedLayout />} />
@@ -307,8 +311,6 @@ export default function AppRoutes() {
 						<Route path={ROUTES.APPOINTMENTS} element={<AppointmentsRedirect />} />
 						<Route path={ROUTES.BOOKINGS} element={<MyBookingsPage />} />
 						<Route path={ROUTES.MEDICAL_RECORDS} element={<MedicalRecordsPage />} />
-						<Route path={ROUTES.ICU.HOME} element={<IcuSearchPage />} />
-						<Route path={ROUTES.ICU.HOSPITAL} element={<IcuHospitalPage />} />
 						<Route path={ROUTES.LAB.CART} element={<LabCartPage />} />
 						<Route path={ROUTES.LAB.REVIEW} element={<LabReviewPage />} />
 						<Route path={ROUTES.LAB.BOOKED} element={<LabBookedPage />} />

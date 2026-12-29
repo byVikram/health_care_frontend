@@ -1,6 +1,6 @@
 // "Find ICU beds": the verified hospitals near the patient with their free beds, by bed type and distance.
 import TuneRoundedIcon from '@mui/icons-material/TuneRounded'
-import { Box, CircularProgress } from '@mui/material'
+import { Box } from '@mui/material'
 import { useCallback, useEffect, useState } from 'react'
 import { Navigate } from 'react-router-dom'
 import Breadcrumbs from '../../../components/common/Breadcrumbs/Breadcrumbs'
@@ -16,6 +16,7 @@ import { DESK, DESK_ICONS } from '../../../styles/deskTokens'
 import { Card, CardTitle } from '../IcuParts'
 import BedMap from './BedMap'
 import HospitalCard from './HospitalCard'
+import { HospitalCardSkeleton, MapCardSkeleton } from '../IcuSkeletons'
 import { BED_FILTERS, isOpen, SORT_OPTIONS, sortHospitals, type BedFilter, type SortKey } from './listing'
 import { AmbulanceBanner, ErrorBox, TealHero } from './PatientParts'
 import { PAGE_WIDTH } from './patientShared'
@@ -23,7 +24,8 @@ import { useLiveData } from './useLiveData'
 import { usePosition } from './usePosition'
 
 const DISTANCES = [5, 10, 25]
-const DEFAULT_RADIUS = 10
+// no distance limit until the person picks one
+const DEFAULT_RADIUS: number | null = null
 
 const TRUST = [
 	{ icon: DESK_ICONS.shield, label: 'Verified hospitals' },
@@ -39,7 +41,7 @@ export default function IcuSearchPage() {
 	const [text, setText] = useState('')
 	const [search, setSearch] = useState('')
 	const [filter, setFilter] = useState<BedFilter>('all')
-	const [radius, setRadius] = useState(DEFAULT_RADIUS)
+	const [radius, setRadius] = useState<number | null>(DEFAULT_RADIUS)
 	const [onlyAccepting, setOnlyAccepting] = useState(true)
 	const [sort, setSort] = useState<SortKey>('nearest')
 
@@ -52,13 +54,10 @@ export default function IcuSearchPage() {
 		() => fetchIcuHospitals({ search, lat: position?.latitude, lng: position?.longitude, radiusKm: radius }),
 		[search, position, radius]
 	)
-	const { data, error, loading, retry } = useLiveData(
-		load,
-		position !== undefined,
-		'We could not load the hospitals.'
-	)
+	const { data, error, retry } = useLiveData(load, position !== undefined, 'We could not load the hospitals.')
 
-	if (role !== USER_ROLES.PATIENT) return <Navigate to={ROUTES.ROOT} replace />
+	// open to visitors who are not logged in; only a logged-in non-patient (doctor, admin...) is sent away
+	if (role && role !== USER_ROLES.PATIENT) return <Navigate to={ROUTES.ROOT} replace />
 
 	// how many filters differ from how the page opens; distance counts only when it is in use
 	const activeCount =
@@ -247,7 +246,7 @@ export default function IcuSearchPage() {
 												component="button"
 												type="button"
 												aria-pressed={radius === km}
-												onClick={() => setRadius(km)}
+												onClick={() => setRadius(radius === km ? null : km)}
 												sx={{
 													flex: 1,
 													height: 40,
@@ -302,10 +301,12 @@ export default function IcuSearchPage() {
 						</Box>
 
 						{error && <ErrorBox message={error} onRetry={retry} />}
-						{loading && !data && (
-							<Box sx={{ textAlign: 'center', py: '40px' }}>
-								<CircularProgress />
-							</Box>
+						{!data && !error && (
+							<>
+								<HospitalCardSkeleton />
+								<HospitalCardSkeleton />
+								<HospitalCardSkeleton />
+							</>
 						)}
 						{data && listed.length === 0 && (
 							<Card sx={{ textAlign: 'center' }}>
@@ -338,7 +339,11 @@ export default function IcuSearchPage() {
 							minWidth: 0,
 						}}
 					>
-						<BedMap hospitals={listed} filter={filter} position={position ?? null} />
+						{!data && !error ? (
+							<MapCardSkeleton />
+						) : (
+							<BedMap hospitals={listed} filter={filter} position={position ?? null} />
+						)}
 						<Card sx={{ bgcolor: DESK.primaryTint, boxShadow: 'none' }}>
 							<Box sx={{ fontWeight: 800 }}>Before you travel</Box>
 							<Box sx={{ mt: '6px', fontSize: 13, color: DESK.inkSoft }}>

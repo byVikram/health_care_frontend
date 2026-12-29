@@ -2,7 +2,7 @@
 // Across a page, several ads sit side by side and scroll; one ad fills the width. In a narrow side column (`stacked`) they are a
 // carousel: one ad at a time that changes by itself, with dots.
 import { Box, type SxProps, type Theme } from '@mui/material'
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { getAds, trackAdMetric, trackImpression, type Ad, type AdPlacement } from '../../../services/adService'
 import { DESK } from '../../../styles/deskTokens'
@@ -26,6 +26,8 @@ export default function PlacedAds({ placement, height, stacked = false, sx }: Pl
 	const [tabVisible, setTabVisible] = useState(() => document.visibilityState === 'visible')
 	const [shown, setShown] = useState(0)
 	const counted = useRef(new Set<string>())
+	const trackRef = useRef<HTMLDivElement>(null)
+	const [hovered, setHovered] = useState(false)
 
 	useEffect(() => {
 		let stale = false
@@ -66,6 +68,23 @@ export default function PlacedAds({ placement, height, stacked = false, sx }: Pl
 		counted.current.add(ad.public_id)
 		trackImpression(ad.public_id)
 	}, [stacked, onScreen, tabVisible, shown, ads])
+
+	// Row carousel: move one ad along, wrapping to the first after the last.
+	const slide = useCallback((dir: 1 | -1) => {
+		const el = trackRef.current
+		if (!el || el.children.length < 2) return
+		const step = (el.children[1] as HTMLElement).offsetLeft - (el.children[0] as HTMLElement).offsetLeft
+		const atEnd = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4
+		if (dir === 1 && atEnd) el.scrollTo({ left: 0, behavior: 'smooth' })
+		else el.scrollBy({ left: dir * step, behavior: 'smooth' })
+	}, [])
+
+	useEffect(() => {
+		if (stacked || hovered || ads.length < 2) return
+		if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
+		const id = setInterval(() => slide(1), 4500)
+		return () => clearInterval(id)
+	}, [stacked, hovered, ads.length, slide])
 
 	if (!ads.length) return null
 
@@ -116,26 +135,59 @@ export default function PlacedAds({ placement, height, stacked = false, sx }: Pl
 					))}
 				/>
 			) : (
-				<Box
-					sx={{
-						display: 'flex',
-						flexDirection: 'row',
-						gap: '12px',
-						overflowX: 'auto',
-						scrollSnapType: 'x mandatory',
-					}}
-				>
-					{ads.map((ad) => (
+				<Box sx={{ position: 'relative' }}>
+					<Box
+						ref={trackRef}
+						onMouseEnter={() => setHovered(true)}
+						onMouseLeave={() => setHovered(false)}
+						sx={{
+							display: 'flex',
+							flexDirection: 'row',
+							gap: '12px',
+							overflowX: 'auto',
+							scrollSnapType: 'x mandatory',
+							scrollbarWidth: 'none',
+							'&::-webkit-scrollbar': { display: 'none' },
+						}}
+					>
+						{ads.map((ad) => (
+							<Box
+								key={ad.public_id}
+								sx={{
+									scrollSnapAlign: 'start',
+									flex: ads.length === 1 ? '1 0 100%' : '1 0 min(100%, 420px)',
+								}}
+							>
+								{banner(ad)}
+							</Box>
+						))}
+					</Box>
+					{ads.length > 1 && (
 						<Box
-							key={ad.public_id}
+							component="button"
+							type="button"
+							aria-label="Next ad"
+							onClick={() => slide(1)}
 							sx={{
-								scrollSnapAlign: 'start',
-								flex: ads.length === 1 ? '1 0 100%' : '1 0 min(100%, 420px)',
+								position: 'absolute',
+								right: 8,
+								top: '50%',
+								transform: 'translateY(-50%)',
+								width: 36,
+								height: 36,
+								borderRadius: '50%',
+								border: 0,
+								bgcolor: '#fff',
+								color: DESK.ink,
+								fontSize: 22,
+								lineHeight: 1,
+								cursor: 'pointer',
+								boxShadow: '0 2px 10px #12373E33',
 							}}
 						>
-							{banner(ad)}
+							›
 						</Box>
-					))}
+					)}
 				</Box>
 			)}
 		</Box>

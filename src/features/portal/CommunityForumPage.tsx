@@ -115,51 +115,48 @@ export default function CommunityForumPage() {
 									return (
 										<Box
 											key={g.id}
+											component="a"
+											href={g.link}
+											target="_blank"
+											rel="noopener noreferrer"
+											aria-label={`${g.name}: join (opens in a new tab)`}
 											sx={{
 												...cardSx,
 												...hoverCardSx,
-												p: '20px',
+												p: '16px 20px',
 												borderRadius: '18px',
 												display: 'flex',
-												flexDirection: 'column',
-												gap: '12px',
+												alignItems: 'center',
+												gap: '14px',
+												color: 'inherit',
+												textDecoration: 'none',
+												...focusSx,
 											}}
 										>
 											<Box
 												sx={{
+													flexShrink: 0,
+													width: 52,
+													height: 52,
+													borderRadius: '14px',
+													bgcolor: bg,
+													color: ink,
 													display: 'flex',
-													alignItems: 'flex-start',
-													gap: '14px',
-													flexGrow: 1,
+													alignItems: 'center',
+													justifyContent: 'center',
 												}}
 											>
-												<Box
-													sx={{
-														flexShrink: 0,
-														width: 52,
-														height: 52,
-														borderRadius: '14px',
-														bgcolor: bg,
-														color: ink,
-														display: 'flex',
-														alignItems: 'center',
-														justifyContent: 'center',
-													}}
-												>
-													<Svg name={icon} size={26} />
+												<Svg name={icon} size={26} />
+											</Box>
+											<Box sx={{ minWidth: 0, flex: 1, overflowWrap: 'anywhere' }}>
+												<Box component="b" sx={{ fontSize: 17, lineHeight: '23px' }}>
+													{g.name}
 												</Box>
-												<Box sx={{ minWidth: 0, overflowWrap: 'anywhere' }}>
-													<Box component="b" sx={{ fontSize: 17, lineHeight: '23px' }}>
-														{g.name}
-													</Box>
-													<Box sx={{ fontSize: 14, lineHeight: '20px', color: DESK.muted }}>
-														{g.description}
-													</Box>
+												<Box sx={{ fontSize: 14, lineHeight: '20px', color: DESK.muted }}>
+													{g.description}
 												</Box>
 											</Box>
-											<Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
-												<JoinLink href={g.link} name={g.name} />
-											</Box>
+											<JoinLink inert href={g.link} name={g.name} />
 										</Box>
 									)
 								})}

@@ -69,6 +69,8 @@ export function ProfileTab({ application: a }: { application: Application }) {
 						['Hospital type', a.speciality],
 						['Address', hospital?.address],
 						['City', a.city],
+						['Registration number', hospital?.registration_number],
+						['Registration expires', hospital?.registration_expires_on],
 						['ICU helpdesk', hospital?.helpdesk_number],
 						['Alternate number', hospital?.alternate_number],
 						['Map location', located ? `${hospital.latitude}, ${hospital.longitude}` : null],

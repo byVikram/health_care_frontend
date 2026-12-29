@@ -1,5 +1,5 @@
 // One hospital: beds free now by type, where it is and how to call it.
-import { Box, CircularProgress } from '@mui/material'
+import { Box } from '@mui/material'
 import { useCallback } from 'react'
 import { Navigate, useParams } from 'react-router-dom'
 import { toast } from 'react-toastify'
@@ -23,6 +23,7 @@ import {
 	telLink,
 } from '../icuFormat'
 import { Card, CardTitle, LevelPill, Pill } from '../IcuParts'
+import { HospitalDetailBodySkeleton, HospitalHeroSkeleton } from '../IcuSkeletons'
 import { AmbulanceBanner, ErrorBox, TealHero } from './PatientParts'
 import { announceCall, PAGE_WIDTH } from './patientShared'
 import { useLiveData } from './useLiveData'
@@ -59,21 +60,31 @@ export default function IcuHospitalPage() {
 		retry,
 	} = useLiveData(load, position !== undefined, 'We could not load this hospital.')
 
-	if (role !== USER_ROLES.PATIENT) return <Navigate to={ROUTES.ROOT} replace />
+	// open to visitors who are not logged in; only a logged-in non-patient (doctor, admin...) is sent away
+	if (role && role !== USER_ROLES.PATIENT) return <Navigate to={ROUTES.ROOT} replace />
 
 	const crumbs = [{ label: 'Find ICU beds', to: ROUTES.ICU.HOME }, { label: hospital?.name ?? 'Hospital' }]
 
 	if (!hospital) {
-		return (
-			<Box sx={{ ...PAGE_WIDTH, py: '24px' }}>
-				<Breadcrumbs items={crumbs} />
-				{error ? (
+		if (error) {
+			return (
+				<Box sx={{ ...PAGE_WIDTH, py: '24px' }}>
+					<Breadcrumbs items={crumbs} />
 					<ErrorBox message={error} onRetry={retry} />
-				) : (
-					<Box sx={{ textAlign: 'center', py: '60px' }}>
-						<CircularProgress />
+				</Box>
+			)
+		}
+		return (
+			<Box sx={{ bgcolor: DESK.page, color: DESK.ink, pb: '40px' }}>
+				<TealHero>
+					<Box sx={{ '& nav, & nav a, & nav b': { color: DESK.raised } }}>
+						<Breadcrumbs items={crumbs} />
 					</Box>
-				)}
+					<HospitalHeroSkeleton />
+				</TealHero>
+				<Box sx={{ ...PAGE_WIDTH, pt: '20px', display: 'flex', flexDirection: 'column', gap: '20px' }}>
+					<HospitalDetailBodySkeleton />
+				</Box>
 			</Box>
 		)
 	}

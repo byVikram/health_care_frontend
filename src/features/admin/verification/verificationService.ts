@@ -104,6 +104,8 @@ export interface Application extends QueueRow {
 			latitude: number | null
 			longitude: number | null
 			is_complete: boolean
+			registration_number: string | null
+			registration_expires_on: string | null
 		}
 	}
 	documents: ApplicationDocument[]

@@ -28,6 +28,7 @@ export const ADMIN_ICONS = {
 	verification: 'M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6zM8.5 12l2.5 2.5 4.5-4.5',
 	appointments: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',
 	ancillary: 'M3 12h4l2-4 4 8 2-4h6',
+	icu: 'M5 21V9l7-6 7 6v12M3 21h18M12 8v5M9.5 10.5h5',
 	labOrders: 'M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3M7.5 15h9',
 	pharmacyOrders: 'M10.5 20.5a4.95 4.95 0 0 1-7-7l6-6a4.95 4.95 0 0 1 7 7zM8.5 8.5l7 7',
 	doctors: 'M6 3v6a4 4 0 0 0 8 0V3M10 13v2a5 5 0 0 0 10 0v-2M20 13a2 2 0 1 0 0-4 2 2 0 0 0 0 4z',
@@ -72,6 +73,13 @@ export const ADMIN_NAV: AdminNavSection[] = [
 				label: 'Verification queue',
 				path: ROUTES.ADMIN.VERIFICATIONS,
 				icon: ADMIN_ICONS.verification,
+				area: 'verification',
+			},
+			// the same queue, opened on its ICU tab
+			{
+				label: 'ICU verification',
+				path: `${ROUTES.ADMIN.VERIFICATIONS}?tab=icu`,
+				icon: ADMIN_ICONS.icu,
 				area: 'verification',
 			},
 			{ label: 'Appointments', path: ROUTES.ADMIN.APPOINTMENTS, icon: ADMIN_ICONS.appointments, area: 'people' },
@@ -130,9 +138,16 @@ export const canOpen = (item: AdminNavItem, role: string | null) =>
 	!item.area || (!!role && ADMIN_AREAS[item.area].includes(role))
 
 /** The sidebar item a page belongs to (the item's own route, or one under it). */
-export const navItemFor = (pathname: string) =>
-	ADMIN_NAV.flatMap((section) => section.items).find((item) =>
+export const navItemFor = (pathname: string, search = '') => {
+	const items = ADMIN_NAV.flatMap((section) => section.items)
+	// the queue's ICU tab, and an ICU application opened from it, belong to "ICU verification"
+	const icu =
+		pathname.startsWith(`${ROUTES.ADMIN.VERIFICATIONS}/icu/`) ||
+		(pathname === ROUTES.ADMIN.VERIFICATIONS && new URLSearchParams(search).get('tab') === 'icu')
+	if (icu) return items.find((item) => item.path === `${ROUTES.ADMIN.VERIFICATIONS}?tab=icu`)
+	return items.find((item) =>
 		item.path === ROUTES.ADMIN.DASHBOARD
 			? pathname === item.path
 			: pathname === item.path || pathname.startsWith(item.path + '/')
 	)
+}
