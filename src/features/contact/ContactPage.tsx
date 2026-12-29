@@ -14,19 +14,9 @@ import { DESK, DESK_ICONS } from '../../styles/deskTokens'
 import DeskDialog from '../../components/common/Modal/DeskDialog'
 import { isTenDigits, isValidContactEmail } from '../../utils/regex'
 import { NO_BACK } from '../../hooks/useGoBack'
+import { ROLES, TOPICS } from './contactOptions'
 
-const ROLES = ['Patient', 'Doctor', 'Nurse or physio', 'Lab or clinic partner', 'Other']
 const MAX_MESSAGE = 1000
-const TOPICS = [
-	'General enquiries',
-	'Share your ideas',
-	'Join our team',
-	'Business partnerships',
-	'Healthcare professionals',
-	'Product feedback',
-	'Media & press',
-	'Other enquiries',
-]
 
 const INFO: { icon: ElementType; title: string; line: string; note: string; to?: string }[] = [
 	{ icon: MailOutlineIcon, title: 'Email', line: '[support email]', note: 'Replies within one working day' },

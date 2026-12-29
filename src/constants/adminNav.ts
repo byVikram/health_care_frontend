@@ -18,6 +18,8 @@ export const ADMIN_AREAS = {
 	// the dashboard's money, growth and team figures
 	insights: [SUPER_ADMIN],
 	audit: [SUPER_ADMIN],
+	// messages sent from the public Contact us page
+	contact: [SUPER_ADMIN],
 }
 
 export type AdminArea = keyof typeof ADMIN_AREAS
@@ -46,6 +48,7 @@ export const ADMIN_ICONS = {
 	categories: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
 	admins: 'M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM5 21v-1a7 7 0 0 1 14 0v1',
 	audit: 'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01',
+	contact: 'M4 6h16v12H4zM4 7l8 6 8-6',
 	menu: 'M4 7h16M4 12h16M4 17h16',
 	brand: 'M12 5v14M5 12h14',
 }
@@ -83,6 +86,7 @@ export const ADMIN_NAV: AdminNavSection[] = [
 				icon: ADMIN_ICONS.pharmacyOrders,
 				area: 'orders',
 			},
+			{ label: 'Contact messages', path: ROUTES.ADMIN.CONTACT_MESSAGES, icon: ADMIN_ICONS.contact, area: 'contact' },
 		],
 	},
 	{

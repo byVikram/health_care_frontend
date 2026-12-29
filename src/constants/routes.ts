@@ -126,6 +126,7 @@ export const ROUTES = {
 		PATIENTS: '/admin/patients',
 		PATIENT: '/admin/patients/:id',
 		APPOINTMENTS: '/admin/appointments',
+		CONTACT_MESSAGES: '/admin/contact-messages',
 		AUDITS: '/admin/audits',
 		SPECIALITIES: '/admin/specialities',
 		BLOGS: '/admin/blogs',
