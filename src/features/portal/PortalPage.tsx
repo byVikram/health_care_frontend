@@ -1,18 +1,4 @@
-import {
-	Box,
-	Typography,
-	Container,
-	Grid,
-	Popper,
-	Paper,
-	keyframes,
-	Grow,
-	Dialog,
-	DialogTitle,
-	DialogContent,
-	DialogActions,
-	Button,
-} from '@mui/material'
+import { Box, Typography, Container, Grid, Popper, Paper, keyframes, Grow, Button } from '@mui/material'
 import AccessTimeIcon from '@mui/icons-material/AccessTime'
 import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
@@ -45,6 +31,8 @@ import UpcomingEventsSection from '../dashboard/sections/UpcomingEventsSection'
 import CommunityBlogsSection from '../dashboard/sections/CommunityBlogsSection'
 import { useDebouncedValue } from '../../utils/debounce'
 import { ROUTES } from '../../constants/routes'
+import DeskDialog from '../../components/common/Modal/DeskDialog'
+import { DESK_ICONS } from '../../styles/deskTokens'
 
 // ----------------------------- Video Slide Component -----------------------------
 interface VideoSlideProps {
@@ -961,19 +949,19 @@ export default function PortalPage() {
 
 			{/* Complete Profile Blocking Modal */}
 			{role === USER_ROLES.DOCTOR && doctorStatus && !doctorStatus.profile_completed && (
-				<Dialog open={true} disableEscapeKeyDown>
-					<DialogTitle>Complete Your Profile</DialogTitle>
-					<DialogContent>
-						<Typography>
-							Your profile is incomplete. Please complete your profile to continue using the application.
-						</Typography>
-					</DialogContent>
-					<DialogActions>
-						<Button variant="contained" onClick={() => navigate(ROUTES.PORTAL.PROFILE)}>
-							Complete Profile
-						</Button>
-					</DialogActions>
-				</Dialog>
+				<DeskDialog
+					open
+					persistent
+					hideCancel
+					icon={DESK_ICONS.user}
+					tone="warning"
+					title="Complete your profile"
+					body="Your profile is incomplete. Please complete your profile to continue using the application."
+					okLabel="Complete profile"
+					width={440}
+					onClose={() => undefined}
+					onOk={() => navigate(ROUTES.PORTAL.PROFILE)}
+				/>
 			)}
 		</Box>
 	)

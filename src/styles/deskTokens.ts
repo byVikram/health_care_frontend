@@ -126,6 +126,7 @@ export const DESK_ICONS = {
 	lock: 'M8 11V8a4 4 0 0 1 8 0v3M6 11h12v9H6z',
 	cart: 'M3 4h2l2.4 11.2a1 1 0 0 0 .8.8h9.2a1 1 0 0 0 1-.8L20 8H6.2M9 20.5a.5.5 0 1 0 0 .01M18 20.5a.5.5 0 1 0 0 .01',
 	info: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 8v5M12 16h.01',
+	alert: 'M12 4L2.8 19.5h18.4zM12 10v4.5M12 17.2h.01',
 	download: 'M12 4v11M7 10l5 5 5-5M5 20h14',
 	upload: 'M12 16V4M7 9l5-5 5 5M5 20h14',
 	trash: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6',

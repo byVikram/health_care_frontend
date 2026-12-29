@@ -7,7 +7,7 @@ import { Box } from '@mui/material'
 import { toast } from 'react-toastify'
 import { useNavigate, useParams } from 'react-router-dom'
 import DeskButton from '../../components/common/Button/DeskButton'
-import ReasonDialog from '../../components/common/Modal/ReasonDialog'
+import ReasonDialog, { type ReasonOutcome } from '../../components/common/Modal/ReasonDialog'
 import BookingConfirmed from '../../components/common/BookingConfirmed/BookingConfirmed'
 import AppSkeleton from '../../components/common/Skeleton/AppSkeleton'
 import { ROUTES } from '../../constants/routes'
@@ -231,11 +231,17 @@ export default function NursingBookedPage() {
 				reasons={SEARCH_CANCEL_REASONS}
 				okLabel="Cancel booking"
 				danger
-				busy={busy}
 				onClose={() => setCancelOpen(false)}
-				onConfirm={async (reason) => {
-					if (await run(() => cancelOrder(order.request_public_id, reason), 'Your booking was cancelled'))
-						setCancelOpen(false)
+				onConfirm={async (reason): Promise<ReasonOutcome> => {
+					try {
+						await cancelOrder(order.request_public_id, reason)
+						return { ok: true, message: 'Your booking was cancelled' }
+					} catch (e) {
+						return { ok: false, error: nursingErrorMessage(e) }
+					} finally {
+						// what is allowed may have changed (a nurse may have accepted meanwhile)
+						void reload().catch(() => undefined)
+					}
 				}}
 			/>
 		</>

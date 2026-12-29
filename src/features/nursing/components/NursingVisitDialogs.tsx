@@ -11,6 +11,7 @@ import { Fragment, useEffect, useState } from 'react'
 import DateSlotPicker from '../../../components/common/DateSlotPicker/DateSlotPicker'
 import { slotGroupsFromTimes } from '../../../components/common/DateSlotPicker/slotGroups'
 import ReasonList from '../../../components/common/Modal/ReasonList'
+import AppDrawer from '../../../components/common/Drawer/AppDrawer'
 import DeskDialog from '../../../components/common/Modal/DeskDialog'
 import { DESK } from '../../../styles/deskTokens'
 import { timeLabel, toIso } from '../../booking/bookingFormat'
@@ -63,6 +64,8 @@ export function NursingCancelVisitsDialog({ open, visits, policy, busy, onClose,
 			}
 			okLabel={picked.length > 1 ? `Cancel ${picked.length} visits` : 'Cancel visit'}
 			danger
+			variant="destructive"
+			cancelLabel="Keep it"
 			busy={busy}
 			okDisabled={picked.length === 0}
 			width={540}
@@ -243,99 +246,102 @@ export function NursingRescheduleDialog({
 	const ready = moveAll ? pickedDays.length === need && !!time : !!date && !!time
 
 	return (
-		<DeskDialog
+		<AppDrawer
 			open={open && !!visit}
 			title={moveAll ? 'Reschedule all visits' : 'Reschedule visit'}
-			sub={
+			subtitle={
 				visit
 					? moveAll
 						? `Pick ${need} new days, one for each visit, and a time. Your earliest visit goes to the earliest day you pick, and so on.`
 						: `Now: ${dayLabel(visit.date)} · ${timeLabel(visit.start_time)}. The visit keeps its length.`
 					: undefined
 			}
-			okLabel="Reschedule"
-			busy={busy}
-			okDisabled={!ready}
-			width={680}
+			confirmLabel="Reschedule"
+			cancelLabel="Keep it"
+			confirmLoading={busy}
+			confirmDisabled={!ready}
+			width={440}
 			onClose={onClose}
-			onOk={() => {
+			onConfirm={() => {
 				if (!time) return
 				if (moveAll) onConfirmAll?.(sortedDays, time)
 				else if (date) onConfirm(date, time)
 			}}
 		>
-			{/* the same day strip and time grid as the booking page */}
-			<DateSlotPicker
-				selectedDate={
-					moveAll
-						? pickedDays[0]
-							? dateOf(pickedDays[0])
-							: dateOf(istTodayIso(now))
-						: date
-							? dateOf(date)
-							: dateOf(istTodayIso(now))
-				}
-				onDateChange={(d) => toggleDay(toIso(d))}
-				selectedDates={(moveAll ? pickedDays : date ? [date] : []).map(dateOf)}
-				onDateToggle={(d) => toggleDay(toIso(d))}
-				selectedTime={time ?? ''}
-				onTimeChange={(tm) => {
-					if (tm) setTime(tm)
-				}}
-				dateLabel={moveAll ? `New days · ${pickedDays.length} of ${need} picked` : 'Which day?'}
-				timeLabel="What time?"
-				rollingDays={14}
-				isDateDisabled={(d) => blocked(toIso(d))}
-				// India's date, not the browser's: the day grid and the 14-day window must match what the server accepts
-				today={dateOf(istTodayIso(now))}
-				timeSlotColumns={5}
-				hideLegend
-				// no times to pick until the day(s) are picked
-				availableSlots={
-					moveAll ? (pickedDays.length === need ? slotGroups : undefined) : date ? slotGroups : undefined
-				}
-			/>
-			{(moveAll ? pickedDays.length < need : !date) ? (
-				<Box component="span" sx={{ fontSize: 14, color: DESK.muted }}>
-					{moveAll ? `Pick ${need} days to see the times.` : 'Pick a day to see the times.'}
-				</Box>
-			) : null}
-			{preview.length > 0 ? (
-				<Box
-					sx={{
-						p: '12px 14px',
-						borderRadius: '12px',
-						bgcolor: DESK.primaryTint,
-						fontSize: 14,
-						lineHeight: '22px',
-						color: DESK.inkSoft,
+			<Box sx={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
+				{/* the same day strip and time grid as the booking page */}
+				<DateSlotPicker
+					selectedDate={
+						moveAll
+							? pickedDays[0]
+								? dateOf(pickedDays[0])
+								: dateOf(istTodayIso(now))
+							: date
+								? dateOf(date)
+								: dateOf(istTodayIso(now))
+					}
+					onDateChange={(d) => toggleDay(toIso(d))}
+					selectedDates={(moveAll ? pickedDays : date ? [date] : []).map(dateOf)}
+					onDateToggle={(d) => toggleDay(toIso(d))}
+					selectedTime={time ?? ''}
+					onTimeChange={(tm) => {
+						if (tm) setTime(tm)
 					}}
-				>
-					<b>{moveAll ? `Your visits at ${time ? chipTime(time) : ''}` : 'Your visit will move'}</b>
-					{/* three columns (from, arrow, to), so the arrows and the new days line up */}
+					dateLabel={moveAll ? `New days · ${pickedDays.length} of ${need} picked` : 'Which day?'}
+					timeLabel="What time?"
+					rollingDays={14}
+					isDateDisabled={(d) => blocked(toIso(d))}
+					// India's date, not the browser's: the day grid and the 14-day window must match what the server accepts
+					today={dateOf(istTodayIso(now))}
+					timeSlotColumns={3}
+					hideLegend
+					// no times to pick until the day(s) are picked
+					availableSlots={
+						moveAll ? (pickedDays.length === need ? slotGroups : undefined) : date ? slotGroups : undefined
+					}
+				/>
+				{(moveAll ? pickedDays.length < need : !date) ? (
+					<Box component="span" sx={{ fontSize: 14, color: DESK.muted }}>
+						{moveAll ? `Pick ${need} days to see the times.` : 'Pick a day to see the times.'}
+					</Box>
+				) : null}
+				{preview.length > 0 ? (
 					<Box
 						sx={{
-							mt: '6px',
-							display: 'grid',
-							gridTemplateColumns: 'max-content max-content max-content',
-							columnGap: '14px',
-							rowGap: '4px',
-							alignItems: 'center',
-							justifyContent: 'start',
+							p: '12px 14px',
+							borderRadius: '12px',
+							bgcolor: DESK.primaryTint,
+							fontSize: 14,
+							lineHeight: '22px',
+							color: DESK.inkSoft,
 						}}
 					>
-						{preview.map((row) => (
-							<Fragment key={row.from}>
-								<Box component="span">{row.from}</Box>
-								<Box component="span" sx={{ color: DESK.primary, fontWeight: 700 }}>
-									→
-								</Box>
-								<Box component="b">{row.to}</Box>
-							</Fragment>
-						))}
+						<b>{moveAll ? `Your visits at ${time ? chipTime(time) : ''}` : 'Your visit will move'}</b>
+						{/* three columns (from, arrow, to), so the arrows and the new days line up */}
+						<Box
+							sx={{
+								mt: '6px',
+								display: 'grid',
+								gridTemplateColumns: 'max-content max-content max-content',
+								columnGap: '14px',
+								rowGap: '4px',
+								alignItems: 'center',
+								justifyContent: 'start',
+							}}
+						>
+							{preview.map((row) => (
+								<Fragment key={row.from}>
+									<Box component="span">{row.from}</Box>
+									<Box component="span" sx={{ color: DESK.primary, fontWeight: 700 }}>
+										→
+									</Box>
+									<Box component="b">{row.to}</Box>
+								</Fragment>
+							))}
+						</Box>
 					</Box>
-				</Box>
-			) : null}
-		</DeskDialog>
+				) : null}
+			</Box>
+		</AppDrawer>
 	)
 }

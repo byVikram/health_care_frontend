@@ -22,7 +22,7 @@ import DeskDialog from '../../../../components/common/Modal/DeskDialog'
 import { PROFILE_FIELD_SX } from '../../../../components/common/ProfileShell/ProfileShell'
 import ViewDocumentButton from '../../../../components/common/ViewDocumentButton/ViewDocumentButton'
 import StatusPill from '../../../../components/common/StatusPill/StatusPill'
-import { DESK } from '../../../../styles/deskTokens'
+import { DESK, DESK_ICONS } from '../../../../styles/deskTokens'
 import { ProfileRowsSkeleton } from '../../../../components/common/ProfileShell/ProfileSkeleton'
 import DoctorExpertiseFields from './DoctorExpertiseFields'
 import { getProfessionalDetails, updateProfessionalDetails } from '../../doctorService'
@@ -617,6 +617,7 @@ export default function DoctorProfessionalTab({
 				</FormSection>
 
 				<DeskDialog
+					icon={DESK_ICONS.file}
 					open={editing !== null && !!editingDeg}
 					title={editing?.original === null ? 'Add qualification' : 'Edit qualification'}
 					sub="Your degree, with the certificate our team checks."

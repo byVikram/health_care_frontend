@@ -16,7 +16,7 @@ import {
 } from '../../services/appointmentService'
 import AppointmentActionDialog, { type ActionMode } from '../doctor/components/AppointmentActionDialog'
 import AskPatientRescheduleDialog from '../doctor/components/AskPatientRescheduleDialog'
-import ReasonDialog from '../../components/common/Modal/ReasonDialog'
+import ReasonDialog, { type ReasonOutcome } from '../../components/common/Modal/ReasonDialog'
 import useStartConsultation from '../doctor/useStartConsultation'
 import ReferDialog from './ReferDialog'
 import { dayLabel, noShowWindow } from '../doctor/appointmentRules'
@@ -78,7 +78,6 @@ export default function useScheduleActions(
 	const [askTarget, setAskTarget] = useState<Appointment | null>(null)
 	const [askBusy, setAskBusy] = useState(false)
 	const [declineTarget, setDeclineTarget] = useState<Appointment | null>(null)
-	const [declineBusy, setDeclineBusy] = useState(false)
 	const [referTarget, setReferTarget] = useState<Appointment | null>(null)
 
 	const markBusy = (id: string, busy: boolean) =>
@@ -186,23 +185,25 @@ export default function useScheduleActions(
 		}
 	}
 
-	const decline = async (reason: string, note: string) => {
-		if (!declineTarget) return
+	// the decline window shows the spinner, closes on success and shows the error itself
+	const decline = async (reason: string, note: string): Promise<ReasonOutcome> => {
+		if (!declineTarget) return { ok: false, error: 'There is nothing to decline.' }
 		const id = declineTarget.id
-		setDeclineBusy(true)
 		try {
 			// The patient sees the reason (and is shown other doctors); the note is part of it.
 			const text = note ? `${reason}: ${note}` : reason
 			const res = await updateAppointmentsStatus(id, await getAppointmentStatusId('cancelled'), text)
-			if (res.success) {
-				toast.success(res.message || 'Request declined')
-				setDeclineTarget(null)
-				changed(id, 'cancelled')
-			} else reportRefusal(res.message)
+			if (!res.success) return { ok: false, error: res.message || 'That did not go through. Please try again.' }
+			changed(id, 'cancelled')
+			return { ok: true, message: res.message || 'Request declined' }
 		} catch (err) {
-			reportFailure(err)
-		} finally {
-			setDeclineBusy(false)
+			// a failed call has already shown the server's reason (the shared API client toasts it)
+			return {
+				ok: false,
+				error: axios.isAxiosError(err)
+					? 'That did not go through. Please try again.'
+					: 'Something went wrong. Please try again.',
+			}
 		}
 	}
 
@@ -245,9 +246,8 @@ export default function useScheduleActions(
 				noteLabel="Note for the patient (optional)"
 				okLabel="Decline request"
 				danger
-				busy={declineBusy}
 				onClose={() => setDeclineTarget(null)}
-				onConfirm={(reason, note) => void decline(reason, note)}
+				onConfirm={decline}
 			/>
 			<ReferDialog
 				appointment={referTarget}

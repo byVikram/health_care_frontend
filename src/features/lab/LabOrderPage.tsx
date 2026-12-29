@@ -11,7 +11,7 @@ import { toast } from 'react-toastify'
 import AppSkeleton from '../../components/common/Skeleton/AppSkeleton'
 import DeskButton from '../../components/common/Button/DeskButton'
 import DeskIcon from '../../components/common/Icon/DeskIcon'
-import ReasonDialog from '../../components/common/Modal/ReasonDialog'
+import ReasonDialog, { type ReasonOutcome } from '../../components/common/Modal/ReasonDialog'
 import StatusPill from '../../components/common/StatusPill/StatusPill'
 import { ROUTES } from '../../constants/routes'
 import { DESK, DESK_ICONS, type DeskTone } from '../../styles/deskTokens'
@@ -257,7 +257,6 @@ export default function LabOrderPage() {
 	const [rescheduling, setRescheduling] = useState(false)
 	const [rescheduled, setRescheduled] = useState(false)
 	const [cancelling, setCancelling] = useState(false)
-	const [busy, setBusy] = useState(false)
 
 	// The order placed a moment ago (same id) lends its details; a refresh keeps them through `prev`.
 	const merge = useCallback((api: ApiOrder, prev: LabOrder | null): LabOrder => {
@@ -326,19 +325,19 @@ export default function LabOrderPage() {
 		}
 	}
 
-	const confirmCancel = async (reason: string) => {
-		if (!order?.apiId) return
-		setBusy(true)
+	// the cancel window shows the spinner, closes on success and shows the error itself
+	const confirmCancel = async (reason: string): Promise<ReasonOutcome> => {
+		if (!order?.apiId) return { ok: false, error: 'This order cannot be cancelled here.' }
 		try {
 			const api = await cancelOrder(order.apiId, reason || null)
 			setOrder((prev) => (prev ? applyApi(prev, api) : prev))
-			setCancelling(false)
-			toast.success(api.status === 'cancel_requested' ? 'Cancellation requested' : 'Order cancelled')
+			return {
+				ok: true,
+				message: api.status === 'cancel_requested' ? 'Cancellation requested' : 'Order cancelled',
+			}
 		} catch (err) {
-			toast.error(labErrorMessage(err))
 			setReload((n) => n + 1) // what is allowed may have changed
-		} finally {
-			setBusy(false)
+			return { ok: false, error: labErrorMessage(err) }
 		}
 	}
 
@@ -760,9 +759,8 @@ export default function LabOrderPage() {
 				reasons={CANCEL_REASONS}
 				okLabel="Cancel order"
 				danger
-				busy={busy}
 				onClose={() => setCancelling(false)}
-				onConfirm={(reason) => void confirmCancel(reason)}
+				onConfirm={confirmCancel}
 			/>
 		</PatientPageShell>
 	)

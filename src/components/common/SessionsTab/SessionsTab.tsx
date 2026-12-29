@@ -12,7 +12,7 @@ import { ProfileRowsSkeleton } from '../ProfileShell/ProfileSkeleton'
 import ProfileCard, { ProfileGrid, Notice } from '../ProfileShell/ProfileCard'
 import StatusPill from '../StatusPill/StatusPill'
 import { PROFILE_ICONS } from '../ProfileShell/profileIcons'
-import { DESK } from '../../../styles/deskTokens'
+import { DESK, DESK_ICONS } from '../../../styles/deskTokens'
 import ApiService from '../../../services/apiService'
 import { API_ENDPOINTS } from '../../../constants/apiUrls'
 import { toast } from 'react-toastify'
@@ -351,6 +351,8 @@ export default function SessionsTab({ staff = false }: { staff?: boolean }) {
 			</ProfileGrid>
 
 			<DeskDialog
+				variant="destructive"
+				icon={DESK_ICONS.lock}
 				open={ask !== null}
 				title={
 					ask?.kind === 'one'

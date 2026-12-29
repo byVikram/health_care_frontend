@@ -259,6 +259,8 @@ export default function RecordDetailPanel({ record, onDelete, fullWidth = false 
 			</Box>
 
 			<DeskDialog
+				variant="destructive"
+				icon={DESK_ICONS.trash}
 				open={asking}
 				title="Delete this record?"
 				sub={[title, recordDateLabel(record.date)].join(' · ')}
