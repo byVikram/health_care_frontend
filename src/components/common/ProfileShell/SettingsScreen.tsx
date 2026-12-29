@@ -1,6 +1,6 @@
 // src/components/common/ProfileShell/SettingsScreen.tsx
 //
-// The Settings screen of a patient and a doctor, the same groups and wording as the app's Settings screen: Notifications (a switch
+// The Settings screen of a patient, a doctor and an ICU care partner, the same groups and wording as the app's Settings screen: Notifications (a switch
 // per kind of message), Preferences (the app language), Privacy & help and "Delete account" (asks first; the account is soft-deleted
 // and every session is logged out). The notification switches and the language are not saved yet, as in the app.
 import { useState } from 'react'
@@ -19,7 +19,7 @@ import { clearAuth } from '../../../hooks/useAuth'
 import { deleteMyAccount } from '../../../features/auth/authService'
 import { LANGUAGE_CHOICES, SETTINGS_CONFIG } from '../../../features/account/settingsConfig'
 
-export default function SettingsScreen({ role }: { role: 'patient' | 'doctor' }) {
+export default function SettingsScreen({ role }: { role: 'patient' | 'doctor' | 'icu' }) {
 	const config = SETTINGS_CONFIG[role]
 	const navigate = useNavigate()
 	const [toggles, setToggles] = useState<Record<string, boolean>>(() =>

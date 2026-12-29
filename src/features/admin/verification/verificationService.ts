@@ -4,7 +4,7 @@
 import { API_ENDPOINTS } from '../../../constants/apiUrls'
 import ApiService from '../../../services/apiService'
 
-export type ApplicantType = 'doctor' | 'ancillary'
+export type ApplicantType = 'doctor' | 'ancillary' | 'icu'
 export type ApplicationStatus = 'pending' | 'in_review' | 'changes_requested' | 'rejected' | 'approved'
 export type DocumentStatus = 'pending' | 'approved' | 'rejected' | 'reupload'
 
@@ -35,7 +35,7 @@ export interface QueuePage {
 }
 
 export interface VerificationSummary {
-	pending: { total: number; doctor: number; ancillary: number }
+	pending: { total: number; doctor: number; ancillary: number; icu: number }
 	unassigned: { total: number; oldest_waiting_hours: number }
 	overdue: { total: number; hours: number }
 	approved_this_week: number
@@ -92,8 +92,20 @@ export interface Application extends QueueRow {
 	}[]
 	/** Doctors: where they consult. */
 	practice: { name: string; address: string | null; fee: number | null; video_fee: number | null }[]
-	/** Home care: what they do and how far they go. */
-	work: { capabilities?: string[]; radius_km?: number | null }
+	/** Home care: what they do and how far they go. ICU: the hospital. */
+	work: {
+		capabilities?: string[]
+		radius_km?: number | null
+		hospital?: {
+			hospital_type: string | null
+			address: string | null
+			helpdesk_number: string | null
+			alternate_number: string | null
+			latitude: number | null
+			longitude: number | null
+			is_complete: boolean
+		}
+	}
 	documents: ApplicationDocument[]
 	register: { number: string | null; matched: boolean; matched_by: string | null; matched_at: string | null }
 	history: HistoryEntry[]

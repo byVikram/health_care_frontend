@@ -44,7 +44,7 @@ const REJECT_REASONS = [
 
 export default function AdminVerificationReviewPage() {
 	const { type: typeParam, id = '' } = useParams()
-	const type: ApplicantType = typeParam === 'doctor' ? 'doctor' : 'ancillary'
+	const type: ApplicantType = typeParam === 'doctor' || typeParam === 'icu' ? typeParam : 'ancillary'
 	const navigate = useNavigate()
 	const location = useLocation()
 	const [application, setApplication] = useState<Application | null>(null)
@@ -222,7 +222,8 @@ export default function AdminVerificationReviewPage() {
 					)}
 				</Box>
 				<Box sx={{ borderTop: `1px solid ${DESK.lineSoft}`, '& [role="tablist"]': { borderBottom: 0 } }}>
-					<UnderlineTabs accent ariaLabel="Application" value={tab} options={TABS} onChange={setTab} />
+					<UnderlineTabs accent ariaLabel="Application" value={tab} // a hospital has no council registration to check
+						options={type === 'icu' ? TABS.filter((t) => t.value !== 'registration') : TABS} onChange={setTab} />
 				</Box>
 			</Box>
 

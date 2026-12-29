@@ -2,6 +2,8 @@
 import { useState } from 'react'
 import { Box, Typography, Grid } from '@mui/material'
 import { toast } from 'react-toastify'
+import { useNavigate } from 'react-router-dom'
+import { ROUTES } from '../../../constants/routes'
 import ScanTypeSelectorModal from '../selectors/ScanTypeSelectorModal'
 import AncillarySelectorModal from '../selectors/AncillarySelectorModal'
 import AlliedSelectorModal from '../selectors/AlliedSelectorModal'
@@ -88,6 +90,8 @@ export default function QuickServicesSection() {
 	const [alliedPickerOpen, setAlliedPickerOpen] = useState(false)
 	const [therapeuticPickerOpen, setTherapeuticPickerOpen] = useState(false)
 
+	const navigate = useNavigate()
+
 	const handleServiceClick = (title: string) => {
 		if (title === 'Radiology') {
 			setScanPickerOpen(true)
@@ -97,6 +101,8 @@ export default function QuickServicesSection() {
 			setAlliedPickerOpen(true)
 		} else if (title === 'Therapeutic') {
 			setTherapeuticPickerOpen(true)
+		} else if (title === 'ICU') {
+			navigate(ROUTES.ICU.HOME)
 		} else if (title === 'Pharmacy') {
 			toast.info('Medicine delivery is coming soon in your area.')
 		}

@@ -16,6 +16,9 @@ interface RegisterFormProps {
 	roleId?: string // UUID from api/auth/get-roles
 	specialty?: string // the kind of healthcare provider (Nurse, ...): only for that role
 
+	/** What the name field asks for ("Hospital name" for an ICU care partner). */
+	namePlaceholder?: string
+
 	initialName?: string
 	initialEmail?: string
 	initialMobile?: string
@@ -27,6 +30,7 @@ export default function RegisterForm({
 	onSwitchToLogin,
 	roleId,
 	specialty,
+	namePlaceholder = 'Enter your name',
 	initialName = '',
 	initialEmail = '',
 	initialMobile = '',
@@ -128,7 +132,7 @@ export default function RegisterForm({
 
 			<AppInput
 				sx={{ mt: 2 }}
-				placeholder="Enter your name"
+				placeholder={namePlaceholder}
 				fullWidth
 				value={name}
 				onChange={(e) => {

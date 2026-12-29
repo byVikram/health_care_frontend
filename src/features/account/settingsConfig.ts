@@ -19,7 +19,7 @@ export interface SettingsConfig {
 
 const DELETE_NOTE = 'Your records are kept for legal and medical reasons, but you won’t be able to log in again.'
 
-export const SETTINGS_CONFIG: Record<'patient' | 'doctor', SettingsConfig> = {
+export const SETTINGS_CONFIG: Record<'patient' | 'doctor' | 'icu', SettingsConfig> = {
 	patient: {
 		toggles: [
 			{
@@ -58,6 +58,13 @@ export const SETTINGS_CONFIG: Record<'patient' | 'doctor', SettingsConfig> = {
 		],
 		privacySubtitle: 'What patients can see on your profile',
 		deleteMessage: `This closes your account and removes you from search. ${DELETE_NOTE}`,
+	},
+	icu: {
+		toggles: [
+			{ key: 'news', title: 'Karolahealth updates', subtitle: 'New features and tips', defaultOn: false },
+		],
+		privacySubtitle: 'What families can see about your hospital',
+		deleteMessage: `This closes your account and removes your hospital from Find ICU beds. ${DELETE_NOTE}`,
 	},
 }
 

@@ -29,6 +29,15 @@ export const API_ENDPOINTS = {
 		/** GET: the signed-in doctor's clinics (primary first) with today's workload. */
 		CLINICS: '/api/doctors/clinics',
 	},
+	/** ICU care: the partner's own hospital, and the hospitals patients see. */
+	ICU: {
+		ME: '/api/icu/me',
+		MY_HOSPITAL: '/api/icu/me/hospital',
+		MY_AVAILABILITY: '/api/icu/me/availability',
+		MY_DOCUMENTS: '/api/icu/me/documents',
+		HOSPITALS: '/api/icu/hospitals',
+		HOSPITAL: (id: string) => `/api/icu/hospitals/${id}`,
+	},
 	UPLOADS: {
 		/** PUT (multipart `file`): the signed-in user's own profile photo, for every role. */
 		AVATAR: '/api/uploads/avatar',

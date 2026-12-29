@@ -7,14 +7,16 @@ import { useNavigate } from 'react-router-dom'
 import patientImg from '../../../assets/onboarding/patient.png'
 import doctorImg from '../../../assets/onboarding/doctor-team.png'
 import homeCareImg from '../../../assets/ancillary/home-care.png'
+import icuImg from '../../../assets/quick-services/icu.svg'
 import { getRoles } from '../authService'
-import { PROVIDER_KINDS, isProviderRole } from '../roleDisplay'
+import { PROVIDER_KINDS, isIcuRole, isProviderRole } from '../roleDisplay'
 
 // ── Local image / bg mapping (keyed on lowercase label) ───────────────────────
 const ROLE_VISUALS: Record<string, { image: string; bg: string }> = {
 	patient: { image: patientImg, bg: '#f0fdf6' },
 	doctor: { image: doctorImg, bg: '#f0f8ff' },
 	ancillary: { image: homeCareImg, bg: '#f0fdfa' },
+	'icu care partner': { image: icuImg, bg: '#eef2fb' },
 }
 
 const fallbackVisual = { image: patientImg, bg: '#f5f5f5' }
@@ -125,7 +127,9 @@ export default function RoleSelectorPage({ onSelectRole }: Props) {
 						const title = provider ? 'Healthcare provider' : label
 						const subtitle = provider
 							? 'Nurse, physio, care attendant or rehab · home visits'
-							: `Register as ${label}`
+							: isIcuRole(label)
+								? 'Hospitals · show families your free ICU beds'
+								: `Register as ${label}`
 
 						return (
 							<Box key={id} sx={{ width: '100%' }}>

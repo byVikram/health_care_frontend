@@ -663,6 +663,7 @@ export default function PortalPage() {
 															{othersPopupItems.map((item, index) => (
 																<Box
 																	key={item.title}
+																	onClick={() => item.title === 'ICU' && navigate(ROUTES.ICU.HOME)}
 																	sx={{
 																		display: 'flex',
 																		flexDirection: 'column',

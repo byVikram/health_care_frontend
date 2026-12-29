@@ -6,6 +6,7 @@ import LoginForm from './components/LoginForm'
 import OtpForm from './components/OtpForm'
 import { toast } from 'react-toastify'
 import { ROUTES } from '../../constants/routes'
+import { USER_ROLES } from '../../constants/constants'
 
 // import OtpVerified from './components/OtpVerified'
 
@@ -19,7 +20,8 @@ export default function LoginPage() {
 		toast.success('Logged in successfully.')
 		// const role = localStorage.getItem('role')
 		// if (role === 'doctor')
-		navigate(ROUTES.PORTAL.HOME, { replace: true })
+		const icu = localStorage.getItem('role') === USER_ROLES.ICU
+		navigate(icu ? ROUTES.ICU.PARTNER_BEDS : ROUTES.PORTAL.HOME, { replace: true })
 		// else navigate('/patient')
 	}
 

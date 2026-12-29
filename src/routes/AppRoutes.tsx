@@ -94,6 +94,14 @@ import DataSecurityPage from '../features/legal/DataSecurityPage'
 import HealthQuestionsPage from '../features/portal/HealthQuestionsPage'
 import QuestionDetailPage from '../features/portal/QuestionDetailPage'
 
+// ICU care
+import IcuSearchPage from '../features/icu/patient/IcuSearchPage'
+import IcuHospitalPage from '../features/icu/patient/IcuHospitalPage'
+import IcuPartnerLayout from '../features/icu/partner/IcuPartnerLayout'
+import IcuBedsPage from '../features/icu/partner/IcuBedsPage'
+import IcuUpdatePage from '../features/icu/partner/IcuUpdatePage'
+import IcuProfilePage from '../features/icu/partner/IcuProfilePage'
+
 // Doctor Events
 import DoctorEventListPage from '../features/doctor/events/DoctorEventListPage'
 import DoctorEventFormPage from '../features/doctor/events/DoctorEventFormPage'
@@ -104,6 +112,9 @@ function HomeRoute() {
 	const { accessToken, role } = useAuth()
 	const hasOwnDashboard = !!accessToken && !!role && role !== USER_ROLES.PATIENT && !ADMIN_ROLES.includes(role)
 
+	if (accessToken && role === USER_ROLES.ICU) {
+		return <Navigate to={ROUTES.ICU.PARTNER_BEDS} replace />
+	}
 	if (hasOwnDashboard) {
 		return <Navigate to={ROUTES.PORTAL.HOME} replace />
 	}
@@ -272,6 +283,13 @@ export default function AppRoutes() {
 					</Route>
 				</Route>
 
+				{/* The ICU care partner's own pages, in their own frame (it lets only a partner in) */}
+				<Route element={<IcuPartnerLayout />}>
+					<Route path={ROUTES.ICU.PARTNER_BEDS} element={<IcuBedsPage />} />
+					<Route path={ROUTES.ICU.PARTNER_UPDATE} element={<IcuUpdatePage />} />
+					<Route path={ROUTES.ICU.PARTNER_PROFILE} element={<IcuProfilePage />} />
+				</Route>
+
 				{/* Protected routes */}
 				<Route element={<ProtectedRoute isAuthenticated={isAuthenticated} />}>
 					<Route element={<AuthenticatedNavbarLayout />}>
@@ -289,6 +307,8 @@ export default function AppRoutes() {
 						<Route path={ROUTES.APPOINTMENTS} element={<AppointmentsRedirect />} />
 						<Route path={ROUTES.BOOKINGS} element={<MyBookingsPage />} />
 						<Route path={ROUTES.MEDICAL_RECORDS} element={<MedicalRecordsPage />} />
+						<Route path={ROUTES.ICU.HOME} element={<IcuSearchPage />} />
+						<Route path={ROUTES.ICU.HOSPITAL} element={<IcuHospitalPage />} />
 						<Route path={ROUTES.LAB.CART} element={<LabCartPage />} />
 						<Route path={ROUTES.LAB.REVIEW} element={<LabReviewPage />} />
 						<Route path={ROUTES.LAB.BOOKED} element={<LabBookedPage />} />

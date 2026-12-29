@@ -1163,6 +1163,7 @@ export default function DashboardPageV2() {
 		else if (key === 'pharmacy') toast.info('Medicine delivery is coming soon in your area.')
 		else if (key === 'radiology' || key === 'ancillary') setPicker(key)
 		else if (key === 'more') setPicker('allied')
+		else if (key === 'icu') navigate(ROUTES.ICU.HOME)
 		else toast.info('This service is coming soon.')
 	}
 
