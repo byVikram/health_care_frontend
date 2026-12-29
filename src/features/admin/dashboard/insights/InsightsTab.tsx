@@ -1,12 +1,13 @@
 // src/features/admin/dashboard/insights/InsightsTab.tsx
 //
 // The super admin's figures for a period. The period is in the address bar, so a view can be shared or come back to.
-import { Alert, Box, CircularProgress } from '@mui/material'
+import { Alert, Box } from '@mui/material'
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import DateRangeFilter from '../../../../components/common/FilterBar/DateRangeFilter'
 import { rangeFrom, rangeParams, rangeText, type DatePreset } from '../../../../components/common/FilterBar/dateRange'
 import { DESK } from '../../../../styles/deskTokens'
+import { DashboardSkeleton } from '../../shared/AdminSkeletons'
 import { getDashboardInsights } from '../dashboardService'
 import type { Insights } from '../types'
 import ActivitySection from './ActivitySection'
@@ -79,11 +80,7 @@ export default function InsightsTab() {
 			</Box>
 
 			{fresh?.error && <Alert severity="error">{fresh.error}</Alert>}
-			{!fresh && (
-				<Box sx={{ display: 'flex', justifyContent: 'center', py: 6 }}>
-					<CircularProgress aria-label="Loading the figures" />
-				</Box>
-			)}
+			{!fresh && <DashboardSkeleton label="Loading the figures" tiles={3} />}
 			{fresh?.data && (
 				<>
 					<Box>

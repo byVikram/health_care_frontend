@@ -23,6 +23,57 @@ import {
 import { Column, Crumbs, EmptyBox, Note, PromoCard, ReadsPage, ReadsSubNav, SideCard, Svg } from './readsKit'
 import { QuestionDetailSkeleton } from './readsSkeletons'
 import { TONES, cardSx, focusSx, initials, outlineBtnSx, primaryBtnSx, timeAgo, topicStyle } from './readsHelpers'
+import { buildS3Url } from '../../utils/s3'
+
+
+/** A doctor's photo; the initials stand in when there is none or the link does not load. */
+function DoctorPhoto({
+	src,
+	name,
+	size,
+	tone,
+	fontSize,
+}: {
+	src?: string | null
+	name: string
+	size: number
+	tone: readonly string[]
+	fontSize: number
+}) {
+	const [failed, setFailed] = useState(false)
+	const url = buildS3Url(src)
+	if (url && !failed) {
+		return (
+			<Box
+				component="img"
+				src={url}
+				alt=""
+				onError={() => setFailed(true)}
+				sx={{ flexShrink: 0, width: size, height: size, borderRadius: '14px', objectFit: 'cover' }}
+			/>
+		)
+	}
+	return (
+		<Box
+			aria-hidden="true"
+			sx={{
+				flexShrink: 0,
+				width: size,
+				height: size,
+				borderRadius: '14px',
+				bgcolor: tone[0],
+				color: tone[1],
+				fontSize,
+				fontWeight: 800,
+				display: 'flex',
+				alignItems: 'center',
+				justifyContent: 'center',
+			}}
+		>
+			{initials(name)}
+		</Box>
+	)
+}
 
 const MIN_ANSWER_LENGTH = 60
 
@@ -345,32 +396,7 @@ export default function QuestionDetailPage() {
 					{lead && (
 						<SideCard title={`Talk to ${lead.doctor_name}`}>
 							<Box sx={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-								{lead.doctor_avatar ? (
-									<Box
-										component="img"
-										src={lead.doctor_avatar}
-										alt=""
-										sx={{ width: 52, height: 52, borderRadius: '14px', objectFit: 'cover' }}
-									/>
-								) : (
-									<Box
-										aria-hidden="true"
-										sx={{
-											width: 52,
-											height: 52,
-											borderRadius: '14px',
-											bgcolor: TONES.purple[0],
-											color: TONES.purple[1],
-											fontSize: 16,
-											fontWeight: 800,
-											display: 'flex',
-											alignItems: 'center',
-											justifyContent: 'center',
-										}}
-									>
-										{initials(lead.doctor_name)}
-									</Box>
-								)}
+								<DoctorPhoto src={lead.doctor_avatar} name={lead.doctor_name} size={52} tone={TONES.purple} fontSize={16} />
 								<Box sx={{ display: 'flex', flexDirection: 'column' }}>
 									<Box component="b" sx={{ fontSize: 15 }}>
 										{lead.doctor_specialty}
@@ -459,33 +485,7 @@ function AnswerCard({
 				</Box>
 			)}
 			<Box sx={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-				{a.doctor_avatar ? (
-					<Box
-						component="img"
-						src={a.doctor_avatar}
-						alt=""
-						sx={{ width: 48, height: 48, borderRadius: '14px', objectFit: 'cover' }}
-					/>
-				) : (
-					<Box
-						aria-hidden="true"
-						sx={{
-							flexShrink: 0,
-							width: 48,
-							height: 48,
-							borderRadius: '14px',
-							bgcolor: TONES.blue[0],
-							color: TONES.blue[1],
-							fontSize: 15,
-							fontWeight: 800,
-							display: 'flex',
-							alignItems: 'center',
-							justifyContent: 'center',
-						}}
-					>
-						{initials(a.doctor_name)}
-					</Box>
-				)}
+				<DoctorPhoto src={a.doctor_avatar} name={a.doctor_name} size={48} tone={TONES.blue} fontSize={15} />
 				<Box sx={{ flexGrow: 1, display: 'flex', flexDirection: 'column' }}>
 					<Box sx={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: 16, fontWeight: 800 }}>
 						{a.doctor_name}

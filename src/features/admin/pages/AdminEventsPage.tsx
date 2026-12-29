@@ -6,7 +6,6 @@ import {
 	Stack,
 	Chip,
 	Avatar,
-	CircularProgress,
 	Grid,
 	Switch,
 	FormControlLabel,
@@ -396,12 +395,7 @@ export default function AdminEventsPage() {
 			/>
 
 			{loading ? (
-				<Stack alignItems="center" justifyContent="center" sx={{ py: 8 }}>
-					<CircularProgress sx={{ color: '#0d9488' }} />
-					<Typography variant="body2" sx={{ color: '#64748b', mt: 2 }}>
-						Loading events...
-					</Typography>
-				</Stack>
+				<AppTable<AdminEventItem> columns={columns} rows={[]} loading />
 			) : (
 				<>
 					<Box sx={{ borderBottom: 1, borderColor: 'divider', mb: 3 }}>

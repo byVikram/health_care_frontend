@@ -4,7 +4,7 @@ import ApartmentOutlinedIcon from '@mui/icons-material/ApartmentOutlined'
 import CalendarTodayOutlinedIcon from '@mui/icons-material/CalendarTodayOutlined'
 import AppModal from './AppModal'
 import { getAchievementTypeMeta } from '../../../utils/achievementTypeMeta'
-import { AchievementCardData } from '../Card/AchievementCard'
+import type { AchievementCardData } from '../Card/AchievementCard'
 
 interface AchievementDetailsModalProps {
 	open: boolean

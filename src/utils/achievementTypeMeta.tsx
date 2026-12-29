@@ -1,9 +1,8 @@
 // src/utils/achievementTypeMeta.tsx
-// Self-contained icon/color mapping for achievement types, used by the
-// patient-facing Achievements carousel + details modal. Kept independent
-// from the doctor-profile management tab's own CATEGORIES map so neither
-// screen risks regressing the other.
-import { ReactNode } from 'react'
+// Self-contained icon/colour mapping for achievement types, used by the patient-facing Achievements cards + details modal. The tints
+// are the mobile app's (Award = sand, Research / Publication = sky, Conference = peach, Certification = lilac, Recognition = mint).
+// Kept independent from the doctor-profile management tab's own CATEGORIES map so neither screen risks regressing the other.
+import type { ReactNode } from 'react'
 import EmojiEventsOutlinedIcon from '@mui/icons-material/EmojiEventsOutlined'
 import ScienceOutlinedIcon from '@mui/icons-material/ScienceOutlined'
 import ArticleOutlinedIcon from '@mui/icons-material/ArticleOutlined'
@@ -13,16 +12,19 @@ import MilitaryTechOutlinedIcon from '@mui/icons-material/MilitaryTechOutlined'
 
 export interface AchievementTypeMeta {
 	icon: ReactNode
+	/** The tint's ink (icon, chip text); also the accent of the details modal. */
 	color: string
+	/** The soft background of the card's hero and year tile. */
+	bg: string
 }
 
 const ACHIEVEMENT_TYPE_META: Record<string, AchievementTypeMeta> = {
-	Award: { icon: <EmojiEventsOutlinedIcon />, color: '#2B6F71' },
-	Research: { icon: <ScienceOutlinedIcon />, color: '#E4572E' },
-	Publication: { icon: <ArticleOutlinedIcon />, color: '#7C3AED' },
-	Conference: { icon: <GroupsOutlinedIcon />, color: '#0EA5E9' },
-	Certification: { icon: <WorkspacePremiumOutlinedIcon />, color: '#2563EB' },
-	Recognition: { icon: <MilitaryTechOutlinedIcon />, color: '#D97706' },
+	Award: { icon: <EmojiEventsOutlinedIcon />, color: '#8A5300', bg: '#FBEFD5' },
+	Research: { icon: <ScienceOutlinedIcon />, color: '#2463A8', bg: '#DDEBFA' },
+	Publication: { icon: <ArticleOutlinedIcon />, color: '#2463A8', bg: '#DDEBFA' },
+	Conference: { icon: <GroupsOutlinedIcon />, color: '#B4532A', bg: '#FDE8DC' },
+	Certification: { icon: <WorkspacePremiumOutlinedIcon />, color: '#6A4BB5', bg: '#ECE6FA' },
+	Recognition: { icon: <MilitaryTechOutlinedIcon />, color: '#2B6F71', bg: '#E3EFEF' },
 }
 
 const DEFAULT_META: AchievementTypeMeta = ACHIEVEMENT_TYPE_META.Award

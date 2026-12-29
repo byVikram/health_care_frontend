@@ -7,6 +7,7 @@ import AvatarTile from '../../../components/common/Avatar/AvatarTile'
 import DeskButton from '../../../components/common/Button/DeskButton'
 import SessionsTab from '../../../components/common/SessionsTab/SessionsTab'
 import UnderlineTabs from '../../../components/common/Tabs/UnderlineTabs'
+import { LinesSkeleton } from '../shared/AdminSkeletons'
 import { ADMIN_ROLE_NAMES } from '../../../constants/constants'
 import { ROUTES } from '../../../constants/routes'
 import { useAuth } from '../../../hooks/useAuth'
@@ -309,7 +310,7 @@ export default function MyProfilePage() {
 									</Box>
 								)}
 							</Box>
-							{activity === null && <Box sx={{ fontSize: 14, color: DESK.muted }}>Loading…</Box>}
+							{activity === null && <LinesSkeleton label="Loading your activity" />}
 							{activity?.length === 0 && (
 								<Box sx={{ fontSize: 14, color: DESK.muted }}>Nothing recorded yet.</Box>
 							)}

@@ -1,5 +1,5 @@
 // "Chatbot sessions": the assistant's conversations, and clearing what one remembers.
-import { Alert, Avatar, Box, Chip, CircularProgress, Stack, Typography } from '@mui/material'
+import { Alert, Avatar, Box, Chip, Stack, Typography } from '@mui/material'
 import CleaningServicesIcon from '@mui/icons-material/CleaningServices'
 import SmartToyIcon from '@mui/icons-material/SmartToy'
 import { useCallback, useEffect, useState } from 'react'
@@ -124,17 +124,6 @@ export default function ChatbotSessionsTab() {
 		},
 	]
 
-	if (loading) {
-		return (
-			<Stack alignItems="center" justifyContent="center" sx={{ py: 8 }}>
-				<CircularProgress sx={{ color: '#0d9488' }} />
-				<Typography variant="body2" sx={{ color: '#64748b', mt: 2 }}>
-					Loading chatbot sessions...
-				</Typography>
-			</Stack>
-		)
-	}
-
 	return (
 		<Box>
 			{error && (
@@ -142,7 +131,7 @@ export default function ChatbotSessionsTab() {
 					{error}
 				</Alert>
 			)}
-			<AppTable columns={chatbotColumns} rows={chatbotLogs} emptyMessage="No chatbot session logs recorded." />
+			<AppTable columns={chatbotColumns} rows={chatbotLogs} loading={loading} emptyMessage="No chatbot session logs recorded." />
 		</Box>
 	)
 }

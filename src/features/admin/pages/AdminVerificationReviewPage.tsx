@@ -1,7 +1,7 @@
 // src/features/admin/pages/AdminVerificationReviewPage.tsx
 //
 // One application: its documents, profile, register check and history, with the verdict beside them.
-import { Box, CircularProgress } from '@mui/material'
+import { Box } from '@mui/material'
 import { useCallback, useEffect, useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { toast } from 'react-toastify'
@@ -11,6 +11,7 @@ import DeskDialog from '../../../components/common/Modal/DeskDialog'
 import ReasonDialog from '../../../components/common/Modal/ReasonDialog'
 import UnderlineTabs from '../../../components/common/Tabs/UnderlineTabs'
 import { ROUTES } from '../../../constants/routes'
+import { ApplicationSkeleton } from '../shared/AdminSkeletons'
 import { DESK, DESK_ICONS } from '../../../styles/deskTokens'
 import { recordSingleDocumentReview, verifyDoctor, verifyProvider, type DoctorVerifyPayload } from '../adminService'
 import { HistoryTab, ProfileTab, RegistrationTab } from '../verification/ApplicantTabs'
@@ -150,7 +151,9 @@ export default function AdminVerificationReviewPage() {
 						Could not open this application.
 					</Box>
 				) : (
-					<CircularProgress sx={{ color: DESK.primary, alignSelf: 'center' }} />
+					<Box sx={{ alignSelf: 'stretch' }}>
+						<ApplicationSkeleton />
+					</Box>
 				)}
 			</Box>
 		)

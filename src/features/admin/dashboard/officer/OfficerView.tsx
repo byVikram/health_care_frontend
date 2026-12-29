@@ -1,12 +1,13 @@
 // src/features/admin/dashboard/officer/OfficerView.tsx
 //
 // A verification officer's home page: four figures, their queue, what they decided, and their week.
-import { Alert, Box, CircularProgress } from '@mui/material'
+import { Alert, Box } from '@mui/material'
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import StatTile from '../../../../components/common/StatTile/StatTile'
 import { ROUTES } from '../../../../constants/routes'
 import { DESK } from '../../../../styles/deskTokens'
+import { DashboardSkeleton } from '../../shared/AdminSkeletons'
 import { BUTTON } from '../../verification/consoleStyles'
 import { waitingText } from '../../verification/verificationFormat'
 import { claimApplication } from '../../verification/verificationService'
@@ -52,13 +53,7 @@ export default function OfficerView() {
 	}
 
 	if (error) return <Alert severity="error">{error}</Alert>
-	if (!data) {
-		return (
-			<Box sx={{ display: 'flex', justifyContent: 'center', py: 6 }}>
-				<CircularProgress aria-label="Loading the dashboard" />
-			</Box>
-		)
-	}
+	if (!data) return <DashboardSkeleton />
 
 	const { ready, waiting, unassigned, waiting_too_long: late, week } = data
 	const decided = week.reduce(
