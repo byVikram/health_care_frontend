@@ -1,7 +1,6 @@
 // features/auth/components/LoginForm.tsx
 import { useState } from 'react'
 import { Box, Button, Typography, CircularProgress } from '@mui/material'
-import Grid from '@mui/material/Grid'
 import { useNavigate } from 'react-router-dom'
 import AppInput from '../../../components/common/Input/AppInput'
 import { sendOtp } from '../authService'
@@ -153,14 +152,16 @@ export default function LoginForm({
 	// Shown when screen width > 600px  (unchanged from original)
 	// ════════════════════════════════════════════════════════════════════════════
 	return (
-		<Grid container sx={{ height: { xs: '50vh', md: '100vh' } }} size={{ xs: 12, md: 6 }}>
+		<Box sx={{ display: 'flex', flexDirection: { xs: 'column', md: 'row' }, width: '100%', minHeight: '100vh' }}>
 			{/* Left Side — teal */}
-			<Grid
-				size={{ xs: 12, md: 6 }}
-				p={3}
+			<Box
 				sx={{
 					background: '#528C91',
-					height: { xs: '40vh', md: '100vh' },
+					width: { xs: '100%', md: '50%' },
+					minHeight: { xs: 'auto', md: '100vh' },
+					gap: { xs: 2, md: 0 },
+					p: { xs: 2.5, md: 3 },
+					boxSizing: 'border-box',
 					display: 'flex',
 					flexDirection: 'column',
 					alignItems: 'center',
@@ -182,26 +183,33 @@ export default function LoginForm({
 					</Box>
 				</Box>
 
-				<img src={bannerImg} alt="Doctor" style={{ width: '70%', objectFit: 'contain' }} />
+				<Box
+					component="img"
+					src={bannerImg}
+					alt="Doctor"
+					sx={{ width: { xs: '45%', md: '70%' }, maxHeight: { xs: 180, md: 'none' }, objectFit: 'contain' }}
+				/>
 
-				<Typography sx={{ color: 'white', fontSize: '12px' }}>
+				<Typography sx={{ color: 'white', fontSize: '12px', display: { xs: 'none', md: 'block' } }}>
 					&copy; {new Date().getFullYear()} Whisper ai. All rights reserved.
 				</Typography>
-			</Grid>
+			</Box>
 
 			{/* RIGHT — Form Side */}
-			<Grid
-				size={{ xs: 12, md: 6 }}
+			<Box
 				sx={{
 					backgroundColor: '#fff',
-					height: { xs: 'auto', md: '100vh' },
+					width: { xs: '100%', md: '50%' },
+					flex: 1,
+					minHeight: { md: '100vh' },
 					display: 'flex',
 					alignItems: 'center',
 					justifyContent: 'center',
-					padding: { xs: '24px', md: '40px' },
+					padding: { xs: '24px 20px 40px', md: '40px' },
+					boxSizing: 'border-box',
 				}}
 			>
-				<Box sx={{ width: { xs: '100%', md: '380px' } }}>
+				<Box sx={{ width: '100%', maxWidth: '380px' }}>
 					<Typography variant="h4" sx={{ fontWeight: '600', marginBottom: '32px', fontSize: '32px' }}>
 						Login
 					</Typography>
@@ -276,8 +284,8 @@ export default function LoginForm({
 						{loading ? <CircularProgress size={22} sx={{ color: '#fff' }} /> : 'Login'}
 					</Button>
 				</Box>
-			</Grid>
-		</Grid>
+			</Box>
+		</Box>
 	)
 }
 

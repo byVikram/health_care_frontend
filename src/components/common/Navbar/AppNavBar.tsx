@@ -144,11 +144,25 @@ const AppNavBar: React.FC<AppNavBarProps> = ({ onProfileClick, avatarSrc }) => {
 					WebkitBackdropFilter: 'blur(10px)',
 				}}
 			>
-				<Toolbar sx={{ justifyContent: 'space-between', minHeight: '52px !important', px: 2 }}>
+				<Toolbar
+					sx={{
+						justifyContent: 'space-between',
+						minHeight: '52px !important',
+						px: { xs: 1.5, md: 2 },
+						gap: 1,
+					}}
+				>
 					{/* Left: Logo + Divider + Nav Links */}
-					<Box sx={{ display: 'flex', alignItems: 'center', gap: 3 }}>
+					<Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 1, md: 2, lg: 3 }, minWidth: 0 }}>
 						<Box
-							sx={{ display: 'flex', alignItems: 'center', gap: 1, cursor: 'pointer' }}
+							sx={{
+								display: 'flex',
+								alignItems: 'center',
+								gap: 1,
+								cursor: 'pointer',
+								flexShrink: 0,
+								whiteSpace: 'nowrap',
+							}}
 							onClick={() => navigate(isAuthenticated ? '/portal' : '/')}
 						>
 							<Typography
@@ -162,7 +176,7 @@ const AppNavBar: React.FC<AppNavBarProps> = ({ onProfileClick, avatarSrc }) => {
 						{isMdUp && <Box sx={{ width: '1px', height: '22px', bgcolor: 'rgba(255,255,255,0.3)' }} />}
 
 						{isMdUp && (
-							<Box sx={{ display: 'flex', alignItems: 'center', gap: 3.5 }}>
+							<Box sx={{ display: 'flex', alignItems: 'center', gap: { md: 2, lg: 3.5 } }}>
 								{navItems.map((item) => (
 									<Typography
 										key={item.href}
@@ -171,7 +185,8 @@ const AppNavBar: React.FC<AppNavBarProps> = ({ onProfileClick, avatarSrc }) => {
 											cursor: 'pointer',
 											color: activeHref === item.href ? '#13C0C5' : 'rgba(255,255,255,0.88)',
 											fontWeight: activeHref === item.href ? 600 : 400,
-											fontSize: '14.5px',
+											fontSize: { md: '13.5px', lg: '14.5px' },
+											whiteSpace: 'nowrap',
 											'&:hover': { color: '#13C0C5' },
 											transition: 'color 0.15s',
 										}}
@@ -186,7 +201,7 @@ const AppNavBar: React.FC<AppNavBarProps> = ({ onProfileClick, avatarSrc }) => {
 
 					{/* Right */}
 					{isMdUp ? (
-						<Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+						<Box sx={{ display: 'flex', alignItems: 'center', gap: { md: 0.5, lg: 1.5 }, flexShrink: 0 }}>
 							{/* Location pill: opens the city picker */}
 							<Box
 								onClick={() => setLocationOpen(true)}
@@ -195,7 +210,7 @@ const AppNavBar: React.FC<AppNavBarProps> = ({ onProfileClick, avatarSrc }) => {
 									alignItems: 'center',
 									gap: 0.5,
 									borderRadius: '10px',
-									px: 1.5,
+									px: { md: 1, lg: 1.5 },
 									py: 0.5,
 									cursor: 'pointer',
 									bgcolor: locationOpen ? 'rgba(255,255,255,0.1)' : 'transparent',
@@ -212,7 +227,7 @@ const AppNavBar: React.FC<AppNavBarProps> = ({ onProfileClick, avatarSrc }) => {
 										fontWeight: 500,
 										color: '#fff',
 										whiteSpace: 'nowrap',
-										maxWidth: 200,
+										maxWidth: { md: 90, lg: 200 },
 										overflow: 'hidden',
 										textOverflow: 'ellipsis',
 									}}
@@ -221,13 +236,6 @@ const AppNavBar: React.FC<AppNavBarProps> = ({ onProfileClick, avatarSrc }) => {
 								</Typography>
 								<KeyboardArrowDownIcon sx={{ fontSize: 15, color: '#fff' }} />
 							</Box>
-
-							<LocationPickerModal
-								open={locationOpen}
-								selected={pickedLocation}
-								onClose={() => setLocationOpen(false)}
-								onSelect={setPickedLocation}
-							/>
 
 							{/* Notification bell for authenticated users */}
 							{accessToken && <NotificationPanel iconColor="#fff" />}
@@ -287,25 +295,66 @@ const AppNavBar: React.FC<AppNavBarProps> = ({ onProfileClick, avatarSrc }) => {
 							)}
 						</Box>
 					) : (
-						<IconButton onClick={handleDrawerToggle} sx={{ color: '#fff' }} aria-label="Open menu">
-							<MenuIcon />
-						</IconButton>
+						<Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, flexShrink: 0 }}>
+							{accessToken && <NotificationPanel iconColor="#fff" />}
+							{accessToken && onProfileClick && (
+								<IconButton onClick={onProfileClick} aria-label="Account" sx={{ p: 0.5 }}>
+									<Avatar
+										src={avatarSrc}
+										sx={{ width: 32, height: 32, border: '2px solid rgba(255,255,255,0.5)' }}
+									/>
+								</IconButton>
+							)}
+							<IconButton onClick={handleDrawerToggle} sx={{ color: '#fff' }} aria-label="Open menu">
+								<MenuIcon />
+							</IconButton>
+						</Box>
 					)}
 				</Toolbar>
 			</Box>
+
+			<LocationPickerModal
+				open={locationOpen}
+				selected={pickedLocation}
+				onClose={() => setLocationOpen(false)}
+				onSelect={setPickedLocation}
+			/>
 
 			{/* Mobile Drawer */}
 			<Drawer
 				anchor="right"
 				open={mobileOpen}
 				onClose={handleDrawerToggle}
-				PaperProps={{ sx: { width: 280, bgcolor: 'primary.dark', color: 'white', px: 2 } }}
+				PaperProps={{ sx: { width: 'min(280px, 85vw)', bgcolor: 'primary.dark', color: 'white', px: 2 } }}
 			>
 				<Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', py: 2 }}>
 					<Typography sx={{ fontWeight: 700, fontStyle: 'italic' }}>Whisper AI</Typography>
 					<IconButton onClick={handleDrawerToggle} sx={{ color: '#fff' }} aria-label="Close menu">
 						<CloseIcon />
 					</IconButton>
+				</Box>
+				<Box
+					onClick={() => {
+						handleDrawerToggle()
+						setLocationOpen(true)
+					}}
+					sx={{
+						display: 'flex',
+						alignItems: 'center',
+						gap: 1,
+						px: 2,
+						py: 1.2,
+						mb: 1,
+						borderRadius: 1,
+						cursor: 'pointer',
+						bgcolor: 'rgba(255,255,255,0.08)',
+					}}
+				>
+					<LocationOnIcon sx={{ fontSize: 18 }} />
+					<Typography sx={{ fontSize: 14, flexGrow: 1 }} noWrap>
+						{pickedLocation}
+					</Typography>
+					<KeyboardArrowDownIcon sx={{ fontSize: 18 }} />
 				</Box>
 				<List sx={{ mb: 2 }}>
 					{navItems.map((item) => (
