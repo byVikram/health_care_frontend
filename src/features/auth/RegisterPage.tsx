@@ -1,6 +1,9 @@
 ﻿// features/auth/RegisterPage.tsx
 import { Box } from '@mui/material'
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { ROUTES } from '../../constants/routes'
+import { isIcuRole } from './roleDisplay'
 import RegisterForm from './components/RegisterForm'
 import OtpForm from './components/OtpForm'
 import OtpVerified from './components/OtpVerified'
@@ -21,6 +24,7 @@ function labelToUserRole(label: string): UserRole | undefined {
 type Step = 'roleSelect' | 'onboarding' | 'register' | 'otp' | 'success'
 
 export default function RegisterPage() {
+	const navigate = useNavigate()
 	const [step, setStep] = useState<Step>('roleSelect')
 	const [selectedRoleId, setSelectedRoleId] = useState<string>('')
 	const [selectedRoleLabel, setSelectedRoleLabel] = useState<string>('')
@@ -83,13 +87,23 @@ export default function RegisterPage() {
 					onSubmit={handleRegisterSubmit}
 					roleId={selectedRoleId}
 					specialty={selectedSpecialty || undefined}
+					namePlaceholder={isIcuRole(selectedRoleLabel) ? 'Hospital name' : undefined}
 					initialName={savedName}
 					initialEmail={savedEmail}
 					initialMobile={savedMobile}
 				/>
 			)}
 			{step === 'otp' && (
-				<OtpForm onVerify={() => setStep('success')} contactNumber={contactNumber} onEdit={handleOtpEdit} />
+				<OtpForm
+					// an ICU care partner has no welcome screens: straight to their beds page
+					onVerify={() =>
+						isIcuRole(selectedRoleLabel)
+							? navigate(ROUTES.ICU.PARTNER_BEDS, { replace: true })
+							: setStep('success')
+					}
+					contactNumber={contactNumber}
+					onEdit={handleOtpEdit}
+				/>
 			)}
 			{step === 'success' && <OtpVerified role={selectedRoleLabel} />}
 		</Box>

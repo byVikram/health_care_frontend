@@ -12,6 +12,7 @@ export type UserRole =
 	| 'ops_admin'
 	| 'content_admin'
 	| 'admin'
+	| 'icu_care_partner'
 
 export interface AuthUser {
 	id?: string

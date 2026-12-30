@@ -14,6 +14,9 @@ export const PROVIDER_KINDS = [
 /** The role the backend calls "ancillary" (its label arrives as "Ancillary"). */
 export const isProviderRole = (label: string): boolean => label.trim().toLowerCase() === 'ancillary'
 
+/** The ICU care partner: the account is a hospital. */
+export const isIcuRole = (label: string): boolean => /^icu/i.test(label.trim())
+
 /** "Nurse", ... for a specialty key; undefined for anything else. */
 export const providerKindLabel = (key?: string): string | undefined =>
 	PROVIDER_KINDS.find((kind) => kind.key === key)?.label

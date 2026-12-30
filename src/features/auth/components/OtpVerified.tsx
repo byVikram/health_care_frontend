@@ -1,4 +1,6 @@
 // features/auth/components/OtpVerified.tsx
+import logoImg from '../../../assets/Banner/logo.png'
+import bannerImg from '../../../assets/Banner/banner.png'
 import { Box, Button, Typography } from '@mui/material'
 import { useNavigate } from 'react-router-dom'
 import CheckCircleIcon from '@mui/icons-material/CheckCircle'
@@ -39,7 +41,7 @@ export default function OtpVerified({ role }: Props) {
 				<Box
 					sx={{ display: 'flex', alignItems: 'center', gap: '16px', alignSelf: 'center', marginLeft: '30px' }}
 				>
-					<img src="/src/assets/logo.png" alt="Whisper AI" style={{ width: '80px' }} />
+					<img src={logoImg} alt="Whisper AI" style={{ width: '80px' }} />
 					<Box>
 						<Typography sx={{ color: 'white', fontWeight: 'bold', fontSize: '30px' }}>
 							Whisper ai.
@@ -49,7 +51,7 @@ export default function OtpVerified({ role }: Props) {
 				</Box>
 
 				<img
-					src="/src/assets/Banner/banner.png"
+					src={bannerImg}
 					alt="Doctor"
 					style={{
 						width: '70%',

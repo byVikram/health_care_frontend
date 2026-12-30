@@ -6,6 +6,7 @@ import { canOpen } from '../../../../constants/adminNav'
 import { ROUTES } from '../../../../constants/routes'
 import { useAuth } from '../../../../hooks/useAuth'
 import { DESK } from '../../../../styles/deskTokens'
+import { LinesSkeleton } from '../../shared/AdminSkeletons'
 import { minutesAgoText } from '../../shared/people/peopleFormat'
 import { SectionCard } from '../../shared/people/RecordParts'
 import { BUTTON } from '../../verification/consoleStyles'
@@ -43,7 +44,7 @@ export default function DoctorReviews({ doctorId }: { doctorId: string }) {
 			title="Published reviews"
 			aside={canModerate && <Link to={ROUTES.ADMIN.REVIEWS}>Moderate in Review management →</Link>}
 		>
-			{!data && <Box sx={{ fontSize: 14, color: DESK.muted }}>Loading…</Box>}
+			{!data && <LinesSkeleton label="Loading reviews" />}
 			{data?.items.length === 0 && <Box sx={{ fontSize: 14, color: DESK.muted }}>No published reviews yet.</Box>}
 			{data?.items.map((review) => (
 				<Box key={review.id} sx={{ borderTop: `1px solid ${DESK.lineSoft}`, pt: '10px' }}>

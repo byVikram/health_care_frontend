@@ -1,11 +1,14 @@
 // src/components/common/ProfileShell/ProfileShell.tsx
+/* eslint-disable react-refresh/only-export-components */
 //
 // The frame of every profile screen in the desktop design (patient and doctor): breadcrumb, a left column (identity card with the
 // completion bar, then the grouped section list and Log out) and the main column (page title + the screen's cards). The screens own
 // their data and saves; this only lays them out. Plain MUI inputs inside `children` take the design's look (44px, 10px radius, teal
 // focus) through PROFILE_FIELD_SX, so the screens keep using AppInput / AppSelect.
 import Breadcrumbs from '../Breadcrumbs/Breadcrumbs'
-import { Box } from '@mui/material'
+import { Box, useMediaQuery } from '@mui/material'
+import { useLocation } from 'react-router-dom'
+import { useState } from 'react'
 import ArrowBack from '@mui/icons-material/ArrowBack'
 import type { ReactNode } from 'react'
 import AvatarTile from '../Avatar/AvatarTile'
@@ -207,17 +210,42 @@ export default function ProfileShell({
 	children,
 }: ProfileShellProps) {
 	const pct = Math.max(0, Math.min(100, Math.round(identity.completion)))
+	// On a phone the profile is two steps: the list of sections, then one section full-screen with a back arrow.
+	const isPhone = useMediaQuery('(max-width:899.95px)')
+	const { search } = useLocation()
+	const hasTabLink = new URLSearchParams(search).has('tab')
+	// The choice is remembered with the address it was made at; a new link (?tab=) starts from its own default.
+	const [view, setView] = useState({ menu: !hasTabLink, at: search })
+	const phoneMenu = view.at === search ? view.menu : !hasTabLink
+	const showMenu = !isPhone || phoneMenu
+	const showDetail = !isPhone || !phoneMenu
+	const phoneBack = isPhone && !back ? { label: 'Profile', onClick: () => setView({ menu: true, at: search }) } : back
+	const handleSelect = (id: string) => {
+		onSelect(id)
+		setView({ menu: false, at: search })
+		if (isPhone) window.scrollTo({ top: 0 })
+	}
 	return (
-		<Box sx={{ bgcolor: DESK.page, minHeight: 'calc(100vh - 64px)', color: DESK.ink, py: 3, px: { xs: 2, md: 3 } }}>
+		<Box
+			sx={{
+				bgcolor: DESK.page,
+				minHeight: 'calc(100vh - 64px)',
+				color: DESK.ink,
+				py: { xs: 2, md: 3 },
+				px: { xs: 2, md: 3 },
+			}}
+		>
 			<Box sx={{ maxWidth: 1200, mx: 'auto', display: 'flex', flexDirection: 'column', gap: '18px' }}>
-				<Breadcrumbs
-					onHome={onHome}
-					items={crumbs.map((crumb, i) =>
-						typeof crumb === 'string' || i === crumbs.length - 1
-							? { label: typeof crumb === 'string' ? crumb : crumb.label }
-							: crumb
-					)}
-				/>
+				<Box sx={{ display: { xs: 'none', md: 'block' } }}>
+					<Breadcrumbs
+						onHome={onHome}
+						items={crumbs.map((crumb, i) =>
+							typeof crumb === 'string' || i === crumbs.length - 1
+								? { label: typeof crumb === 'string' ? crumb : crumb.label }
+								: crumb
+						)}
+					/>
+				</Box>
 
 				<Box
 					sx={{
@@ -230,9 +258,9 @@ export default function ProfileShell({
 					<Box
 						component="aside"
 						sx={{
+							display: showMenu ? 'flex' : 'none',
 							flexShrink: 0,
 							width: { xs: '100%', md: 330 },
-							display: 'flex',
 							flexDirection: 'column',
 							gap: '16px',
 							position: { md: 'sticky' },
@@ -389,7 +417,12 @@ export default function ProfileShell({
 										{g.title}
 									</Box>
 									{g.items.map((n) => (
-										<RailRow key={n.id} item={n} active={n.id === activeId} onSelect={onSelect} />
+										<RailRow
+											key={n.id}
+											item={n}
+											active={n.id === activeId}
+											onSelect={handleSelect}
+										/>
 									))}
 								</Box>
 							))}
@@ -427,10 +460,10 @@ export default function ProfileShell({
 					<Box
 						component="main"
 						sx={{
+							display: showDetail ? 'flex' : 'none',
 							flexGrow: 1,
 							minWidth: 0,
 							width: '100%',
-							display: 'flex',
 							flexDirection: 'column',
 							gap: '18px',
 							...PROFILE_FIELD_SX,
@@ -439,13 +472,13 @@ export default function ProfileShell({
 						<Box sx={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
 							{/* the back arrow sits next to the title; the page it goes to is its accessible name */}
 							<Box sx={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-								{back ? (
+								{phoneBack ? (
 									<Box
 										component="button"
 										type="button"
-										onClick={back.onClick}
-										aria-label={`Back to ${back.label}`}
-										title={back.label}
+										onClick={phoneBack.onClick}
+										aria-label={`Back to ${phoneBack.label}`}
+										title={phoneBack.label}
 										sx={{
 											flexShrink: 0,
 											display: 'inline-flex',
@@ -466,8 +499,8 @@ export default function ProfileShell({
 									component="h1"
 									sx={{
 										m: 0,
-										fontSize: 26,
-										lineHeight: '32px',
+										fontSize: { xs: 22, md: 26 },
+										lineHeight: { xs: '28px', md: '32px' },
 										fontWeight: 800,
 										letterSpacing: '-0.01em',
 									}}

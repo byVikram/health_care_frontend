@@ -9,16 +9,22 @@ interface JoinLinkProps {
 	/** The community's name, so that a screen reader hears which one. */
 	name: string
 	fullWidth?: boolean
+	/** Draw only the pill (no link of its own), for use inside a card that is already the link. */
+	inert?: boolean
 }
 
-export default function JoinLink({ href, name, fullWidth = false }: JoinLinkProps) {
+export default function JoinLink({ href, name, fullWidth = false, inert = false }: JoinLinkProps) {
 	return (
 		<Box
-			component="a"
-			href={href}
-			target="_blank"
-			rel="noopener noreferrer"
-			aria-label={`Join ${name} (opens in a new tab)`}
+			component={inert ? 'span' : 'a'}
+			{...(inert
+				? { 'aria-hidden': true }
+				: {
+						href,
+						target: '_blank',
+						rel: 'noopener noreferrer',
+						'aria-label': `Join ${name} (opens in a new tab)`,
+					})}
 			sx={{
 				flexShrink: 0,
 				height: 36,

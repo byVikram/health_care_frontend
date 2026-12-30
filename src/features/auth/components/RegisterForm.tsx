@@ -1,4 +1,6 @@
 ﻿// features/auth/components/RegisterForm.tsx
+import logoImg from '../../../assets/Banner/logo.png'
+import bannerImg from '../../../assets/Banner/banner.png'
 import AppInput from '../../../components/common/Input/AppInput'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
@@ -16,6 +18,9 @@ interface RegisterFormProps {
 	roleId?: string // UUID from api/auth/get-roles
 	specialty?: string // the kind of healthcare provider (Nurse, ...): only for that role
 
+	/** What the name field asks for ("Hospital name" for an ICU care partner). */
+	namePlaceholder?: string
+
 	initialName?: string
 	initialEmail?: string
 	initialMobile?: string
@@ -27,6 +32,7 @@ export default function RegisterForm({
 	onSwitchToLogin,
 	roleId,
 	specialty,
+	namePlaceholder = 'Enter your name',
 	initialName = '',
 	initialEmail = '',
 	initialMobile = '',
@@ -128,7 +134,7 @@ export default function RegisterForm({
 
 			<AppInput
 				sx={{ mt: 2 }}
-				placeholder="Enter your name"
+				placeholder={namePlaceholder}
 				fullWidth
 				value={name}
 				onChange={(e) => {
@@ -237,7 +243,7 @@ export default function RegisterForm({
 							marginLeft: '30px',
 						}}
 					>
-						<img src="/src/assets/Banner/logo.png" alt="Whisper AI" style={{ width: '80px' }} />
+						<img src={logoImg} alt="Whisper AI" style={{ width: '80px' }} />
 						<Box>
 							<Typography sx={{ color: 'white', fontWeight: 'bold', fontSize: '30px' }}>
 								Whisper ai.
@@ -247,7 +253,7 @@ export default function RegisterForm({
 					</Box>
 
 					<img
-						src="/src/assets/Banner/banner.png"
+						src={bannerImg}
 						alt="Doctor"
 						style={{
 							width: '70%',

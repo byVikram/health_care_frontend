@@ -1,7 +1,7 @@
 // src/features/admin/pages/AdminVerificationReviewPage.tsx
 //
 // One application: its documents, profile, register check and history, with the verdict beside them.
-import { Box, CircularProgress } from '@mui/material'
+import { Box } from '@mui/material'
 import { useCallback, useEffect, useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { toast } from 'react-toastify'
@@ -11,6 +11,7 @@ import DeskDialog from '../../../components/common/Modal/DeskDialog'
 import ReasonDialog from '../../../components/common/Modal/ReasonDialog'
 import UnderlineTabs from '../../../components/common/Tabs/UnderlineTabs'
 import { ROUTES } from '../../../constants/routes'
+import { ApplicationSkeleton } from '../shared/AdminSkeletons'
 import { DESK, DESK_ICONS } from '../../../styles/deskTokens'
 import { recordSingleDocumentReview, verifyDoctor, verifyProvider, type DoctorVerifyPayload } from '../adminService'
 import { HistoryTab, ProfileTab, RegistrationTab } from '../verification/ApplicantTabs'
@@ -44,7 +45,7 @@ const REJECT_REASONS = [
 
 export default function AdminVerificationReviewPage() {
 	const { type: typeParam, id = '' } = useParams()
-	const type: ApplicantType = typeParam === 'doctor' ? 'doctor' : 'ancillary'
+	const type: ApplicantType = typeParam === 'doctor' || typeParam === 'icu' ? typeParam : 'ancillary'
 	const navigate = useNavigate()
 	const location = useLocation()
 	const [application, setApplication] = useState<Application | null>(null)
@@ -150,7 +151,9 @@ export default function AdminVerificationReviewPage() {
 						Could not open this application.
 					</Box>
 				) : (
-					<CircularProgress sx={{ color: DESK.primary, alignSelf: 'center' }} />
+					<Box sx={{ alignSelf: 'stretch' }}>
+						<ApplicationSkeleton />
+					</Box>
 				)}
 			</Box>
 		)
@@ -222,7 +225,8 @@ export default function AdminVerificationReviewPage() {
 					)}
 				</Box>
 				<Box sx={{ borderTop: `1px solid ${DESK.lineSoft}`, '& [role="tablist"]': { borderBottom: 0 } }}>
-					<UnderlineTabs accent ariaLabel="Application" value={tab} options={TABS} onChange={setTab} />
+					<UnderlineTabs accent ariaLabel="Application" value={tab} // a hospital has no council registration to check
+						options={type === 'icu' ? TABS.filter((t) => t.value !== 'registration') : TABS} onChange={setTab} />
 				</Box>
 			</Box>
 

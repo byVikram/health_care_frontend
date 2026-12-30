@@ -1,6 +1,6 @@
 // src/features/admin/pages/AdminSpecialitiesPage.tsx
 import { useCallback, useEffect, useState } from 'react'
-import { Box, Typography, Stack, Grid, Alert, CircularProgress, Chip, Avatar, Button } from '@mui/material'
+import { Box, Typography, Stack, Grid, Alert, Chip, Avatar, Button } from '@mui/material'
 import AddCircleIcon from '@mui/icons-material/AddCircle'
 import CategoryIcon from '@mui/icons-material/Category'
 import RefreshIcon from '@mui/icons-material/Refresh'
@@ -287,12 +287,7 @@ export default function AdminSpecialitiesPage() {
 			)}
 
 			{loading ? (
-				<Stack alignItems="center" justifyContent="center" sx={{ py: 6 }}>
-					<CircularProgress sx={{ color: '#0d9488' }} />
-					<Typography variant="body2" color="text.secondary" sx={{ mt: 2 }}>
-						Loading specialities catalog...
-					</Typography>
-				</Stack>
+				<AppTable columns={columns} rows={[]} loading />
 			) : (
 				<AppTable columns={columns} rows={specialities} emptyMessage="No specialities found." />
 			)}

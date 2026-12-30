@@ -7,6 +7,8 @@ import { verifyOtp, sendOtp } from '../authService'
 import { setAuth } from '../../../hooks/useAuth'
 import { getLookupData } from '../authService'
 import { isOtpDigit } from '../../../utils/regex'
+import logoImg from '../../../assets/Banner/logo.png'
+import bannerImg from '../../../assets/Banner/banner.png'
 
 interface OtpFormProps {
 	contactNumber: string
@@ -178,7 +180,7 @@ export default function OtpForm({
 
 	// -- OTP Boxes UI (shared between modal and page) ---------------------------
 	const otpBoxes = (
-		<Box sx={{ display: 'flex', gap: '10px', marginBottom: '8px' }} onPaste={handlePaste}>
+		<Box sx={{ display: 'flex', gap: { xs: '8px', sm: '10px' }, marginBottom: '8px' }} onPaste={handlePaste}>
 			{otp.map((digit, i) => (
 				<input
 					key={i}
@@ -186,13 +188,18 @@ export default function OtpForm({
 						inputRefs.current[i] = el
 					}}
 					maxLength={1}
+					inputMode="numeric"
+					autoComplete="one-time-code"
 					value={digit}
 					onChange={(e) => handleOtpChange(i, e.target.value)}
 					onKeyDown={(e) => handleKeyDown(i, e)}
 					autoFocus={i === 0}
 					style={{
-						width: '45px',
-						height: '45px',
+						flex: '1 1 0',
+						minWidth: 0,
+						maxWidth: '52px',
+						aspectRatio: '1 / 1',
+						height: 'auto',
 						textAlign: 'center',
 						fontSize: '18px',
 						fontWeight: '500',
@@ -282,23 +289,30 @@ export default function OtpForm({
 
 	// -- Page mode -------------------------------------------------------------
 	return (
-		<Box sx={{ display: 'flex', width: '100vw', height: '100vh' }}>
+		<Box sx={{ display: 'flex', flexDirection: { xs: 'column', md: 'row' }, width: '100%', minHeight: '100vh' }}>
 			{/* Left Side */}
 			<Box
 				sx={{
-					width: '50%',
+					width: { xs: '100%', md: '50%' },
 					background: '#528C91',
 					display: 'flex',
 					flexDirection: 'column',
 					alignItems: 'center',
 					justifyContent: 'space-between',
-					padding: '40px',
+					padding: { xs: '20px', md: '40px' },
+					boxSizing: 'border-box',
 				}}
 			>
 				<Box
-					sx={{ display: 'flex', alignItems: 'center', gap: '16px', alignSelf: 'center', marginLeft: '30px' }}
+					sx={{
+						display: 'flex',
+						alignItems: 'center',
+						gap: '16px',
+						alignSelf: 'center',
+						marginLeft: { xs: 0, md: '30px' },
+					}}
 				>
-					<img src="/src/assets/logo.png" alt="Whisper AI" style={{ width: '80px' }} />
+					<img src={logoImg} alt="Whisper AI" style={{ width: '80px' }} />
 					<Box>
 						<Typography sx={{ color: 'white', fontWeight: 'bold', fontSize: '30px' }}>
 							Whisper ai.
@@ -306,10 +320,12 @@ export default function OtpForm({
 						<Typography sx={{ color: 'white', fontSize: '12px' }}>Smart Care. Simple Access</Typography>
 					</Box>
 				</Box>
-				<img
-					src="/src/assets/Banner/banner.png"
+				<Box
+					component="img"
+					src={bannerImg}
 					alt="Doctor"
-					style={{
+					sx={{
+						display: { xs: 'none', md: 'block' },
 						width: '70%',
 						height: '60%',
 						objectFit: 'contain',
@@ -317,7 +333,7 @@ export default function OtpForm({
 						marginBottom: '30px',
 					}}
 				/>
-				<Typography sx={{ color: 'white', fontSize: '12px' }}>
+				<Typography sx={{ color: 'white', fontSize: '12px', display: { xs: 'none', md: 'block' } }}>
 					&copy; {new Date().getFullYear()} Whisper ai. All rights reserved.
 				</Typography>
 			</Box>
@@ -325,14 +341,17 @@ export default function OtpForm({
 			{/* Right Side */}
 			<Box
 				sx={{
-					width: '50%',
+					width: { xs: '100%', md: '50%' },
+					flex: 1,
 					display: 'flex',
-					alignItems: 'center',
+					alignItems: { xs: 'flex-start', md: 'center' },
 					justifyContent: 'center',
 					backgroundColor: '#fff',
+					padding: { xs: '28px 20px 40px', md: 0 },
+					boxSizing: 'border-box',
 				}}
 			>
-				<Box sx={{ width: '380px' }}>
+				<Box sx={{ width: '100%', maxWidth: '380px' }}>
 					<Box sx={{ display: 'flex', alignItems: 'center', gap: 1, marginBottom: '8px' }}>
 						{onBack && (
 							<IconButton
@@ -344,7 +363,7 @@ export default function OtpForm({
 								<ArrowBackIcon />
 							</IconButton>
 						)}
-						<Typography variant="h4" sx={{ fontWeight: '600', fontSize: '32px' }}>
+						<Typography variant="h4" sx={{ fontWeight: '600', fontSize: { xs: '26px', md: '32px' } }}>
 							OTP Verification
 						</Typography>
 					</Box>

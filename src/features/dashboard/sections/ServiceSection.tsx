@@ -1,11 +1,15 @@
-import { Grid } from '@mui/material'
+import { Box } from '@mui/material'
 import ServiceCard from '../../../components/common/Card/ServiceCard'
+import HorizontalCardCarousel from '../../../components/common/Carousel/HorizontalCardCarousel'
 
 import DoctorsService from '../../../assets/Services/doctors-service.png'
 import VideoConsultation from '../../../assets/Services/doctor-video-consultation.png'
 import Surgeries from '../../../assets/Services/serguries.png'
+import NursingCare from '../../../assets/care-at-home/nursing-care.webp'
+import Physiotherapy from '../../../assets/care-at-home/physiotherapy.webp'
 import { useNavigate } from 'react-router-dom'
 import { ROUTES } from '../../../constants/routes'
+import { carePath } from '../../nursing/careServices'
 
 interface ServicesType {
 	id: number
@@ -26,6 +30,16 @@ export default function ServicesSection() {
 
 		if (service.id === 2) {
 			navigate(`${ROUTES.SPECIALITIES}?consultation_type=video`)
+			return
+		}
+
+		if (service.id === 5) {
+			navigate(carePath('nursing-care', 'home'))
+			return
+		}
+
+		if (service.id === 6) {
+			navigate(carePath('physiotherapy', 'home'))
 			return
 		}
 
@@ -54,12 +68,26 @@ export default function ServicesSection() {
 			description: 'Safe and trusted surgery centers',
 			bgColor: '#8CA0B9',
 		},
+		{
+			id: 5,
+			image: NursingCare,
+			title: 'Nursing Care at Home',
+			description: 'Trained nurses at your door',
+			bgColor: '#8FB9A3',
+		},
+		{
+			id: 6,
+			image: Physiotherapy,
+			title: 'Physiotherapy',
+			description: 'Recover with expert therapists',
+			bgColor: '#B9A88C',
+		},
 	]
 
 	return (
-		<Grid container spacing={3}>
+		<HorizontalCardCarousel ariaLabel="services" gap={3} showProgressBar={false} showDots>
 			{services.map((service) => (
-				<Grid size={{ xs: 12, sm: 4, md: 3, lg: 3 }} key={service.id}>
+				<Box key={service.id} sx={{ width: { xs: 260, sm: 300, md: 337 }, height: '100%' }}>
 					<ServiceCard
 						image={service.image}
 						title={service.title}
@@ -67,8 +95,8 @@ export default function ServicesSection() {
 						bgColor={service.bgColor}
 						onClick={() => handleServiceClick(service)}
 					/>
-				</Grid>
+				</Box>
 			))}
-		</Grid>
+		</HorizontalCardCarousel>
 	)
 }

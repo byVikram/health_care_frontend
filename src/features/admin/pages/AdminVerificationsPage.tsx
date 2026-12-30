@@ -121,7 +121,7 @@ const PILL = {
 	fontWeight: 700,
 }
 
-const tabType = (tab: string): ApplicantType => (tab === 'ancillary' ? 'ancillary' : 'doctor')
+const tabType = (tab: string): ApplicantType => (tab === 'ancillary' || tab === 'icu' ? tab : 'doctor')
 
 const queueParams = (type: ApplicantType, q: string, filters: Record<string, string>) => ({
 	type,
@@ -142,7 +142,7 @@ export default function AdminVerificationsPage() {
 
 	const [meta, setMeta] = useState<Pick<QueuePage, 'quick' | 'tabs' | 'specialities'>>({
 		quick: { all: 0, mine: 0, unassigned: 0 },
-		tabs: { doctor: 0, ancillary: 0 },
+		tabs: { doctor: 0, ancillary: 0, icu: 0 },
 		specialities: [],
 	})
 	const [summary, setSummary] = useState<VerificationSummary | null>(null)
@@ -210,7 +210,7 @@ export default function AdminVerificationsPage() {
 			() =>
 				type === 'doctor'
 					? assignDoctorsToSubadmin(ids, officer.id)
-					: assignProvidersToSubadmin(ids, officer.id),
+					: assignProvidersToSubadmin(ids, officer.id, type),
 			`Assigned to ${officer.name}`
 		)
 
@@ -470,7 +470,7 @@ export default function AdminVerificationsPage() {
 		list.filter('overdue') && { label: 'Waiting over 36 hrs', clear: () => list.setFilter('overdue', '') },
 	].filter((chip): chip is { label: string; clear: () => void } => !!chip)
 
-	const speciality = type === 'doctor' ? 'Speciality' : 'Service'
+	const speciality = type === 'doctor' ? 'Speciality' : type === 'icu' ? 'Hospital type' : 'Service'
 
 	const busiest = Math.max(1, ...officers.map((officer) => officer.open))
 	const toolButton = { ...BUTTON, height: 40, px: '14px', fontSize: 14, fontWeight: 700 }
@@ -496,7 +496,7 @@ export default function AdminVerificationsPage() {
 				<StatTile
 					label="Pending review"
 					value={summary?.pending.total ?? '—'}
-					note={summary && `${summary.pending.doctor} doctors · ${summary.pending.ancillary} ancillary`}
+					note={summary && `${summary.pending.doctor} doctors · ${summary.pending.ancillary} ancillary · ${summary.pending.icu} ICU`}
 				/>
 				<StatTile
 					label="Unassigned"
@@ -541,6 +541,7 @@ export default function AdminVerificationsPage() {
 						options={[
 							{ value: 'doctor', label: 'Doctors' },
 							{ value: 'ancillary', label: 'Ancillary providers' },
+							{ value: 'icu', label: 'ICU hospitals' },
 						]}
 						onChange={(tab) => list.setFilters({ tab, speciality: '' })}
 					/>

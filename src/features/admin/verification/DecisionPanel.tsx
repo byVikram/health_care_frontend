@@ -39,8 +39,16 @@ export default function DecisionPanel({
 	]
 	const proofMissing = documents.some((d) => !d.url && ['registration', 'license'].includes(d.document_type))
 
-	const blocked = !application.photo_url
-		? 'A profile photo is needed before approval.'
+	// An ICU hospital: no photo or council register is asked for, and every document must be there.
+	const icu = application.type === 'icu'
+	const blocked = icu
+		? application.work.hospital?.is_complete === false
+			? 'The hospital details are not complete.'
+			: verified < documents.length
+				? 'Upload and verify every document to approve.'
+				: null
+		: !application.photo_url
+			? 'A profile photo is needed before approval.'
 		: proofMissing
 			? 'The registration proof has not been uploaded.'
 			: uploaded.length === 0
@@ -118,7 +126,10 @@ export default function DecisionPanel({
 						</Box>
 					</Box>
 				))}
-				<Box component="li" sx={{ display: 'flex', justifyContent: 'space-between', gap: '12px' }}>
+				<Box
+					component="li"
+					sx={{ display: icu ? 'none' : 'flex', justifyContent: 'space-between', gap: '12px' }}
+				>
 					<Box component="span" sx={{ color: DESK.muted }}>
 						Registration on council register
 					</Box>

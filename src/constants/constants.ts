@@ -8,6 +8,7 @@ export const USER_ROLES = {
 	OPS_ADMIN: 'ops_admin',
 	CONTENT_ADMIN: 'content_admin',
 	ADMIN: 'admin',
+	ICU: 'icu_care_partner',
 }
 
 export const ADMIN_ROLES = [

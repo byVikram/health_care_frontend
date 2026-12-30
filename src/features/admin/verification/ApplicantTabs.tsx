@@ -58,6 +58,30 @@ export function ProfileTab({ application: a }: { application: Application }) {
 	if (a.speciality) qualifications.push(['Speciality', a.speciality])
 	if (a.experience_years !== null) qualifications.push(['Experience', `${a.experience_years} years`])
 
+	if (a.type === 'icu') {
+		const hospital = a.work.hospital
+		const located = hospital?.latitude != null && hospital.longitude != null
+		return (
+			<Section title="HOSPITAL">
+				<Fields
+					fields={[
+						['Hospital name', a.name],
+						['Hospital type', a.speciality],
+						['Address', hospital?.address],
+						['City', a.city],
+						['Registration number', hospital?.registration_number],
+						['Registration expires', hospital?.registration_expires_on],
+						['ICU helpdesk', hospital?.helpdesk_number],
+						['Alternate number', hospital?.alternate_number],
+						['Map location', located ? `${hospital.latitude}, ${hospital.longitude}` : null],
+						['Account mobile', a.contact_number],
+						['Email', a.email],
+					]}
+				/>
+			</Section>
+		)
+	}
+
 	return (
 		<Box
 			sx={{

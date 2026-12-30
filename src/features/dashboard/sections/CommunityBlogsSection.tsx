@@ -78,11 +78,12 @@ export default function CommunityBlogsSection({ variant = 'row' }: CommunityBlog
 					position: 'relative',
 					display: 'flex',
 					alignItems: 'center',
-					justifyContent: stacked ? 'space-between' : 'center',
+					justifyContent: stacked ? 'space-between' : { xs: 'space-between', md: 'center' },
+						gap: 1.5,
 					mb: stacked ? 2 : 3,
 				}}
 			>
-				<Typography component="h3" sx={{ fontWeight: 800, fontSize: stacked ? 18 : 28, color: DESK.ink }}>
+				<Typography component="h3" sx={{ fontWeight: 800, fontSize: stacked ? 18 : { xs: 20, md: 28 }, color: DESK.ink }}>
 					Community & Blogs
 				</Typography>
 				{/* The one "View All" for the whole section */}
@@ -90,9 +91,10 @@ export default function CommunityBlogsSection({ variant = 'row' }: CommunityBlog
 					size={{ xs: 12, md: 2 }}
 					sx={
 						stacked
-							? { minWidth: 110 }
+							? { minWidth: 110, flexShrink: 0 }
 							: {
-									position: 'absolute',
+									position: { xs: 'static', md: 'absolute' },
+									flexShrink: 0,
 									right: 0,
 									width: { xs: 'auto', md: `${(2 / 12) * 100}%` },
 									minWidth: { xs: 110, md: 0 },
@@ -104,7 +106,7 @@ export default function CommunityBlogsSection({ variant = 'row' }: CommunityBlog
 						variant="outlined"
 						label="View All"
 						borderRadius="30px"
-						sx={{ mt: { xs: 2, md: 0 } }}
+						sx={{ mt: 0 }}
 						onClick={() => navigate(`${ROUTES.BLOGS.LIST}?type=blog`)}
 					/>
 				</Grid>
@@ -188,7 +190,19 @@ export default function CommunityBlogsSection({ variant = 'row' }: CommunityBlog
 												>
 													{g.name}
 												</Box>
-												<Box sx={{ fontSize: 13, color: DESK.muted }}>{g.description}</Box>
+												<Box
+														title={g.description}
+														sx={{
+															fontSize: 13,
+															color: DESK.muted,
+															display: '-webkit-box',
+															WebkitLineClamp: 2,
+															WebkitBoxOrient: 'vertical',
+															overflow: 'hidden',
+														}}
+													>
+														{g.description}
+													</Box>
 											</Box>
 										</Box>
 										<JoinLink href={g.link} name={g.name} />

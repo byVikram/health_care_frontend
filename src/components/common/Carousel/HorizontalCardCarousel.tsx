@@ -8,6 +8,8 @@ interface HorizontalCardCarouselProps {
 	children: ReactNode
 	gap?: number
 	showProgressBar?: boolean
+	/** Dot pager under the track: one dot per screen of cards, the current one is a pill. */
+	showDots?: boolean
 	ariaLabel?: string
 }
 
@@ -15,12 +17,14 @@ export default function HorizontalCardCarousel({
 	children,
 	gap = 2,
 	showProgressBar = true,
+	showDots = false,
 	ariaLabel = 'carousel',
 }: HorizontalCardCarouselProps) {
 	const scrollRef = useRef<HTMLDivElement | null>(null)
 	const [canScrollLeft, setCanScrollLeft] = useState(false)
 	const [canScrollRight, setCanScrollRight] = useState(false)
 	const [progress, setProgress] = useState({ segment: 1, offset: 0 })
+	const [pager, setPager] = useState({ pages: 1, current: 0 })
 
 	const updateScrollState = useCallback(() => {
 		const el = scrollRef.current
@@ -29,6 +33,10 @@ export default function HorizontalCardCarousel({
 		const maxScroll = scrollWidth - clientWidth
 		setCanScrollLeft(scrollLeft > 4)
 		setCanScrollRight(scrollLeft < maxScroll - 4)
+
+		const pages = maxScroll <= 0 ? 1 : Math.ceil(scrollWidth / clientWidth)
+		const current = maxScroll <= 0 ? 0 : Math.round((scrollLeft / maxScroll) * (pages - 1))
+		setPager((prev) => (prev.pages === pages && prev.current === current ? prev : { pages, current }))
 
 		if (maxScroll <= 0) {
 			setProgress({ segment: 1, offset: 0 })
@@ -53,6 +61,13 @@ export default function HorizontalCardCarousel({
 		if (!el) return
 		const amount = el.clientWidth * 0.8
 		el.scrollBy({ left: direction === 'left' ? -amount : amount, behavior: 'smooth' })
+	}
+
+	const scrollToPage = (page: number) => {
+		const el = scrollRef.current
+		if (!el) return
+		const maxScroll = el.scrollWidth - el.clientWidth
+		el.scrollTo({ left: pager.pages > 1 ? (page / (pager.pages - 1)) * maxScroll : 0, behavior: 'smooth' })
 	}
 
 	const childArray = Children.toArray(children)
@@ -149,6 +164,30 @@ export default function HorizontalCardCarousel({
 							transition: 'left 0.15s ease',
 						}}
 					/>
+				</Box>
+			)}
+			{showDots && pager.pages > 1 && (
+				<Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 1, mt: 1.5 }}>
+					{Array.from({ length: pager.pages }, (_, i) => (
+						<Box
+							key={i}
+							component="button"
+							type="button"
+							aria-label={`Go to page ${i + 1}`}
+							aria-current={i === pager.current}
+							onClick={() => scrollToPage(i)}
+							sx={{
+								width: i === pager.current ? 20 : 8,
+								height: 8,
+								p: 0,
+								border: 0,
+								borderRadius: '4px',
+								cursor: 'pointer',
+								bgcolor: i === pager.current ? 'primary.main' : 'divider',
+								transition: 'width 0.2s ease, background-color 0.2s ease',
+							}}
+						/>
+					))}
 				</Box>
 			)}
 		</Box>

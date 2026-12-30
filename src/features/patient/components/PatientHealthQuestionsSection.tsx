@@ -34,6 +34,7 @@ import {
 import { toast } from 'react-toastify'
 import { useQuestionAccess } from '../../../hooks/useQuestionAccess'
 import VoiceMicButton from '../../../components/common/Voice/VoiceMicButton'
+import { buildS3Url } from '../../../utils/s3'
 
 // Same minimum as the mobile app, so a one-liner is not posted as an expert answer.
 const MIN_ANSWER_LENGTH = 60
@@ -400,7 +401,7 @@ function QuestionDetailPanel({
 						<Box key={ans.id}>
 							<Box sx={{ py: 2 }}>
 								<Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.2, mb: 1 }}>
-									<Avatar src={ans.doctor_avatar} sx={{ width: 38, height: 38, flexShrink: 0 }} />
+									<Avatar src={buildS3Url(ans.doctor_avatar)} sx={{ width: 38, height: 38, flexShrink: 0 }} />
 									<Box>
 										<Typography sx={{ fontWeight: 700, fontSize: '13px', color: 'text.primary' }}>
 											{ans.doctor_name},{' '}

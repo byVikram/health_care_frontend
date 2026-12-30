@@ -72,6 +72,14 @@ export const ROUTES = {
 
 	APPOINTMENTS: '/portal/appointments',
 
+	/** ICU care. `HOME` and `HOSPITAL` are the patient's pages; the others are the ICU care partner's own. */
+	ICU: {
+		HOME: '/icu-beds',
+		HOSPITAL: '/icu-beds/:hospitalId',
+		PARTNER_BEDS: '/icu',
+		PARTNER_UPDATE: '/icu/availability',
+		PARTNER_PROFILE: '/icu/profile',
+	},
 	/** The patient's My bookings page (doctor visits, home care, lab and pharmacy in one list). */
 	BOOKINGS: '/bookings',
 	/** The patient's medical records: prescriptions, lab reports and their own uploads, for them and their family. */

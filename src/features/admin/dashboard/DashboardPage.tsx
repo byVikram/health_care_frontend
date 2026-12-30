@@ -1,13 +1,14 @@
 // src/features/admin/dashboard/DashboardPage.tsx
 //
 // The console's home page. What it holds goes by the admin's role: the server sends only the blocks they may see.
-import { Alert, Box, CircularProgress } from '@mui/material'
+import { Alert, Box } from '@mui/material'
 import { useEffect, useState } from 'react'
 import { useOutletContext, useSearchParams } from 'react-router-dom'
 import UnderlineTabs from '../../../components/common/Tabs/UnderlineTabs'
 import { USER_ROLES } from '../../../constants/constants'
 import { useAuth } from '../../../hooks/useAuth'
 import { DESK } from '../../../styles/deskTokens'
+import { DashboardSkeleton } from '../shared/AdminSkeletons'
 import { longDay } from './dashboardFormat'
 import { getDashboardOverview } from './dashboardService'
 import InsightsTab from './insights/InsightsTab'
@@ -74,9 +75,7 @@ export default function DashboardPage() {
 			{officer && <OfficerView />}
 			{!officer && !insights && error && <Alert severity="error">{error}</Alert>}
 			{!officer && !insights && !overview && !error && (
-				<Box sx={{ display: 'flex', justifyContent: 'center', py: 6 }}>
-					<CircularProgress aria-label="Loading the dashboard" />
-				</Box>
+				<DashboardSkeleton />
 			)}
 			{!officer && !insights && overview && <OverviewTab overview={overview} />}
 		</Box>

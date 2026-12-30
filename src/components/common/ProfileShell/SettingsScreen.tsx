@@ -1,9 +1,10 @@
 // src/components/common/ProfileShell/SettingsScreen.tsx
 //
-// The Settings screen of a patient and a doctor, the same groups and wording as the app's Settings screen: Notifications (a switch
+// The Settings screen of a patient, a doctor and an ICU care partner, the same groups and wording as the app's Settings screen: Notifications (a switch
 // per kind of message), Preferences (the app language), Privacy & help and "Delete account" (asks first; the account is soft-deleted
-// and every session is logged out). The notification switches and the language are not saved yet, as in the app.
-import { useState } from 'react'
+// and every session is logged out). The notification switches and the language are not saved yet, as in the app, except the ICU
+// care partner's "Bed update reminders".
+import { useEffect, useState } from 'react'
 import { Box } from '@mui/material'
 import { useNavigate } from 'react-router-dom'
 import { toast } from 'react-toastify'
@@ -17,9 +18,10 @@ import { DESK, DESK_ICONS } from '../../../styles/deskTokens'
 import { ROUTES } from '../../../constants/routes'
 import { clearAuth } from '../../../hooks/useAuth'
 import { deleteMyAccount } from '../../../features/auth/authService'
+import { fetchMyIcuHospital, icuErrorMessage, saveIcuBedReminders } from '../../../services/icuService'
 import { LANGUAGE_CHOICES, SETTINGS_CONFIG } from '../../../features/account/settingsConfig'
 
-export default function SettingsScreen({ role }: { role: 'patient' | 'doctor' }) {
+export default function SettingsScreen({ role }: { role: 'patient' | 'doctor' | 'icu' }) {
 	const config = SETTINGS_CONFIG[role]
 	const navigate = useNavigate()
 	const [toggles, setToggles] = useState<Record<string, boolean>>(() =>
@@ -28,6 +30,44 @@ export default function SettingsScreen({ role }: { role: 'patient' | 'doctor' })
 	const [language, setLanguage] = useState(LANGUAGE_CHOICES[0])
 	const [confirmDelete, setConfirmDelete] = useState(false)
 	const [deleting, setDeleting] = useState(false)
+
+	const isIcu = role === 'icu'
+	// the saved value of the bed reminder switch: the switch is disabled until it is known
+	const [remindersReady, setRemindersReady] = useState(false)
+	const [savingReminders, setSavingReminders] = useState(false)
+
+	useEffect(() => {
+		if (!isIcu) return
+		let active = true
+		const load = async () => {
+			try {
+				const hospital = await fetchMyIcuHospital()
+				if (!active) return
+				setToggles((cur) => ({ ...cur, reminders: hospital.bed_reminders_enabled }))
+				setRemindersReady(true)
+			} catch (err) {
+				if (active) toast.error(icuErrorMessage(err, "Couldn't load your reminder setting"))
+			}
+		}
+		void load()
+		return () => {
+			active = false
+		}
+	}, [isIcu])
+
+	const handleToggle = async (key: string, value: boolean) => {
+		setToggles((cur) => ({ ...cur, [key]: value }))
+		if (!isIcu || key !== 'reminders') return
+		setSavingReminders(true)
+		try {
+			await saveIcuBedReminders(value)
+		} catch (err) {
+			setToggles((cur) => ({ ...cur, reminders: !value }))
+			toast.error(icuErrorMessage(err, "Couldn't save your reminder setting"))
+		} finally {
+			setSavingReminders(false)
+		}
+	}
 
 	const handleDelete = async () => {
 		setDeleting(true)
@@ -74,9 +114,13 @@ export default function SettingsScreen({ role }: { role: 'patient' | 'doctor' })
 				<Box sx={{ gridColumn: 'span 2' }}>
 					<Notice>
 						<Box component="b" sx={{ display: 'block', fontSize: 14 }}>
-							Notification and language settings are coming soon
+							{isIcu
+								? 'More settings are coming soon'
+								: 'Notification and language settings are coming soon'}
 						</Box>
-						You can look around; changes here aren’t saved yet.
+						{isIcu
+							? 'Only “Bed update reminders” is saved for now.'
+							: 'You can look around; changes here aren’t saved yet.'}
 					</Notice>
 				</Box>
 
@@ -103,7 +147,8 @@ export default function SettingsScreen({ role }: { role: 'patient' | 'doctor' })
 								</Box>
 								<AppSwitch
 									checked={toggles[t.key]}
-									onChange={(e) => setToggles((cur) => ({ ...cur, [t.key]: e.target.checked }))}
+									disabled={isIcu && t.key === 'reminders' && (!remindersReady || savingReminders)}
+									onChange={(e) => void handleToggle(t.key, e.target.checked)}
 									inputProps={{ 'aria-label': t.title }}
 								/>
 							</Box>

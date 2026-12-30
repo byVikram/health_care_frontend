@@ -37,14 +37,14 @@ import ConsentForm from '../../appointments/components/ConsentForm'
 import { useAuth } from '../../../hooks/useAuth'
 import { BOOKING_WINDOW_DAYS } from '../../../constants/constants'
 import { useFamilyMembers } from '../../../hooks/useFamilyMembers'
-import type { AchievementCardData } from '../../../components/common/Card/AchievementCard'
+import AchievementCard, { type AchievementCardData } from '../../../components/common/Card/AchievementCard'
+import HorizontalCardCarousel from '../../../components/common/Carousel/HorizontalCardCarousel'
 import { EducationCard } from './components/ProfessionalDetailsSection'
 import { daysLabel, normalizeAvailabilityByMode } from './doctorDetailHelpers'
 import AchievementDetailsModal from '../../../components/common/Modal/AchievementDetailsModal'
 import { buildS3Url } from '../../../utils/s3'
 
 // An award medal (stroke path, 24x24)
-const AWARD_ICON = 'M12 15a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM8.5 14l-1.5 7 5-3 5 3-1.5-7'
 
 type DetailTab = 'about' | 'services' | 'clinics' | 'awards'
 const TAB_ORDER: DetailTab[] = ['about', 'services', 'clinics', 'awards']
@@ -472,6 +472,12 @@ export default function DoctorDetailPage() {
 			? `https://www.google.com/maps/dir/?api=1&destination=${h.latitude},${h.longitude}`
 			: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(h.address || h.name)}`
 
+	// The map under "Practises at": it follows the clinic that is selected (its pin, else its address).
+	const mapEmbedSrc = (h: DoctorDetailHospital['hospital']) =>
+		h.latitude && h.longitude
+			? `https://maps.google.com/maps?q=${h.latitude},${h.longitude}&z=15&output=embed`
+			: `https://maps.google.com/maps?q=${encodeURIComponent(h.address || h.name)}&z=15&output=embed`
+
 	return (
 		<Box sx={{ bgcolor: DESK.page, color: DESK.ink, minHeight: 'calc(100vh - 64px)', px: '24px' }}>
 			<Box
@@ -764,6 +770,30 @@ export default function DoctorDetailPage() {
 												</Box>
 											)
 										})}
+										{selectedHospitalEntry?.hospital ? (
+											<Box
+												component="section"
+												aria-label={`Map of ${selectedHospitalEntry.hospital.name}`}
+												sx={{
+													...BOOKING_CARD,
+													borderRadius: '12px',
+													overflow: 'hidden',
+													height: 280,
+												}}
+											>
+												<iframe
+													key={selectedHospitalEntry.hospital.id}
+													title={`Map of ${selectedHospitalEntry.hospital.name}`}
+													width="100%"
+													height="100%"
+													style={{ border: 0, display: 'block' }}
+													src={mapEmbedSrc(selectedHospitalEntry.hospital)}
+													loading="lazy"
+													referrerPolicy="no-referrer-when-downgrade"
+													allowFullScreen
+												/>
+											</Box>
+										) : null}
 									</Box>
 								</Box>
 
@@ -773,81 +803,18 @@ export default function DoctorDetailPage() {
 											Achievements &amp; recognition
 										</Box>
 										{doctorDetail.achievements?.length ? (
-											<Box sx={{ display: 'flex', flexDirection: 'column' }}>
-												{doctorDetail.achievements.map((achievement, i) => {
-													const year = achievement.achievement_date
-														? new Date(achievement.achievement_date).getFullYear()
-														: null
-													return (
-														<Box
-															key={achievement.id}
-															component="button"
-															type="button"
-															onClick={() => {
-																setSelectedAchievement(achievement)
-																setDetailsModalOpen(true)
-															}}
-															sx={{
-																p: '10px 0',
-																border: 0,
-																borderTop: i === 0 ? 0 : `1px solid ${DESK.lineSoft}`,
-																bgcolor: 'transparent',
-																color: DESK.ink,
-																fontFamily: 'inherit',
-																textAlign: 'left',
-																cursor: 'pointer',
-																display: 'flex',
-																alignItems: 'center',
-																gap: '16px',
-															}}
-														>
-															<Box
-																component="span"
-																sx={{
-																	width: 36,
-																	height: 36,
-																	borderRadius: '12px',
-																	bgcolor: DESK.warningSoft,
-																	color: DESK.warning,
-																	display: 'flex',
-																	alignItems: 'center',
-																	justifyContent: 'center',
-																	flexShrink: 0,
-																}}
-															>
-																<DeskIcon d={AWARD_ICON} size={22} />
-															</Box>
-															<Box
-																component="span"
-																sx={{
-																	flexGrow: 1,
-																	minWidth: 0,
-																	display: 'flex',
-																	flexDirection: 'column',
-																	gap: '4px',
-																}}
-															>
-																<Box component="b" sx={{ fontSize: 14 }}>
-																	{achievement.title}
-																</Box>
-																{achievement.organization ? (
-																	<Box
-																		component="span"
-																		sx={{ fontSize: 12, color: DESK.muted }}
-																	>
-																		{achievement.organization}
-																	</Box>
-																) : null}
-															</Box>
-															{year && !Number.isNaN(year) ? (
-																<Box component="b" sx={{ fontSize: 13 }}>
-																	{year}
-																</Box>
-															) : null}
-														</Box>
-													)
-												})}
-											</Box>
+											<HorizontalCardCarousel gap={1.5} ariaLabel="doctor-achievements">
+												{doctorDetail.achievements.map((achievement) => (
+													<AchievementCard
+														key={achievement.id}
+														achievement={achievement}
+														onClick={(ach) => {
+															setSelectedAchievement(ach)
+															setDetailsModalOpen(true)
+														}}
+													/>
+												))}
+											</HorizontalCardCarousel>
 										) : (
 											<Box component="span" sx={{ fontSize: 12.5, color: DESK.muted }}>
 												No awards listed yet.

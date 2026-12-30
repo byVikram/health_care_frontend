@@ -92,8 +92,11 @@ export default function LabWhereSection({
 			</Box>
 
 			<Box sx={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-				<Box sx={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-					<Box component="span" sx={{ flexGrow: 1, fontSize: 14, fontWeight: 800 }}>
+				<Box sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
+					<Box
+						component="span"
+						sx={{ flexGrow: 1, flexBasis: { xs: '100%', sm: 'auto' }, fontSize: 14, fontWeight: 800 }}
+					>
 						{isHome ? 'Collection address' : 'Your address (labs near it are shown below)'}
 					</Box>
 					<Box
