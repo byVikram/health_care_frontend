@@ -63,6 +63,7 @@ import PatientsPage from '../features/admin/patients/PatientsPage'
 import PatientRecordPage from '../features/admin/patients/PatientRecordPage'
 import AdminAppointmentsPage from '../features/admin/appointments/AppointmentsPage'
 import ActivityLogPage from '../features/admin/activity/ActivityLogPage'
+import ContactMessagesPage from '../features/admin/contact/ContactMessagesPage'
 import MyProfilePage from '../features/admin/profile/MyProfilePage'
 import AdminSpecialitiesPage from '../features/admin/pages/AdminSpecialitiesPage'
 import CategoriesPage from '../features/admin/categories/CategoriesPage'
@@ -235,6 +236,7 @@ export default function AppRoutes() {
 						<Route path={ROUTES.ADMIN.PATIENT} element={<PatientRecordPage />} />
 						<Route path={ROUTES.ADMIN.APPOINTMENTS} element={<AdminAppointmentsPage />} />
 						<Route path={ROUTES.ADMIN.AUDITS} element={<ActivityLogPage />} />
+						<Route path={ROUTES.ADMIN.CONTACT_MESSAGES} element={<ContactMessagesPage />} />
 						<Route path={ROUTES.ADMIN.SPECIALITIES} element={<AdminSpecialitiesPage />} />
 						<Route path={ROUTES.ADMIN.ANCILLARY_CATEGORIES} element={<CategoriesPage />} />
 						<Route path={ROUTES.ADMIN.BLOGS} element={<PostsPage />} />
