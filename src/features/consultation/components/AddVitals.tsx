@@ -47,33 +47,6 @@ const VITAL_FIELDS: FieldId[] = ['systolic', 'diastolic', 'pulse', 'spo2', 'temp
 
 const isFilled = (text: string) => text.trim() !== ''
 
-// Readings usually typed with one decimal ("98.6", "72.5"): finished at the decimal digit, never at the whole number, so the cursor does
-// not leave while the doctor is still typing ".6".
-const ONE_DECIMAL: FieldId[] = ['temperature', 'weight']
-
-// Readings that are always three digits in practice: the cursor waits for the third, so "90" is not taken as finished while "95" or
-// "110" is still being typed. A two-digit one is moved past with Tab.
-const MIN_DIGITS: Partial<Record<FieldId, number>> = { sugar: 3 }
-
-/**
- * Is what is typed a finished reading, so the cursor can move on to the next field by itself? It is when the number is inside the
- * field's range AND no further digit could keep it inside (120 for systolic: 1200 is out of range; but 26 is not finished, it may be
- * 260). A reading with a decimal (temperature, weight) is finished at its one decimal digit. Anything else (empty, "98.", a value out of
- * range) is not finished: the cursor stays and the doctor corrects it. The same rule as the mobile app's (vitalsEntry.ts).
- */
-function isReadingComplete(id: FieldId, text: string): boolean {
-	const raw = text.trim()
-	const { min, max } = FIELDS[id]
-	if (ONE_DECIMAL.includes(id)) {
-		if (!/^[1-9]\d*\.\d$/.test(raw)) return false
-		const n = Number(raw)
-		return n >= min && n <= max
-	}
-	if (!/^[1-9]\d*$/.test(raw) || raw.length < (MIN_DIGITS[id] ?? 1)) return false
-	const n = Number(raw)
-	return n >= min && n <= max && n * 10 > max
-}
-
 // The fields coloured by the backend's bands while typing (key in GET /api/patients/vitals/ranges; see ../vitalRating.ts); weight,
 // height and the "other" measurements are not rated.
 const RATED: Partial<Record<FieldId, RatedVital>> = {
@@ -138,23 +111,18 @@ interface FieldInputProps {
 	/** The backend's bands, to colour a field as it is typed; null while unknown (the fields are then not coloured). */
 	ranges: VitalRanges | null
 	onChange: (id: FieldId) => (e: React.ChangeEvent<HTMLInputElement>) => void
-	/** Hands the form this field's input, so it can move the cursor on when a reading is finished. */
-	registerInput: (id: FieldId) => (input: HTMLInputElement | null) => void
 }
 
-function FieldInput({ id, form, ranges, onChange, registerInput }: FieldInputProps) {
+function FieldInput({ id, form, ranges, onChange }: FieldInputProps) {
 	const { label, unit } = FIELDS[id]
 	const rated = RATED[id]
 	const rating = rated ? rateTyped(ranges, rated, form[id]) : 'unset'
 	const flagged = rating === 'medium' || rating === 'high'
 	const tone = RATING_TONES[rating]
 	return (
-		// Two columns whatever the screen: the form sits in a 600px dialog, so the breakpoints (the window's width, not the dialog's) must
-		// not ask for four narrow columns. A label that still wraps pushes only its own field down if the box is not stretched, so the
-		// box fills the row and sits at the bottom: every input in a row lines up.
-		<Grid size={{ xs: 12, sm: 6 }} sx={{ display: 'flex' }}>
-			<Box sx={{ display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', width: '100%', minWidth: 0 }}>
-				<Typography sx={{ fontSize: '13px', fontWeight: 500, lineHeight: '18px', color: 'text.primary', mb: 0.75 }}>
+		<Grid size={{ xs: 12, sm: 6, md: 3 }}>
+			<Box>
+				<Typography sx={{ fontSize: '13px', fontWeight: 500, color: 'text.primary', mb: 0.75 }}>
 					{label}
 				</Typography>
 				<AppInput
@@ -163,7 +131,6 @@ function FieldInput({ id, form, ranges, onChange, registerInput }: FieldInputPro
 					size="small"
 					value={form[id]}
 					onChange={onChange(id)}
-					inputRef={registerInput(id)}
 					endIcon={
 						rating !== 'unset' ? (
 							<Box
@@ -208,27 +175,8 @@ export default function AddVitals({ patientPublicId, onClose, onSaved }: AddVita
 		}
 	}, [])
 
-	// The fields' inputs, to move the cursor on when a reading is finished.
-	const inputs = useRef<Partial<Record<FieldId, HTMLInputElement | null>>>({})
-	const registerInput = (field: FieldId) => (input: HTMLInputElement | null) => {
-		inputs.current[field] = input
-	}
-	const focusNext = (field: FieldId) => {
-		const next = VITAL_FIELDS[VITAL_FIELDS.indexOf(field) + 1]
-		if (next) {
-			inputs.current[next]?.focus()
-			inputs.current[next]?.select()
-		} else {
-			inputs.current[field]?.blur() // the last reading: the Save button is what comes next
-		}
-	}
-
-	const setField = (field: FieldId) => (e: React.ChangeEvent<HTMLInputElement>) => {
-		const text = e.target.value
-		setForm((prev) => ({ ...prev, [field]: text }))
-		// Only when typing forward: backspacing to a finished-looking value must not jump away
-		if (text.length > form[field].length && isReadingComplete(field, text)) focusNext(field)
-	}
+	const setField = (field: FieldId) => (e: React.ChangeEvent<HTMLInputElement>) =>
+		setForm((prev) => ({ ...prev, [field]: e.target.value }))
 
 	const handleSave = async () => {
 		const invalid = validate(form)
@@ -295,14 +243,7 @@ export default function AddVitals({ patientPublicId, onClose, onSaved }: AddVita
 			{/* The consultation's vitals */}
 			<Grid container spacing={2}>
 				{VITAL_FIELDS.map((id) => (
-					<FieldInput
-						key={id}
-						id={id}
-						form={form}
-						ranges={ranges}
-						onChange={setField}
-						registerInput={registerInput}
-					/>
+					<FieldInput key={id} id={id} form={form} ranges={ranges} onChange={setField} />
 				))}
 			</Grid>
 
